@@ -1,17 +1,100 @@
 name: release
 
+# Two ways to release:
+#
+# 1. From a release commit (works from any session that can push to master):
+#    push a commit whose subject is "chore: release X.Y.Z" to master, where X.Y.Z
+#    is the version in package.json and tag vX.Y.Z does not exist yet.
+#    The workflow builds, tests, publishes to npm, then creates the annotated
+#    tag vX.Y.Z and the GitHub release.
+#
+# 2. From a tag: push an annotated tag vX.Y.Z yourself. The workflow builds,
+#    tests, publishes to npm and creates the GitHub release if there is none yet.
+#
+# Release notes come from .github/release-notes/vX.Y.Z.md; without that file
+# GitHub generates them. Every other push to master only runs the "plan" job.
+#
+# The file keeps its name (publish.yml) because npm trusted publishing is
+# configured for this workflow file.
+
 on:
   push:
+    branches:
+      - master
     tags:
       - 'v*'            # e.g. v1.6.7
 
 permissions:
   contents: read
-  id-token: write       # Required for OIDC trusted publishing
 
 jobs:
-  publish:
+  # Decide whether this push is a release, and which kind.
+  plan:
     runs-on: ubuntu-latest
+    outputs:
+      release: ${{ steps.plan.outputs.release }}
+      create_tag: ${{ steps.plan.outputs.create_tag }}
+      version: ${{ steps.plan.outputs.version }}
+      tag: ${{ steps.plan.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0  # all tags, to check whether this version is already tagged
+
+      - name: Plan release
+        id: plan
+        run: |
+          version=$(node -p "require('./package.json').version")
+          tag="v$version"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+
+          if [ "$GITHUB_REF_TYPE" = "tag" ]; then
+            # Tag path: the pushed tag must match package.json.
+            if [ "$GITHUB_REF_NAME" != "$tag" ]; then
+              echo "::error::Tag $GITHUB_REF_NAME does not match package.json version $version"
+              exit 1
+            fi
+            echo "release=true" >> "$GITHUB_OUTPUT"
+            echo "create_tag=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          # Release-commit path: only the release commit itself, once per version.
+          subject=$(git log -1 --format=%s)
+          if [ "$subject" != "chore: release $version" ]; then
+            echo "Not a release commit: $subject"
+            echo "release=false" >> "$GITHUB_OUTPUT"
+          elif git rev-parse -q --verify "refs/tags/$tag" > /dev/null; then
+            if [ "$(git rev-parse "$tag^{commit}")" = "$(git rev-parse HEAD)" ]; then
+              # Re-run of this release commit after the tag was created (for example,
+              # the GitHub release step failed): finish the missing steps. Publishing
+              # and the GitHub release skip themselves if already done.
+              echo "Tag $tag already points at this commit, resuming the release"
+              echo "release=true" >> "$GITHUB_OUTPUT"
+              echo "create_tag=false" >> "$GITHUB_OUTPUT"
+            else
+              echo "Tag $tag already exists on another commit, nothing to release"
+              echo "release=false" >> "$GITHUB_OUTPUT"
+            fi
+          else
+            echo "Releasing $tag from master"
+            echo "release=true" >> "$GITHUB_OUTPUT"
+            echo "create_tag=true" >> "$GITHUB_OUTPUT"
+          fi
+
+  publish:
+    needs: plan
+    if: needs.plan.outputs.release == 'true'
+    runs-on: ubuntu-latest
+    # One release per version at a time: if both the release commit and the tag
+    # start a run, the second waits, then finds the version on npm and skips it.
+    concurrency:
+      group: release-${{ needs.plan.outputs.tag }}
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      id-token: write   # Required for OIDC trusted publishing
     steps:
       - uses: actions/checkout@v6
 
@@ -25,5 +108,68 @@ jobs:
       - run: npm run -s build
       - run: npm test --silent
 
+      # Skip publishing if this version is already on npm, so a failed run
+      # (for example, when creating the GitHub release) can be re-run safely.
+      - name: Check npm
+        id: npm
+        env:
+          VERSION: ${{ needs.plan.outputs.version }}
+        run: |
+          if npm view "@flatten-js/core@$VERSION" version > /dev/null 2>&1; then
+            echo "Version $VERSION is already on npm"
+            echo "published=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "published=false" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Publish
+        if: steps.npm.outputs.published != 'true'
         run: npm publish --provenance --access public
+
+  # Runs only after a successful publish, so a failed publish leaves no tag
+  # and no release behind. The only job with write access to the repository.
+  github-release:
+    needs: [plan, publish]
+    runs-on: ubuntu-latest
+    concurrency:
+      group: github-release-${{ needs.plan.outputs.tag }}
+      cancel-in-progress: false
+    permissions:
+      contents: write   # create the tag and the GitHub release
+    steps:
+      - uses: actions/checkout@v6
+
+      # Release-commit path only. A tag pushed with GITHUB_TOKEN does not
+      # start this workflow again.
+      - name: Create tag
+        if: needs.plan.outputs.create_tag == 'true'
+        env:
+          TAG: ${{ needs.plan.outputs.tag }}
+          VERSION: ${{ needs.plan.outputs.version }}
+        run: |
+          git fetch --tags
+          if git rev-parse -q --verify "refs/tags/$TAG" > /dev/null; then
+            echo "Tag $TAG already exists"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag -a "$TAG" -m "Release $VERSION"
+          git push origin "$TAG"
+
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.plan.outputs.tag }}
+        run: |
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            echo "Release $TAG already exists"
+            exit 0
+          fi
+          notes=".github/release-notes/$TAG.md"
+          if [ -f "$notes" ]; then
+            gh release create "$TAG" --verify-tag --title "$TAG" --notes-file "$notes"
+          else
+            echo "::warning::$notes not found, using generated notes"
+            gh release create "$TAG" --verify-tag --title "$TAG" --generate-notes
+          fi
