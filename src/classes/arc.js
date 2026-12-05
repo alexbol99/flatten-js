@@ -7,6 +7,7 @@ import Flatten from '../flatten';
 import * as Intersection from '../algorithms/intersection';
 import {convertToString} from "../utils/attributes";
 import {Shape} from "./shape";
+import {PIx2} from "../utils/constants";
 
 /**
  * Class representing a circular arc
@@ -88,28 +89,28 @@ export class Arc extends Shape {
         let endAngle = this.endAngle;
 
         // check full circle
-        if (Flatten.Utils.EQ(Math.abs(startAngle - endAngle), Flatten.PIx2)) {
-            return Flatten.PIx2;
+        if (Flatten.Utils.EQ(Math.abs(startAngle - endAngle), PIx2)) {
+            return PIx2;
         }
 
         // normalize angles
-        if (Math.abs(startAngle) > Flatten.PIx2) {
-            startAngle -= Math.trunc(startAngle / Flatten.PIx2) * Flatten.PIx2;
+        if (Math.abs(startAngle) > PIx2) {
+            startAngle -= Math.trunc(startAngle / PIx2) * PIx2;
         }
         if (startAngle < 0) {
-            startAngle += Flatten.PIx2;
+            startAngle += PIx2;
         }
-        if (Math.abs(endAngle) > Flatten.PIx2) {
-            endAngle -= Math.trunc(endAngle / Flatten.PIx2) * Flatten.PIx2;
+        if (Math.abs(endAngle) > PIx2) {
+            endAngle -= Math.trunc(endAngle / PIx2) * PIx2;
         }
         if (endAngle < 0) {
-            endAngle += Flatten.PIx2;
+            endAngle += PIx2;
         }
 
         // calculate sweep
         let sweep = this.counterClockwise ? endAngle - startAngle : startAngle - endAngle;
         if (sweep < 0) {
-            sweep += Flatten.PIx2;
+            sweep += PIx2;
         }
         return sweep
     }
@@ -339,22 +340,22 @@ export class Arc extends Shape {
         let endAngle = this.endAngle;
 
         // check full circle before normalizing angles
-        if (Flatten.Utils.EQ(Math.abs(startAngle - endAngle), Flatten.PIx2)) {
+        if (Flatten.Utils.EQ(Math.abs(startAngle - endAngle), PIx2)) {
             endAngle = startAngle;
         }
 
         // normalize angles
-        if (Math.abs(startAngle) > Flatten.PIx2) {
-            startAngle -= Math.trunc(startAngle / Flatten.PIx2) * Flatten.PIx2;
+        if (Math.abs(startAngle) > PIx2) {
+            startAngle -= Math.trunc(startAngle / PIx2) * PIx2;
         }
         if (startAngle < 0) {
-            startAngle += Flatten.PIx2;
+            startAngle += PIx2;
         }
-        if (Math.abs(endAngle) > Flatten.PIx2) {
-            endAngle -= Math.trunc(endAngle / Flatten.PIx2) * Flatten.PIx2;
+        if (Math.abs(endAngle) > PIx2) {
+            endAngle -= Math.trunc(endAngle / PIx2) * PIx2;
         }
         if (endAngle < 0) {
-            endAngle += Flatten.PIx2;
+            endAngle += PIx2;
         }
 
         // set up the loop
@@ -378,7 +379,7 @@ export class Arc extends Shape {
             }
             let incrementalSweep = this.counterClockwise ? next - startAngle : startAngle - next;
             if (incrementalSweep < 0) {
-                incrementalSweep += Flatten.PIx2;
+                incrementalSweep += PIx2;
             }
             if (incrementalSweep > this.sweep) {
                 break;
@@ -469,7 +470,7 @@ export class Arc extends Shape {
         let segment = new Flatten.Segment(this.start, this.end);
         let areaTrapez = segment.definiteIntegral(ymin);
         // can't be full circle after breakToFunctional, consider zero-arc
-        let areaCircularSegment = Flatten.Utils.EQ(this.sweep, Flatten.PIx2)
+        let areaCircularSegment = Flatten.Utils.EQ(this.sweep, PIx2)
             ? 0 : this.circularSegmentArea();
         return this.counterClockwise ? areaTrapez - areaCircularSegment : areaTrapez + areaCircularSegment;
     }

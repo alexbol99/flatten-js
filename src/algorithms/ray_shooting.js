@@ -29,19 +29,19 @@ export function ray_shoot(polygon, point) {
     );
 
     if (polygon.box.not_intersect(searchBox)) {
-        return Flatten.OUTSIDE;
+        return Constants.OUTSIDE;
     }
 
     let resp_edges = polygon.edges.search(searchBox);
 
     if (resp_edges.length === 0) {
-        return Flatten.OUTSIDE;
+        return Constants.OUTSIDE;
     }
 
     // 2.5 Check if boundary
     for (let edge of resp_edges) {
         if (edge.shape.contains(point)) {
-            return Flatten.BOUNDARY;
+            return Constants.BOUNDARY;
         }
     }
 
@@ -79,7 +79,7 @@ export function ray_shoot(polygon, point) {
 
             // If intersection is equal to query point then point lays on boundary
             if (ip.equalTo(point)) {
-                return Flatten.BOUNDARY;
+                return Constants.BOUNDARY;
             }
 
             intersections.push({

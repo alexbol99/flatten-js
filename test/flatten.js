@@ -6,6 +6,7 @@
 
 import { expect } from 'chai';
 import Flatten from '../index';
+import * as Constants from '../src/utils/constants';
 
 import {Point, Vector, Circle, Line, Segment, Arc, Box, Polygon, Edge, Face, Ray, Matrix, Distance, Inversion} from '../index';
 
@@ -58,5 +59,14 @@ describe('#Flatten-JS', function() {
     it('Class Inverse defined', function() {
         expect(Inversion).to.exist;
     })
+    it('Constant PIx2 is defined and equals 2*PI', function () {
+        expect(Flatten.PIx2).to.equal(Constants.PIx2);
+        expect(Flatten.Utils.EQ(Flatten.PIx2, 2 * Math.PI)).to.be.true;
+    });
+    it('Every constant from utils/constants is exposed on Flatten (#262)', function () {
+        for (const name of Object.keys(Constants)) {
+            expect(Flatten, name).to.have.property(name, Constants[name]);
+        }
+    });
 });
 
