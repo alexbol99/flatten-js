@@ -264,6 +264,47 @@ describe('#Flatten.Multiline', function() {
 
         expect(str).not.to.be.empty;
     })
+    it('May create svg path for multiline with rays clipped by box (issue #198)', function() {
+        const ml = new Flatten.Multiline([
+            ray(point(20, 50), vector(0, -1)),        // points left, path comes from infinity to (20,50)
+            segment(point(20, 50), point(60, 50)),
+            ray(point(60, 50), vector(0, 1))          // points right, from (60,50) to infinity
+        ]);
+        const box = new Box(0, 0, 100, 100);
+
+        expect(ml.dpath(box)).to.equal("M0,50 L20,50 L60,50 L100,50");
+        const str = ml.svg(box, {stroke: "red"});
+        expect(str).to.contain('d="\nM0,50 L20,50 L60,50 L100,50"');
+        expect(str).to.contain('stroke="red"');
+        expect(str).not.to.contain('undefined');
+        expect(str).not.to.contain('xmin');
+    });
+    it('May create svg path for multiline with rays without box, skipping infinite parts', function() {
+        const ml = new Flatten.Multiline([
+            ray(point(20, 50), vector(0, -1)),
+            segment(point(20, 50), point(60, 50)),
+            ray(point(60, 50), vector(0, 1))
+        ]);
+        expect(ml.dpath()).to.equal("M20,50 L60,50");
+        expect(ml.svg({stroke: "red"})).to.contain('stroke="red"');
+        expect(ml.svg()).not.to.contain('undefined');
+    });
+    it('Does not draw infinite part of ray that does not reach the box', function() {
+        const ml = new Flatten.Multiline([
+            segment(point(20, 50), point(60, 50)),
+            ray(point(60, 50), vector(0, -1))        // points left, back across the box
+        ]);
+        expect(ml.dpath(new Box(0, 0, 100, 100))).to.equal("M20,50 L60,50 L0,50");
+        expect(ml.dpath(new Box(200, 200, 300, 300))).to.equal("M20,50 L60,50");
+    });
+    it('May create svg path for infinite multiline built from a line clipped by box', function() {
+        const ml = new Flatten.Multiline([line(point(10, 10), vector(1, 1))]);   // x + y = 20
+        const d = ml.dpath(new Box(0, 0, 100, 100));
+        expect(d).to.match(/^M\S+ L\S+$/);
+        expect(ml.svg(new Box(0, 0, 100, 100))).not.to.contain('undefined');
+        expect(ml.dpath()).to.equal("");
+        expect(ml.dpath(new Box(50, 50, 100, 100))).to.equal("");
+    });
     it('May create dpath string to be inserted into "d" atrtibute', function() {
         let shapes = [
             segment(point(0,0), point(50,100)),

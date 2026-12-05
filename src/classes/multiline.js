@@ -373,31 +373,65 @@ export class Multiline extends LinkedList {
     }
 
     /**
-     * Return string to be assigned to 'd' attribute of <path> element
+     * Return string to be assigned to 'd' attribute of <path> element.<br/>
+     * A multiline may start or end with a [ray]{@link Flatten.Ray} or consist of a single
+     * [line]{@link Flatten.Line}. These infinite parts cannot be drawn as is, so they are clipped
+     * by the given box (usually the drawing area). If box is omitted, infinite parts are skipped:
+     * a ray contributes only its origin vertex and a line produces an empty string.
+     * @param {Box} [box] - drawing area used to clip infinite edges
      * @returns {string}
      */
-    dpath() {
-        let dPathStr = `M${this.first.start.x},${this.first.start.y}`;
-        for (let edge of this) {
-            dPathStr += edge.svg();
+    dpath(box) {
+        if (this.isEmpty()) return "";
+
+        // Infinite multiline made of a single line: draw the chord of the line inside the box
+        if (this.first.shape instanceof Flatten.Line) {
+            if (box === undefined) return "";
+            const ips = Intersection.intersectLine2Box(this.first.shape, box);
+            if (ips.length < 2) return "";   // line misses the box or only touches its corner
+            return `M${ips[0].x},${ips[0].y} L${ips[1].x},${ips[1].y}`;
         }
-        return dPathStr
+
+        let dPathStr = "";
+        for (let edge of this) {
+            const shape = edge.shape;
+            if (shape instanceof Flatten.Ray) {
+                // Only the first and the last edges may be rays (checked in the constructor).
+                // Point where the ray leaves the box, undefined if the ray does not reach the box
+                const exitPoint = box === undefined ? undefined : rayExitPoint(shape, box);
+                if (edge === this.first) {
+                    // The path comes from infinity: start from the clipped far end and go to the ray origin,
+                    // which is the start vertex of the next edge
+                    dPathStr += exitPoint ?
+                        `M${exitPoint.x},${exitPoint.y} L${shape.pt.x},${shape.pt.y}` :
+                        `M${shape.pt.x},${shape.pt.y}`;
+                } else if (exitPoint) {
+                    // The last ray: the path is already at the ray origin, continue to the clipped far end
+                    dPathStr += ` L${exitPoint.x},${exitPoint.y}`;
+                }
+            } else {
+                if (edge === this.first) {
+                    dPathStr += `M${edge.start.x},${edge.start.y}`;
+                }
+                dPathStr += edge.svg();
+            }
+        }
+        return dPathStr;
     }
 
     /**
-     * Return string to draw multiline in svg
-     * @param attrs  - an object with attributes for svg path element
-     * TODO: support semi-infinite Ray and infinite Line
+     * Return string to draw multiline in svg.<br/>
+     * Infinite parts of the multiline (rays or line) are clipped by the given box,
+     * see {@link Multiline#dpath}. Calling svg(attrs) without a box is still supported.
+     * @param {Box} [box] - drawing area used to clip infinite edges
+     * @param {Object} [attrs] - an object with attributes for svg path element
      * @returns {string}
      */
-    svg(attrs = {}) {
-        let svgStr = `\n<path ${convertToString({fill: "none", ...attrs})} d="`;
-        svgStr += `\nM${this.first.start.x},${this.first.start.y}`;
-        for (let edge of this) {
-            svgStr += edge.svg();
-        }
-        svgStr += `" >\n</path>`;
-        return svgStr;
+    svg(...args) {
+        // Backward compatible signature: svg(attrs) or svg(box, attrs)
+        const box = args[0] instanceof Flatten.Box ? args[0] : undefined;
+        const attrs = (box ? args[1] : args[0]) || {};
+        return `\n<path ${convertToString({fill: "none", ...attrs})} d="\n${this.dpath(box)}" >\n</path>`;
     }
 }
 
@@ -462,6 +496,29 @@ function splitShapeByPoints(shape, points) {
     }
     if (rest) pieces.push(rest);
     return pieces;
+}
+
+/**
+ * Return the point where the ray leaves the box, i.e. the farthest point of the ray inside the box,
+ * or undefined if the ray does not intersect the box
+ * @param {Ray} ray
+ * @param {Box} box
+ * @returns {Point|undefined}
+ */
+function rayExitPoint(ray, box) {
+    const line = new Flatten.Line(ray.pt, ray.norm);
+    // Intersect the supporting line with the box and keep points on the ray (Ray.contains uses library tolerance)
+    const ips = Intersection.intersectLine2Box(line, box).filter(pt => ray.contains(pt));
+    let exitPoint;
+    let maxDist = -1;
+    for (let pt of ips) {
+        const dist = ray.pt.distanceTo(pt)[0];
+        if (dist > maxDist) {
+            maxDist = dist;
+            exitPoint = pt;
+        }
+    }
+    return exitPoint;
 }
 
 Flatten.Multiline = Multiline;
