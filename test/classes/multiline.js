@@ -230,6 +230,167 @@ describe('#Flatten.Multiline', function() {
 
         expect(ml.size).to.equal(4);
     });
+    describe('#Flatten.Multiline.split by point (issue #196)', function() {
+        // Helpers: compare shapes and multilines with library tolerance (Point.equalTo uses Flatten.Utils.EQ)
+        const sameShape = (s1, s2) => {
+            expect(s1.constructor).to.equal(s2.constructor);
+            if (s1 instanceof Flatten.Ray) {
+                expect(s1.pt.equalTo(s2.pt)).to.be.true;
+                expect(s1.norm.equalTo(s2.norm)).to.be.true;
+            } else {
+                expect(s1.start.equalTo(s2.start)).to.be.true;
+                expect(s1.end.equalTo(s2.end)).to.be.true;
+                expect(Flatten.Utils.EQ(s1.length, s2.length)).to.be.true;
+            }
+        };
+        const sameShapes = (ml, shapes) => {
+            expect(ml).to.be.an.instanceof(Flatten.Multiline);
+            const mlShapes = ml.toShapes();
+            expect(mlShapes.length).to.equal(shapes.length);
+            mlShapes.forEach((s, i) => sameShape(s, shapes[i]));
+        };
+        const polyline = () => new Flatten.Multiline([
+            segment(point(0,0), point(50,100)),
+            segment(point(50,100), point(100,0)),
+            segment(point(100,0), point(150,100))
+        ]);
+
+        it('Splits by point inside an edge into two multilines and does not mutate the original', function() {
+            const ml = polyline();
+            const [before, after] = ml.split(point(75,50));
+            sameShapes(before, [
+                segment(point(0,0), point(50,100)),
+                segment(point(50,100), point(75,50))
+            ]);
+            sameShapes(after, [
+                segment(point(75,50), point(100,0)),
+                segment(point(100,0), point(150,100))
+            ]);
+            expect(ml.size).to.equal(3);
+            expect(Flatten.Utils.EQ(before.length + after.length, ml.length)).to.be.true;
+        });
+        it('Parts may be joined back into the original multiline', function() {
+            const ml = polyline();
+            const [before, after] = ml.split(point(25,50));
+            const joined = new Flatten.Multiline([...before.toShapes(), ...after.toShapes()]);
+            expect(joined.size).to.equal(4);
+            expect(Flatten.Utils.EQ(joined.length, ml.length)).to.be.true;
+            expect(joined.first.start.equalTo(ml.first.start)).to.be.true;
+            expect(joined.last.end.equalTo(ml.last.end)).to.be.true;
+        });
+        it('Splits by inner vertex without creating degenerated edges', function() {
+            const [before, after] = polyline().split(point(100,0));
+            sameShapes(before, [
+                segment(point(0,0), point(50,100)),
+                segment(point(50,100), point(100,0))
+            ]);
+            sameShapes(after, [segment(point(100,0), point(150,100))]);
+        });
+        it('Returns [null, clone] when point is the start of the multiline', function() {
+            const ml = polyline();
+            const [before, after] = ml.split(point(0,0));
+            expect(before).to.be.null;
+            sameShapes(after, ml.toShapes());
+            expect(after).to.not.equal(ml);
+        });
+        it('Returns [clone, null] when point is the end of the multiline', function() {
+            const ml = polyline();
+            const [before, after] = ml.split(point(150,100));
+            sameShapes(before, ml.toShapes());
+            expect(before).to.not.equal(ml);
+            expect(after).to.be.null;
+        });
+        it('Returns empty array when point does not belong to the multiline', function() {
+            expect(polyline().split(point(10,10))).to.deep.equal([]);
+        });
+        it('Splits at the first edge when self-intersecting multiline passes the point twice', function() {
+            const ml = new Flatten.Multiline([
+                segment(point(0,0), point(100,100)),
+                segment(point(100,100), point(100,0)),
+                segment(point(100,0), point(0,100))
+            ]);
+            const [before, after] = ml.split(point(50,50));
+            sameShapes(before, [segment(point(0,0), point(50,50))]);
+            sameShapes(after, [
+                segment(point(50,50), point(100,100)),
+                segment(point(100,100), point(100,0)),
+                segment(point(100,0), point(0,100))
+            ]);
+        });
+        it('Splits an arc edge', function() {
+            const a = new Flatten.Arc(point(0,0), 10, 0, Math.PI, true);   // from (10,0) to (-10,0) through (0,10)
+            const ml = new Flatten.Multiline([segment(point(20,0), point(10,0)), a]);
+            const [before, after] = ml.split(point(0,10));
+            expect(before.size).to.equal(2);
+            expect(after.size).to.equal(1);
+            expect(before.last.shape).to.be.an.instanceof(Flatten.Arc);
+            expect(before.last.end.equalTo(point(0,10))).to.be.true;
+            expect(after.first.start.equalTo(point(0,10))).to.be.true;
+            expect(Flatten.Utils.EQ(before.length + after.length, ml.length)).to.be.true;
+        });
+        it('Splits the last ray: segment before the point, ray after the point', function() {
+            // ray from (10,0) towards +x (normal (0,1) gives direction (1,0))
+            const ml = new Flatten.Multiline([segment(point(0,0), point(10,0)), ray(point(10,0))]);
+            const [before, after] = ml.split(point(20,0));
+            sameShapes(before, [segment(point(0,0), point(10,0)), segment(point(10,0), point(20,0))]);
+            sameShapes(after, [ray(point(20,0))]);
+        });
+        it('Splits the first ray: ray before the point, segment after the point', function() {
+            // first ray comes from -x infinity to its origin (0,0): normal (0,-1) gives direction (-1,0)
+            const ml = new Flatten.Multiline([ray(point(0,0), vector(0,-1)), segment(point(0,0), point(10,0))]);
+            const [before, after] = ml.split(point(-5,0));
+            sameShapes(before, [ray(point(-5,0), vector(0,-1))]);
+            sameShapes(after, [segment(point(-5,0), point(0,0)), segment(point(0,0), point(10,0))]);
+            // parts may be joined back
+            const joined = new Flatten.Multiline([...before.toShapes(), ...after.toShapes()]);
+            expect(joined.size).to.equal(3);
+        });
+        it('Splits by origin of the first ray into the ray and the rest', function() {
+            const ml = new Flatten.Multiline([ray(point(0,0), vector(0,-1)), segment(point(0,0), point(10,0))]);
+            const [before, after] = ml.split(point(0,0));
+            sameShapes(before, [ray(point(0,0), vector(0,-1))]);
+            sameShapes(after, [segment(point(0,0), point(10,0))]);
+        });
+        it('Splits multiline made of a single ray like a ray, with null for the empty part', function() {
+            const ml = new Flatten.Multiline([ray(point(0,0))]);
+            let [before, after] = ml.split(point(0,0));
+            expect(before).to.be.null;
+            sameShapes(after, [ray(point(0,0))]);
+
+            [before, after] = ml.split(point(5,0));
+            sameShapes(before, [segment(point(0,0), point(5,0))]);
+            sameShapes(after, [ray(point(5,0))]);
+        });
+        it('Splits multiline made of a line into two opposite rays', function() {
+            const l = line(point(0,0), vector(0,1));   // horizontal line, direction (1,0)
+            const ml = new Flatten.Multiline([l]);
+            const [before, after] = ml.split(point(5,0));
+            sameShapes(before, [ray(point(5,0), vector(0,-1))]);
+            sameShapes(after, [ray(point(5,0), vector(0,1))]);
+            expect(before.first.shape.contains(point(-100,0))).to.be.true;
+            expect(after.first.shape.contains(point(100,0))).to.be.true;
+        });
+        it('Keeps original behavior for array of points: mutates and returns the same multiline', function() {
+            const ml = polyline();
+            const res = ml.split([point(25,50)]);
+            expect(res).to.equal(ml);
+            expect(ml.size).to.equal(4);
+        });
+        it('Array form keeps order of edges when the first ray is split (issue #267)', function() {
+            const ml = new Flatten.Multiline([ray(point(0,0), vector(0,-1)), segment(point(0,0), point(10,0))]);
+            ml.split([point(-5,0)]);
+            sameShapes(ml, [
+                ray(point(-5,0), vector(0,-1)),
+                segment(point(-5,0), point(0,0)),
+                segment(point(0,0), point(10,0))
+            ]);
+        });
+        it('Array form does not add degenerated edge when point is the origin of a ray (issue #267)', function() {
+            const ml = new Flatten.Multiline([segment(point(0,0), point(10,0)), ray(point(10,0))]);
+            ml.split([point(10,0)]);
+            sameShapes(ml, [segment(point(0,0), point(10,0)), ray(point(10,0))]);
+        });
+    });
     it('May stringify using toJSON transformation', function() {
         let shapes = [
             segment(point(0,0), point(50,100)),
@@ -500,6 +661,33 @@ describe('#Flatten.Multiline', function() {
             expect(parts[0].size).to.equal(1);
             expect(parts[0].first.shape).to.be.an.instanceof(Flatten.Segment);
             expect(EQ(parts[0].length, 100)).to.be.true;
+        });
+        it('Keeps direction of the multiline when its first ray is clipped', function () {
+            // first ray comes from -x infinity to its origin (0,50): normal (0,-1) => ray points along -x
+            const ml = new Flatten.Multiline([
+                ray(point(50,50), vector(0,-1)),
+                segment(point(50,50), point(150,50))
+            ]);
+            const parts = ml.clip(square());
+            expect(parts.length).to.equal(1);
+            expect(parts[0].size).to.equal(2);      // finite part of the ray + part of the segment
+            // path goes (0,50) -> (50,50) -> (100,50)
+            expect(parts[0].first.start.equalTo(point(0,50))).to.be.true;
+            expect(parts[0].first.end.equalTo(point(50,50))).to.be.true;
+            expect(parts[0].last.start.equalTo(point(50,50))).to.be.true;
+            expect(parts[0].last.end.equalTo(point(100,50))).to.be.true;
+        });
+        it('Keeps direction of the multiline when only its first ray crosses the polygon', function () {
+            // first ray passes through the square: path goes (-inf,50) -> (200,50) -> (200,300)
+            const ml = new Flatten.Multiline([
+                ray(point(200,50), vector(0,-1)),
+                segment(point(200,50), point(200,300))
+            ]);
+            const parts = ml.clip(square());
+            expect(parts.length).to.equal(1);
+            expect(parts[0].size).to.equal(1);
+            expect(parts[0].first.start.equalTo(point(0,50))).to.be.true;
+            expect(parts[0].last.end.equalTo(point(100,50))).to.be.true;
         });
     });
 });

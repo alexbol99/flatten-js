@@ -2,10 +2,22 @@
     Smart intersections describe intersection points that refers to the edges they intersect
     This function are supposed for internal usage by morphing and relation methods between
  */
+import Flatten from '../flatten';
 import * as Utils from "../utils/utils";
 import * as Constants from '../utils/constants';
 import {Multiline} from "../classes/multiline";
 import {Edge} from "../classes/edge";
+
+/**
+ * Return true if edge is the leading ray of a multiline. Such a ray is traversed
+ * from infinity towards its origin, so the ray origin is the end of the edge along the multiline
+ * (polygon edges are never rays)
+ * @param {Edge} edge
+ * @returns {boolean}
+ */
+function isLeadingRay(edge) {
+    return edge.shape instanceof Flatten.Ray && edge.prev === undefined && edge.next !== undefined;
+}
 
 export function addToIntPoints(edge, pt, int_points)
 {
@@ -14,6 +26,9 @@ export function addToIntPoints(edge, pt, int_points)
 
     // if (shapes.length < 2) return;
     if (shapes.length === 0) return;     // Point does not belong to edge ?
+
+    // Ray.split() returns a single ray when the point is the ray origin: the point is the start vertex
+    if (shapes.length === 1) shapes = [null, shapes[0]];
 
     let len = 0;
     if (shapes[0] === null) {   // point incident to edge start vertex
@@ -35,8 +50,17 @@ export function addToIntPoints(edge, pt, int_points)
     }
     // Fix intersection point which is end point of the last edge
     let arc_length
-    if (len === Infinity) {
-        arc_length = shapes[0].coord(pt)
+    if (edge.shape instanceof Flatten.Line) {
+        // A line is the single edge of a multiline: sort points by their coordinate along the line itself.
+        // Do not use coord() of the split rays: the leading ray has the opposite normal (issue #267)
+        // and would reverse the order
+        arc_length = edge.shape.coord(pt)
+    }
+    else if (isLeadingRay(edge)) {
+        // The leading ray is traversed from infinity towards its origin, where the next edge starts
+        // with arc length 0 (see Multiline.setArcLength). Points farther from the origin come first,
+        // so splitByIntersections() always splits the part of the ray that still contains the next points
+        arc_length = -edge.shape.start.distanceTo(pt)[0]
     }
     else {
         arc_length = (is_vertex & Constants.END_VERTEX) && edge.next && edge.next.arc_length === 0 ?
@@ -390,11 +414,15 @@ export function splitByIntersections(polygon, int_points)
         let edge = int_point.edge_before;
 
         // recalculate vertex flag: it may be changed after previous split
+        // The origin of the leading ray of a multiline is the end of the edge, not its start
+        const leadingRay = isLeadingRay(edge);
+        const edgeStart = leadingRay ? undefined : edge.shape.start;
+        const edgeEnd = leadingRay ? edge.shape.start : edge.shape.end;
         int_point.is_vertex = Constants.NOT_VERTEX;
-        if (edge.shape.start && edge.shape.start.equalTo(int_point.pt)) {
+        if (edgeStart && edgeStart.equalTo(int_point.pt)) {
             int_point.is_vertex |= Constants.START_VERTEX;
         }
-        if (edge.shape.end && edge.shape.end.equalTo(int_point.pt)) {
+        if (edgeEnd && edgeEnd.equalTo(int_point.pt)) {
             int_point.is_vertex |= Constants.END_VERTEX;
         }
 
