@@ -487,6 +487,24 @@ describe('#Algorithms.Relation', function() {
             expect(equal(onInterior, segment(point(5, 0), point(5, 0)))).to.be.true;
             expect(disjoint(onInterior, outside)).to.be.true;
         });
+        it('Zero-radius arc is a point (PR #276 review)', () => {
+            const full = circle(point(0, 0), 5).toArc();
+            const half = arc(point(0, 0), 5, 0, Math.PI, true);   // upper half of the circle
+            const onCircle = arc(point(0, 5), 0, 0, Math.PI, true);
+            const atHalfEnd = arc(point(5, 0), 0, 0, Math.PI, true);
+            const offCircle = arc(point(0, 6), 0, 0, Math.PI, true);
+
+            for (const [a, b] of [[full, onCircle], [onCircle, full], [half, onCircle], [onCircle, half]]) {
+                expect(intersect(a, b)).to.be.true;
+                expect(touch(a, b)).to.be.false;
+            }
+            expect(touch(half, atHalfEnd)).to.be.true;
+            expect(touch(atHalfEnd, half)).to.be.true;
+            expect(disjoint(full, offCircle)).to.be.true;
+            expect(disjoint(offCircle, full)).to.be.true;
+            expect(intersect(onCircle, segment(point(5, 0), point(5, 0)))).to.be.false;
+            expect(equal(onCircle, segment(point(0, 5), point(0, 5)))).to.be.true;
+        });
         it('Line and segment, in both orders', () => {
             const l = line(point(0, 0), vector(0, 1));        // horizontal line y = 0
             expect(intersect(l, segment(point(0, -5), point(0, 5)))).to.be.true;

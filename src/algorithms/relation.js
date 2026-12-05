@@ -259,6 +259,26 @@ function partLiesOn(part, other) {
 }
 
 /**
+ * Return intersection points of two one-dimensional shapes.
+ * Zero-length curve is a point, and generic intersection may miss it, e.g. circle to circle
+ * intersection used for arcs ignores zero radius. So for a degenerate curve the intersection
+ * is derived from point membership (Copilot review on PR #276)
+ * @param shape1 - segment, arc or line
+ * @param shape2 - segment, arc or line
+ * @returns {Point[]}
+ * @private
+ */
+function curveIntersections(shape1, shape2) {
+    if (isDegenerateCurve(shape1)) {
+        return shape1.start.on(shape2) ? [shape1.start] : [];
+    }
+    if (isDegenerateCurve(shape2)) {
+        return shape2.start.on(shape1) ? [shape2.start] : [];
+    }
+    return shape1.intersect(shape2);
+}
+
+/**
  * Calculate relation between two one-dimensional shapes (issue #241).
  * Shape1 is segment or arc, shape2 is segment, arc or line. Shape1 may also be a line when
  * the relation between a zero-length shape and a line is calculated with swapped shapes.
@@ -278,7 +298,7 @@ function relateCurve2Curve(shape1, shape2) {
     }
 
     let denim = new DE9IM();
-    let ip = shape1.intersect(shape2);
+    let ip = curveIntersections(shape1, shape2);
 
     let boundary1 = curveBoundary(shape1);
     let boundary2 = curveBoundary(shape2);
