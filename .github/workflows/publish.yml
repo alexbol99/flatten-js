@@ -66,8 +66,17 @@ jobs:
             echo "Not a release commit: $subject"
             echo "release=false" >> "$GITHUB_OUTPUT"
           elif git rev-parse -q --verify "refs/tags/$tag" > /dev/null; then
-            echo "Tag $tag already exists, nothing to release"
-            echo "release=false" >> "$GITHUB_OUTPUT"
+            if [ "$(git rev-parse "$tag^{commit}")" = "$(git rev-parse HEAD)" ]; then
+              # Re-run of this release commit after the tag was created (for example,
+              # the GitHub release step failed): finish the missing steps. Publishing
+              # and the GitHub release skip themselves if already done.
+              echo "Tag $tag already points at this commit, resuming the release"
+              echo "release=true" >> "$GITHUB_OUTPUT"
+              echo "create_tag=false" >> "$GITHUB_OUTPUT"
+            else
+              echo "Tag $tag already exists on another commit, nothing to release"
+              echo "release=false" >> "$GITHUB_OUTPUT"
+            fi
           else
             echo "Releasing $tag from master"
             echo "release=true" >> "$GITHUB_OUTPUT"
