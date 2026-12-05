@@ -116,11 +116,36 @@ export function cover(shape1, shape2) {
  * If there is no intersection, element contains empty array
  * If intersection is irrelevant it left undefined. (For example, intersection
  * between two exteriors is usually irrelevant)
+ * Supported shapes are Line, Segment, Arc, Circle, Box and Polygon, in any combination and order.
+ * Throws {@link Flatten.Errors.OPERATION_IS_NOT_SUPPORTED} for other shapes (Point, Ray, Multiline, ...)
  * @param shape1
  * @param shape2
  * @returns {DE9IM}
+ * @throws {Error} when the relation between given types of shapes is not supported
  */
 export function relate(shape1, shape2) {
+    // Issue #241: the dispatcher used to fall through and return undefined for unsupported
+    // pairs, e.g. two segments, so relate(...).intersect() failed with an obscure TypeError.
+    // Now pairs that are supported in the opposite order are computed by transposing the matrix,
+    // and any pair that is still unknown throws an explicit error.
+    let denim = relateOrdered(shape1, shape2);
+    if (denim) return denim;
+
+    denim = relateOrdered(shape2, shape1);
+    if (denim) return transpose(denim);
+
+    throw Flatten.Errors.OPERATION_IS_NOT_SUPPORTED;
+}
+
+/**
+ * Dispatch relation calculation by the types of the shapes in the given order.
+ * Returns undefined when this order of types is not supported.
+ * @param shape1
+ * @param shape2
+ * @returns {DE9IM | undefined}
+ * @private
+ */
+function relateOrdered(shape1, shape2) {
     if (shape1 instanceof Flatten.Line && shape2 instanceof Flatten.Line) {
         return relateLine2Line(shape1,  shape2);
     }
@@ -140,6 +165,11 @@ export function relate(shape1, shape2) {
         (shape2 instanceof Flatten.Circle || shape2 instanceof Flatten.Box) ) {
         return relateShape2Polygon(shape1, new Flatten.Polygon(shape2));
     }
+    else if ( (shape1 instanceof Flatten.Segment || shape1 instanceof Flatten.Arc) &&
+        (shape2 instanceof Flatten.Segment || shape2 instanceof Flatten.Arc || shape2 instanceof Flatten.Line) ) {
+        // Issue #241: one-dimensional shapes, e.g. segment with segment
+        return relateCurve2Curve(shape1, shape2);
+    }
     else if (shape1 instanceof Flatten.Polygon && shape2 instanceof Flatten.Polygon) {
         return relatePolygon2Polygon(shape1, shape2);
     }
@@ -153,6 +183,151 @@ export function relate(shape1, shape2) {
     else if (shape1 instanceof Flatten.Polygon && (shape2 instanceof Flatten.Circle || shape2 instanceof Flatten.Box)) {
         return relatePolygon2Polygon(shape1, new Flatten.Polygon(shape2));
     }
+    return undefined;
+}
+
+/**
+ * Return transposed matrix, i.e. the relation between shape2 and shape1
+ * built from the relation between shape1 and shape2 (I2B becomes B2I and so on)
+ * @param {DE9IM} denim
+ * @returns {DE9IM}
+ * @private
+ */
+function transpose(denim) {
+    let transposed = new DE9IM();
+    for (let row = 0; row < 3; row++) {
+        for (let col = 0; col < 3; col++) {
+            transposed.m[col * 3 + row] = denim.m[row * 3 + col];
+        }
+    }
+    return transposed;
+}
+
+/**
+ * Return true if segment or arc has zero length and thus is topologically a point
+ * @param shape - segment, arc or line
+ * @returns {boolean}
+ * @private
+ */
+function isDegenerateCurve(shape) {
+    if (shape instanceof Flatten.Segment) return shape.isZeroLength();
+    if (shape instanceof Flatten.Arc) return Flatten.Utils.EQ_0(shape.length);
+    return false;
+}
+
+/**
+ * Return boundary points of one-dimensional shape: two end points of segment or arc.
+ * Line and closed (full circle) arc have no boundary.
+ * Zero-length segment or arc is a point: its interior is the point itself and its boundary is empty
+ * @param shape
+ * @returns {Point[]}
+ * @private
+ */
+function curveBoundary(shape) {
+    if (shape instanceof Flatten.Line) return [];
+    if (isDegenerateCurve(shape)) return [];
+    if (shape instanceof Flatten.Arc && shape.start.equalTo(shape.end)) return [];
+    return [shape.start, shape.end];
+}
+
+/**
+ * Split one-dimensional shape by the points lying on it, return array of parts
+ * @param shape - segment, arc or line
+ * @param {Point[]} points
+ * @returns {Shape[]}
+ * @private
+ */
+function splitCurve(shape, points) {
+    let multiline = new Multiline([shape]);
+    multiline.split(points);
+    return multiline.toShapes();
+}
+
+/**
+ * Return true if part of a split curve lies on another (bounded) curve.
+ * Part is split at all intersection points, so it either overlaps the other curve
+ * entirely or touches it at its end points only; it is enough to check its middle point.
+ * Unbounded parts (rays or line) of a split line never lie on a bounded curve.
+ * @param part - segment, arc, ray or line
+ * @param other - segment, arc or line
+ * @returns {boolean}
+ * @private
+ */
+function partLiesOn(part, other) {
+    if (part instanceof Flatten.Ray || part instanceof Flatten.Line) return false;
+    return part.middle().on(other);
+}
+
+/**
+ * Return intersection points of two one-dimensional shapes.
+ * Zero-length curve is a point, and generic intersection may miss it, e.g. circle to circle
+ * intersection used for arcs ignores zero radius. So for a degenerate curve the intersection
+ * is derived from point membership (Copilot review on PR #276)
+ * @param shape1 - segment, arc or line
+ * @param shape2 - segment, arc or line
+ * @returns {Point[]}
+ * @private
+ */
+function curveIntersections(shape1, shape2) {
+    if (isDegenerateCurve(shape1)) {
+        return shape1.start.on(shape2) ? [shape1.start] : [];
+    }
+    if (isDegenerateCurve(shape2)) {
+        return shape2.start.on(shape1) ? [shape2.start] : [];
+    }
+    return shape1.intersect(shape2);
+}
+
+/**
+ * Calculate relation between two one-dimensional shapes (issue #241).
+ * Shape1 is segment or arc, shape2 is segment, arc or line. Shape1 may also be a line when
+ * the relation between a zero-length shape and a line is calculated with swapped shapes.
+ * Interior of the curve is the curve without its end points, boundary is the pair of end points.
+ * @param shape1 - segment, arc or line
+ * @param shape2 - segment, arc or line
+ * @returns {DE9IM}
+ * @private
+ */
+function relateCurve2Curve(shape1, shape2) {
+    // Zero-length shape1 is a point, it cannot be split into parts, and its middle point may lie
+    // on the boundary of shape2 rather than in its interior. Calculate the relation with the shapes
+    // swapped, where the point is handled as split point of shape2, and transpose the result.
+    // Then relate(a, b) and relate(b, a) always agree (Copilot review on PR #276)
+    if (isDegenerateCurve(shape1) && !isDegenerateCurve(shape2)) {
+        return transpose(relateCurve2Curve(shape2, shape1));
+    }
+
+    let denim = new DE9IM();
+    let ip = curveIntersections(shape1, shape2);
+
+    let boundary1 = curveBoundary(shape1);
+    let boundary2 = curveBoundary(shape2);
+    const onBoundary = (pt, boundary) => boundary.some(bp => bp.equalTo(pt));
+
+    // Split both shapes at intersection points. Intersection points include end points
+    // of one shape that lie on the other, so the parts either overlap entirely or not at all
+    let parts1 = splitCurve(shape1, ip);
+    let parts2 = splitCurve(shape2, ip);
+
+    // Interior to interior: overlapping parts, and points where interiors cross or touch
+    let overlap = parts1.filter(part => partLiesOn(part, shape2));
+    let crossPoints = ip.filter(pt =>
+        !onBoundary(pt, boundary1) && !onBoundary(pt, boundary2) &&
+        !overlap.some(part => pt.on(part))
+    );
+    denim.I2I = [...overlap, ...crossPoints];
+    denim.I2B = boundary2.filter(pt => pt.on(shape1) && !onBoundary(pt, boundary1));
+    denim.I2E = parts1.filter(part => !partLiesOn(part, shape2));
+
+    denim.B2I = boundary1.filter(pt => pt.on(shape2) && !onBoundary(pt, boundary2));
+    denim.B2B = boundary1.filter(pt => onBoundary(pt, boundary2));
+    denim.B2E = boundary1.filter(pt => !pt.on(shape2));
+
+    denim.E2I = parts2.filter(part => !partLiesOn(part, shape1));
+    denim.E2B = boundary2.filter(pt => !pt.on(shape1));
+    // denim.E2E    not relevant meanwhile
+
+    return denim;
 }
 
 function relateLine2Line(line1, line2) {

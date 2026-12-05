@@ -640,6 +640,8 @@ declare namespace Flatten {
     }
 
     type AnyShape = Point | Vector | Line | Ray | Circle | Box | Segment | Arc | Polygon | Multiline;
+    // Shapes supported by Flatten.Relations functions, other shapes throw an error (issue #241)
+    type RelationShape = Line | Circle | Box | Segment | Arc | Polygon;
 
     function point(x?: number, y?: number): Point;
     function point(arr?: [number, number]): Point;
@@ -690,14 +692,15 @@ declare namespace Flatten.BooleanOperations {
 }
 
 declare namespace Flatten.Relations {
-    function relate(shape1: AnyShape, shape2: AnyShape): DE9IM;
-    function equal(shape1: AnyShape, shape2: AnyShape): boolean;
-    function intersect(shape1: AnyShape, shape2: AnyShape): boolean;
-    function touch(shape1: AnyShape, shape2: AnyShape): boolean;
-    function disjoint(shape1: AnyShape, shape2: AnyShape): boolean;
-    function inside(shape1: AnyShape, shape2: AnyShape): boolean;
-    function covered(shape1: AnyShape, shape2: AnyShape): boolean;
-    function cover(shape1: AnyShape, shape2: AnyShape): boolean;
+    function relate(shape1: RelationShape, shape2: RelationShape): DE9IM;
+    function equal(shape1: RelationShape, shape2: RelationShape): boolean;
+    function intersect(shape1: RelationShape, shape2: RelationShape): boolean;
+    function touch(shape1: RelationShape, shape2: RelationShape): boolean;
+    function disjoint(shape1: RelationShape, shape2: RelationShape): boolean;
+    function inside(shape1: RelationShape, shape2: RelationShape): boolean;
+    function contain(shape1: RelationShape, shape2: RelationShape): boolean;
+    function covered(shape1: RelationShape, shape2: RelationShape): boolean;
+    function cover(shape1: RelationShape, shape2: RelationShape): boolean;
 }
 
 export = Flatten;

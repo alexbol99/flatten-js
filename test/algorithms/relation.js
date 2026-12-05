@@ -5,8 +5,20 @@ import Flatten from '../../index';
 import {issue229Pair1, issue229Pair2} from './fixtures/issue_229_shapes';
 
 let {Polygon} = Flatten;
-let {point, vector, circle, line, box} = Flatten;
+let {point, vector, circle, line, box, segment, arc} = Flatten;
 let {relate, disjoint, equal, intersect, touch, inside, contain, covered, cover} = Flatten.Relations;
+
+// Transpose DE-9IM string: relation of (b, a) from the relation of (a, b)
+function transposedString(de9im) {
+    const str = de9im.toString();
+    let res = '';
+    for (let row = 0; row < 3; row++) {
+        for (let col = 0; col < 3; col++) {
+            res += str[col * 3 + row];
+        }
+    }
+    return res;
+}
 
 describe('#Algorithms.Relation', function() {
     it('Function relate defined', () => {
@@ -383,6 +395,152 @@ describe('#Algorithms.Relation', function() {
                 expect(disjoint(pA, pB)).to.be.false;
                 expect(() => relate(pA, pB)).to.not.throw();
             }
+        });
+    });
+    describe('#Algorithms.Relation.Curve2Curve (issue #241)', function() {
+        it('Segments cross each other', () => {
+            const s1 = segment(point(0, 0), point(10, 10));
+            const s2 = segment(point(0, 10), point(10, 0));
+            expect(Flatten.Relations.intersect(s1, s2)).to.be.true;
+            expect(disjoint(s1, s2)).to.be.false;
+            expect(touch(s1, s2)).to.be.false;
+            expect(relate(s1, s2).I2I[0].equalTo(point(5, 5))).to.be.true;
+        });
+        it('Segments are disjoint', () => {
+            const s1 = segment(point(0, 0), point(10, 0));
+            const s2 = segment(point(0, 5), point(10, 5));
+            expect(intersect(s1, s2)).to.be.false;
+            expect(disjoint(s1, s2)).to.be.true;
+            // Collinear, but apart
+            expect(disjoint(s1, segment(point(11, 0), point(20, 0)))).to.be.true;
+        });
+        it('Segments touch at common end point or end point on interior', () => {
+            const s1 = segment(point(0, 0), point(10, 0));
+            expect(touch(s1, segment(point(10, 0), point(10, 10)))).to.be.true;
+            expect(touch(s1, segment(point(10, 0), point(20, 0)))).to.be.true;
+            expect(touch(segment(point(5, 0), point(5, 10)), s1)).to.be.true;
+            expect(touch(s1, segment(point(5, 0), point(5, 10)))).to.be.true;
+            expect(intersect(s1, segment(point(5, 0), point(5, 10)))).to.be.true;
+        });
+        it('Collinear segments overlap', () => {
+            const s1 = segment(point(0, 0), point(6, 0));
+            const s2 = segment(point(4, 0), point(10, 0));
+            const de9im = relate(s1, s2);
+            expect(de9im.I2I.length).to.equal(1);
+            expect(de9im.I2I[0].length).to.be.closeTo(2, Flatten.Utils.getTolerance());
+            expect(intersect(s1, s2)).to.be.true;
+            expect(touch(s1, s2)).to.be.false;
+            expect(covered(s1, s2)).to.be.false;
+        });
+        it('Equal, inside, covered and contain for segments', () => {
+            const s1 = segment(point(0, 0), point(10, 0));
+            expect(equal(s1, segment(point(10, 0), point(0, 0)))).to.be.true;
+            expect(inside(segment(point(2, 0), point(8, 0)), s1)).to.be.true;
+            expect(contain(s1, segment(point(2, 0), point(8, 0)))).to.be.true;
+            expect(covered(segment(point(0, 0), point(8, 0)), s1)).to.be.true;
+            expect(cover(s1, segment(point(0, 0), point(8, 0)))).to.be.true;
+            expect(equal(s1, segment(point(0, 0), point(8, 0)))).to.be.false;
+        });
+        it('Arc and segment', () => {
+            const a = arc(point(0, 0), 5, 0, Math.PI, true);   // upper half of the circle
+            expect(intersect(a, segment(point(0, -1), point(0, 10)))).to.be.true;
+            expect(intersect(segment(point(0, -1), point(0, 10)), a)).to.be.true;
+            expect(disjoint(a, segment(point(-5, -1), point(5, -1)))).to.be.true;
+            // segment ends at the end point of the arc
+            expect(touch(a, segment(point(5, 0), point(10, 0)))).to.be.true;
+        });
+        it('Arcs of the same circle', () => {
+            const a1 = arc(point(0, 0), 5, 0, Math.PI, true);
+            const a2 = arc(point(0, 0), 5, Math.PI / 4, Math.PI / 2, true);
+            const a3 = arc(point(0, 0), 5, Math.PI, 3 * Math.PI / 2, true);
+            expect(inside(a2, a1)).to.be.true;
+            expect(touch(a1, a3)).to.be.true;
+            expect(intersect(a1, arc(point(0, 0), 5, Math.PI / 2, 3 * Math.PI / 2, true))).to.be.true;
+        });
+        it('Zero-length segment is a point, result does not depend on the order (PR #276 review)', () => {
+            const s = segment(point(0, 0), point(10, 0));
+            const onInterior = segment(point(5, 0), point(5, 0));
+            const onEnd = segment(point(0, 0), point(0, 0));
+            const outside = segment(point(5, 5), point(5, 5));
+            const l = line(point(0, 0), vector(0, 1));        // horizontal line y = 0
+
+            for (const [a, b] of [[onInterior, s], [s, onInterior], [onInterior, l], [l, onInterior]]) {
+                expect(intersect(a, b)).to.be.true;
+                expect(touch(a, b)).to.be.false;
+            }
+            expect(inside(onInterior, s)).to.be.true;
+            expect(contain(s, onInterior)).to.be.true;
+
+            for (const [a, b] of [[onEnd, s], [s, onEnd]]) {
+                expect(intersect(a, b)).to.be.true;
+                expect(touch(a, b)).to.be.true;
+            }
+            expect(inside(onEnd, s)).to.be.false;
+
+            for (const [a, b] of [[outside, s], [s, outside], [outside, l], [l, outside]]) {
+                expect(disjoint(a, b)).to.be.true;
+            }
+
+            expect(relate(s, onInterior).toString()).to.equal(transposedString(relate(onInterior, s)));
+            expect(relate(s, onEnd).toString()).to.equal(transposedString(relate(onEnd, s)));
+
+            expect(equal(onInterior, segment(point(5, 0), point(5, 0)))).to.be.true;
+            expect(disjoint(onInterior, outside)).to.be.true;
+        });
+        it('Zero-radius arc is a point (PR #276 review)', () => {
+            const full = circle(point(0, 0), 5).toArc();
+            const half = arc(point(0, 0), 5, 0, Math.PI, true);   // upper half of the circle
+            const onCircle = arc(point(0, 5), 0, 0, Math.PI, true);
+            const atHalfEnd = arc(point(5, 0), 0, 0, Math.PI, true);
+            const offCircle = arc(point(0, 6), 0, 0, Math.PI, true);
+
+            for (const [a, b] of [[full, onCircle], [onCircle, full], [half, onCircle], [onCircle, half]]) {
+                expect(intersect(a, b)).to.be.true;
+                expect(touch(a, b)).to.be.false;
+            }
+            expect(touch(half, atHalfEnd)).to.be.true;
+            expect(touch(atHalfEnd, half)).to.be.true;
+            expect(disjoint(full, offCircle)).to.be.true;
+            expect(disjoint(offCircle, full)).to.be.true;
+            expect(intersect(onCircle, segment(point(5, 0), point(5, 0)))).to.be.false;
+            expect(equal(onCircle, segment(point(0, 5), point(0, 5)))).to.be.true;
+        });
+        it('Line and segment, in both orders', () => {
+            const l = line(point(0, 0), vector(0, 1));        // horizontal line y = 0
+            expect(intersect(l, segment(point(0, -5), point(0, 5)))).to.be.true;
+            expect(intersect(segment(point(0, -5), point(0, 5)), l)).to.be.true;
+            expect(touch(l, segment(point(0, 0), point(5, 5)))).to.be.true;
+            expect(disjoint(l, segment(point(0, 1), point(5, 5)))).to.be.true;
+            expect(inside(segment(point(-5, 0), point(5, 0)), l)).to.be.true;
+        });
+    });
+    describe('#Algorithms.Relation.ReversedOrder (issue #241)', function() {
+        it('Polygon, box and circle may come before segment, arc or line', () => {
+            const s = segment(point(5, 5), point(20, 5));
+            const b = box(0, 0, 10, 10);
+            expect(intersect(b, s)).to.be.true;
+            expect(intersect(new Polygon(b), s)).to.be.true;
+            expect(intersect(circle(point(0, 0), 10), segment(point(1, 1), point(2, 2)))).to.be.true;
+            expect(contain(circle(point(0, 0), 10), segment(point(1, 1), point(2, 2)))).to.be.true;
+            expect(disjoint(b, segment(point(20, 20), point(30, 30)))).to.be.true;
+            expect(intersect(b, line(point(5, 5), vector(0, 1)))).to.be.true;
+        });
+        it('Relation in reversed order is the transposed matrix', () => {
+            const s = segment(point(5, 5), point(20, 5));
+            const p = new Polygon(box(0, 0, 10, 10));
+            const direct = relate(s, p);
+            const reversed = relate(p, s);
+            expect(reversed.B2I).to.deep.equal(direct.I2B);
+            expect(reversed.I2B).to.deep.equal(direct.B2I);
+            expect(reversed.E2I).to.deep.equal(direct.I2E);
+        });
+    });
+    describe('#Algorithms.Relation.Unsupported (issue #241)', function() {
+        it('Throws explicit error for unsupported shapes', () => {
+            const s = segment(point(0, 0), point(10, 0));
+            expect(() => relate(point(1, 0), s)).to.throw(Error, 'Operation is not supported');
+            expect(() => intersect(s, point(1, 0))).to.throw(Error, 'Operation is not supported');
+            expect(() => intersect(s, new Flatten.Ray(point(0, 0)))).to.throw(Error, 'Operation is not supported');
         });
     });
 });
