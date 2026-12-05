@@ -255,6 +255,32 @@ describe('#Algorithms.Ray_Shooting', function() {
             expect(ray_shoot(polygon, point(0, -1))).to.equal(Flatten.OUTSIDE);
             expect(ray_shoot(polygon, point(2.5, 0))).to.equal(Flatten.INSIDE);
         });
+        it('keeps the tangent side of an arc that is only nearly tangent to the ray', function() {
+            // Huge arc crossing y=0 at a tiny angle: its tangent at the vertex is within tolerance
+            // of the ray, but the arc dips 1.5e-5 below it, so the boundary only touches the ray there
+            const r = 1e8;
+            const cy = r - 2 ** -16;
+            const startAngle = Math.atan2(-cy, -Math.sqrt((r - cy) * (r + cy)));
+            const bigArc = arc(point(0, cy), r, startAngle, -Math.PI / 2 + 0.001, true);
+            const polygon = new Polygon([
+                segment(point(-60, -10), bigArc.start),
+                bigArc,
+                segment(bigArc.end, point(bigArc.end.x, -10)),
+                segment(point(bigArc.end.x, -10), point(-60, -10))
+            ]);
+            expect(ray_shoot(polygon, point(-100, 0))).to.equal(Flatten.OUTSIDE);
+            expect(ray_shoot(polygon, point(0, -5))).to.equal(Flatten.INSIDE);
+        });
+        it('handles a long run of segments lying on the ray in linear time', function() {
+            // Boundary comes from below, runs along y=0 split into 2000 segments, then goes up
+            const points = [point(0, -2), point(2, -2)];
+            const count = 2000;
+            for (let i = 0; i <= count; i++) points.push(point(2 + 2 * i / count, 0));
+            points.push(point(4, 2), point(0, 2));
+            const polygon = new Polygon(points);
+            expect(ray_shoot(polygon, point(1, 0))).to.equal(Flatten.INSIDE);
+            expect(ray_shoot(polygon, point(-1, 0))).to.equal(Flatten.OUTSIDE);
+        });
         it('classifies vertices of the issue #229 shapes', function() {
             const A = new Polygon(issue229Pair1.A);
             // inside A, on the lines of the tab edges y = +-0.4445

@@ -120,6 +120,10 @@ export function ray_shoot(polygon, point) {
     // keyed by the first edge that leaves the ray, however many of its points the ray hit.
     let counter = segmentCounter;
     const countedContacts = new Set();
+    // Walk results per direction, shared by all hits on the same run of edges on the ray,
+    // so that a long run is traversed once rather than once per hit
+    const offLineBackward = new Map();
+    const offLineForward = new Map();
 
     for (const intersection of intersections) {
         const {pt, edge} = intersection;
@@ -147,8 +151,8 @@ export function ray_shoot(polygon, point) {
         }
 
         // Step over zero-length edges and edges lying on the ray on both sides of the vertex
-        const edge_in = skipEdgesOnRayLine(edge_before, line, false);
-        const edge_out = skipEdgesOnRayLine(edge_after, line, true);
+        const edge_in = skipEdgesOnRayLine(edge_before, line, false, offLineBackward);
+        const edge_out = skipEdgesOnRayLine(edge_after, line, true, offLineForward);
         if (edge_in === undefined || edge_out === undefined) continue;  // whole face lies on the ray
 
         if (countedContacts.has(edge_out)) continue;     // same contact already reached from another edge
@@ -181,15 +185,31 @@ function isOnRayLine(edge, line) {
  * @param {Edge} edge - first edge to check
  * @param {Line} line - supporting line of the ray
  * @param {boolean} forward - walk direction
+ * @param {Map<Edge, Edge|undefined>} cache - results of earlier walks in the same direction for this ray
  * @returns {Edge|undefined} first edge that leaves the line, or undefined if the whole face lies on it
  */
-function skipEdgesOnRayLine(edge, line, forward) {
-    const first = edge;
-    while (isOnRayLine(edge, line)) {
-        edge = forward ? edge.next : edge.prev;
-        if (edge === first) return undefined;
+function skipEdgesOnRayLine(edge, line, forward, cache) {
+    const visited = [];
+    let current = edge;
+    let result;
+    while (true) {
+        if (cache.has(current)) {
+            result = cache.get(current);
+            break;
+        }
+        if (!isOnRayLine(current, line)) {
+            result = current;
+            break;
+        }
+        visited.push(current);
+        current = forward ? current.next : current.prev;
+        if (current === edge) {
+            result = undefined;
+            break;
+        }
     }
-    return edge;
+    for (const visitedEdge of visited) cache.set(visitedEdge, result);
+    return result;
 }
 
 /**
@@ -205,10 +225,13 @@ function sideOfRayLine(edge, line, fromStart) {
         // A segment that is not on the line has its other end off the line
         return (fromStart ? shape.end : shape.start).leftTo(line);
     }
-    // Arc: follow its tangent at the vertex. If the tangent is parallel to the ray,
-    // the arc touches the line there and bends towards its center.
+    // Arc: follow its tangent at the vertex. If the arc really touches the line there
+    // (center at distance r from the line), it bends towards its center.
+    // A tangent that is only nearly parallel to the ray (very large radius) keeps its own sign.
     const tangent = fromStart ? shape.tangentInStart() : shape.tangentInEnd();
     const dot = tangent.dot(line.norm);
     if (!Utils.EQ_0(dot)) return dot > 0;
-    return shape.pc.leftTo(line);
+    const centerDistance = Math.abs(new Flatten.Vector(line.pt, shape.pc).dot(line.norm));
+    if (Utils.EQ(centerDistance, shape.r)) return shape.pc.leftTo(line);
+    return dot > 0;
 }
