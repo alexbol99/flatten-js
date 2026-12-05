@@ -185,6 +185,47 @@ export class Multiline extends LinkedList {
     }
 
     /**
+     * Clip multiline by polygon and return the parts of the multiline that lie inside the polygon.<br/>
+     * The algorithm (see issue #91):
+     * 1) find intersection points between the multiline and the polygon boundary,
+     * 2) split a copy of the multiline at these points,
+     * 3) classify each resulting edge as inside / outside / boundary of the polygon,
+     * 4) collect runs of consecutive inside edges into new multilines.
+     * Parts that only run along the polygon boundary are not considered inside.
+     * Holes are respected, so a multiline crossing a hole is split into several parts.
+     * Resulting multilines keep the direction of the original multiline and are
+     * returned in the order they appear along it.
+     * @param {Polygon} polygon - clipping polygon
+     * @returns {Multiline[]} - array of multilines inside the polygon, empty if there are none
+     */
+    clip(polygon) {
+        if (this.isEmpty() || polygon.isEmpty()) return [];
+
+        // Work on a copy so the original multiline is not mutated by split()
+        const multiline = this.clone();
+
+        const ip = Intersection.intersectMultiline2Polygon(multiline, polygon);
+        multiline.split(ip);
+
+        const result = [];
+        let chain = [];
+        for (let edge of multiline) {
+            // setInclusion() uses ray shooting with library tolerance; unbounded
+            // (line / ray) edges are always classified as outside
+            if (edge.setInclusion(polygon) === Flatten.INSIDE) {
+                chain.push(edge.shape.clone());
+            } else if (chain.length > 0) {
+                result.push(new Multiline(chain));
+                chain = [];
+            }
+        }
+        if (chain.length > 0) {
+            result.push(new Multiline(chain));
+        }
+        return result;
+    }
+
+    /**
      * Returns edge which contains given point
      * @param {Point} pt
      * @returns {Edge}

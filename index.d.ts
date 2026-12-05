@@ -597,6 +597,7 @@ declare namespace Flatten {
         clone(): Multiline;
         addVertex(pt: Point, edge: MultilineEdge): MultilineEdge;
         split(ip: Point[]) : Multiline;
+        clip(polygon: Polygon): Multiline[];
         pointAtLength(length: number): Point|null;
         findEdgeByPoint(pt: Point): MultilineEdge | undefined;
         contains(shape: AnyShape): boolean;
