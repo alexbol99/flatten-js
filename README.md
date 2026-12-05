@@ -225,6 +225,10 @@ DE-9IM matrix describes any possible relationships between two shapes on the pla
 
 DE-9IM matrix is available via method ```relate``` under namespace ```Relations```.
 
+Relations are supported between shapes of types `Line`, `Segment`, `Arc`, `Circle`, `Box` and `Polygon`,
+in any combination and order. Other shapes (for example `Point`, `Ray` or `Multiline`) are not supported yet:
+```relate``` and the predicates below throw `Operation is not supported` error for them.
+
 Each element of DE-9IM matrix is an array of the objects representing corresponding intersection.
 Empty array represents case of no intersection.
 If intersection is not applicable (i.e. intersection with a boundary for a line which has no boundary),
@@ -269,7 +273,7 @@ console.log(p)             // true / false
 * `inside` - shape a lies in the interior of shape b
 * `contain` - shape b lies in the interior of shape a
 * `covered` - every point of a lies or in the interior or on the boundary of shape b
-* `covered` - every point of b lies or in the interior or on the boundary of shape a
+* `cover` - every point of b lies or in the interior or on the boundary of shape a
 
 ### Boolean operations
 
