@@ -185,6 +185,52 @@ export class Multiline extends LinkedList {
     }
 
     /**
+     * Clip multiline by polygon and return the parts of the multiline that lie inside the polygon.<br/>
+     * The algorithm (see issue #91):
+     * 1) for each edge, find its intersection points with the polygon boundary,
+     * 2) split that edge's shape at these points (sorted along the edge, duplicates removed),
+     * 3) classify each piece as inside / outside / boundary of the polygon,
+     * 4) collect runs of consecutive inside pieces into new multilines.
+     * Parts that only run along the polygon boundary are not considered inside.
+     * Holes are respected, so a multiline crossing a hole is split into several parts.
+     * Resulting multilines keep the direction of the original multiline and are
+     * returned in the order they appear along it. The original multiline is not mutated.
+     * @param {Polygon} polygon - clipping polygon
+     * @returns {Multiline[]} - array of multilines inside the polygon, empty if there are none
+     */
+    clip(polygon) {
+        if (this.isEmpty() || polygon.isEmpty()) return [];
+
+        // Intersections are computed and applied per edge rather than collected into one
+        // list for split(): split() looks up the edge by point, which picks the wrong edge
+        // when the path revisits the same boundary point, and it does not handle unsorted
+        // points on a line or a point at a ray origin.
+        const result = [];
+        let chain = [];
+        const closeChain = () => {
+            if (chain.length > 0) {
+                result.push(new Multiline(chain));
+                chain = [];
+            }
+        };
+
+        for (let edge of this) {
+            const ip = Intersection.intersectEdge2Polygon(edge, polygon);
+            for (let piece of splitShapeByPoints(edge.shape, ip)) {
+                // null marks an unbounded piece (tail of a ray or line), always outside a polygon.
+                // setInclusion() uses ray shooting with library tolerance
+                if (piece !== null && new Flatten.Edge(piece).setInclusion(polygon) === Flatten.INSIDE) {
+                    chain.push(piece);
+                } else {
+                    closeChain();
+                }
+            }
+        }
+        closeChain();
+        return result;
+    }
+
+    /**
      * Returns edge which contains given point
      * @param {Point} pt
      * @returns {Edge}
@@ -387,6 +433,69 @@ export class Multiline extends LinkedList {
         const attrs = (box ? args[1] : args[0]) || {};
         return `\n<path ${convertToString({fill: "none", ...attrs})} d="\n${this.dpath(box)}" >\n</path>`;
     }
+}
+
+/**
+ * Split a multiline edge shape at given points and return its pieces in the order
+ * they appear along the shape. Points are sorted by position along the shape and
+ * points equal (within library tolerance) to a previous point are dropped.
+ * Bounded shapes (segment, arc) are split into pieces that cover the whole shape.
+ * For unbounded shapes (ray, line) the finite pieces are returned as segments,
+ * and each unbounded part is represented by null.
+ * @param {Segment|Arc|Ray|Line} shape
+ * @param {Point[]} points - points lying on the shape
+ * @returns {Array<Segment|Arc|null>}
+ */
+function splitShapeByPoints(shape, points) {
+    // position of a point along the shape, measured from its start
+    // (for a line - its coordinate along the line direction)
+    const position = (pt) => {
+        if (shape instanceof Flatten.Line) return shape.coord(pt);
+        if (shape instanceof Flatten.Arc) {
+            const [before] = shape.split(pt);
+            return before ? before.length : 0;
+        }
+        return shape.start.distanceTo(pt)[0];     // segment or ray
+    };
+
+    const sorted = points
+        .map(pt => ({pt, pos: position(pt)}))
+        .sort((a, b) => a.pos - b.pos)
+        .map(item => item.pt);
+    const unique = [];
+    for (let pt of sorted) {
+        if (unique.length === 0 || !unique[unique.length - 1].equalTo(pt)) {
+            unique.push(pt);
+        }
+    }
+
+    if (shape instanceof Flatten.Line || shape instanceof Flatten.Ray) {
+        // a ray starts at its origin; a line starts at infinity
+        const vertices = shape instanceof Flatten.Ray ?
+            [shape.start, ...unique.filter(pt => !pt.equalTo(shape.start))] : unique;
+        const pieces = shape instanceof Flatten.Line ? [null] : [];
+        for (let i = 0; i < vertices.length - 1; i++) {
+            pieces.push(new Flatten.Segment(vertices[i], vertices[i + 1]));
+        }
+        pieces.push(null);
+        return pieces;
+    }
+
+    // Segment or arc: split the remaining tail at each point in turn.
+    // split() returns null for the part of zero length when the point is at an end.
+    const pieces = [];
+    let rest = shape.clone();
+    for (let pt of unique) {
+        const [before, after] = rest.split(pt);
+        if (before) pieces.push(before);
+        if (!after) {
+            rest = null;
+            break;
+        }
+        rest = after;
+    }
+    if (rest) pieces.push(rest);
+    return pieces;
 }
 
 /**

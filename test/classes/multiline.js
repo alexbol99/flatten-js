@@ -325,4 +325,181 @@ describe('#Flatten.Multiline', function() {
 
         expect(str).not.to.be.empty;
     })
+
+    describe('#Flatten.Multiline.clip (issue #91)', function() {
+        const {arc} = Flatten;
+        const square = () => new Flatten.Polygon([[0,0],[100,0],[100,100],[0,100]]);
+        const EQ = Flatten.Utils.EQ;
+
+        it('Returns the part of a zigzag multiline inside a polygon', function () {
+            // goes in and out of the square: (-50,50) -> (50,50) -> (50,150) -> (150,150)
+            const ml = new Flatten.Multiline([
+                segment(point(-50,50), point(50,50)),
+                segment(point(50,50), point(50,150)),
+                segment(point(50,150), point(150,150))
+            ]);
+            const parts = ml.clip(square());
+            expect(parts.length).to.equal(1);
+            expect(parts[0]).to.be.an.instanceof(Flatten.Multiline);
+            expect(parts[0].size).to.equal(2);
+            expect(parts[0].first.start.equalTo(point(0,50))).to.be.true;
+            expect(parts[0].last.end.equalTo(point(50,100))).to.be.true;
+            expect(EQ(parts[0].length, 100)).to.be.true;
+        });
+        it('Returns several parts in the order of the multiline when it enters the polygon several times', function () {
+            const ml = new Flatten.Multiline([
+                segment(point(-10,20), point(110,20)),
+                segment(point(110,20), point(110,80)),
+                segment(point(110,80), point(-10,80))
+            ]);
+            const parts = ml.clip(square());
+            expect(parts.length).to.equal(2);
+            expect(parts[0].size).to.equal(1);
+            expect(parts[1].size).to.equal(1);
+            expect(parts[0].first.start.equalTo(point(0,20))).to.be.true;
+            expect(parts[0].last.end.equalTo(point(100,20))).to.be.true;
+            expect(parts[1].first.start.equalTo(point(100,80))).to.be.true;
+            expect(parts[1].last.end.equalTo(point(0,80))).to.be.true;
+        });
+        it('Returns whole multiline when it is fully inside, and does not mutate the original', function () {
+            const ml = new Flatten.Multiline([
+                segment(point(10,10), point(50,50)),
+                segment(point(50,50), point(90,10))
+            ]);
+            const parts = ml.clip(square());
+            expect(parts.length).to.equal(1);
+            expect(parts[0].size).to.equal(2);
+            expect(EQ(parts[0].length, ml.length)).to.be.true;
+            expect(ml.size).to.equal(2);
+        });
+        it('Returns empty array when multiline is outside or polygon is empty', function () {
+            const ml = new Flatten.Multiline([
+                segment(point(200,200), point(300,300))
+            ]);
+            expect(ml.clip(square())).to.deep.equal([]);
+            expect(ml.clip(new Flatten.Polygon())).to.deep.equal([]);
+            expect(new Flatten.Multiline().clip(square())).to.deep.equal([]);
+        });
+        it('Does not return parts lying on the polygon boundary', function () {
+            const ml = new Flatten.Multiline([
+                segment(point(-10,0), point(110,0))
+            ]);
+            expect(ml.clip(square())).to.deep.equal([]);
+        });
+        it('Respects holes of the polygon', function () {
+            const poly = square();
+            poly.addFace([[40,40],[40,60],[60,60],[60,40]]);   // hole, opposite orientation
+            const ml = new Flatten.Multiline([
+                segment(point(-10,50), point(110,50))
+            ]);
+            const parts = ml.clip(poly);
+            expect(parts.length).to.equal(2);
+            expect(parts[0].size).to.equal(1);
+            expect(parts[1].size).to.equal(1);
+            expect(EQ(parts[0].length, 40)).to.be.true;
+            expect(EQ(parts[1].length, 40)).to.be.true;
+        });
+        it('Clips multiline by polygon with several islands', function () {
+            // two separate islands (faces with the same orientation) side by side
+            const poly = new Flatten.Polygon();
+            poly.addFace([[0,0],[40,0],[40,40],[0,40]]);
+            poly.addFace([[60,0],[100,0],[100,40],[60,40]]);
+            // runs through the first island, crosses the gap, turns up inside the second island
+            const ml = new Flatten.Multiline([
+                segment(point(-10,20), point(50,20)),
+                segment(point(50,20), point(70,20)),
+                segment(point(70,20), point(70,50))
+            ]);
+            const parts = ml.clip(poly);
+            expect(parts.length).to.equal(2);
+            // part inside the first island
+            expect(parts[0].size).to.equal(1);
+            expect(parts[0].first.start.equalTo(point(0,20))).to.be.true;
+            expect(parts[0].last.end.equalTo(point(40,20))).to.be.true;
+            // part inside the second island keeps the turn at (70,20)
+            expect(parts[1].size).to.equal(2);
+            expect(parts[1].first.start.equalTo(point(60,20))).to.be.true;
+            expect(parts[1].first.end.equalTo(point(70,20))).to.be.true;
+            expect(parts[1].last.end.equalTo(point(70,40))).to.be.true;
+            expect(EQ(parts[1].length, 30)).to.be.true;
+            expect(ml.size).to.equal(3);     // original multiline is not mutated
+        });
+        it('Clips multiline with arcs', function () {
+            // half circle of radius 50 centered at (50,0), going above the x axis
+            const ml = new Flatten.Multiline([
+                segment(point(-20,0), point(0,0)),
+                arc(point(50,0), 50, Math.PI, 0, false),
+                segment(point(100,0), point(120,0))
+            ]);
+            const poly = new Flatten.Polygon([[0,25],[100,25],[100,100],[0,100]]);
+            const parts = ml.clip(poly);
+            expect(parts.length).to.equal(1);
+            expect(parts[0].size).to.equal(1);
+            expect(parts[0].first.shape).to.be.an.instanceof(Flatten.Arc);
+            expect(EQ(parts[0].first.start.y, 25)).to.be.true;
+            expect(EQ(parts[0].last.end.y, 25)).to.be.true;
+        });
+        it('Clips infinite multiline (rays) by polygon', function () {
+            const ml = new Flatten.Multiline([
+                segment(point(-50,50), point(50,50)),
+                ray(point(50,50), vector(-1,0))     // normal (-1,0) => ray goes up, along +y
+            ]);
+            const parts = ml.clip(square());
+            expect(parts.length).to.equal(1);
+            expect(parts[0].size).to.equal(2);      // finite part of the segment + finite part of the ray
+            expect(parts[0].first.start.equalTo(point(0,50))).to.be.true;
+            expect(parts[0].last.end.equalTo(point(50,100))).to.be.true;
+        });
+        it('Returns empty array for a ray starting on the boundary and going outside', function () {
+            // normal (0,-1) => ray goes left, along -x, from the left side of the square
+            const ml = new Flatten.Multiline([ray(point(0,50), vector(0,-1))]);
+            expect(ml.clip(square())).to.deep.equal([]);
+        });
+        it('Clips infinite line whose direction is opposite to the order of intersections', function () {
+            // normal (0,-1) => line goes along -x, so it enters the square at (100,50)
+            const ml = new Flatten.Multiline([line(point(0,50), vector(0,-1))]);
+            const parts = ml.clip(square());
+            expect(parts.length).to.equal(1);
+            expect(parts[0].size).to.equal(1);
+            expect(parts[0].first.start.equalTo(point(100,50))).to.be.true;
+            expect(parts[0].last.end.equalTo(point(0,50))).to.be.true;
+        });
+        it('Keeps every part when the multiline crosses the same boundary point twice', function () {
+            // goes right and comes back along the same path
+            const ml = new Flatten.Multiline([
+                segment(point(-10,50), point(110,50)),
+                segment(point(110,50), point(-10,50))
+            ]);
+            const parts = ml.clip(square());
+            expect(parts.length).to.equal(2);
+            expect(parts[0].size).to.equal(1);
+            expect(parts[1].size).to.equal(1);
+            expect(parts[0].first.start.equalTo(point(0,50))).to.be.true;
+            expect(parts[0].last.end.equalTo(point(100,50))).to.be.true;
+            expect(parts[1].first.start.equalTo(point(100,50))).to.be.true;
+            expect(parts[1].last.end.equalTo(point(0,50))).to.be.true;
+        });
+        it('Clips arc that crosses the zero angle', function () {
+            // counterclockwise arc from -90 to 90 degrees, crosses angle 0 at (50,0)
+            const ml = new Flatten.Multiline([
+                arc(point(0,0), 50, -Math.PI/2, Math.PI/2, true)
+            ]);
+            const poly = new Flatten.Polygon([[20,-100],[100,-100],[100,100],[20,100]]);
+            const parts = ml.clip(poly);
+            expect(parts.length).to.equal(1);
+            expect(parts[0].size).to.equal(1);
+            expect(EQ(parts[0].first.start.x, 20)).to.be.true;
+            expect(parts[0].first.start.y < 0).to.be.true;
+            expect(EQ(parts[0].last.end.x, 20)).to.be.true;
+            expect(parts[0].last.end.y > 0).to.be.true;
+        });
+        it('Clips infinite line by polygon', function () {
+            const ml = new Flatten.Multiline([line(point(0,50), point(100,50))]);
+            const parts = ml.clip(square());
+            expect(parts.length).to.equal(1);
+            expect(parts[0].size).to.equal(1);
+            expect(parts[0].first.shape).to.be.an.instanceof(Flatten.Segment);
+            expect(EQ(parts[0].length, 100)).to.be.true;
+        });
+    });
 });
