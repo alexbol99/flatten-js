@@ -608,7 +608,8 @@ declare namespace Flatten {
         toShapes(): MultilineShapes;
         toJSON() : Object;
         svg(attrs?: SVGAttributes): string;
-        dpath(): string;
+        svg(box: Box, attrs?: SVGAttributes): string;
+        dpath(box?: Box): string;
     }
 
     class Inversion {
