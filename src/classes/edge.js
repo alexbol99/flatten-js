@@ -4,6 +4,7 @@
 
 import Flatten from '../flatten';
 import {ray_shoot} from "../algorithms/ray_shooting";
+import {PIx2, INSIDE, OUTSIDE, OVERLAP_SAME, OVERLAP_OPPOSITE} from "../utils/constants";
 
 /**
  * Class representing an edge of polygon. Edge shape may be Segment or Arc.
@@ -143,7 +144,7 @@ export class Edge {
         if (this.bv !== undefined) return this.bv;
 
         if (this.shape instanceof Flatten.Line || this.shape instanceof Flatten.Ray) {
-            this.bv = Flatten.OUTSIDE;
+            this.bv = OUTSIDE;
             return this.bv;
         }
 
@@ -154,12 +155,12 @@ export class Edge {
             this.bvEnd = ray_shoot(polygon, this.end);
         }
         /* At least one end outside - the whole edge outside */
-        if (this.bvStart === Flatten.OUTSIDE || this.bvEnd == Flatten.OUTSIDE) {
-            this.bv = Flatten.OUTSIDE;
+        if (this.bvStart === OUTSIDE || this.bvEnd == OUTSIDE) {
+            this.bv = OUTSIDE;
         }
         /* At least one end inside - the whole edge inside */
-        else if (this.bvStart === Flatten.INSIDE || this.bvEnd == Flatten.INSIDE) {
-            this.bv = Flatten.INSIDE;
+        else if (this.bvStart === INSIDE || this.bvEnd == INSIDE) {
+            this.bv = INSIDE;
         }
         /* Both are boundary - check the middle point */
         else {
@@ -189,15 +190,15 @@ export class Edge {
 
         if (shape1.start.equalTo(shape2.start) && shape1.end.equalTo(shape2.end)) {
             // Full circles have identical endpoints and midpoints in either direction.
-            if (arc1 && arc2 && Flatten.Utils.EQ(shape1.sweep, Flatten.PIx2) &&
-                Flatten.Utils.EQ(shape2.sweep, Flatten.PIx2) &&
+            if (arc1 && arc2 && Flatten.Utils.EQ(shape1.sweep, PIx2) &&
+                Flatten.Utils.EQ(shape2.sweep, PIx2) &&
                 shape1.counterClockwise !== shape2.counterClockwise) {
-                return Flatten.OVERLAP_OPPOSITE;
+                return OVERLAP_OPPOSITE;
             }
-            return Flatten.OVERLAP_SAME;
+            return OVERLAP_SAME;
         }
         if (shape1.start.equalTo(shape2.end) && shape1.end.equalTo(shape2.start)) {
-            return Flatten.OVERLAP_OPPOSITE;
+            return OVERLAP_OPPOSITE;
         }
         return undefined;
     }

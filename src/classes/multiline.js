@@ -4,6 +4,7 @@ import Flatten from '../flatten';
 import LinkedList from '../data_structures/linked_list';
 import {convertToString} from "../utils/attributes";
 import * as Intersection from "../algorithms/intersection";
+import {INSIDE} from "../utils/constants";
 
 /**
  * Class Multiline represent connected path of [edges]{@link Flatten.Edge}, where each edge may be
@@ -326,7 +327,7 @@ export class Multiline extends LinkedList {
             for (let piece of pieces) {
                 // null marks an unbounded piece (tail of a ray or line), always outside a polygon.
                 // setInclusion() uses ray shooting with library tolerance
-                if (piece !== null && new Flatten.Edge(piece).setInclusion(polygon) === Flatten.INSIDE) {
+                if (piece !== null && new Flatten.Edge(piece).setInclusion(polygon) === INSIDE) {
                     chain.push(piece);
                 } else {
                     closeChain();

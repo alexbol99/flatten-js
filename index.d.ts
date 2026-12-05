@@ -105,6 +105,8 @@ declare namespace Flatten {
 
     const CCW = true;
     const CW = false;
+    const PIx2: number;
+    let DP_TOL: number;
 
     class Shape {
         translate(vec: Vector): Shape;
@@ -450,10 +452,15 @@ declare namespace Flatten {
     const INSIDE = 1;
     const OUTSIDE = 0;
     const BOUNDARY = 2;
+    const CONTAINS = 3;
+    const INTERLACE = 4;
     enum EdgeRelationType {INSIDE, OUTSIDE, BOUNDARY}
     const OVERLAP_SAME = 1;
     const OVERLAP_OPPOSITE = 2;
     enum EdgeOverlappingType {OVERLAP_SAME, OVERLAP_OPPOSITE}
+    const NOT_VERTEX = 0;
+    const START_VERTEX = 1;
+    const END_VERTEX = 2;
 
     // Base class Edge for PolygonEdge and MultilineEdge
     class Edge {

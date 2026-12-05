@@ -1,4 +1,9 @@
-import * as Constants from './utils/constants';
+import {
+    CCW, CW, ORIENTATION, PIx2,
+    INSIDE, OUTSIDE, BOUNDARY, CONTAINS, INTERLACE,
+    OVERLAP_SAME, OVERLAP_OPPOSITE,
+    NOT_VERTEX, START_VERTEX, END_VERTEX
+} from './utils/constants';
 import * as Utils from './utils/utils';
 
 let Flatten = {
@@ -20,10 +25,16 @@ let Flatten = {
     Multiline: undefined,
     Polygon: undefined,
     Distance: undefined,
-    Inversion: undefined
-};
+    Inversion: undefined,
 
-for (let c in Constants) {Flatten[c] = Constants[c]}
+    // Constants are listed explicitly (instead of copied in a loop over the
+    // module namespace) so IDEs and type tools can resolve e.g. Flatten.PIx2.
+    // Keep in sync with ./utils/constants.js; test/flatten.js checks this.
+    CCW, CW, ORIENTATION, PIx2,
+    INSIDE, OUTSIDE, BOUNDARY, CONTAINS, INTERLACE,
+    OVERLAP_SAME, OVERLAP_OPPOSITE,
+    NOT_VERTEX, START_VERTEX, END_VERTEX
+};
 
 Object.defineProperty(Flatten, 'DP_TOL', {
     get:function(){return Utils.getTolerance()}, 

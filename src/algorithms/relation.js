@@ -24,6 +24,7 @@ import {
 import {Multiline} from "../classes/multiline";
 import {ray_shoot} from "./ray_shooting";
 import * as BooleanOperations from "./boolean_op";
+import {INSIDE, OUTSIDE, BOUNDARY} from "../utils/constants";
 
 let {vector,ray,segment,arc,polygon,multiline} = Flatten;
 
@@ -261,9 +262,9 @@ function relateLine2Polygon(line, polygon) {
 
     [...multiline].forEach(edge => edge.setInclusion(polygon));
 
-    denim.I2I = [...multiline].filter(edge => edge.bv === Flatten.INSIDE).map(edge => edge.shape);
-    denim.I2B = [...multiline].slice(1).map( (edge) => edge.bv === Flatten.BOUNDARY ? edge.shape : edge.shape.start );
-    denim.I2E = [...multiline].filter(edge => edge.bv === Flatten.OUTSIDE).map(edge => edge.shape);
+    denim.I2I = [...multiline].filter(edge => edge.bv === INSIDE).map(edge => edge.shape);
+    denim.I2B = [...multiline].slice(1).map( (edge) => edge.bv === BOUNDARY ? edge.shape : edge.shape.start );
+    denim.I2E = [...multiline].filter(edge => edge.bv === OUTSIDE).map(edge => edge.shape);
 
     denim.E2I = polygon.cutWithLine(line);
 
@@ -280,9 +281,9 @@ function relateShape2Polygon(shape, polygon) {
 
     [...multiline].forEach(edge => edge.setInclusion(polygon));
 
-    denim.I2I = [...multiline].filter(edge => edge.bv === Flatten.INSIDE).map(edge => edge.shape);
-    denim.I2B = [...multiline].slice(1).map( (edge) => edge.bv === Flatten.BOUNDARY ? edge.shape : edge.shape.start );
-    denim.I2E = [...multiline].filter(edge => edge.bv === Flatten.OUTSIDE).map(edge => edge.shape);
+    denim.I2I = [...multiline].filter(edge => edge.bv === INSIDE).map(edge => edge.shape);
+    denim.I2B = [...multiline].slice(1).map( (edge) => edge.bv === BOUNDARY ? edge.shape : edge.shape.start );
+    denim.I2E = [...multiline].filter(edge => edge.bv === OUTSIDE).map(edge => edge.shape);
 
 
     denim.B2I = [];
@@ -290,13 +291,13 @@ function relateShape2Polygon(shape, polygon) {
     denim.B2E = [];
     for (let pt of [shape.start, shape.end]) {
         switch (ray_shoot(polygon, pt)) {
-            case Flatten.INSIDE:
+            case INSIDE:
                 denim.B2I.push(pt);
                 break;
-            case Flatten.BOUNDARY:
+            case BOUNDARY:
                 denim.B2B.push(pt);
                 break;
-            case Flatten.OUTSIDE:
+            case OUTSIDE:
                 denim.B2E.push(pt);
                 break;
             default:
