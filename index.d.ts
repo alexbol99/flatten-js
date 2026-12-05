@@ -106,7 +106,6 @@ declare namespace Flatten {
     const CCW = true;
     const CW = false;
     const PIx2: number;
-    let DP_TOL: number;
 
     class Shape {
         translate(vec: Vector): Shape;

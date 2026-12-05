@@ -6,6 +6,7 @@
 
 import { expect } from 'chai';
 import Flatten from '../index';
+import * as FlattenModule from '../index';
 import * as Constants from '../src/utils/constants';
 
 import {Point, Vector, Circle, Line, Segment, Arc, Box, Polygon, Edge, Face, Ray, Matrix, Distance, Inversion} from '../index';
@@ -66,6 +67,12 @@ describe('#Flatten-JS', function() {
     it('Every constant from utils/constants is exposed on Flatten (#262)', function () {
         for (const name of Object.keys(Constants)) {
             expect(Flatten, name).to.have.property(name, Constants[name]);
+        }
+    });
+    it('Every constant from utils/constants is a named export of the package (#262)', function () {
+        // require-style consumers (`import Flatten = require(...)`) see the module object
+        for (const name of Object.keys(Constants)) {
+            expect(FlattenModule, name).to.have.property(name, Constants[name]);
         }
     });
 });
