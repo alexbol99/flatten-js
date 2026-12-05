@@ -12,6 +12,7 @@ import {parseWKT} from '../../index';
 import {Errors} from "../../src/utils/errors";
 
 import * as BooleanOperations from "../../src/algorithms/boolean_op";
+import {issue229Pair1, issue229Pair2} from "./fixtures/issue_229_shapes";
 let {unify, subtract, intersect} = BooleanOperations;
 
 let {equal} = Flatten.Relations;
@@ -1116,4 +1117,27 @@ describe('#Algorithms.Boolean Operations', function () {
 
         })
     })
+    describe("Issue #229: vertices on the lines of the other operand's edges", function () {
+        // Area of the part of a rounded rectangle B (corner radius r, straight vertical sides of length h,
+        // right straight edges end at x = xr) that lies to the right of x = xl, where xl is left of xr
+        const rightPartArea = (xl, xr, r, h) => (xr - xl) * (h + 2 * r) + h * r + Math.PI * r * r / 2;
+        const cases = [
+            ['pair 1', issue229Pair1, rightPartArea(-1.035, -0.3224, 0.3285, 0.232)],
+            ['pair 2', issue229Pair2, rightPartArea(-2.435, -0.6621, 0.4664, 1.1942)]
+        ];
+        for (const [name, pair, intersectArea] of cases) {
+            it(`intersect, unify and subtract return correct areas (${name})`, function () {
+                const pA = new Polygon(pair.A);
+                const pB = new Polygon(pair.B);
+                const areaA = pA.area();
+                const areaB = pB.area();
+                const tol = 1e-6;
+                expect(BooleanOperations.intersect(pA, pB).area()).to.be.closeTo(intersectArea, tol);
+                expect(BooleanOperations.intersect(pB, pA).area()).to.be.closeTo(intersectArea, tol);
+                expect(BooleanOperations.unify(pA, pB).area()).to.be.closeTo(areaA + areaB - intersectArea, tol);
+                expect(BooleanOperations.subtract(pA, pB).area()).to.be.closeTo(areaA - intersectArea, tol);
+                expect(BooleanOperations.subtract(pB, pA).area()).to.be.closeTo(areaB - intersectArea, tol);
+            });
+        }
+    });
 });

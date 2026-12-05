@@ -2,6 +2,7 @@
 
 import { expect } from 'chai';
 import Flatten from '../../index';
+import {issue229Pair1, issue229Pair2} from './fixtures/issue_229_shapes';
 
 let {Polygon} = Flatten;
 let {point, vector, circle, line, box} = Flatten;
@@ -358,6 +359,18 @@ describe('#Algorithms.Relation', function() {
 
             expect(p0.contains(pB)).to.be.false;
             expect(p0.contains(pC)).to.be.true;
+        });
+        it('covered/intersect/relate do not throw for shapes of issue #229', function() {
+            for (const pair of [issue229Pair1, issue229Pair2]) {
+                const pA = new Polygon(pair.A);
+                const pB = new Polygon(pair.B);
+                // B sticks out of A on the left: they intersect, neither covers the other
+                expect(covered(pA, pB)).to.be.false;
+                expect(covered(pB, pA)).to.be.false;
+                expect(intersect(pA, pB)).to.be.true;
+                expect(disjoint(pA, pB)).to.be.false;
+                expect(() => relate(pA, pB)).to.not.throw();
+            }
         });
     });
 });
