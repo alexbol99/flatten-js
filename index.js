@@ -35,6 +35,14 @@ export { parseWKT, isWktString } from './src/utils/parseWKT'
 Flatten.BooleanOperations = BooleanOperations;
 Flatten.Relations = Relations;
 
-export {CCW, CW, ORIENTATION, INSIDE, OUTSIDE, BOUNDARY, OVERLAP_SAME, OVERLAP_OPPOSITE} from './src/utils/constants';
+// Named exports must cover every constant declared on the Flatten namespace in
+// index.d.ts: with `export = Flatten`, require-style consumers get this module
+// object, not the default export (#262).
+export {
+    CCW, CW, ORIENTATION, PIx2,
+    INSIDE, OUTSIDE, BOUNDARY, CONTAINS, INTERLACE,
+    OVERLAP_SAME, OVERLAP_OPPOSITE,
+    NOT_VERTEX, START_VERTEX, END_VERTEX
+} from './src/utils/constants';
 
 export default Flatten;
