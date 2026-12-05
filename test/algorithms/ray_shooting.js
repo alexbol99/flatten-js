@@ -2,7 +2,8 @@
 
 import { expect } from 'chai';
 import Flatten from '../../index';
-import {Polygon, point,circle} from '../../index';
+import {Polygon, point, circle, segment, arc} from '../../index';
+import {issue229Pair1} from './fixtures/issue_229_shapes';
 import {ray_shoot} from "../../src/algorithms/ray_shooting";
 
 describe('#Algorithms.Ray_Shooting', function() {
@@ -211,5 +212,83 @@ describe('#Algorithms.Ray_Shooting', function() {
                 [point(-4e-6, 4e-6), Flatten.OUTSIDE], [point(0, 4e-6), Flatten.BOUNDARY]]);
         });
 
+    });
+    describe('Ray passes along boundary edges (issue #229)', function() {
+        // Boundary comes from below, runs along the ray y=0 and leaves upward through an arc
+        // whose tangent at the vertex is parallel to the ray: one crossing
+        it('counts a crossing when the boundary leaves the ray through a tangent arc', function() {
+            const polygon = new Polygon([
+                segment(point(0, -2), point(2, -2)),
+                segment(point(2, -2), point(2, 0)),
+                segment(point(2, 0), point(3, 0)),       // lies on the ray
+                arc(point(3, 1), 1, -Math.PI / 2, 0, true),
+                segment(point(4, 1), point(4, 2)),
+                segment(point(4, 2), point(0, 2)),
+                segment(point(0, 2), point(0, -2))
+            ]);
+            expect(ray_shoot(polygon, point(1, 0))).to.equal(Flatten.INSIDE);
+            expect(ray_shoot(polygon, point(-1, 0))).to.equal(Flatten.OUTSIDE);
+        });
+        it('counts a crossing when a tangent arc starts right at the vertex', function() {
+            const polygon = new Polygon([
+                segment(point(0, -2), point(2, -2)),
+                segment(point(2, -2), point(2, 0)),
+                arc(point(2, 1), 1, -Math.PI / 2, 0, true),
+                segment(point(3, 1), point(3, 2)),
+                segment(point(3, 2), point(0, 2)),
+                segment(point(0, 2), point(0, -2))
+            ]);
+            expect(ray_shoot(polygon, point(1, 0))).to.equal(Flatten.INSIDE);
+            expect(ray_shoot(polygon, point(-1, 0))).to.equal(Flatten.OUTSIDE);
+        });
+        it('does not count a touch when the ray runs along the top or bottom of a rounded rectangle', function() {
+            // rounded rectangle x in [2,6], y in [-1,1], corner radius 1: top and bottom edges are on y = +-1
+            const polygon = new Polygon([
+                arc(point(3, 0), 1, Math.PI, 3 * Math.PI / 2, true),
+                segment(point(3, -1), point(5, -1)),
+                arc(point(5, 0), 1, 3 * Math.PI / 2, 2 * Math.PI, true),
+                arc(point(5, 0), 1, 0, Math.PI / 2, true),
+                segment(point(5, 1), point(3, 1)),
+                arc(point(3, 0), 1, Math.PI / 2, Math.PI, true)
+            ]);
+            expect(ray_shoot(polygon, point(0, 1))).to.equal(Flatten.OUTSIDE);
+            expect(ray_shoot(polygon, point(0, -1))).to.equal(Flatten.OUTSIDE);
+            expect(ray_shoot(polygon, point(2.5, 0))).to.equal(Flatten.INSIDE);
+        });
+        it('keeps the tangent side of an arc that is only nearly tangent to the ray', function() {
+            // Huge arc crossing y=0 at a tiny angle: its tangent at the vertex is within tolerance
+            // of the ray, but the arc dips 1.5e-5 below it, so the boundary only touches the ray there
+            const r = 1e8;
+            const cy = r - 2 ** -16;
+            const startAngle = Math.atan2(-cy, -Math.sqrt((r - cy) * (r + cy)));
+            const bigArc = arc(point(0, cy), r, startAngle, -Math.PI / 2 + 0.001, true);
+            const polygon = new Polygon([
+                segment(point(-60, -10), bigArc.start),
+                bigArc,
+                segment(bigArc.end, point(bigArc.end.x, -10)),
+                segment(point(bigArc.end.x, -10), point(-60, -10))
+            ]);
+            expect(ray_shoot(polygon, point(-100, 0))).to.equal(Flatten.OUTSIDE);
+            expect(ray_shoot(polygon, point(0, -5))).to.equal(Flatten.INSIDE);
+        });
+        it('handles a long run of segments lying on the ray in linear time', function() {
+            // Boundary comes from below, runs along y=0 split into 2000 segments, then goes up
+            const points = [point(0, -2), point(2, -2)];
+            const count = 2000;
+            for (let i = 0; i <= count; i++) points.push(point(2 + 2 * i / count, 0));
+            points.push(point(4, 2), point(0, 2));
+            const polygon = new Polygon(points);
+            expect(ray_shoot(polygon, point(1, 0))).to.equal(Flatten.INSIDE);
+            expect(ray_shoot(polygon, point(-1, 0))).to.equal(Flatten.OUTSIDE);
+        });
+        it('classifies vertices of the issue #229 shapes', function() {
+            const A = new Polygon(issue229Pair1.A);
+            // inside A, on the lines of the tab edges y = +-0.4445
+            expect(ray_shoot(A, point(-0.3224, 0.4445))).to.equal(Flatten.INSIDE);
+            expect(ray_shoot(A, point(-0.3224, -0.4445))).to.equal(Flatten.INSIDE);
+            // outside A, left of it, on the same lines
+            expect(ray_shoot(A, point(-1.587, 0.4445))).to.equal(Flatten.OUTSIDE);
+            expect(ray_shoot(A, point(-1.587, -0.4445))).to.equal(Flatten.OUTSIDE);
+        });
     });
 });
