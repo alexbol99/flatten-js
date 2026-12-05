@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>algorithms/intersection.js - Documentation</title>
+
+    <script src="scripts/prettify/prettify.js"></script>
+    <script src="scripts/prettify/lang-css.js"></script>
+    <!--[if lt IE 9]>
+      <script src="//html5shiv.googlecode.com/svn/trunk/html5.js"></script>
+    <![endif]-->
+    <link type="text/css" rel="stylesheet" href="https://code.ionicframework.com/ionicons/2.0.1/css/ionicons.min.css">
+    <link type="text/css" rel="stylesheet" href="styles/prettify-tomorrow.css">
+    <link type="text/css" rel="stylesheet" href="styles/jsdoc-default.css">
+</head>
+<body>
+
+<input type="checkbox" id="nav-trigger" class="nav-trigger" />
+<label for="nav-trigger" class="navicon-button x">
+  <div class="navicon"></div>
+</label>
+
+<label for="nav-trigger" class="overlay"></label>
+
+<nav>
+    <li class="nav-link nav-home-link"><a href="index.html">Home</a></li><li class="nav-heading">Classes</li><li class="nav-heading"><span class="nav-item-type type-class">C</span><span class="nav-item-name"><a href="Arc.html">Arc</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="Arc.html#breakToFunctional">breakToFunctional</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="Arc.html#chordHeight">chordHeight</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="Arc.html#clone">clone</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="Arc.html#contains">contains</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="Arc.html#distanceTo">distanceTo</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="Arc.html#intersect">intersect</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="Arc.html#middle">middle</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="Arc.html#pointAtLength">pointAtLength</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="Arc.html#reverse">reverse</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="Arc.html#sortPoints">sortPoints</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="Arc.html#split">split</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="Arc.html#svg">svg</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="Arc.html#tangentInEnd">tangentInEnd</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="Arc.html#tangentInStart">tangentInStart</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="Arc.html#transform">transform</a></span></li><li class="nav-heading"><span class="nav-item-type type-class">C</span><span class="nav-item-name"><a href="Box.html">Box</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="Box.html#clone">clone</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="Box.html#contains">contains</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="Box.html#distanceTo">distanceTo</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="Box.html#equal_to">equal_to</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="Box.html#extend">extend</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="Box.html#intersect">intersect</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="Box.html#less_than">less_than</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="Box.html#merge">merge</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="Box.html#not_intersect">not_intersect</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="Box.html#rotate">rotate</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="Box.html#set">set</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="Box.html#svg">svg</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="Box.html#toPoints">toPoints</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="Box.html#toSegments">toSegments</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="Box.html#transform">transform</a></span></li><li class="nav-heading"><span class="nav-item-type type-class">C</span><span class="nav-item-name"><a href="Circle.html">Circle</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="Circle.html#clone">clone</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="Circle.html#contains">contains</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="Circle.html#distanceTo">distanceTo</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="Circle.html#intersect">intersect</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="Circle.html#scale">scale</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="Circle.html#svg">svg</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="Circle.html#toArc">toArc</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="Circle.html#transform">transform</a></span></li><li class="nav-heading"><span class="nav-item-type type-class">C</span><span class="nav-item-name"><a href="CircularLinkedList.html">CircularLinkedList</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="CircularLinkedList.html#append">append</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="CircularLinkedList.html#insert">insert</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="CircularLinkedList.html#remove">remove</a></span></li><li class="nav-heading"><span class="nav-item-type type-class">C</span><span class="nav-item-name"><a href="DE9IM.html">DE9IM</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="DE9IM.html#toString">toString</a></span></li><li class="nav-heading"><span class="nav-item-type type-class">C</span><span class="nav-item-name"><a href="Edge.html">Edge</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="Edge.html#.getOverlap">getOverlap</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="Edge.html#contains">contains</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="Edge.html#middle">middle</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="Edge.html#pointAtLength">pointAtLength</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="Edge.html#setInclusion">setInclusion</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="Edge.html#setOverlap">setOverlap</a></span></li><li class="nav-heading"><span class="nav-item-type type-class">C</span><span class="nav-item-name"><a href="Errors.html">Errors</a></span></li><li class="nav-heading"><span class="nav-item-type type-class">C</span><span class="nav-item-name"><a href="Face.html">Face</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="Face.html#append">append</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="Face.html#area">area</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="Face.html#findEdgeByPoint">findEdgeByPoint</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="Face.html#insert">insert</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="Face.html#isSimple">isSimple</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="Face.html#merge_with_next_edge">merge_with_next_edge</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="Face.html#orientation">orientation</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="Face.html#pointAtLength">pointAtLength</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="Face.html#remove">remove</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="Face.html#reverse">reverse</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="Face.html#setArcLength">setArcLength</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="Face.html#signedArea">signedArea</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="Face.html#svg">svg</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="Face.html#toPolygon">toPolygon</a></span></li><li class="nav-heading"><span class="nav-item-type type-class">C</span><span class="nav-item-name"><a href="Inversion.html">Inversion</a></span></li><li class="nav-heading"><span class="nav-item-type type-class">C</span><span class="nav-item-name"><a href="Line.html">Line</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="Line.html#clone">clone</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="Line.html#contains">contains</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="Line.html#coord">coord</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="Line.html#distanceTo">distanceTo</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="Line.html#incidentTo">incidentTo</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="Line.html#intersect">intersect</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="Line.html#parallelTo">parallelTo</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="Line.html#rotate">rotate</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="Line.html#sortPoints">sortPoints</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="Line.html#split">split</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="Line.html#svg">svg</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="Line.html#transform">transform</a></span></li><li class="nav-heading"><span class="nav-item-type type-class">C</span><span class="nav-item-name"><a href="LinkedList.html">LinkedList</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="LinkedList.html#.testInfiniteLoop">testInfiniteLoop</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="LinkedList.html#append">append</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="LinkedList.html#insert">insert</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="LinkedList.html#isEmpty">isEmpty</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="LinkedList.html#remove">remove</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="LinkedList.html#toArray">toArray</a></span></li><li class="nav-heading"><span class="nav-item-type type-class">C</span><span class="nav-item-name"><a href="Matrix.html">Matrix</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="Matrix.html#clone">clone</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="Matrix.html#cofactor">cofactor</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="Matrix.html#equalTo">equalTo</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="Matrix.html#fromMatrix3x3">fromMatrix3x3</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="Matrix.html#multiply">multiply</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="Matrix.html#rotate">rotate</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="Matrix.html#scale">scale</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="Matrix.html#toMatrix3x3">toMatrix3x3</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="Matrix.html#transform">transform</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="Matrix.html#translate">translate</a></span></li><li class="nav-heading"><span class="nav-item-type type-class">C</span><span class="nav-item-name"><a href="Multiline.html">Multiline</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="Multiline.html#addVertex">addVertex</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="Multiline.html#clip">clip</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="Multiline.html#clone">clone</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="Multiline.html#contains">contains</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="Multiline.html#distanceTo">distanceTo</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="Multiline.html#dpath">dpath</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="Multiline.html#findEdgeByPoint">findEdgeByPoint</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="Multiline.html#intersect">intersect</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="Multiline.html#pointAtLength">pointAtLength</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="Multiline.html#rotate">rotate</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="Multiline.html#setArcLength">setArcLength</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="Multiline.html#split">split</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="Multiline.html#svg">svg</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="Multiline.html#svgPoints">svgPoints</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="Multiline.html#toJSON">toJSON</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="Multiline.html#toShapes">toShapes</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="Multiline.html#transform">transform</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="Multiline.html#translate">translate</a></span></li><li class="nav-heading"><span class="nav-item-type type-class">C</span><span class="nav-item-name"><a href="PlanarSet.html">PlanarSet</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="PlanarSet.html#add">add</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="PlanarSet.html#clear">clear</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="PlanarSet.html#delete">delete</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="PlanarSet.html#hit">hit</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="PlanarSet.html#search">search</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="PlanarSet.html#svg">svg</a></span></li><li class="nav-heading"><span class="nav-item-type type-class">C</span><span class="nav-item-name"><a href="Point.html">Point</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="Point.html#clone">clone</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="Point.html#distanceTo">distanceTo</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="Point.html#equalTo">equalTo</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="Point.html#leftTo">leftTo</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="Point.html#lessThan">lessThan</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="Point.html#on">on</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="Point.html#projectionOn">projectionOn</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="Point.html#svg">svg</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="Point.html#transform">transform</a></span></li><li class="nav-heading"><span class="nav-item-type type-class">C</span><span class="nav-item-name"><a href="Polygon.html">Polygon</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="Polygon.html#_cutSingleIsland">_cutSingleIsland</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="Polygon.html#addFace">addFace</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="Polygon.html#addVertex">addVertex</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="Polygon.html#area">area</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="Polygon.html#clone">clone</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="Polygon.html#contains">contains</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="Polygon.html#createFromArray">createFromArray</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="Polygon.html#cut">cut</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="Polygon.html#cutWithLine">cutWithLine</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="Polygon.html#deleteFace">deleteFace</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="Polygon.html#distanceTo">distanceTo</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="Polygon.html#dpath">dpath</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="Polygon.html#findEdgeByPoint">findEdgeByPoint</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="Polygon.html#intersect">intersect</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="Polygon.html#isEmpty">isEmpty</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="Polygon.html#isMultiPolygon">isMultiPolygon</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="Polygon.html#isOuter">isOuter</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="Polygon.html#isValid">isValid</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="Polygon.html#orientation">orientation</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="Polygon.html#rearrange">rearrange</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="Polygon.html#recreateFaces">recreateFaces</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="Polygon.html#removeChain">removeChain</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="Polygon.html#removeEndVertex">removeEndVertex</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="Polygon.html#reverse">reverse</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="Polygon.html#rotate">rotate</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="Polygon.html#scale">scale</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="Polygon.html#splitToIslands">splitToIslands</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="Polygon.html#svg">svg</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="Polygon.html#toArray">toArray</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="Polygon.html#toJSON">toJSON</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="Polygon.html#transform">transform</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="Polygon.html#translate">translate</a></span></li><li class="nav-heading"><span class="nav-item-type type-class">C</span><span class="nav-item-name"><a href="Ray.html">Ray</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="Ray.html#clone">clone</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="Ray.html#contains">contains</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="Ray.html#coord">coord</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="Ray.html#intersect">intersect</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="Ray.html#rotate">rotate</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="Ray.html#split">split</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="Ray.html#svg">svg</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="Ray.html#transform">transform</a></span></li><li class="nav-heading"><span class="nav-item-type type-class">C</span><span class="nav-item-name"><a href="Segment.html">Segment</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="Segment.html#clone">clone</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="Segment.html#contains">contains</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="Segment.html#distanceTo">distanceTo</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="Segment.html#equalTo">equalTo</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="Segment.html#intersect">intersect</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="Segment.html#isZeroLength">isZeroLength</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="Segment.html#middle">middle</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="Segment.html#pointAtLength">pointAtLength</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="Segment.html#reverse">reverse</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="Segment.html#sortPoints">sortPoints</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="Segment.html#split">split</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="Segment.html#svg">svg</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="Segment.html#tangentInEnd">tangentInEnd</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="Segment.html#tangentInStart">tangentInStart</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="Segment.html#transform">transform</a></span></li><li class="nav-heading"><span class="nav-item-type type-class">C</span><span class="nav-item-name"><a href="Shape.html">Shape</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="Shape.html#rotate">rotate</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="Shape.html#scale">scale</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="Shape.html#toJSON">toJSON</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="Shape.html#translate">translate</a></span></li><li class="nav-heading"><span class="nav-item-type type-class">C</span><span class="nav-item-name"><a href="Vector.html">Vector</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="Vector.html#add">add</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="Vector.html#angleTo">angleTo</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="Vector.html#clone">clone</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="Vector.html#cross">cross</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="Vector.html#dot">dot</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="Vector.html#equalTo">equalTo</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="Vector.html#invert">invert</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="Vector.html#isZeroLength">isZeroLength</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="Vector.html#multiply">multiply</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="Vector.html#normalize">normalize</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="Vector.html#projectionOn">projectionOn</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="Vector.html#rotate">rotate</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="Vector.html#rotate90CCW">rotate90CCW</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="Vector.html#rotate90CW">rotate90CW</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="Vector.html#subtract">subtract</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="Vector.html#transform">transform</a></span></li><li class="nav-heading">Modules</li><li class="nav-heading"><span class="nav-item-type type-module">M</span><span class="nav-item-name"><a href="module-BooleanOperations.html">BooleanOperations</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="module-BooleanOperations.html#.calculateIntersections">calculateIntersections</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="module-BooleanOperations.html#.innerClip">innerClip</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="module-BooleanOperations.html#.intersect">intersect</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="module-BooleanOperations.html#.outerClip">outerClip</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="module-BooleanOperations.html#.subtract">subtract</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="module-BooleanOperations.html#.unify">unify</a></span></li><li class="nav-heading"><span class="nav-item-type type-module">M</span><span class="nav-item-name"><a href="module-RayShoot.html">RayShoot</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="module-RayShoot.html#.ray_shoot">ray_shoot</a></span></li><li class="nav-heading"><span class="nav-item-type type-module">M</span><span class="nav-item-name"><a href="module-Relation.html">Relation</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="module-Relation.html#.contain">contain</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="module-Relation.html#.cover">cover</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="module-Relation.html#.covered">covered</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="module-Relation.html#.disjoint">disjoint</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="module-Relation.html#.equal">equal</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="module-Relation.html#.inside">inside</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="module-Relation.html#.intersect">intersect</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="module-Relation.html#.relate">relate</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="module-Relation.html#.touch">touch</a></span></li><li class="nav-heading"><a href="global.html">Globals</a></li><li class="nav-item"><span class="nav-item-type type-member">M</span><span class="nav-item-name"><a href="global.html#arc">arc</a></span></li><li class="nav-item"><span class="nav-item-type type-member">M</span><span class="nav-item-name"><a href="global.html#box">box</a></span></li><li class="nav-item"><span class="nav-item-type type-member">M</span><span class="nav-item-name"><a href="global.html#CCW">CCW</a></span></li><li class="nav-item"><span class="nav-item-type type-member">M</span><span class="nav-item-name"><a href="global.html#circle">circle</a></span></li><li class="nav-item"><span class="nav-item-type type-member">M</span><span class="nav-item-name"><a href="global.html#CW">CW</a></span></li><li class="nav-item"><span class="nav-item-type type-member">M</span><span class="nav-item-name"><a href="global.html#DP_TOL">DP_TOL</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="global.html#EQ">EQ</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="global.html#EQ_0">EQ_0</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="global.html#GE">GE</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="global.html#getTolerance">getTolerance</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="global.html#GT">GT</a></span></li><li class="nav-item"><span class="nav-item-type type-member">M</span><span class="nav-item-name"><a href="global.html#inversion">inversion</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="global.html#isLeadingRay">isLeadingRay</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="global.html#isWktString">isWktString</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="global.html#LE">LE</a></span></li><li class="nav-item"><span class="nav-item-type type-member">M</span><span class="nav-item-name"><a href="global.html#line">line</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="global.html#LT">LT</a></span></li><li class="nav-item"><span class="nav-item-type type-member">M</span><span class="nav-item-name"><a href="global.html#matrix">matrix</a></span></li><li class="nav-item"><span class="nav-item-type type-member">M</span><span class="nav-item-name"><a href="global.html#multiline">multiline</a></span></li><li class="nav-item"><span class="nav-item-type type-member">M</span><span class="nav-item-name"><a href="global.html#ORIENTATION">ORIENTATION</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="global.html#parseWKT">parseWKT</a></span></li><li class="nav-item"><span class="nav-item-type type-member">M</span><span class="nav-item-name"><a href="global.html#point">point</a></span></li><li class="nav-item"><span class="nav-item-type type-member">M</span><span class="nav-item-name"><a href="global.html#polygon">polygon</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="global.html#rayExitPoint">rayExitPoint</a></span></li><li class="nav-item"><span class="nav-item-type type-member">M</span><span class="nav-item-name"><a href="global.html#segment">segment</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="global.html#setTolerance">setTolerance</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="global.html#splitShapeByPoints">splitShapeByPoints</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="global.html#uniquePoints">uniquePoints</a></span></li><li class="nav-item"><span class="nav-item-type type-member">M</span><span class="nav-item-name"><a href="global.html#vector">vector</a></span></li>
+</nav>
+
+<div id="main">
+    
+    <h1 class="page-title">algorithms/intersection.js</h1>
+    
+
+    
+
+
+
+    
+    <section>
+        <article>
+            <pre class="prettyprint source linenums"><code>/**
+ * Intersection
+ *
+ * */
+
+
+"use strict";
+
+import Flatten from "../flatten";
+import {Errors} from "../utils/errors";
+
+export function intersectLine2Line(line1, line2) {
+    let ip = [];
+
+    let [A1, B1, C1] = line1.standard;
+    let [A2, B2, C2] = line2.standard;
+
+    /* Cramer's rule */
+    let det = A1 * B2 - B1 * A2;
+    let detX = C1 * B2 - B1 * C2;
+    let detY = A1 * C2 - C1 * A2;
+
+    if (!Flatten.Utils.EQ_0(det)) {
+        let x, y;
+
+        if (B1 === 0) {        // vertical line x  = C1/A1, where A1 == +1 or -1
+            x = C1/A1;
+            y = detY / det;
+        }
+        else if (B2 === 0) {   // vertical line x = C2/A2, where A2 = +1 or -1
+            x = C2/A2;
+            y = detY / det;
+        }
+        else if (A1 === 0) {   // horizontal line y = C1/B1, where B1 = +1 or -1
+            x = detX / det;
+            y = C1/B1;
+        }
+        else if (A2 === 0) {   // horizontal line y = C2/B2, where B2 = +1 or -1
+            x = detX / det;
+            y = C2/B2;
+        }
+        else {
+            x = detX / det;
+            y = detY / det;
+        }
+
+        ip.push(new Flatten.Point(x, y));
+    }
+
+    return ip;
+}
+
+export function intersectLine2Circle(line, circle) {
+    let ip = [];
+    let prj = circle.pc.projectionOn(line);            // projection of circle center on a line
+    let dist = circle.pc.distanceTo(prj)[0];           // distance from circle center to projection
+
+    if (Flatten.Utils.EQ(dist, circle.r)) {            // line tangent to circle - return single intersection point
+        ip.push(prj);
+    } else if (Flatten.Utils.LT(dist, circle.r)) {       // return two intersection points
+        let delta = Math.sqrt(circle.r * circle.r - dist * dist);
+        let v_trans, pt;
+
+        v_trans = line.norm.rotate90CCW().multiply(delta);
+        pt = prj.translate(v_trans);
+        ip.push(pt);
+
+        v_trans = line.norm.rotate90CW().multiply(delta);
+        pt = prj.translate(v_trans);
+        ip.push(pt);
+    }
+    return ip;
+}
+
+export function intersectLine2Box(line, box) {
+    let ips = [];
+    for (let seg of box.toSegments()) {
+        ips.push(...intersectSegment2Line(seg, line));
+    }
+    // A line through a box corner hits two adjacent sides at the same point
+    return uniquePoints(ips);
+}
+
+export function intersectLine2Arc(line, arc) {
+    let ip = [];
+
+    if (intersectLine2Box(line, arc.box).length === 0) {
+        return ip;
+    }
+
+    let circle = new Flatten.Circle(arc.pc, arc.r);
+    let ip_tmp = intersectLine2Circle(line, circle);
+    for (let pt of ip_tmp) {
+        if (pt.on(arc)) {
+            ip.push(pt);
+        }
+    }
+
+    return ip;
+}
+
+export function intersectSegment2Line(seg, line) {
+    let ip = [];
+
+    // Boundary cases
+    if (seg.ps.on(line)) {
+        ip.push(seg.ps);
+    }
+    // If both ends lay on line, return two intersection points
+    if (seg.pe.on(line) &amp;&amp; !seg.isZeroLength()) {
+        ip.push(seg.pe);
+    }
+
+    if (ip.length > 0) {
+        return ip;          // done, intersection found
+    }
+
+    // If zero-length segment and nothing found, return no intersections
+    if (seg.isZeroLength()) {
+        return ip;
+    }
+
+    // Not a boundary case, check if both points are on the same side and
+    // hence there is no intersection
+    if (seg.ps.leftTo(line) &amp;&amp; seg.pe.leftTo(line) ||
+        !seg.ps.leftTo(line) &amp;&amp; !seg.pe.leftTo(line)) {
+        return ip;
+    }
+
+    // Calculate intersection between lines
+    let line1 = new Flatten.Line(seg.ps, seg.pe);
+    return intersectLine2Line(line1, line);
+}
+
+export function intersectSegment2Segment(seg1, seg2) {
+    let ip = [];
+
+    // Special case of seg1 zero length
+    if (seg1.isZeroLength()) {
+        if (seg1.ps.on(seg2)) {
+            ip.push(seg1.ps);
+        }
+        return ip;
+    }
+
+    // Special case of seg2 zero length
+    if (seg2.isZeroLength()) {
+        if (seg2.ps.on(seg1)) {
+            ip.push(seg2.ps);
+        }
+        return ip;
+    }
+
+    // Neither seg1 nor seg2 is zero length
+    let line1 = new Flatten.Line(seg1.ps, seg1.pe);
+    let line2 = new Flatten.Line(seg2.ps, seg2.pe);
+
+    // Check overlapping between segments in case of incidence.
+    // If segments touching, add one point. If overlapping, add two points
+    if (line1.incidentTo(line2)) {
+        if (seg1.ps.on(seg2)) {
+            ip.push(seg1.ps);
+        }
+        if (seg1.pe.on(seg2)) {
+            ip.push(seg1.pe);
+        }
+        if (seg2.ps.on(seg1) &amp;&amp; !seg2.ps.equalTo(seg1.ps) &amp;&amp; !seg2.ps.equalTo(seg1.pe)) {
+            ip.push(seg2.ps);
+        }
+        if (seg2.pe.on(seg1) &amp;&amp; !seg2.pe.equalTo(seg1.ps) &amp;&amp; !seg2.pe.equalTo(seg1.pe)) {
+            ip.push(seg2.pe);
+        }
+    } else if (line1.parallelTo(line2)) {
+        const r = new Flatten.Vector(seg1.ps, seg1.pe);
+        const s = new Flatten.Vector(seg2.ps, seg2.pe);
+        const q_p = new Flatten.Vector(seg1.ps, seg2.ps);
+        const r_cross_s = r.cross(s);
+
+        if (!Flatten.Utils.EQ_0(r_cross_s)) {
+            const t = q_p.cross(s) / r_cross_s;
+            const u = q_p.cross(r) / r_cross_s;
+
+            if (Flatten.Utils.GE(t, 0) &amp;&amp; Flatten.Utils.LE(t, 1) &amp;&amp;
+                Flatten.Utils.GE(u, 0) &amp;&amp; Flatten.Utils.LE(u, 1)) {
+                ip.push(snapToSegmentEndpoints(seg1.ps.translate(r.multiply(t)), seg1, seg2));
+            }
+        }
+    } else {                /* not incident and not parallel - potential intersection */
+        // Calculate intersection between lines
+        let new_ip = intersectLine2Line(line1, line2);
+        if (new_ip.length > 0) {
+            if (isPointInSegmentBox(new_ip[0], seg1) &amp;&amp; isPointInSegmentBox(new_ip[0], seg2)) {
+                ip.push(snapToSegmentEndpoints(new_ip[0], seg1, seg2));
+            }
+        }
+    }
+    return ip;
+}
+
+function snapToSegmentEndpoints(pt, seg1, seg2) {
+    for (const endpoint of [seg1.ps, seg1.pe, seg2.ps, seg2.pe]) {
+        if (pt.equalTo(endpoint)) {
+            return endpoint;
+        }
+    }
+    return pt;
+}
+
+function isPointInSegmentBox(point, segment) {
+    const box = segment.box;
+    return Flatten.Utils.LE(point.x, box.xmax) &amp;&amp; Flatten.Utils.GE(point.x, box.xmin) &amp;&amp;
+        Flatten.Utils.LE(point.y, box.ymax) &amp;&amp; Flatten.Utils.GE(point.y, box.ymin)
+}
+
+export function intersectSegment2Circle(segment, circle) {
+    let ips = [];
+
+    // Special case of zero length segment
+    if (segment.isZeroLength()) {
+        let [dist, _] = segment.ps.distanceTo(circle.pc);
+        if (Flatten.Utils.EQ(dist, circle.r)) {
+            ips.push(segment.ps);
+        }
+        return ips;
+    }
+
+    // Non zero-length segment
+    let line = new Flatten.Line(segment.ps, segment.pe);
+
+    let ips_tmp = intersectLine2Circle(line, circle);
+
+    for (let ip of ips_tmp) {
+        if (ip.on(segment)) {
+            ips.push(ip);
+        }
+    }
+
+    return ips;
+}
+
+export function intersectSegment2Arc(segment, arc) {
+    let ip = [];
+
+    // Special case of zero-length segment
+    if (segment.isZeroLength()) {
+        if (segment.ps.on(arc)) {
+            ip.push(segment.ps);
+        }
+        return ip;
+    }
+
+    // Non-zero length segment
+    let line = new Flatten.Line(segment.ps, segment.pe);
+    let circle = new Flatten.Circle(arc.pc, arc.r);
+
+    let ip_tmp = intersectLine2Circle(line, circle);
+
+    for (let pt of ip_tmp) {
+        if (pt.on(segment) &amp;&amp; pt.on(arc)) {
+            ip.push(pt);
+        }
+    }
+    return ip;
+
+}
+
+export function intersectSegment2Box(segment, box) {
+    let ips = [];
+    for (let seg of box.toSegments()) {
+        ips.push(...intersectSegment2Segment(seg, segment));
+    }
+    // Adjacent sides share a corner, so an intersection at a corner is found twice
+    return uniquePoints(ips);
+}
+
+export function intersectCircle2Circle(circle1, circle2) {
+    let ip = [];
+
+    let vec = new Flatten.Vector(circle1.pc, circle2.pc);
+
+    let r1 = circle1.r;
+    let r2 = circle2.r;
+
+    // Degenerated circle
+    if (Flatten.Utils.EQ_0(r1) || Flatten.Utils.EQ_0(r2))
+        return ip;
+
+    // In case of equal circles return one leftmost point
+    if (Flatten.Utils.EQ_0(vec.x) &amp;&amp; Flatten.Utils.EQ_0(vec.y) &amp;&amp; Flatten.Utils.EQ(r1, r2)) {
+        ip.push(circle1.pc.translate(-r1, 0));
+        return ip;
+    }
+
+    let dist = circle1.pc.distanceTo(circle2.pc)[0];
+
+    if (Flatten.Utils.GT(dist, r1 + r2))               // circles too far, no intersections
+        return ip;
+
+    if (Flatten.Utils.LT(dist, Math.abs(r1 - r2)))     // one circle is contained within another, no intersections
+        return ip;
+
+    // Normalize vector.
+    vec.x /= dist;
+    vec.y /= dist;
+
+    let pt;
+
+    // Case of touching from outside or from inside - single intersection point
+    // The point lies towards circle2's center, unless circle1 is the inner circle
+    const touchingOutside = Flatten.Utils.EQ(dist, r1 + r2);
+    if (touchingOutside || Flatten.Utils.EQ(dist, Math.abs(r1 - r2))) {
+        const dir = touchingOutside || r1 > r2 ? 1 : -1;
+        pt = circle1.pc.translate(dir * r1 * vec.x, dir * r1 * vec.y);
+        ip.push(pt);
+        return ip;
+    }
+
+    // Case of two intersection points
+
+    // Distance from first center to center of common chord:
+    //   a = (r1^2 - r2^2 + d^2) / 2d
+    // Separate for better accuracy
+    let a = (r1 * r1) / (2 * dist) - (r2 * r2) / (2 * dist) + dist / 2;
+
+    let mid_pt = circle1.pc.translate(a * vec.x, a * vec.y);
+    let h = Math.sqrt(r1 * r1 - a * a);
+    // let norm;
+
+    // norm = vec.rotate90CCW().multiply(h);
+    pt = mid_pt.translate(vec.rotate90CCW().multiply(h));
+    ip.push(pt);
+
+    // norm = vec.rotate90CW();
+    pt = mid_pt.translate(vec.rotate90CW().multiply(h));
+    ip.push(pt);
+
+    return ip;
+}
+
+export function intersectCircle2Box(circle, box) {
+    let ips = [];
+    for (let seg of box.toSegments()) {
+        ips.push(...intersectSegment2Circle(seg, circle));
+    }
+    // Adjacent sides share a corner, so an intersection at a corner is found twice
+    return uniquePoints(ips);
+}
+
+export function intersectArc2Arc(arc1, arc2) {
+    let ip = [];
+
+    // Special case: overlapping arcs
+    // May return up to 4 intersection points
+    if (arc1.pc.equalTo(arc2.pc) &amp;&amp; Flatten.Utils.EQ(arc1.r, arc2.r)) {
+        let pt;
+
+        pt = arc1.start;
+        if (pt.on(arc2))
+            ip.push(pt);
+
+        pt = arc1.end;
+        if (pt.on(arc2))
+            ip.push(pt);
+
+        pt = arc2.start;
+        if (pt.on(arc1)) ip.push(pt);
+
+        pt = arc2.end;
+        if (pt.on(arc1)) ip.push(pt);
+
+        // Endpoints of the two arcs may coincide (e.g. equal arcs, or arcs touching
+        // at an end), and a full-circle arc has start equal to end
+        return uniquePoints(ip);
+    }
+
+    // Common case
+    let circle1 = new Flatten.Circle(arc1.pc, arc1.r);
+    let circle2 = new Flatten.Circle(arc2.pc, arc2.r);
+    let ip_tmp = circle1.intersect(circle2);
+    for (let pt of ip_tmp) {
+        if (pt.on(arc1) &amp;&amp; pt.on(arc2)) {
+            ip.push(pt);
+        }
+    }
+    return ip;
+}
+
+export function intersectArc2Circle(arc, circle) {
+    let ip = [];
+
+    // Case when arc center incident to circle center
+    // Return arc's end points as 2 intersection points
+    if (circle.pc.equalTo(arc.pc) &amp;&amp; Flatten.Utils.EQ(circle.r, arc.r)) {
+        ip.push(arc.start);
+        ip.push(arc.end);
+        // A full-circle arc has start equal to end
+        return uniquePoints(ip);
+    }
+
+    // Common case
+    let circle1 = circle;
+    let circle2 = new Flatten.Circle(arc.pc, arc.r);
+    let ip_tmp = intersectCircle2Circle(circle1, circle2);
+    for (let pt of ip_tmp) {
+        if (pt.on(arc)) {
+            ip.push(pt);
+        }
+    }
+    return ip;
+}
+
+export function intersectArc2Box(arc, box) {
+    let ips = [];
+    for (let seg of box.toSegments()) {
+        ips.push(...intersectSegment2Arc(seg, arc));
+    }
+    // Adjacent sides share a corner, so an intersection at a corner is found twice
+    return uniquePoints(ips);
+}
+
+export function intersectEdge2Segment(edge, segment) {
+    return edge.isSegment ? intersectSegment2Segment(edge.shape, segment) : intersectSegment2Arc(segment, edge.shape);
+}
+
+export function intersectEdge2Arc(edge, arc) {
+    return edge.isSegment ? intersectSegment2Arc(edge.shape, arc) : intersectArc2Arc(edge.shape, arc);
+}
+
+export function intersectEdge2Line(edge, line) {
+    return edge.isSegment ? intersectSegment2Line(edge.shape, line) : intersectLine2Arc(line, edge.shape);
+}
+
+export function intersectEdge2Ray(edge, ray) {
+    return edge.isSegment ? intersectRay2Segment(ray, edge.shape) : intersectRay2Arc(ray, edge.shape);
+}
+
+export function intersectEdge2Circle(edge, circle) {
+    return edge.isSegment ? intersectSegment2Circle(edge.shape, circle) : intersectArc2Circle(edge.shape, circle);
+}
+
+export function intersectSegment2Polygon(segment, polygon) {
+    let ip = [];
+
+    for (let edge of polygon.edges) {
+        ip.push(...intersectEdge2Segment(edge, segment));
+    }
+
+    // Adjacent edges share a vertex, so an intersection at a vertex is found twice
+    return uniquePoints(ip);
+}
+
+export function intersectArc2Polygon(arc, polygon) {
+    let ip = [];
+
+    for (let edge of polygon.edges) {
+        ip.push(...intersectEdge2Arc(edge, arc));
+    }
+
+    // Adjacent edges share a vertex, so an intersection at a vertex is found twice
+    return uniquePoints(ip);
+}
+
+export function intersectLine2Polygon(line, polygon) {
+    let ip = [];
+
+    if (polygon.isEmpty()) {
+        return ip;
+    }
+
+    for (let edge of polygon.edges) {
+        ip.push(...intersectEdge2Line(edge, line));
+    }
+
+    return line.sortPoints(uniquePoints(ip));
+}
+
+export function intersectCircle2Polygon(circle, polygon) {
+    let ip = [];
+
+    if (polygon.isEmpty()) {
+        return ip;
+    }
+
+    for (let edge of polygon.edges) {
+        ip.push(...intersectEdge2Circle(edge, circle));
+    }
+
+    // Adjacent edges share a vertex, so an intersection at a vertex is found twice
+    return uniquePoints(ip);
+}
+
+export function intersectEdge2Edge(edge1, edge2) {
+    if (edge1.isSegment) {
+        return intersectEdge2Segment(edge2, edge1.shape)
+    }
+    else if (edge1.isArc) {
+        return intersectEdge2Arc(edge2, edge1.shape)
+    }
+    else if (edge1.isLine) {
+        return intersectEdge2Line(edge2, edge1.shape)
+    }
+    else if (edge1.isRay) {
+        return intersectEdge2Ray(edge2, edge1.shape)
+    }
+    return []
+}
+
+export function intersectEdge2Polygon(edge, polygon) {
+    let ip = [];
+
+    if (polygon.isEmpty() || edge.shape.box.not_intersect(polygon.box)) {
+        return ip;
+    }
+
+    let resp_edges = polygon.edges.search(edge.shape.box);
+
+    for (let resp_edge of resp_edges) {
+        ip.push(...intersectEdge2Edge(edge, resp_edge));
+    }
+
+    // Adjacent polygon edges share a vertex, so an intersection at a vertex is found twice
+    return uniquePoints(ip);
+}
+
+export function intersectMultiline2Polygon(multiline, polygon) {
+    let ip = [];
+
+    if (polygon.isEmpty() || multiline.size === 0) {
+        return ip;
+    }
+
+    for (let edge of multiline) {
+        // Accumulate with push: re-spreading the whole array for every edge was O(n^2)
+        for (let pt of intersectEdge2Polygon(edge, polygon)) ip.push(pt);
+    }
+
+    // Adjacent multiline edges share a vertex, so a vertex on the polygon boundary is found twice
+    return uniquePoints(ip);
+}
+
+export function intersectPolygon2Polygon(polygon1, polygon2) {
+    let ip = [];
+
+    if (polygon1.isEmpty() || polygon2.isEmpty()) {
+        return ip;
+    }
+
+    if (polygon1.box.not_intersect(polygon2.box)) {
+        return ip;
+    }
+
+    for (let edge1 of polygon1.edges) {
+        // Accumulate with push: re-spreading the whole array for every edge was O(n^2)
+        for (let pt of intersectEdge2Polygon(edge1, polygon2)) ip.push(pt);
+    }
+
+    // Adjacent edges of polygon1 share a vertex, so a vertex on polygon2 boundary is found twice
+    return uniquePoints(ip);
+}
+
+export function intersectBox2Box(box1, box2) {
+    let ip = [];
+    for (let segment1 of box1.toSegments()) {
+        for (let segment2 of box2.toSegments()) {
+            ip.push(...intersectSegment2Segment(segment1, segment2));
+        }
+    }
+    // Box sides share corners, so touching corners are found up to four times
+    return uniquePoints(ip);
+}
+
+export function intersectShape2Polygon(shape, polygon) {
+    if (shape instanceof Flatten.Line) {
+        return intersectLine2Polygon(shape, polygon);
+    }
+    else if (shape instanceof Flatten.Segment) {
+        return intersectSegment2Polygon(shape, polygon);
+    }
+    else if (shape instanceof Flatten.Arc) {
+        return intersectArc2Polygon(shape, polygon);
+    }
+    else {
+        return [];
+    }
+}
+
+/**
+ * Removes duplicated intersection points, keeping the first occurrence and the order.
+ * Points are equal up to library tolerance (Point.equalTo). Composite shapes are
+ * intersected edge by edge, so a hit at a shared vertex is otherwise reported twice (#200).
+ * Simple O(n^2) loop: results are small, and it is faster than bucketing for them.
+ * @param {Point[]} points
+ * @returns {Point[]} new array of unique points
+ */
+export function uniquePoints(points) {
+    const unique = [];
+    for (let pt of points) {
+        if (!unique.some(kept => kept.equalTo(pt))) {
+            unique.push(pt);
+        }
+    }
+    return unique;
+}
+
+function createLineFromRay(ray) {
+    return new Flatten.Line(ray.start, ray.norm)
+}
+export function intersectRay2Segment(ray, segment) {
+    return intersectSegment2Line(segment, createLineFromRay(ray))
+        .filter(pt => ray.contains(pt));
+}
+
+export function intersectRay2Arc(ray, arc) {
+    return intersectLine2Arc(createLineFromRay(ray), arc)
+        .filter(pt => ray.contains(pt))
+}
+
+export function intersectRay2Circle(ray, circle) {
+    return intersectLine2Circle(createLineFromRay(ray), circle)
+        .filter(pt => ray.contains(pt))
+}
+
+export function intersectRay2Box(ray, box) {
+    return intersectLine2Box(createLineFromRay(ray), box)
+        .filter(pt => ray.contains(pt))
+}
+
+export function intersectRay2Line(ray, line) {
+    return intersectLine2Line(createLineFromRay(ray), line)
+        .filter(pt => ray.contains(pt))
+}
+
+export function intersectRay2Ray(ray1, ray2) {
+    return intersectLine2Line(createLineFromRay(ray1), createLineFromRay(ray2))
+        .filter(pt => ray1.contains(pt))
+        .filter(pt => ray2.contains(pt))
+}
+
+export function intersectRay2Polygon(ray, polygon) {
+    return intersectLine2Polygon(createLineFromRay(ray), polygon)
+        .filter(pt => ray.contains(pt))
+}
+
+export function intersectShape2Shape(shape1, shape2) {
+    if (shape1.intersect &amp;&amp; shape1.intersect instanceof Function) {
+        return shape1.intersect(shape2)
+    }
+    throw Errors.UNSUPPORTED_SHAPE_TYPE
+}
+
+export function intersectShape2Multiline(shape, multiline) {
+    let ip = [];
+    for (let edge of multiline) {
+        for (let pt of intersectShape2Shape(shape, edge.shape)) ip.push(pt);
+    }
+    // Adjacent multiline edges share a vertex, so an intersection at a vertex is found twice (issue #200)
+    return uniquePoints(ip);
+}
+
+export function intersectMultiline2Multiline(multiline1, multiline2) {
+    let ip = [];
+    for (let edge1 of multiline1) {
+        for (let edge2 of multiline2) {
+            ip.push(...intersectShape2Shape(edge1.shape, edge2.shape));
+        }
+    }
+    // Adjacent edges of either multiline share a vertex, so an intersection at a vertex is found
+    // up to four times (issue #200)
+    return uniquePoints(ip);
+}
+</code></pre>
+        </article>
+    </section>
+
+
+
+
+</div>
+
+<br class="clear">
+
+<footer>
+    Generated by <a href="https://github.com/jsdoc3/jsdoc">JSDoc 3.6.11</a> on Sat Dec 05 2026 16:02:51 GMT+0000 (Coordinated Universal Time) using the Minami theme.
+</footer>
+
+<script>prettyPrint();</script>
+<script src="scripts/linenumber.js"></script>
+</body>
+</html>

@@ -124,7 +124,24 @@ overlapping faces; callers should supply non-overlapping faces with consistent w
 
 ### Multiline
 
-Multiline represent an unclosed chain of edges of type Segment or Arc
+[Multiline](https://alexbol99.github.io/flatten-js/Multiline.html) represents an unclosed chain of edges of type Segment or Arc.
+The first edge may also be a Ray that comes from infinity, the last edge may be a Ray that goes to infinity,
+and a multiline may consist of a single Line.
+
+Multiline provides various useful methods:
+* ```clip(polygon)``` - return the parts of the multiline that lie inside the polygon, as an array of multilines
+* ```split(point)``` - split the multiline at a point into ```[before, after]``` multilines, without changing the original
+* ```split(points)``` - add vertices at the given points (changes the multiline)
+* ```intersect``` - find intersection points with another shape
+* ```distanceTo``` - calculate distance and shortest segment to another shape
+* ```transform``` - transform the multiline using affine transformation matrix
+
+```javascript
+let {point, segment, multiline, polygon} = Flatten;
+let ml = multiline([segment(point(0,0), point(10,0)), segment(point(10,0), point(10,10))]);
+let parts = ml.clip(polygon([[2,-5],[8,-5],[8,5],[2,5]]));  // one multiline from (2,0) to (8,0)
+let [before, after] = ml.split(point(5,0));
+```
 
 ### Planar Set
 
@@ -143,11 +160,15 @@ let center = s.box.center;
 let angle = 45.*Math.PI/180.;
 let rotated_segment = s.rotate(angle, center)
 ```
+Method ```transform(matrix)``` applies any affine transformation matrix.
+Lines and rays transform both their anchor point and direction; a matrix that collapses
+the direction of a line or ray to a point throws ```Errors.ILLEGAL_PARAMETERS```.
 ### Intersection points
 
 All classes have method ```intersect(otherShape)``` that return array of intersection points,
 if two shapes intersect each other, or empty array otherwise. The is no predefined order
-of intersection points in the array.
+of intersection points in the array. Each point appears once, also where shapes intersect
+at a common vertex of two edges of a polygon, box or multiline.
 
 Please don't be confused, there are another two methods ```BooleanOperations.intersect()```
 that performs boolean intersection of polygons and logical predicate ```Relations.intersect()```
@@ -314,6 +335,10 @@ Method `svg()` may accept as a parameter an object that enables to define
 several basic attributes of svg element:
  `stroke`, `strokeWidth`, `fill`, `fillRule`, `fillOpacity`, `id` and `className`.
  If attributes not provided, method `svg()` use default values.
+
+Rays and lines are infinite, so a multiline that contains them needs a box to be drawn in:
+`multiline.svg(box, attrs)` and `multiline.dpath(box)` clip the infinite parts to the box.
+Without a box, infinite parts are skipped.
  
 
 ### Other packages

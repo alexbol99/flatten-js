@@ -173,10 +173,16 @@
         Multiline: undefined,
         Polygon: undefined,
         Distance: undefined,
-        Inversion: undefined
-    };
+        Inversion: undefined,
 
-    for (let c in Constants) {Flatten[c] = Constants[c];}
+        // Constants are listed explicitly (instead of copied in a loop over the
+        // module namespace) so IDEs and type tools can resolve e.g. Flatten.PIx2.
+        // Keep in sync with ./utils/constants.js; test/flatten.js checks this.
+        CCW, CW, ORIENTATION, PIx2,
+        INSIDE: INSIDE$2, OUTSIDE: OUTSIDE$1, BOUNDARY: BOUNDARY$1, CONTAINS, INTERLACE,
+        OVERLAP_SAME: OVERLAP_SAME$1, OVERLAP_OPPOSITE: OVERLAP_OPPOSITE$1,
+        NOT_VERTEX: NOT_VERTEX$1, START_VERTEX: START_VERTEX$1, END_VERTEX: END_VERTEX$1
+    };
 
     Object.defineProperty(Flatten, 'DP_TOL', {
         get:function(){return getTolerance()}, 
@@ -513,14 +519,10 @@
     function intersectLine2Box(line, box) {
         let ips = [];
         for (let seg of box.toSegments()) {
-            let ips_tmp = intersectSegment2Line(seg, line);
-            for (let pt of ips_tmp) {
-                if (!ptInIntPoints(pt, ips)) {
-                    ips.push(pt);
-                }
-            }
+            ips.push(...intersectSegment2Line(seg, line));
         }
-        return ips;
+        // A line through a box corner hits two adjacent sides at the same point
+        return uniquePoints(ips);
     }
 
     function intersectLine2Arc(line, arc) {
@@ -709,12 +711,10 @@
     function intersectSegment2Box(segment, box) {
         let ips = [];
         for (let seg of box.toSegments()) {
-            let ips_tmp = intersectSegment2Segment(seg, segment);
-            for (let ip of ips_tmp) {
-                ips.push(ip);
-            }
+            ips.push(...intersectSegment2Segment(seg, segment));
         }
-        return ips;
+        // Adjacent sides share a corner, so an intersection at a corner is found twice
+        return uniquePoints(ips);
     }
 
     function intersectCircle2Circle(circle1, circle2) {
@@ -784,12 +784,10 @@
     function intersectCircle2Box(circle, box) {
         let ips = [];
         for (let seg of box.toSegments()) {
-            let ips_tmp = intersectSegment2Circle(seg, circle);
-            for (let ip of ips_tmp) {
-                ips.push(ip);
-            }
+            ips.push(...intersectSegment2Circle(seg, circle));
         }
-        return ips;
+        // Adjacent sides share a corner, so an intersection at a corner is found twice
+        return uniquePoints(ips);
     }
 
     function intersectArc2Arc(arc1, arc2) {
@@ -814,7 +812,9 @@
             pt = arc2.end;
             if (pt.on(arc1)) ip.push(pt);
 
-            return ip;
+            // Endpoints of the two arcs may coincide (e.g. equal arcs, or arcs touching
+            // at an end), and a full-circle arc has start equal to end
+            return uniquePoints(ip);
         }
 
         // Common case
@@ -837,7 +837,8 @@
         if (circle.pc.equalTo(arc.pc) && Flatten.Utils.EQ(circle.r, arc.r)) {
             ip.push(arc.start);
             ip.push(arc.end);
-            return ip;
+            // A full-circle arc has start equal to end
+            return uniquePoints(ip);
         }
 
         // Common case
@@ -855,12 +856,10 @@
     function intersectArc2Box(arc, box) {
         let ips = [];
         for (let seg of box.toSegments()) {
-            let ips_tmp = intersectSegment2Arc(seg, arc);
-            for (let ip of ips_tmp) {
-                ips.push(ip);
-            }
+            ips.push(...intersectSegment2Arc(seg, arc));
         }
-        return ips;
+        // Adjacent sides share a corner, so an intersection at a corner is found twice
+        return uniquePoints(ips);
     }
 
     function intersectEdge2Segment(edge, segment) {
@@ -887,24 +886,22 @@
         let ip = [];
 
         for (let edge of polygon.edges) {
-            for (let pt of intersectEdge2Segment(edge, segment)) {
-                ip.push(pt);
-            }
+            ip.push(...intersectEdge2Segment(edge, segment));
         }
 
-        return ip;
+        // Adjacent edges share a vertex, so an intersection at a vertex is found twice
+        return uniquePoints(ip);
     }
 
     function intersectArc2Polygon(arc, polygon) {
         let ip = [];
 
         for (let edge of polygon.edges) {
-            for (let pt of intersectEdge2Arc(edge, arc)) {
-                ip.push(pt);
-            }
+            ip.push(...intersectEdge2Arc(edge, arc));
         }
 
-        return ip;
+        // Adjacent edges share a vertex, so an intersection at a vertex is found twice
+        return uniquePoints(ip);
     }
 
     function intersectLine2Polygon(line, polygon) {
@@ -915,14 +912,10 @@
         }
 
         for (let edge of polygon.edges) {
-            for (let pt of intersectEdge2Line(edge, line)) {
-                if (!ptInIntPoints(pt, ip)) {
-                    ip.push(pt);
-                }
-            }
+            ip.push(...intersectEdge2Line(edge, line));
         }
 
-        return line.sortPoints(ip);
+        return line.sortPoints(uniquePoints(ip));
     }
 
     function intersectCircle2Polygon(circle, polygon) {
@@ -933,12 +926,11 @@
         }
 
         for (let edge of polygon.edges) {
-            for (let pt of intersectEdge2Circle(edge, circle)) {
-                ip.push(pt);
-            }
+            ip.push(...intersectEdge2Circle(edge, circle));
         }
 
-        return ip;
+        // Adjacent edges share a vertex, so an intersection at a vertex is found twice
+        return uniquePoints(ip);
     }
 
     function intersectEdge2Edge(edge1, edge2) {
@@ -967,10 +959,11 @@
         let resp_edges = polygon.edges.search(edge.shape.box);
 
         for (let resp_edge of resp_edges) {
-            ip = [...ip, ...intersectEdge2Edge(edge, resp_edge)];
+            ip.push(...intersectEdge2Edge(edge, resp_edge));
         }
 
-        return ip;
+        // Adjacent polygon edges share a vertex, so an intersection at a vertex is found twice
+        return uniquePoints(ip);
     }
 
     function intersectMultiline2Polygon(multiline, polygon) {
@@ -981,10 +974,12 @@
         }
 
         for (let edge of multiline) {
-            ip = [...ip, ...intersectEdge2Polygon(edge, polygon)];
+            // Accumulate with push: re-spreading the whole array for every edge was O(n^2)
+            for (let pt of intersectEdge2Polygon(edge, polygon)) ip.push(pt);
         }
 
-        return ip;
+        // Adjacent multiline edges share a vertex, so a vertex on the polygon boundary is found twice
+        return uniquePoints(ip);
     }
 
     function intersectPolygon2Polygon(polygon1, polygon2) {
@@ -999,10 +994,12 @@
         }
 
         for (let edge1 of polygon1.edges) {
-            ip = [...ip, ...intersectEdge2Polygon(edge1, polygon2)];
+            // Accumulate with push: re-spreading the whole array for every edge was O(n^2)
+            for (let pt of intersectEdge2Polygon(edge1, polygon2)) ip.push(pt);
         }
 
-        return ip;
+        // Adjacent edges of polygon1 share a vertex, so a vertex on polygon2 boundary is found twice
+        return uniquePoints(ip);
     }
 
     function intersectShape2Polygon(shape, polygon) {
@@ -1020,8 +1017,22 @@
         }
     }
 
-    function ptInIntPoints(new_pt, ip) {
-        return ip.some( pt => pt.equalTo(new_pt) )
+    /**
+     * Removes duplicated intersection points, keeping the first occurrence and the order.
+     * Points are equal up to library tolerance (Point.equalTo). Composite shapes are
+     * intersected edge by edge, so a hit at a shared vertex is otherwise reported twice (#200).
+     * Simple O(n^2) loop: results are small, and it is faster than bucketing for them.
+     * @param {Point[]} points
+     * @returns {Point[]} new array of unique points
+     */
+    function uniquePoints(points) {
+        const unique = [];
+        for (let pt of points) {
+            if (!unique.some(kept => kept.equalTo(pt))) {
+                unique.push(pt);
+            }
+        }
+        return unique;
     }
 
     function createLineFromRay(ray) {
@@ -1073,19 +1084,22 @@
     function intersectShape2Multiline(shape, multiline) {
         let ip = [];
         for (let edge of multiline) {
-            ip = [...ip, ...intersectShape2Shape(shape, edge.shape)];
+            for (let pt of intersectShape2Shape(shape, edge.shape)) ip.push(pt);
         }
-        return ip;
+        // Adjacent multiline edges share a vertex, so an intersection at a vertex is found twice (issue #200)
+        return uniquePoints(ip);
     }
 
     function intersectMultiline2Multiline(multiline1, multiline2) {
         let ip = [];
         for (let edge1 of multiline1) {
             for (let edge2 of multiline2) {
-                ip = [...ip, ...intersectShape2Shape(edge1.shape, edge2.shape)];
+                ip.push(...intersectShape2Shape(edge1.shape, edge2.shape));
             }
         }
-        return ip;
+        // Adjacent edges of either multiline share a vertex, so an intersection at a vertex is found
+        // up to four times (issue #200)
+        return uniquePoints(ip);
     }
 
     /**
@@ -1193,6 +1207,10 @@
         setOneEdgeArcLength(edge) {
             if (edge === this.first) {
                 edge.arc_length = 0.0;
+            } else if (edge.prev === this.first && edge.prev.shape instanceof Flatten.Ray) {
+                // The leading ray has infinite length, so arc length is measured from its origin
+                // (the start of this edge); points on the leading ray get negative arc length
+                edge.arc_length = 0.0;
             } else {
                 edge.arc_length = edge.prev.arc_length + edge.prev.length;
             }
@@ -1225,8 +1243,10 @@
          * @returns {Edge}
          */
         addVertex(pt, edge) {
-            let shapes = edge.shape.split(pt);
-            // if (shapes.length < 2) return;
+            // Issue #267: split the edge with respect to the direction of the multiline.
+            // Plain shape.split() does not know that the first ray is traversed from infinity to its origin,
+            // and Ray.split() returns a single ray when the point is its origin
+            let shapes = this.splitEdgeShape(edge, pt);
 
             if (shapes[0] === null)   // point incident to edge start vertex, return previous edge
                return edge.prev;
@@ -1255,16 +1275,163 @@
         }
 
         /**
-         * Split edges of multiline with intersection points and return mutated multiline
-         * @param {Point[]} ip - array of points to be added as new vertices
-         * @returns {Multiline}
+         * Split multiline. The method has two forms, chosen by the type of the argument:<br/>
+         * <ul>
+         * <li><b>split(pt: Point)</b> - works like [Segment.split]{@link Flatten.Segment#split} and
+         * [Arc.split]{@link Flatten.Arc#split}: returns array of two new multilines <code>[before, after]</code>,
+         * this multiline is not changed. If the point is incident to the start of the multiline, returns
+         * <code>[null, clone]</code>, if it is incident to the end, returns <code>[clone, null]</code>.
+         * Returns empty array if the point does not belong to the multiline.
+         * If the multiline crosses itself and the point lies on several edges, the multiline is split
+         * at the first such edge.</li>
+         * <li><b>split(ip: Point[])</b> - adds the points as new vertices, mutates and returns this multiline
+         * (original behavior, kept for backward compatibility).</li>
+         * </ul>
+         * The original multiline may be restored from the parts with
+         * <code>new Multiline([...before.toShapes(), ...after.toShapes()])</code>
+         * @param {Point|Point[]} ip - split point, or array of points to be added as new vertices
+         * @returns {Array<Multiline|null>|Multiline}
          */
         split(ip) {
+            // New form (issue #196): split by a single point into two multilines, like other shapes do
+            if (ip instanceof Flatten.Point) {
+                return this.splitByPoint(ip);
+            }
+
+            // Original form: add points as vertices and return mutated multiline
             for (let pt of ip) {
                 let edge = this.findEdgeByPoint(pt);
                 this.addVertex(pt, edge);
             }
             return this;
+        }
+
+        /**
+         * Split multiline by a point into two new multilines, see {@link Multiline#split}
+         * @param {Point} pt - split point
+         * @returns {Array<Multiline|null>} [before, after], or empty array if point does not belong to multiline
+         * @private
+         */
+        splitByPoint(pt) {
+            const edge = this.findEdgeByPoint(pt);
+            if (edge === undefined) return [];
+
+            // Split the edge that contains the point into the part before and the part after the point
+            const [head, tail] = this.splitEdgeShape(edge, pt);
+
+            // Edges before and after the split edge are copied without changes
+            const before = [];
+            for (let e = this.first; e !== edge; e = e.next) {
+                before.push(e.shape.clone());
+            }
+            const after = [];
+            for (let e = edge.next; e !== undefined; e = e.next) {
+                after.push(e.shape.clone());
+            }
+
+            if (head) before.push(head);
+            if (tail) after.unshift(tail);
+
+            return [
+                before.length > 0 ? new Multiline(before) : null,
+                after.length > 0 ? new Multiline(after) : null
+            ];
+        }
+
+        /**
+         * Split shape of the given edge by a point lying on it, taking into account the direction
+         * of the multiline. Returns pair [head, tail], where head is the part between the start of the edge
+         * and the point and tail is the part between the point and the end of the edge.
+         * Part is null when the point is incident to the start or to the end of the edge.
+         * @param {Edge} edge - edge of this multiline that contains the point
+         * @param {Point} pt - split point
+         * @returns {Array<Shape|null>}
+         * @private
+         */
+        splitEdgeShape(edge, pt) {
+            const shape = edge.shape;
+
+            if (shape instanceof Flatten.Line) {
+                // A line may only be the single edge of the multiline. Line.split(pt) returns two opposite rays:
+                // the first one goes from the point back to infinity, the second one goes forward
+                return shape.split(pt);
+            }
+
+            if (shape instanceof Flatten.Ray) {
+                if (edge === this.first && edge !== this.last) {
+                    // The first ray of the multiline is traversed from infinity towards its origin,
+                    // which is the start of the next edge. So its origin is the end of the edge,
+                    // the part before the point remains a ray and the part after the point is a segment
+                    if (shape.pt.equalTo(pt)) return [shape.clone(), null];
+                    return [
+                        new Flatten.Ray(pt, shape.norm),
+                        new Flatten.Segment(pt, shape.pt)
+                    ];
+                }
+                // The last ray (or the single ray) is traversed from its origin to infinity.
+                // Unlike Ray.split(), return null for the empty part to be consistent with segments and arcs
+                if (shape.pt.equalTo(pt)) return [null, shape.clone()];
+                return [
+                    new Flatten.Segment(shape.pt, pt),
+                    new Flatten.Ray(pt, shape.norm)
+                ];
+            }
+
+            // Segment or arc: split() already returns [head, tail] with null for empty part
+            return shape.split(pt);
+        }
+
+        /**
+         * Clip multiline by polygon and return the parts of the multiline that lie inside the polygon.<br/>
+         * The algorithm (see issue #91):
+         * 1) for each edge, find its intersection points with the polygon boundary,
+         * 2) split that edge's shape at these points (sorted along the edge, duplicates removed),
+         * 3) classify each piece as inside / outside / boundary of the polygon,
+         * 4) collect runs of consecutive inside pieces into new multilines.
+         * Parts that only run along the polygon boundary are not considered inside.
+         * Holes are respected, so a multiline crossing a hole is split into several parts.
+         * Resulting multilines keep the direction of the original multiline and are
+         * returned in the order they appear along it. The original multiline is not mutated.
+         * @param {Polygon} polygon - clipping polygon
+         * @returns {Multiline[]} - array of multilines inside the polygon, empty if there are none
+         */
+        clip(polygon) {
+            if (this.isEmpty() || polygon.isEmpty()) return [];
+
+            // Intersections are computed and applied per edge rather than collected into one
+            // list for split(): split() looks up the edge by point, which picks the wrong edge
+            // when the path revisits the same boundary point.
+            const result = [];
+            let chain = [];
+            const closeChain = () => {
+                if (chain.length > 0) {
+                    result.push(new Multiline(chain));
+                    chain = [];
+                }
+            };
+
+            for (let edge of this) {
+                const ip = intersectEdge2Polygon(edge, polygon);
+                let pieces = splitShapeByPoints(edge.shape, ip);
+                if (edge.shape instanceof Flatten.Ray && edge === this.first && edge !== this.last) {
+                    // splitShapeByPoints() returns pieces of a ray from its origin to infinity, but the first ray
+                    // of the multiline is traversed from infinity to its origin (see splitEdgeShape()).
+                    // Reverse the order of the pieces and the direction of each segment to keep
+                    // the direction of the multiline
+                    pieces = pieces.reverse().map(piece => piece === null ? null : piece.reverse());
+                }
+                for (let piece of pieces) {
+                    // null marks an unbounded piece (tail of a ray or line), always outside a polygon.
+                    // setInclusion() uses ray shooting with library tolerance
+                    if (piece !== null && new Flatten.Edge(piece).setInclusion(polygon) === INSIDE$2) {
+                        chain.push(piece);
+                    } else {
+                        closeChain();
+                    }
+                }
+            }
+            closeChain();
+            return result;
         }
 
         /**
@@ -1410,33 +1577,153 @@
         }
 
         /**
-         * Return string to be assigned to 'd' attribute of <path> element
+         * Return string to be assigned to 'd' attribute of <path> element.<br/>
+         * A multiline may start or end with a [ray]{@link Flatten.Ray} or consist of a single
+         * [line]{@link Flatten.Line}. These infinite parts cannot be drawn as is, so they are clipped
+         * by the given box (usually the drawing area). If box is omitted, infinite parts are skipped:
+         * a ray contributes only its origin vertex and a line produces an empty string.
+         * @param {Box} [box] - drawing area used to clip infinite edges
          * @returns {string}
          */
-        dpath() {
-            let dPathStr = `M${this.first.start.x},${this.first.start.y}`;
-            for (let edge of this) {
-                dPathStr += edge.svg();
+        dpath(box) {
+            if (this.isEmpty()) return "";
+
+            // Infinite multiline made of a single line: draw the chord of the line inside the box
+            if (this.first.shape instanceof Flatten.Line) {
+                if (box === undefined) return "";
+                const ips = intersectLine2Box(this.first.shape, box);
+                if (ips.length < 2) return "";   // line misses the box or only touches its corner
+                return `M${ips[0].x},${ips[0].y} L${ips[1].x},${ips[1].y}`;
             }
-            return dPathStr
+
+            let dPathStr = "";
+            for (let edge of this) {
+                const shape = edge.shape;
+                if (shape instanceof Flatten.Ray) {
+                    // Only the first and the last edges may be rays (checked in the constructor).
+                    // Point where the ray leaves the box, undefined if the ray does not reach the box
+                    const exitPoint = box === undefined ? undefined : rayExitPoint(shape, box);
+                    if (edge === this.first) {
+                        // The path comes from infinity: start from the clipped far end and go to the ray origin,
+                        // which is the start vertex of the next edge
+                        dPathStr += exitPoint ?
+                            `M${exitPoint.x},${exitPoint.y} L${shape.pt.x},${shape.pt.y}` :
+                            `M${shape.pt.x},${shape.pt.y}`;
+                    } else if (exitPoint) {
+                        // The last ray: the path is already at the ray origin, continue to the clipped far end
+                        dPathStr += ` L${exitPoint.x},${exitPoint.y}`;
+                    }
+                } else {
+                    if (edge === this.first) {
+                        dPathStr += `M${edge.start.x},${edge.start.y}`;
+                    }
+                    dPathStr += edge.svg();
+                }
+            }
+            return dPathStr;
         }
 
         /**
-         * Return string to draw multiline in svg
-         * @param attrs  - an object with attributes for svg path element
-         * TODO: support semi-infinite Ray and infinite Line
+         * Return string to draw multiline in svg.<br/>
+         * Infinite parts of the multiline (rays or line) are clipped by the given box,
+         * see {@link Multiline#dpath}. Calling svg(attrs) without a box is still supported.
+         * @param {Box} [box] - drawing area used to clip infinite edges
+         * @param {Object} [attrs] - an object with attributes for svg path element
          * @returns {string}
          */
-        svg(attrs = {}) {
-            let svgStr = `\n<path ${convertToString({fill: "none", ...attrs})} d="`;
-            svgStr += `\nM${this.first.start.x},${this.first.start.y}`;
-            for (let edge of this) {
-                svgStr += edge.svg();
-            }
-            svgStr += `" >\n</path>`;
-            return svgStr;
+        svg(...args) {
+            // Backward compatible signature: svg(attrs) or svg(box, attrs)
+            const box = args[0] instanceof Flatten.Box ? args[0] : undefined;
+            const attrs = (box ? args[1] : args[0]) || {};
+            return `\n<path ${convertToString({fill: "none", ...attrs})} d="\n${this.dpath(box)}" >\n</path>`;
         }
     };
+
+    /**
+     * Split a multiline edge shape at given points and return its pieces in the order
+     * they appear along the shape. Points are sorted by position along the shape and
+     * points equal (within library tolerance) to a previous point are dropped.
+     * Bounded shapes (segment, arc) are split into pieces that cover the whole shape.
+     * For unbounded shapes (ray, line) the finite pieces are returned as segments,
+     * and each unbounded part is represented by null.
+     * @param {Segment|Arc|Ray|Line} shape
+     * @param {Point[]} points - points lying on the shape
+     * @returns {Array<Segment|Arc|null>}
+     */
+    function splitShapeByPoints(shape, points) {
+        // position of a point along the shape, measured from its start
+        // (for a line - its coordinate along the line direction)
+        const position = (pt) => {
+            if (shape instanceof Flatten.Line) return shape.coord(pt);
+            if (shape instanceof Flatten.Arc) {
+                const [before] = shape.split(pt);
+                return before ? before.length : 0;
+            }
+            return shape.start.distanceTo(pt)[0];     // segment or ray
+        };
+
+        const sorted = points
+            .map(pt => ({pt, pos: position(pt)}))
+            .sort((a, b) => a.pos - b.pos)
+            .map(item => item.pt);
+        const unique = [];
+        for (let pt of sorted) {
+            if (unique.length === 0 || !unique[unique.length - 1].equalTo(pt)) {
+                unique.push(pt);
+            }
+        }
+
+        if (shape instanceof Flatten.Line || shape instanceof Flatten.Ray) {
+            // a ray starts at its origin; a line starts at infinity
+            const vertices = shape instanceof Flatten.Ray ?
+                [shape.start, ...unique.filter(pt => !pt.equalTo(shape.start))] : unique;
+            const pieces = shape instanceof Flatten.Line ? [null] : [];
+            for (let i = 0; i < vertices.length - 1; i++) {
+                pieces.push(new Flatten.Segment(vertices[i], vertices[i + 1]));
+            }
+            pieces.push(null);
+            return pieces;
+        }
+
+        // Segment or arc: split the remaining tail at each point in turn.
+        // split() returns null for the part of zero length when the point is at an end.
+        const pieces = [];
+        let rest = shape.clone();
+        for (let pt of unique) {
+            const [before, after] = rest.split(pt);
+            if (before) pieces.push(before);
+            if (!after) {
+                rest = null;
+                break;
+            }
+            rest = after;
+        }
+        if (rest) pieces.push(rest);
+        return pieces;
+    }
+
+    /**
+     * Return the point where the ray leaves the box, i.e. the farthest point of the ray inside the box,
+     * or undefined if the ray does not intersect the box
+     * @param {Ray} ray
+     * @param {Box} box
+     * @returns {Point|undefined}
+     */
+    function rayExitPoint(ray, box) {
+        const line = new Flatten.Line(ray.pt, ray.norm);
+        // Intersect the supporting line with the box and keep points on the ray (Ray.contains uses library tolerance)
+        const ips = intersectLine2Box(line, box).filter(pt => ray.contains(pt));
+        let exitPoint;
+        let maxDist = -1;
+        for (let pt of ips) {
+            const dist = ray.pt.distanceTo(pt)[0];
+            if (dist > maxDist) {
+                maxDist = dist;
+                exitPoint = pt;
+            }
+        }
+        return exitPoint;
+    }
 
     Flatten.Multiline = Multiline$1;
 
@@ -1474,19 +1761,19 @@
         );
 
         if (polygon.box.not_intersect(searchBox)) {
-            return Flatten.OUTSIDE;
+            return OUTSIDE$1;
         }
 
         let resp_edges = polygon.edges.search(searchBox);
 
         if (resp_edges.length === 0) {
-            return Flatten.OUTSIDE;
+            return OUTSIDE$1;
         }
 
         // 2.5 Check if boundary
         for (let edge of resp_edges) {
             if (edge.shape.contains(point)) {
-                return Flatten.BOUNDARY;
+                return BOUNDARY$1;
             }
         }
 
@@ -1524,7 +1811,7 @@
 
                 // If intersection is equal to query point then point lays on boundary
                 if (ip.equalTo(point)) {
-                    return Flatten.BOUNDARY;
+                    return BOUNDARY$1;
                 }
 
                 intersections.push({
@@ -1772,7 +2059,7 @@
             if (this.bv !== undefined) return this.bv;
 
             if (this.shape instanceof Flatten.Line || this.shape instanceof Flatten.Ray) {
-                this.bv = Flatten.OUTSIDE;
+                this.bv = OUTSIDE$1;
                 return this.bv;
             }
 
@@ -1783,12 +2070,12 @@
                 this.bvEnd = ray_shoot(polygon, this.end);
             }
             /* At least one end outside - the whole edge outside */
-            if (this.bvStart === Flatten.OUTSIDE || this.bvEnd == Flatten.OUTSIDE) {
-                this.bv = Flatten.OUTSIDE;
+            if (this.bvStart === OUTSIDE$1 || this.bvEnd == OUTSIDE$1) {
+                this.bv = OUTSIDE$1;
             }
             /* At least one end inside - the whole edge inside */
-            else if (this.bvStart === Flatten.INSIDE || this.bvEnd == Flatten.INSIDE) {
-                this.bv = Flatten.INSIDE;
+            else if (this.bvStart === INSIDE$2 || this.bvEnd == INSIDE$2) {
+                this.bv = INSIDE$2;
             }
             /* Both are boundary - check the middle point */
             else {
@@ -1818,15 +2105,15 @@
 
             if (shape1.start.equalTo(shape2.start) && shape1.end.equalTo(shape2.end)) {
                 // Full circles have identical endpoints and midpoints in either direction.
-                if (arc1 && arc2 && Flatten.Utils.EQ(shape1.sweep, Flatten.PIx2) &&
-                    Flatten.Utils.EQ(shape2.sweep, Flatten.PIx2) &&
+                if (arc1 && arc2 && Flatten.Utils.EQ(shape1.sweep, PIx2) &&
+                    Flatten.Utils.EQ(shape2.sweep, PIx2) &&
                     shape1.counterClockwise !== shape2.counterClockwise) {
-                    return Flatten.OVERLAP_OPPOSITE;
+                    return OVERLAP_OPPOSITE$1;
                 }
-                return Flatten.OVERLAP_SAME;
+                return OVERLAP_SAME$1;
             }
             if (shape1.start.equalTo(shape2.end) && shape1.end.equalTo(shape2.start)) {
-                return Flatten.OVERLAP_OPPOSITE;
+                return OVERLAP_OPPOSITE$1;
             }
             return undefined;
         }
@@ -1881,6 +2168,17 @@
         This function are supposed for internal usage by morphing and relation methods between
      */
 
+    /**
+     * Return true if edge is the leading ray of a multiline. Such a ray is traversed
+     * from infinity towards its origin, so the ray origin is the end of the edge along the multiline
+     * (polygon edges are never rays)
+     * @param {Edge} edge
+     * @returns {boolean}
+     */
+    function isLeadingRay(edge) {
+        return edge.shape instanceof Flatten.Ray && edge.prev === undefined && edge.next !== undefined;
+    }
+
     function addToIntPoints(edge, pt, int_points)
     {
         let id = int_points.length;
@@ -1888,6 +2186,9 @@
 
         // if (shapes.length < 2) return;
         if (shapes.length === 0) return;     // Point does not belong to edge ?
+
+        // Ray.split() returns a single ray when the point is the ray origin: the point is the start vertex
+        if (shapes.length === 1) shapes = [null, shapes[0]];
 
         let len = 0;
         if (shapes[0] === null) {   // point incident to edge start vertex
@@ -1909,8 +2210,17 @@
         }
         // Fix intersection point which is end point of the last edge
         let arc_length;
-        if (len === Infinity) {
-            arc_length = shapes[0].coord(pt);
+        if (edge.shape instanceof Flatten.Line) {
+            // A line is the single edge of a multiline: sort points by their coordinate along the line itself.
+            // Do not use coord() of the split rays: the leading ray has the opposite normal (issue #267)
+            // and would reverse the order
+            arc_length = edge.shape.coord(pt);
+        }
+        else if (isLeadingRay(edge)) {
+            // The leading ray is traversed from infinity towards its origin, where the next edge starts
+            // with arc length 0 (see Multiline.setArcLength). Points farther from the origin come first,
+            // so splitByIntersections() always splits the part of the ray that still contains the next points
+            arc_length = -edge.shape.start.distanceTo(pt)[0];
         }
         else {
             arc_length = (is_vertex & END_VERTEX$1) && edge.next && edge.next.arc_length === 0 ?
@@ -2264,11 +2574,15 @@
             let edge = int_point.edge_before;
 
             // recalculate vertex flag: it may be changed after previous split
+            // The origin of the leading ray of a multiline is the end of the edge, not its start
+            const leadingRay = isLeadingRay(edge);
+            const edgeStart = leadingRay ? undefined : edge.shape.start;
+            const edgeEnd = leadingRay ? edge.shape.start : edge.shape.end;
             int_point.is_vertex = NOT_VERTEX$1;
-            if (edge.shape.start && edge.shape.start.equalTo(int_point.pt)) {
+            if (edgeStart && edgeStart.equalTo(int_point.pt)) {
                 int_point.is_vertex |= START_VERTEX$1;
             }
-            if (edge.shape.end && edge.shape.end.equalTo(int_point.pt)) {
+            if (edgeEnd && edgeEnd.equalTo(int_point.pt)) {
                 int_point.is_vertex |= END_VERTEX$1;
             }
 
@@ -3531,9 +3845,9 @@
 
         [...multiline].forEach(edge => edge.setInclusion(polygon));
 
-        denim.I2I = [...multiline].filter(edge => edge.bv === Flatten.INSIDE).map(edge => edge.shape);
-        denim.I2B = [...multiline].slice(1).map( (edge) => edge.bv === Flatten.BOUNDARY ? edge.shape : edge.shape.start );
-        denim.I2E = [...multiline].filter(edge => edge.bv === Flatten.OUTSIDE).map(edge => edge.shape);
+        denim.I2I = [...multiline].filter(edge => edge.bv === INSIDE$2).map(edge => edge.shape);
+        denim.I2B = [...multiline].slice(1).map( (edge) => edge.bv === BOUNDARY$1 ? edge.shape : edge.shape.start );
+        denim.I2E = [...multiline].filter(edge => edge.bv === OUTSIDE$1).map(edge => edge.shape);
 
         denim.E2I = polygon.cutWithLine(line);
 
@@ -3550,9 +3864,9 @@
 
         [...multiline].forEach(edge => edge.setInclusion(polygon));
 
-        denim.I2I = [...multiline].filter(edge => edge.bv === Flatten.INSIDE).map(edge => edge.shape);
-        denim.I2B = [...multiline].slice(1).map( (edge) => edge.bv === Flatten.BOUNDARY ? edge.shape : edge.shape.start );
-        denim.I2E = [...multiline].filter(edge => edge.bv === Flatten.OUTSIDE).map(edge => edge.shape);
+        denim.I2I = [...multiline].filter(edge => edge.bv === INSIDE$2).map(edge => edge.shape);
+        denim.I2B = [...multiline].slice(1).map( (edge) => edge.bv === BOUNDARY$1 ? edge.shape : edge.shape.start );
+        denim.I2E = [...multiline].filter(edge => edge.bv === OUTSIDE$1).map(edge => edge.shape);
 
 
         denim.B2I = [];
@@ -3560,13 +3874,13 @@
         denim.B2E = [];
         for (let pt of [shape.start, shape.end]) {
             switch (ray_shoot(polygon, pt)) {
-                case Flatten.INSIDE:
+                case INSIDE$2:
                     denim.B2I.push(pt);
                     break;
-                case Flatten.BOUNDARY:
+                case BOUNDARY$1:
                     denim.B2B.push(pt);
                     break;
-                case Flatten.OUTSIDE:
+                case OUTSIDE$1:
                     denim.B2E.push(pt);
                     break;
             }
@@ -3760,6 +4074,18 @@
          */
         scale(sx, sy) {
             return this.multiply(new Matrix(sx, 0, 0, sy, 0, 0));
+        };
+
+        /**
+         * Returns the cofactor matrix of the 2x2 linear part [a c; b d] of this matrix: [d -b; -c a].
+         * Translation is dropped, so the result has tx = ty = 0.
+         * Applied to the normal vector of a line, it gives the normal of the transformed line
+         * (perpendicular of the transformed tangent), which is correct for rotations, shears,
+         * non-uniform scales and reflections. Applying the matrix itself to a normal is not.
+         * @returns {Matrix}
+         */
+        cofactor() {
+            return new Matrix(this.d, -this.c, -this.b, this.a, 0, 0);
         };
 
         /**
@@ -5943,14 +6269,19 @@
         }
 
         /**
-         * Split line with a point or array of points and return array of shapes
+         * Split line with a point or array of points and return array of shapes ordered along the line
+         * (in the direction of the line, i.e. the normal vector rotated clockwise).<br/>
+         * Split by one point returns two opposite rays: the first ray goes from the point backward to infinity,
+         * the second one goes from the point forward. Split by array of points returns
+         * [ray, segment, ..., segment, ray], so the result may be passed to the Multiline constructor.<br/>
          * Assumed (but not checked) that all points lay on the line
          * @param {Point | Point[]} pt
          * @returns {MultilineShapes}
          */
         split(pt) {
             if (pt instanceof Flatten.Point) {
-                return [new Flatten.Ray(pt, this.norm), new Flatten.Ray(pt, this.norm)]
+                // Issue #267: the leading ray must have the opposite normal, otherwise both rays coincide
+                return [new Flatten.Ray(pt, this.norm.invert()), new Flatten.Ray(pt, this.norm)]
             }
             else {
                 let multiline = new Flatten.Multiline([this]);
@@ -5976,11 +6307,21 @@
          * Return new line transformed by affine transformation matrix
          * @param {Matrix} m - affine transformation matrix (a,b,c,d,tx,ty)
          * @returns {Line}
+         * @throws {ReferenceError} If the transformation collapses the line to a point
          */
         transform(m) {
+            // The normal is not a tangent vector: transforming it with the matrix itself is wrong
+            // for anything but rotation and uniform scale. The cofactor matrix maps it to the
+            // perpendicular of the transformed tangent (also for shear, non-uniform scale and reflection).
+            const norm = this.norm.transform(m.cofactor());
+            // Direction collapsed to a point (e.g. scale(0, 1) on a vertical line): no line left
+            if (norm.isZeroLength()) {
+                throw Errors.ILLEGAL_PARAMETERS;
+            }
+            // Line normal must be a unit vector
             return new Flatten.Line(
                 this.pt.transform(m),
-                this.norm.clone()
+                norm.normalize()
             )
         }
 
@@ -6380,28 +6721,28 @@
             let endAngle = this.endAngle;
 
             // check full circle
-            if (Flatten.Utils.EQ(Math.abs(startAngle - endAngle), Flatten.PIx2)) {
-                return Flatten.PIx2;
+            if (Flatten.Utils.EQ(Math.abs(startAngle - endAngle), PIx2)) {
+                return PIx2;
             }
 
             // normalize angles
-            if (Math.abs(startAngle) > Flatten.PIx2) {
-                startAngle -= Math.trunc(startAngle / Flatten.PIx2) * Flatten.PIx2;
+            if (Math.abs(startAngle) > PIx2) {
+                startAngle -= Math.trunc(startAngle / PIx2) * PIx2;
             }
             if (startAngle < 0) {
-                startAngle += Flatten.PIx2;
+                startAngle += PIx2;
             }
-            if (Math.abs(endAngle) > Flatten.PIx2) {
-                endAngle -= Math.trunc(endAngle / Flatten.PIx2) * Flatten.PIx2;
+            if (Math.abs(endAngle) > PIx2) {
+                endAngle -= Math.trunc(endAngle / PIx2) * PIx2;
             }
             if (endAngle < 0) {
-                endAngle += Flatten.PIx2;
+                endAngle += PIx2;
             }
 
             // calculate sweep
             let sweep = this.counterClockwise ? endAngle - startAngle : startAngle - endAngle;
             if (sweep < 0) {
-                sweep += Flatten.PIx2;
+                sweep += PIx2;
             }
             return sweep
         }
@@ -6631,22 +6972,22 @@
             let endAngle = this.endAngle;
 
             // check full circle before normalizing angles
-            if (Flatten.Utils.EQ(Math.abs(startAngle - endAngle), Flatten.PIx2)) {
+            if (Flatten.Utils.EQ(Math.abs(startAngle - endAngle), PIx2)) {
                 endAngle = startAngle;
             }
 
             // normalize angles
-            if (Math.abs(startAngle) > Flatten.PIx2) {
-                startAngle -= Math.trunc(startAngle / Flatten.PIx2) * Flatten.PIx2;
+            if (Math.abs(startAngle) > PIx2) {
+                startAngle -= Math.trunc(startAngle / PIx2) * PIx2;
             }
             if (startAngle < 0) {
-                startAngle += Flatten.PIx2;
+                startAngle += PIx2;
             }
-            if (Math.abs(endAngle) > Flatten.PIx2) {
-                endAngle -= Math.trunc(endAngle / Flatten.PIx2) * Flatten.PIx2;
+            if (Math.abs(endAngle) > PIx2) {
+                endAngle -= Math.trunc(endAngle / PIx2) * PIx2;
             }
             if (endAngle < 0) {
-                endAngle += Flatten.PIx2;
+                endAngle += PIx2;
             }
 
             // set up the loop
@@ -6670,7 +7011,7 @@
                 }
                 let incrementalSweep = this.counterClockwise ? next - startAngle : startAngle - next;
                 if (incrementalSweep < 0) {
-                    incrementalSweep += Flatten.PIx2;
+                    incrementalSweep += PIx2;
                 }
                 if (incrementalSweep > this.sweep) {
                     break;
@@ -6761,7 +7102,7 @@
             let segment = new Flatten.Segment(this.start, this.end);
             let areaTrapez = segment.definiteIntegral(ymin);
             // can't be full circle after breakToFunctional, consider zero-arc
-            let areaCircularSegment = Flatten.Utils.EQ(this.sweep, Flatten.PIx2)
+            let areaCircularSegment = Flatten.Utils.EQ(this.sweep, PIx2)
                 ? 0 : this.circularSegmentArea();
             return this.counterClockwise ? areaTrapez - areaCircularSegment : areaTrapez + areaCircularSegment;
         }
@@ -7920,11 +8261,21 @@
          * Return new ray transformed by affine transformation matrix
          * @param {Matrix} m - affine transformation matrix (a,b,c,d,tx,ty)
          * @returns {Ray}
+         * @throws {ReferenceError} If the transformation collapses the ray to a point
          */
         transform(m) {
+            // The normal is not a tangent vector: use the cofactor matrix to get the perpendicular
+            // of the transformed tangent, which keeps the ray direction right under reflection too.
+            const norm = this.norm.transform(m.cofactor());
+            // Direction collapsed to a point: no ray left
+            if (norm.isZeroLength()) {
+                throw Errors.ILLEGAL_PARAMETERS;
+            }
+            // Ray keeps the length of its original normal (it is not required to be a unit vector).
+            // Rescaling by length ratio leaves the normal unchanged for identity and translation
             return new Flatten.Ray(
                 this.pt.transform(m),
-                this.norm.clone()
+                norm.multiply(this.norm.length / norm.length)
             )
         }
 
@@ -9606,26 +9957,32 @@
     exports.BooleanOperations = BooleanOperations;
     exports.Box = Box;
     exports.CCW = CCW;
+    exports.CONTAINS = CONTAINS;
     exports.CW = CW;
     exports.Circle = Circle$1;
     exports.Distance = Distance;
+    exports.END_VERTEX = END_VERTEX$1;
     exports.Edge = Edge;
     exports.Errors = Errors;
     exports.Face = Face;
     exports.INSIDE = INSIDE$2;
+    exports.INTERLACE = INTERLACE;
     exports.Inversion = Inversion;
     exports.Line = Line$1;
     exports.Matrix = Matrix;
     exports.Multiline = Multiline$1;
+    exports.NOT_VERTEX = NOT_VERTEX$1;
     exports.ORIENTATION = ORIENTATION;
     exports.OUTSIDE = OUTSIDE$1;
     exports.OVERLAP_OPPOSITE = OVERLAP_OPPOSITE$1;
     exports.OVERLAP_SAME = OVERLAP_SAME$1;
+    exports.PIx2 = PIx2;
     exports.PlanarSet = PlanarSet;
     exports.Point = Point$2;
     exports.Polygon = Polygon$1;
     exports.Ray = Ray;
     exports.Relations = Relations;
+    exports.START_VERTEX = START_VERTEX$1;
     exports.Segment = Segment$1;
     exports.SmartIntersections = smart_intersections;
     exports.Utils = Utils$1;
