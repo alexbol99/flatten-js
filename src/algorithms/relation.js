@@ -204,15 +204,29 @@ function transpose(denim) {
 }
 
 /**
+ * Return true if segment or arc has zero length and thus is topologically a point
+ * @param shape - segment, arc or line
+ * @returns {boolean}
+ * @private
+ */
+function isDegenerateCurve(shape) {
+    if (shape instanceof Flatten.Segment) return shape.isZeroLength();
+    if (shape instanceof Flatten.Arc) return Flatten.Utils.EQ_0(shape.length);
+    return false;
+}
+
+/**
  * Return boundary points of one-dimensional shape: two end points of segment or arc.
- * Line and closed (full circle) arc have no boundary
+ * Line and closed (full circle) arc have no boundary.
+ * Zero-length segment or arc is a point: its interior is the point itself and its boundary is empty
  * @param shape
  * @returns {Point[]}
  * @private
  */
 function curveBoundary(shape) {
     if (shape instanceof Flatten.Line) return [];
-    if (shape instanceof Flatten.Arc && !Flatten.Utils.EQ_0(shape.sweep) && shape.start.equalTo(shape.end)) return [];
+    if (isDegenerateCurve(shape)) return [];
+    if (shape instanceof Flatten.Arc && shape.start.equalTo(shape.end)) return [];
     return [shape.start, shape.end];
 }
 
@@ -246,14 +260,23 @@ function partLiesOn(part, other) {
 
 /**
  * Calculate relation between two one-dimensional shapes (issue #241).
- * Shape1 is segment or arc, shape2 is segment, arc or line.
+ * Shape1 is segment or arc, shape2 is segment, arc or line. Shape1 may also be a line when
+ * the relation between a zero-length shape and a line is calculated with swapped shapes.
  * Interior of the curve is the curve without its end points, boundary is the pair of end points.
- * @param shape1 - segment or arc
+ * @param shape1 - segment, arc or line
  * @param shape2 - segment, arc or line
  * @returns {DE9IM}
  * @private
  */
 function relateCurve2Curve(shape1, shape2) {
+    // Zero-length shape1 is a point, it cannot be split into parts, and its middle point may lie
+    // on the boundary of shape2 rather than in its interior. Calculate the relation with the shapes
+    // swapped, where the point is handled as split point of shape2, and transpose the result.
+    // Then relate(a, b) and relate(b, a) always agree (Copilot review on PR #276)
+    if (isDegenerateCurve(shape1) && !isDegenerateCurve(shape2)) {
+        return transpose(relateCurve2Curve(shape2, shape1));
+    }
+
     let denim = new DE9IM();
     let ip = shape1.intersect(shape2);
 

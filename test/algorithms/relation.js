@@ -8,6 +8,18 @@ let {Polygon} = Flatten;
 let {point, vector, circle, line, box, segment, arc} = Flatten;
 let {relate, disjoint, equal, intersect, touch, inside, contain, covered, cover} = Flatten.Relations;
 
+// Transpose DE-9IM string: relation of (b, a) from the relation of (a, b)
+function transposedString(de9im) {
+    const str = de9im.toString();
+    let res = '';
+    for (let row = 0; row < 3; row++) {
+        for (let col = 0; col < 3; col++) {
+            res += str[col * 3 + row];
+        }
+    }
+    return res;
+}
+
 describe('#Algorithms.Relation', function() {
     it('Function relate defined', () => {
         expect(relate).to.exist;
@@ -444,6 +456,36 @@ describe('#Algorithms.Relation', function() {
             expect(inside(a2, a1)).to.be.true;
             expect(touch(a1, a3)).to.be.true;
             expect(intersect(a1, arc(point(0, 0), 5, Math.PI / 2, 3 * Math.PI / 2, true))).to.be.true;
+        });
+        it('Zero-length segment is a point, result does not depend on the order (PR #276 review)', () => {
+            const s = segment(point(0, 0), point(10, 0));
+            const onInterior = segment(point(5, 0), point(5, 0));
+            const onEnd = segment(point(0, 0), point(0, 0));
+            const outside = segment(point(5, 5), point(5, 5));
+            const l = line(point(0, 0), vector(0, 1));        // horizontal line y = 0
+
+            for (const [a, b] of [[onInterior, s], [s, onInterior], [onInterior, l], [l, onInterior]]) {
+                expect(intersect(a, b)).to.be.true;
+                expect(touch(a, b)).to.be.false;
+            }
+            expect(inside(onInterior, s)).to.be.true;
+            expect(contain(s, onInterior)).to.be.true;
+
+            for (const [a, b] of [[onEnd, s], [s, onEnd]]) {
+                expect(intersect(a, b)).to.be.true;
+                expect(touch(a, b)).to.be.true;
+            }
+            expect(inside(onEnd, s)).to.be.false;
+
+            for (const [a, b] of [[outside, s], [s, outside], [outside, l], [l, outside]]) {
+                expect(disjoint(a, b)).to.be.true;
+            }
+
+            expect(relate(s, onInterior).toString()).to.equal(transposedString(relate(onInterior, s)));
+            expect(relate(s, onEnd).toString()).to.equal(transposedString(relate(onEnd, s)));
+
+            expect(equal(onInterior, segment(point(5, 0), point(5, 0)))).to.be.true;
+            expect(disjoint(onInterior, outside)).to.be.true;
         });
         it('Line and segment, in both orders', () => {
             const l = line(point(0, 0), vector(0, 1));        // horizontal line y = 0
