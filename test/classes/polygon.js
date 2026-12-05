@@ -9,6 +9,7 @@ import {Point, Circle, Line, Segment, Arc, Box, Polygon, Edge, PlanarSet, Multil
 import {point, vector, circle, line, segment, box, multiline} from '../../index';
 import {intersectPolygon2Polygon, intersectMultiline2Polygon} from "../../src/algorithms/intersection";
 import * as BooleanOperations from "../../src/algorithms/boolean_op";
+import {addToIntPoints} from "../../src/data_structures/smart_intersections";
 let {unify} = BooleanOperations;
 
 describe('#Flatten.Polygon', function() {
@@ -1142,6 +1143,58 @@ describe('#Flatten.Polygon', function() {
         expect(result.faces.size).to.equal(4)
         expect(result.edges.size).to.equal(16)
     })
+    describe('#Polygon.cut with infinite multilines (issues #196, #267)', function() {
+        const ray = Flatten.ray;
+        // signature of a polygon to compare results: number of faces and sorted face areas
+        const faceAreas = (polygon) => [...polygon.faces].map(face => Math.abs(face.area())).sort((a, b) => a - b);
+        const expectSameCut = (result, expected) => {
+            const areas = faceAreas(result);
+            const expectedAreas = faceAreas(expected);
+            expect(areas.length).to.equal(expectedAreas.length);
+            areas.forEach((area, i) => expect(Flatten.Utils.EQ(area, expectedAreas[i])).to.be.true);
+        };
+        it('Cuts polygon by multiline whose leading ray crosses it several times', function() {
+            // the leading ray comes from +x infinity (normal (0,1) => ray goes along +x from its origin)
+            // to the origin (-21.75, 28.5), then the multiline goes down
+            const poly = new Polygon([[90,0],[47,59],[-6,26],[-82,40],[-68,-33],[-7,-32],[24,-30]]);
+            const withRay = new Multiline([
+                ray(point(-21.75,28.5), vector(0,1)),
+                segment(point(-21.75,28.5), point(-21.75,-200))
+            ]);
+            // same cut with the ray replaced by a long segment
+            const withSegment = new Multiline([
+                segment(point(1000,28.5), point(-21.75,28.5)),
+                segment(point(-21.75,28.5), point(-21.75,-200))
+            ]);
+            const result = poly.cut(withRay);
+            expect(result.faces.size).to.equal(3);
+            expectSameCut(result, poly.cut(withSegment));
+        });
+        it('Cuts polygon by multiline whose leading ray origin lies on the polygon boundary', function() {
+            const poly = new Polygon([[0,0],[100,0],[100,100],[0,100]]);
+            // leading ray comes from -x infinity to (100,50) on the right side, then goes down
+            const withRay = new Multiline([
+                ray(point(100,50), vector(0,-1)),
+                segment(point(100,50), point(100,-50))
+            ]);
+            const result = poly.cut(withRay);
+            expect(result.faces.size).to.equal(2);
+            faceAreas(result).forEach(area => expect(Flatten.Utils.EQ(area, 5000)).to.be.true);
+        });
+        it('Sorts intersections with a line by the coordinate along the line', function() {
+            // Line.split() returns the leading ray with the opposite normal (#267),
+            // sorting must still follow the direction of the line itself
+            const l = line(point(0,50), vector(0,1));
+            const edge = new Multiline([l]).first;
+            const int_points = [];
+            for (const pt of [point(10,50), point(20,50)]) {
+                addToIntPoints(edge, pt, int_points);
+            }
+            expect(Flatten.Utils.EQ(int_points[0].arc_length, l.coord(point(10,50)))).to.be.true;
+            expect(Flatten.Utils.EQ(int_points[1].arc_length, l.coord(point(20,50)))).to.be.true;
+            expect(int_points[0].arc_length < int_points[1].arc_length).to.be.true;
+        });
+    });
     describe('#Intersections', function () {
         it('Can perform intersection between polygons', function () {
             const poly1 = new Polygon(

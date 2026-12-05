@@ -110,6 +110,10 @@ export class Multiline extends LinkedList {
     setOneEdgeArcLength(edge) {
         if (edge === this.first) {
             edge.arc_length = 0.0;
+        } else if (edge.prev === this.first && edge.prev.shape instanceof Flatten.Ray) {
+            // The leading ray has infinite length, so arc length is measured from its origin
+            // (the start of this edge); points on the leading ray get negative arc length
+            edge.arc_length = 0.0;
         } else {
             edge.arc_length = edge.prev.arc_length + edge.prev.length;
         }
