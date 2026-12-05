@@ -75,14 +75,10 @@ export function intersectLine2Circle(line, circle) {
 export function intersectLine2Box(line, box) {
     let ips = [];
     for (let seg of box.toSegments()) {
-        let ips_tmp = intersectSegment2Line(seg, line);
-        for (let pt of ips_tmp) {
-            if (!ptInIntPoints(pt, ips)) {
-                ips.push(pt);
-            }
-        }
+        ips.push(...intersectSegment2Line(seg, line));
     }
-    return ips;
+    // A line through a box corner hits two adjacent sides at the same point
+    return uniquePoints(ips);
 }
 
 export function intersectLine2Arc(line, arc) {
@@ -271,12 +267,10 @@ export function intersectSegment2Arc(segment, arc) {
 export function intersectSegment2Box(segment, box) {
     let ips = [];
     for (let seg of box.toSegments()) {
-        let ips_tmp = intersectSegment2Segment(seg, segment);
-        for (let ip of ips_tmp) {
-            ips.push(ip);
-        }
+        ips.push(...intersectSegment2Segment(seg, segment));
     }
-    return ips;
+    // Adjacent sides share a corner, so an intersection at a corner is found twice
+    return uniquePoints(ips);
 }
 
 export function intersectCircle2Circle(circle1, circle2) {
@@ -346,12 +340,10 @@ export function intersectCircle2Circle(circle1, circle2) {
 export function intersectCircle2Box(circle, box) {
     let ips = [];
     for (let seg of box.toSegments()) {
-        let ips_tmp = intersectSegment2Circle(seg, circle);
-        for (let ip of ips_tmp) {
-            ips.push(ip);
-        }
+        ips.push(...intersectSegment2Circle(seg, circle));
     }
-    return ips;
+    // Adjacent sides share a corner, so an intersection at a corner is found twice
+    return uniquePoints(ips);
 }
 
 export function intersectArc2Arc(arc1, arc2) {
@@ -376,7 +368,9 @@ export function intersectArc2Arc(arc1, arc2) {
         pt = arc2.end;
         if (pt.on(arc1)) ip.push(pt);
 
-        return ip;
+        // Endpoints of the two arcs may coincide (e.g. equal arcs, or arcs touching
+        // at an end), and a full-circle arc has start equal to end
+        return uniquePoints(ip);
     }
 
     // Common case
@@ -399,7 +393,8 @@ export function intersectArc2Circle(arc, circle) {
     if (circle.pc.equalTo(arc.pc) && Flatten.Utils.EQ(circle.r, arc.r)) {
         ip.push(arc.start);
         ip.push(arc.end);
-        return ip;
+        // A full-circle arc has start equal to end
+        return uniquePoints(ip);
     }
 
     // Common case
@@ -417,12 +412,10 @@ export function intersectArc2Circle(arc, circle) {
 export function intersectArc2Box(arc, box) {
     let ips = [];
     for (let seg of box.toSegments()) {
-        let ips_tmp = intersectSegment2Arc(seg, arc);
-        for (let ip of ips_tmp) {
-            ips.push(ip);
-        }
+        ips.push(...intersectSegment2Arc(seg, arc));
     }
-    return ips;
+    // Adjacent sides share a corner, so an intersection at a corner is found twice
+    return uniquePoints(ips);
 }
 
 export function intersectEdge2Segment(edge, segment) {
@@ -449,24 +442,22 @@ export function intersectSegment2Polygon(segment, polygon) {
     let ip = [];
 
     for (let edge of polygon.edges) {
-        for (let pt of intersectEdge2Segment(edge, segment)) {
-            ip.push(pt);
-        }
+        ip.push(...intersectEdge2Segment(edge, segment));
     }
 
-    return ip;
+    // Adjacent edges share a vertex, so an intersection at a vertex is found twice
+    return uniquePoints(ip);
 }
 
 export function intersectArc2Polygon(arc, polygon) {
     let ip = [];
 
     for (let edge of polygon.edges) {
-        for (let pt of intersectEdge2Arc(edge, arc)) {
-            ip.push(pt);
-        }
+        ip.push(...intersectEdge2Arc(edge, arc));
     }
 
-    return ip;
+    // Adjacent edges share a vertex, so an intersection at a vertex is found twice
+    return uniquePoints(ip);
 }
 
 export function intersectLine2Polygon(line, polygon) {
@@ -477,14 +468,10 @@ export function intersectLine2Polygon(line, polygon) {
     }
 
     for (let edge of polygon.edges) {
-        for (let pt of intersectEdge2Line(edge, line)) {
-            if (!ptInIntPoints(pt, ip)) {
-                ip.push(pt);
-            }
-        }
+        ip.push(...intersectEdge2Line(edge, line));
     }
 
-    return line.sortPoints(ip);
+    return line.sortPoints(uniquePoints(ip));
 }
 
 export function intersectCircle2Polygon(circle, polygon) {
@@ -495,12 +482,11 @@ export function intersectCircle2Polygon(circle, polygon) {
     }
 
     for (let edge of polygon.edges) {
-        for (let pt of intersectEdge2Circle(edge, circle)) {
-            ip.push(pt);
-        }
+        ip.push(...intersectEdge2Circle(edge, circle));
     }
 
-    return ip;
+    // Adjacent edges share a vertex, so an intersection at a vertex is found twice
+    return uniquePoints(ip);
 }
 
 export function intersectEdge2Edge(edge1, edge2) {
@@ -529,10 +515,11 @@ export function intersectEdge2Polygon(edge, polygon) {
     let resp_edges = polygon.edges.search(edge.shape.box);
 
     for (let resp_edge of resp_edges) {
-        ip = [...ip, ...intersectEdge2Edge(edge, resp_edge)]
+        ip.push(...intersectEdge2Edge(edge, resp_edge));
     }
 
-    return ip;
+    // Adjacent polygon edges share a vertex, so an intersection at a vertex is found twice
+    return uniquePoints(ip);
 }
 
 export function intersectMultiline2Polygon(multiline, polygon) {
@@ -543,10 +530,12 @@ export function intersectMultiline2Polygon(multiline, polygon) {
     }
 
     for (let edge of multiline) {
-        ip = [...ip, ...intersectEdge2Polygon(edge, polygon)];
+        // Accumulate with push: re-spreading the whole array for every edge was O(n^2)
+        for (let pt of intersectEdge2Polygon(edge, polygon)) ip.push(pt);
     }
 
-    return ip;
+    // Adjacent multiline edges share a vertex, so a vertex on the polygon boundary is found twice
+    return uniquePoints(ip);
 }
 
 export function intersectPolygon2Polygon(polygon1, polygon2) {
@@ -561,22 +550,23 @@ export function intersectPolygon2Polygon(polygon1, polygon2) {
     }
 
     for (let edge1 of polygon1.edges) {
-        ip = [...ip, ...intersectEdge2Polygon(edge1, polygon2)]
+        // Accumulate with push: re-spreading the whole array for every edge was O(n^2)
+        for (let pt of intersectEdge2Polygon(edge1, polygon2)) ip.push(pt);
     }
 
-    return ip;
+    // Adjacent edges of polygon1 share a vertex, so a vertex on polygon2 boundary is found twice
+    return uniquePoints(ip);
 }
 
 export function intersectBox2Box(box1, box2) {
     let ip = [];
     for (let segment1 of box1.toSegments()) {
         for (let segment2 of box2.toSegments()) {
-            for (let pt of intersectSegment2Segment(segment1, segment2)) {
-                ip.push(pt)
-            }
+            ip.push(...intersectSegment2Segment(segment1, segment2));
         }
     }
-    return ip;
+    // Box sides share corners, so touching corners are found up to four times
+    return uniquePoints(ip);
 }
 
 export function intersectShape2Polygon(shape, polygon) {
@@ -594,8 +584,22 @@ export function intersectShape2Polygon(shape, polygon) {
     }
 }
 
-function ptInIntPoints(new_pt, ip) {
-    return ip.some( pt => pt.equalTo(new_pt) )
+/**
+ * Removes duplicated intersection points, keeping the first occurrence and the order.
+ * Points are equal up to library tolerance (Point.equalTo). Composite shapes are
+ * intersected edge by edge, so a hit at a shared vertex is otherwise reported twice (#200).
+ * Simple O(n^2) loop: results are small, and it is faster than bucketing for them.
+ * @param {Point[]} points
+ * @returns {Point[]} new array of unique points
+ */
+export function uniquePoints(points) {
+    const unique = [];
+    for (let pt of points) {
+        if (!unique.some(kept => kept.equalTo(pt))) {
+            unique.push(pt);
+        }
+    }
+    return unique;
 }
 
 function createLineFromRay(ray) {
@@ -647,17 +651,20 @@ export function intersectShape2Shape(shape1, shape2) {
 export function intersectShape2Multiline(shape, multiline) {
     let ip = [];
     for (let edge of multiline) {
-        ip = [...ip, ...intersectShape2Shape(shape, edge.shape)];
+        for (let pt of intersectShape2Shape(shape, edge.shape)) ip.push(pt);
     }
-    return ip;
+    // Adjacent multiline edges share a vertex, so an intersection at a vertex is found twice (issue #200)
+    return uniquePoints(ip);
 }
 
 export function intersectMultiline2Multiline(multiline1, multiline2) {
     let ip = [];
     for (let edge1 of multiline1) {
         for (let edge2 of multiline2) {
-            ip = [...ip, ...intersectShape2Shape(edge1.shape, edge2.shape)];
+            ip.push(...intersectShape2Shape(edge1.shape, edge2.shape));
         }
     }
-    return ip;
+    // Adjacent edges of either multiline share a vertex, so an intersection at a vertex is found
+    // up to four times (issue #200)
+    return uniquePoints(ip);
 }
