@@ -299,8 +299,7 @@ export class Multiline extends LinkedList {
 
         // Intersections are computed and applied per edge rather than collected into one
         // list for split(): split() looks up the edge by point, which picks the wrong edge
-        // when the path revisits the same boundary point, and it does not handle unsorted
-        // points on a line or a point at a ray origin.
+        // when the path revisits the same boundary point.
         const result = [];
         let chain = [];
         const closeChain = () => {
@@ -312,7 +311,15 @@ export class Multiline extends LinkedList {
 
         for (let edge of this) {
             const ip = Intersection.intersectEdge2Polygon(edge, polygon);
-            for (let piece of splitShapeByPoints(edge.shape, ip)) {
+            let pieces = splitShapeByPoints(edge.shape, ip);
+            if (edge.shape instanceof Flatten.Ray && edge === this.first && edge !== this.last) {
+                // splitShapeByPoints() returns pieces of a ray from its origin to infinity, but the first ray
+                // of the multiline is traversed from infinity to its origin (see splitEdgeShape()).
+                // Reverse the order of the pieces and the direction of each segment to keep
+                // the direction of the multiline
+                pieces = pieces.reverse().map(piece => piece === null ? null : piece.reverse());
+            }
+            for (let piece of pieces) {
                 // null marks an unbounded piece (tail of a ray or line), always outside a polygon.
                 // setInclusion() uses ray shooting with library tolerance
                 if (piece !== null && new Flatten.Edge(piece).setInclusion(polygon) === Flatten.INSIDE) {

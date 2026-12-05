@@ -662,5 +662,32 @@ describe('#Flatten.Multiline', function() {
             expect(parts[0].first.shape).to.be.an.instanceof(Flatten.Segment);
             expect(EQ(parts[0].length, 100)).to.be.true;
         });
+        it('Keeps direction of the multiline when its first ray is clipped', function () {
+            // first ray comes from -x infinity to its origin (0,50): normal (0,-1) => ray points along -x
+            const ml = new Flatten.Multiline([
+                ray(point(50,50), vector(0,-1)),
+                segment(point(50,50), point(150,50))
+            ]);
+            const parts = ml.clip(square());
+            expect(parts.length).to.equal(1);
+            expect(parts[0].size).to.equal(2);      // finite part of the ray + part of the segment
+            // path goes (0,50) -> (50,50) -> (100,50)
+            expect(parts[0].first.start.equalTo(point(0,50))).to.be.true;
+            expect(parts[0].first.end.equalTo(point(50,50))).to.be.true;
+            expect(parts[0].last.start.equalTo(point(50,50))).to.be.true;
+            expect(parts[0].last.end.equalTo(point(100,50))).to.be.true;
+        });
+        it('Keeps direction of the multiline when only its first ray crosses the polygon', function () {
+            // first ray passes through the square: path goes (-inf,50) -> (200,50) -> (200,300)
+            const ml = new Flatten.Multiline([
+                ray(point(200,50), vector(0,-1)),
+                segment(point(200,50), point(200,300))
+            ]);
+            const parts = ml.clip(square());
+            expect(parts.length).to.equal(1);
+            expect(parts[0].size).to.equal(1);
+            expect(parts[0].first.start.equalTo(point(0,50))).to.be.true;
+            expect(parts[0].last.end.equalTo(point(100,50))).to.be.true;
+        });
     });
 });
