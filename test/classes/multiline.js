@@ -409,6 +409,49 @@ describe('#Flatten.Multiline', function() {
             expect(parts[0].first.start.equalTo(point(0,50))).to.be.true;
             expect(parts[0].last.end.equalTo(point(50,100))).to.be.true;
         });
+        it('Returns empty array for a ray starting on the boundary and going outside', function () {
+            // normal (0,-1) => ray goes left, along -x, from the left side of the square
+            const ml = new Flatten.Multiline([ray(point(0,50), vector(0,-1))]);
+            expect(ml.clip(square())).to.deep.equal([]);
+        });
+        it('Clips infinite line whose direction is opposite to the order of intersections', function () {
+            // normal (0,-1) => line goes along -x, so it enters the square at (100,50)
+            const ml = new Flatten.Multiline([line(point(0,50), vector(0,-1))]);
+            const parts = ml.clip(square());
+            expect(parts.length).to.equal(1);
+            expect(parts[0].size).to.equal(1);
+            expect(parts[0].first.start.equalTo(point(100,50))).to.be.true;
+            expect(parts[0].last.end.equalTo(point(0,50))).to.be.true;
+        });
+        it('Keeps every part when the multiline crosses the same boundary point twice', function () {
+            // goes right and comes back along the same path
+            const ml = new Flatten.Multiline([
+                segment(point(-10,50), point(110,50)),
+                segment(point(110,50), point(-10,50))
+            ]);
+            const parts = ml.clip(square());
+            expect(parts.length).to.equal(2);
+            expect(parts[0].size).to.equal(1);
+            expect(parts[1].size).to.equal(1);
+            expect(parts[0].first.start.equalTo(point(0,50))).to.be.true;
+            expect(parts[0].last.end.equalTo(point(100,50))).to.be.true;
+            expect(parts[1].first.start.equalTo(point(100,50))).to.be.true;
+            expect(parts[1].last.end.equalTo(point(0,50))).to.be.true;
+        });
+        it('Clips arc that crosses the zero angle', function () {
+            // counterclockwise arc from -90 to 90 degrees, crosses angle 0 at (50,0)
+            const ml = new Flatten.Multiline([
+                arc(point(0,0), 50, -Math.PI/2, Math.PI/2, true)
+            ]);
+            const poly = new Flatten.Polygon([[20,-100],[100,-100],[100,100],[20,100]]);
+            const parts = ml.clip(poly);
+            expect(parts.length).to.equal(1);
+            expect(parts[0].size).to.equal(1);
+            expect(EQ(parts[0].first.start.x, 20)).to.be.true;
+            expect(parts[0].first.start.y < 0).to.be.true;
+            expect(EQ(parts[0].last.end.x, 20)).to.be.true;
+            expect(parts[0].last.end.y > 0).to.be.true;
+        });
         it('Clips infinite line by polygon', function () {
             const ml = new Flatten.Multiline([line(point(0,50), point(100,50))]);
             const parts = ml.clip(square());
