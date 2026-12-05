@@ -142,8 +142,10 @@ export class Multiline extends LinkedList {
      * @returns {Edge}
      */
     addVertex(pt, edge) {
-        let shapes = edge.shape.split(pt);
-        // if (shapes.length < 2) return;
+        // Issue #267: split the edge with respect to the direction of the multiline.
+        // Plain shape.split() does not know that the first ray is traversed from infinity to its origin,
+        // and Ray.split() returns a single ray when the point is its origin
+        let shapes = this.splitEdgeShape(edge, pt);
 
         if (shapes[0] === null)   // point incident to edge start vertex, return previous edge
            return edge.prev;
@@ -172,16 +174,110 @@ export class Multiline extends LinkedList {
     }
 
     /**
-     * Split edges of multiline with intersection points and return mutated multiline
-     * @param {Point[]} ip - array of points to be added as new vertices
-     * @returns {Multiline}
+     * Split multiline. The method has two forms, chosen by the type of the argument:<br/>
+     * <ul>
+     * <li><b>split(pt: Point)</b> - works like [Segment.split]{@link Flatten.Segment#split} and
+     * [Arc.split]{@link Flatten.Arc#split}: returns array of two new multilines <code>[before, after]</code>,
+     * this multiline is not changed. If the point is incident to the start of the multiline, returns
+     * <code>[null, clone]</code>, if it is incident to the end, returns <code>[clone, null]</code>.
+     * Returns empty array if the point does not belong to the multiline.
+     * If the multiline crosses itself and the point lies on several edges, the multiline is split
+     * at the first such edge.</li>
+     * <li><b>split(ip: Point[])</b> - adds the points as new vertices, mutates and returns this multiline
+     * (original behavior, kept for backward compatibility).</li>
+     * </ul>
+     * The original multiline may be restored from the parts with
+     * <code>new Multiline([...before.toShapes(), ...after.toShapes()])</code>
+     * @param {Point|Point[]} ip - split point, or array of points to be added as new vertices
+     * @returns {Array<Multiline|null>|Multiline}
      */
     split(ip) {
+        // New form (issue #196): split by a single point into two multilines, like other shapes do
+        if (ip instanceof Flatten.Point) {
+            return this.splitByPoint(ip);
+        }
+
+        // Original form: add points as vertices and return mutated multiline
         for (let pt of ip) {
             let edge = this.findEdgeByPoint(pt);
             this.addVertex(pt, edge);
         }
         return this;
+    }
+
+    /**
+     * Split multiline by a point into two new multilines, see {@link Multiline#split}
+     * @param {Point} pt - split point
+     * @returns {Array<Multiline|null>} [before, after], or empty array if point does not belong to multiline
+     * @private
+     */
+    splitByPoint(pt) {
+        const edge = this.findEdgeByPoint(pt);
+        if (edge === undefined) return [];
+
+        // Split the edge that contains the point into the part before and the part after the point
+        const [head, tail] = this.splitEdgeShape(edge, pt);
+
+        // Edges before and after the split edge are copied without changes
+        const before = [];
+        for (let e = this.first; e !== edge; e = e.next) {
+            before.push(e.shape.clone());
+        }
+        const after = [];
+        for (let e = edge.next; e !== undefined; e = e.next) {
+            after.push(e.shape.clone());
+        }
+
+        if (head) before.push(head);
+        if (tail) after.unshift(tail);
+
+        return [
+            before.length > 0 ? new Multiline(before) : null,
+            after.length > 0 ? new Multiline(after) : null
+        ];
+    }
+
+    /**
+     * Split shape of the given edge by a point lying on it, taking into account the direction
+     * of the multiline. Returns pair [head, tail], where head is the part between the start of the edge
+     * and the point and tail is the part between the point and the end of the edge.
+     * Part is null when the point is incident to the start or to the end of the edge.
+     * @param {Edge} edge - edge of this multiline that contains the point
+     * @param {Point} pt - split point
+     * @returns {Array<Shape|null>}
+     * @private
+     */
+    splitEdgeShape(edge, pt) {
+        const shape = edge.shape;
+
+        if (shape instanceof Flatten.Line) {
+            // A line may only be the single edge of the multiline. Line.split(pt) returns two opposite rays:
+            // the first one goes from the point back to infinity, the second one goes forward
+            return shape.split(pt);
+        }
+
+        if (shape instanceof Flatten.Ray) {
+            if (edge === this.first && edge !== this.last) {
+                // The first ray of the multiline is traversed from infinity towards its origin,
+                // which is the start of the next edge. So its origin is the end of the edge,
+                // the part before the point remains a ray and the part after the point is a segment
+                if (shape.pt.equalTo(pt)) return [shape.clone(), null];
+                return [
+                    new Flatten.Ray(pt, shape.norm),
+                    new Flatten.Segment(pt, shape.pt)
+                ];
+            }
+            // The last ray (or the single ray) is traversed from its origin to infinity.
+            // Unlike Ray.split(), return null for the empty part to be consistent with segments and arcs
+            if (shape.pt.equalTo(pt)) return [null, shape.clone()];
+            return [
+                new Flatten.Segment(shape.pt, pt),
+                new Flatten.Ray(pt, shape.norm)
+            ];
+        }
+
+        // Segment or arc: split() already returns [head, tail] with null for empty part
+        return shape.split(pt);
     }
 
     /**

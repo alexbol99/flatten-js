@@ -285,14 +285,19 @@ export class Line extends Shape {
     }
 
     /**
-     * Split line with a point or array of points and return array of shapes
+     * Split line with a point or array of points and return array of shapes ordered along the line
+     * (in the direction of the line, i.e. the normal vector rotated clockwise).<br/>
+     * Split by one point returns two opposite rays: the first ray goes from the point backward to infinity,
+     * the second one goes from the point forward. Split by array of points returns
+     * [ray, segment, ..., segment, ray], so the result may be passed to the Multiline constructor.<br/>
      * Assumed (but not checked) that all points lay on the line
      * @param {Point | Point[]} pt
      * @returns {MultilineShapes}
      */
     split(pt) {
         if (pt instanceof Flatten.Point) {
-            return [new Flatten.Ray(pt, this.norm), new Flatten.Ray(pt, this.norm)]
+            // Issue #267: the leading ray must have the opposite normal, otherwise both rays coincide
+            return [new Flatten.Ray(pt, this.norm.invert()), new Flatten.Ray(pt, this.norm)]
         }
         else {
             let multiline = new Flatten.Multiline([this]);

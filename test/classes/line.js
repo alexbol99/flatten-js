@@ -118,8 +118,38 @@ describe('#Flatten.Line', function() {
         let l = line(pt,norm);
         let split_pt = point(300,200);
         let res = l.split(split_pt);
-        expect(res[0]).to.deep.equal(ray(split_pt, norm));
+        // Issue #267: rays are opposite, the first one goes backward along the line
+        expect(res[0]).to.deep.equal(ray(split_pt, norm.invert()));
         expect(res[1]).to.deep.equal(ray(split_pt, norm));
+        expect(res[0].contains(point(0,200))).to.be.true;
+        expect(res[1].contains(point(500,200))).to.be.true;
+    });
+    it('May split line by array of points into shapes ordered along the line (issue #267)',function() {
+        const l = line(point(0,0), vector(0,1));     // horizontal line y = 0, direction (1,0)
+        const expected = [
+            ray(point(10,0), vector(0,-1)),
+            segment(point(10,0), point(20,0)),
+            ray(point(20,0), vector(0,1))
+        ];
+        for (const pts of [[point(10,0), point(20,0)], [point(20,0), point(10,0)]]) {
+            const res = l.split(pts);
+            expect(res.length).to.equal(3);
+            expect(res[0]).to.be.an.instanceof(Flatten.Ray);
+            expect(res[0].pt.equalTo(expected[0].pt) && res[0].norm.equalTo(expected[0].norm)).to.be.true;
+            expect(res[1]).to.be.an.instanceof(Flatten.Segment);
+            expect(res[1].equalTo(expected[1])).to.be.true;
+            expect(res[2]).to.be.an.instanceof(Flatten.Ray);
+            expect(res[2].pt.equalTo(expected[2].pt) && res[2].norm.equalTo(expected[2].norm)).to.be.true;
+            // shapes are ordered, so they make a valid multiline
+            expect(() => new Flatten.Multiline(res)).to.not.throw();
+        }
+    });
+    it('May split line by three points into ray, two segments and ray (issue #267)',function() {
+        const l = line(point(0,0), vector(0,1));
+        const res = l.split([point(30,0), point(10,0), point(20,0)]);
+        expect(res.map(s => s.constructor)).to.deep.equal([Flatten.Ray, Flatten.Segment, Flatten.Segment, Flatten.Ray]);
+        expect(res[1].equalTo(segment(point(10,0), point(20,0)))).to.be.true;
+        expect(res[2].equalTo(segment(point(20,0), point(30,0)))).to.be.true;
     });
     it('May return 1-dim coordinate of point on line', function() {
         let pt = point(100,200);
