@@ -508,11 +508,15 @@ export function intersectEdge2Edge(edge1, edge2) {
 export function intersectEdge2Polygon(edge, polygon) {
     let ip = [];
 
-    if (polygon.isEmpty() || edge.shape.box.not_intersect(polygon.box)) {
+    // Box tests are exact: extend the edge box by the tolerance so that edges which
+    // touch within DP_TOL are still tested for intersection (issue #207)
+    const box = edge.shape.box.extend(Flatten.DP_TOL);
+
+    if (polygon.isEmpty() || box.not_intersect(polygon.box)) {
         return ip;
     }
 
-    let resp_edges = polygon.edges.search(edge.shape.box);
+    let resp_edges = polygon.edges.search(box);
 
     for (let resp_edge of resp_edges) {
         ip.push(...intersectEdge2Edge(edge, resp_edge));
@@ -545,7 +549,8 @@ export function intersectPolygon2Polygon(polygon1, polygon2) {
         return ip;
     }
 
-    if (polygon1.box.not_intersect(polygon2.box)) {
+    // Polygons touching within DP_TOL may have exactly disjoint boxes (issue #207)
+    if (polygon1.box.extend(Flatten.DP_TOL).not_intersect(polygon2.box)) {
         return ip;
     }
 

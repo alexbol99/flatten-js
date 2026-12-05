@@ -243,7 +243,8 @@ function findAdjacentFaces(polygon) {
     const visited = new Set();
     for (const edge of polygon.edges) {
         visited.add(edge);
-        for (const other of polygon.edges.search(edge.box)) {
+        // Extend by the tolerance so that a seam whose edges differ by rounding noise is found (issue #207)
+        for (const other of polygon.edges.search(edge.box.extend(Flatten.DP_TOL))) {
             if (visited.has(other) || edge.face === other.face) continue;
             const orientation = edge.face.orientation();
             if (orientation === Constants.ORIENTATION.NOT_ORIENTABLE ||
@@ -281,8 +282,10 @@ function getIntersections(polygon1, polygon2)
     // calculate intersections
     for (let edge1 of polygon1.edges) {
 
-        // request edges of polygon2 in the box of edge1
-        let resp = polygon2.edges.search(edge1.box);
+        // Request edges of polygon2 in the box of edge1, extended by the tolerance:
+        // box search is exact, and an axis-aligned edge has a flat box, so edges that
+        // coincide within DP_TOL would otherwise never be compared (issue #207)
+        let resp = polygon2.edges.search(edge1.box.extend(Flatten.DP_TOL));
 
         // for each edge2 in response
         for (let edge2 of resp) {

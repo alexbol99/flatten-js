@@ -410,8 +410,9 @@ export class Face extends CircularLinkedList {
         // calculate intersections
         for (let edge1 of face) {
 
-            // request edges of polygon in the box of edge1
-            let resp = edges.search(edge1.box);
+            // Request edges of polygon in the box of edge1, extended by the tolerance,
+            // so that edges touching within DP_TOL are compared too (issue #207)
+            let resp = edges.search(edge1.box.extend(Flatten.DP_TOL));
 
             // for each edge2 in response
             for (let edge2 of resp) {
