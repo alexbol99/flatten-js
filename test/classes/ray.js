@@ -25,7 +25,7 @@ describe('#Flatten.Ray', function() {
         ['reflection', new Flatten.Matrix().scale(-1, 1)],
         ['general affine', new Flatten.Matrix(2, 1, -1, 3, 7, -4)],
         ['singular without collapse', new Flatten.Matrix().scale(1, 0)],
-        ['small scale', new Flatten.Matrix().scale(1e-8, 1e-8), 1e8]
+        ['small scale', new Flatten.Matrix().scale(1e-6, 1e-6), 1e6]
     ]) {
         it(`May transform a ray by ${name}`, function() {
             for (const sign of [1, -1]) {

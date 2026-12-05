@@ -73,4 +73,15 @@ describe('#Flatten.Matrix', function() {
         let vector = [1,1];
         expect(m.transform(vector)).to.deep.equal([5,10])
     });
+    it('Method cofactor returns cofactor matrix of linear part', function () {
+        const m = matrix(2, 1, -1, 3, 7, -4);
+        expect(m.cofactor()).to.deep.equal(matrix(3, 1, -1, 2, 0, 0));
+    });
+    it('Cofactor matrix maps normal to perpendicular of transformed tangent', function () {
+        const m = matrix(2, 1, -1, 3, 7, -4);
+        const tangent = Flatten.vector(4, 3);
+        const norm = Flatten.vector(-3, 4);
+        const t = Flatten.vector(m.a * tangent.x + m.c * tangent.y, m.b * tangent.x + m.d * tangent.y);
+        expect(norm.transform(m.cofactor()).dot(t)).to.be.closeTo(0, 1e-12);
+    });
 });

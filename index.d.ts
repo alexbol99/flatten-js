@@ -417,6 +417,7 @@ declare namespace Flatten {
         clone(): Matrix;
         fromMatrix3x3(matrix: AffineMatrix3x3): Matrix;
         toMatrix3x3(): AffineMatrix3x3;
+        cofactor(): Matrix;
         equalTo(matrix: Matrix): boolean;
         multiply(matrix: Matrix): Matrix;
         rotate(angle: number, centerX?: number, centerY?: number): Matrix;
