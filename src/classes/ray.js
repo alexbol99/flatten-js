@@ -205,25 +205,18 @@ export class Ray extends Shape {
      * @throws {ReferenceError} If the transformation collapses the ray to a point
      */
     transform(m) {
-        // Taking the perpendicular of the transformed tangent also preserves reflections.
-        let norm = new Flatten.Vector(
-            m.d * this.norm.x - m.b * this.norm.y,
-            m.a * this.norm.y - m.c * this.norm.x
-        );
-        if (norm.x === 0 && norm.y === 0) {
+        // The normal is not a tangent vector: use the cofactor matrix to get the perpendicular
+        // of the transformed tangent, which keeps the ray direction right under reflection too.
+        const norm = this.norm.transform(m.cofactor());
+        // Direction collapsed to a point: no ray left
+        if (norm.isZeroLength()) {
             throw Errors.ILLEGAL_PARAMETERS;
         }
-        const length = Math.hypot(norm.x, norm.y);
-        const originalLength = Math.hypot(this.norm.x, this.norm.y);
-        if (length !== originalLength) {
-            norm = new Flatten.Vector(
-                norm.x / length * originalLength,
-                norm.y / length * originalLength
-            );
-        }
+        // Ray keeps the length of its original normal (it is not required to be a unit vector).
+        // Rescaling by length ratio leaves the normal unchanged for identity and translation
         return new Flatten.Ray(
             this.pt.transform(m),
-            norm
+            norm.multiply(this.norm.length / norm.length)
         )
     }
 

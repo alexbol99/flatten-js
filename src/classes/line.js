@@ -321,18 +321,18 @@ export class Line extends Shape {
      * @throws {ReferenceError} If the transformation collapses the line to a point
      */
     transform(m) {
-        // Take the perpendicular of the transformed tangent, not the transformed normal.
-        const norm = new Flatten.Vector(
-            m.d * this.norm.x - m.b * this.norm.y,
-            m.a * this.norm.y - m.c * this.norm.x
-        );
-        if (norm.x === 0 && norm.y === 0) {
+        // The normal is not a tangent vector: transforming it with the matrix itself is wrong
+        // for anything but rotation and uniform scale. The cofactor matrix maps it to the
+        // perpendicular of the transformed tangent (also for shear, non-uniform scale and reflection).
+        const norm = this.norm.transform(m.cofactor());
+        // Direction collapsed to a point (e.g. scale(0, 1) on a vertical line): no line left
+        if (norm.isZeroLength()) {
             throw Errors.ILLEGAL_PARAMETERS;
         }
-        const length = Math.hypot(norm.x, norm.y);
+        // Line normal must be a unit vector
         return new Flatten.Line(
             this.pt.transform(m),
-            new Flatten.Vector(norm.x / length, norm.y / length)
+            norm.normalize()
         )
     }
 

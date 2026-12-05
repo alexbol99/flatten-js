@@ -150,6 +150,18 @@ export class Matrix {
     };
 
     /**
+     * Returns the cofactor matrix of the 2x2 linear part [a c; b d] of this matrix: [d -b; -c a].
+     * Translation is dropped, so the result has tx = ty = 0.
+     * Applied to the normal vector of a line, it gives the normal of the transformed line
+     * (perpendicular of the transformed tangent), which is correct for rotations, shears,
+     * non-uniform scales and reflections. Applying the matrix itself to a normal is not.
+     * @returns {Matrix}
+     */
+    cofactor() {
+        return new Matrix(this.d, -this.c, -this.b, this.a, 0, 0);
+    };
+
+    /**
      * Returns true if two matrix are equal parameter by parameter
      * @param {Matrix} matrix - other matrix
      * @returns {boolean} true if equal, false otherwise
