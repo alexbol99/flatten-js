@@ -946,11 +946,15 @@ function intersectEdge2Edge(edge1, edge2) {
 function intersectEdge2Polygon(edge, polygon) {
     let ip = [];
 
-    if (polygon.isEmpty() || edge.shape.box.not_intersect(polygon.box)) {
+    // Box tests are exact: extend the edge box by the tolerance so that edges which
+    // touch within DP_TOL are still tested for intersection (issue #207)
+    const box = edge.shape.box.extend(Flatten.DP_TOL);
+
+    if (polygon.isEmpty() || box.not_intersect(polygon.box)) {
         return ip;
     }
 
-    let resp_edges = polygon.edges.search(edge.shape.box);
+    let resp_edges = polygon.edges.search(box);
 
     for (let resp_edge of resp_edges) {
         ip.push(...intersectEdge2Edge(edge, resp_edge));
@@ -983,7 +987,8 @@ function intersectPolygon2Polygon(polygon1, polygon2) {
         return ip;
     }
 
-    if (polygon1.box.not_intersect(polygon2.box)) {
+    // Polygons touching within DP_TOL may have exactly disjoint boxes (issue #207)
+    if (polygon1.box.extend(Flatten.DP_TOL).not_intersect(polygon2.box)) {
         return ip;
     }
 
@@ -1839,75 +1844,126 @@ function ray_shoot(polygon, point) {
         return 0;
     });
 
-    // 5. Count real intersections, exclude touching
+    // 5. Count real intersections, exclude touching.
+    // When the ray passes through a vertex, the boundary may also run along the ray for a while
+    // (collinear segments, issue #229). Such a contact is a crossing only if the boundary
+    // arrives from one side of the ray and leaves to the other side. Each contact is counted once,
+    // keyed by the first edge that leaves the ray, however many of its points the ray hit.
     let counter = segmentCounter;
+    const countedContacts = new Set();
+    // Walk results per direction, shared by all hits on the same run of edges on the ray,
+    // so that a long run is traversed once rather than once per hit
+    const offLineBackward = new Map();
+    const offLineForward = new Map();
 
-    for (let i = 0; i < intersections.length; i++) {
-        let intersection = intersections[i];
+    for (const intersection of intersections) {
+        const {pt, edge} = intersection;
+        const shape = edge.shape;
 
-        if (intersection.pt.equalTo(intersection.edge.shape.start)) {
-            let prev_edge = intersection.edge.prev;
-            while (EQ_0(prev_edge.length)) {
-                prev_edge = prev_edge.prev;
-            }
-            /* Skip a shared vertex even when zero-length edges separate it. */
-            if (i > 0 && intersection.pt.equalTo(intersections[i - 1].pt) &&
-                intersection.face_index === intersections[i - 1].face_index &&
-                prev_edge === intersections[i - 1].edge) {
-                continue;
-            }
-            let prev_tangent = prev_edge.shape.tangentInEnd();
-            let prev_point = intersection.pt.translate(prev_tangent);
-
-            let cur_tangent = intersection.edge.shape.tangentInStart();
-            let cur_point = intersection.pt.translate(cur_tangent);
-
-            let prev_on_the_left = prev_point.leftTo(line);
-            let cur_on_the_left = cur_point.leftTo(line);
-
-            if ((prev_on_the_left && !cur_on_the_left) || (!prev_on_the_left && cur_on_the_left)) {
-                counter++;
-            }
-        } else if (intersection.pt.equalTo(intersection.edge.shape.end)) {
-            let next_edge = intersection.edge.next;
-            while (EQ_0(next_edge.length)) {
-                next_edge = next_edge.next;
-            }
-            /* Skip a shared vertex even when zero-length edges separate it. */
-            if (i > 0 && intersection.pt.equalTo(intersections[i - 1].pt) &&
-                intersection.face_index === intersections[i-1].face_index &&
-                next_edge === intersections[i - 1].edge) {
-                continue;
-            }
-            let next_tangent = next_edge.shape.tangentInStart();
-            let next_point = intersection.pt.translate(next_tangent);
-
-            let cur_tangent = intersection.edge.shape.tangentInEnd();
-            let cur_point = intersection.pt.translate(cur_tangent);
-
-            let next_on_the_left = next_point.leftTo(line);
-            let cur_on_the_left = cur_point.leftTo(line);
-
-            if ((next_on_the_left && !cur_on_the_left) || (!next_on_the_left && cur_on_the_left)) {
-                counter++;
-            }
+        let edge_before, edge_after;
+        if (pt.equalTo(shape.start)) {
+            edge_before = edge.prev;
+            edge_after = edge;
+        } else if (pt.equalTo(shape.end)) {
+            edge_before = edge;
+            edge_after = edge.next;
         } else {        /* intersection point is not a vertex */
-            if (intersection.edge.shape instanceof Flatten.Segment) {
-                counter++;
+            if (shape instanceof Flatten.Segment) {
+                if (!isOnRayLine(edge, line)) counter++;
             } else {
                 /* Check if ray does not touch the curve in the extremal (top or bottom) point */
-                let box = intersection.edge.shape.box;
-                if (!(EQ(intersection.pt.y, box.ymin) ||
-                    EQ(intersection.pt.y, box.ymax))) {
+                let box = shape.box;
+                if (!(EQ(pt.y, box.ymin) ||
+                    EQ(pt.y, box.ymax))) {
                     counter++;
                 }
             }
+            continue;
+        }
+
+        // Step over zero-length edges and edges lying on the ray on both sides of the vertex
+        const edge_in = skipEdgesOnRayLine(edge_before, line, false, offLineBackward);
+        const edge_out = skipEdgesOnRayLine(edge_after, line, true, offLineForward);
+        if (edge_in === undefined || edge_out === undefined) continue;  // whole face lies on the ray
+
+        if (countedContacts.has(edge_out)) continue;     // same contact already reached from another edge
+        countedContacts.add(edge_out);
+
+        if (sideOfRayLine(edge_in, line, false) !== sideOfRayLine(edge_out, line, true)) {
+            counter++;
         }
     }
 
     // 6. Odd or even?
     contains = counter % 2 === 1 ? INSIDE$2 : OUTSIDE$1;
     return contains;
+}
+/**
+ * True if the edge has no extent off the ray line: zero length, or a segment with both ends on the line.
+ * @param {Edge} edge
+ * @param {Line} line - supporting line of the ray
+ * @returns {boolean}
+ */
+function isOnRayLine(edge, line) {
+    if (EQ_0(edge.length)) return true;
+    return edge.shape instanceof Flatten.Segment &&
+        edge.shape.start.on(line) && edge.shape.end.on(line);
+}
+
+/**
+ * Walk along the face from the given edge (forward or backward) while edges lie on the ray line.
+ * @param {Edge} edge - first edge to check
+ * @param {Line} line - supporting line of the ray
+ * @param {boolean} forward - walk direction
+ * @param {Map<Edge, Edge|undefined>} cache - results of earlier walks in the same direction for this ray
+ * @returns {Edge|undefined} first edge that leaves the line, or undefined if the whole face lies on it
+ */
+function skipEdgesOnRayLine(edge, line, forward, cache) {
+    const visited = [];
+    let current = edge;
+    let result;
+    while (true) {
+        if (cache.has(current)) {
+            result = cache.get(current);
+            break;
+        }
+        if (!isOnRayLine(current, line)) {
+            result = current;
+            break;
+        }
+        visited.push(current);
+        current = forward ? current.next : current.prev;
+        if (current === edge) {
+            result = undefined;
+            break;
+        }
+    }
+    for (const visitedEdge of visited) cache.set(visitedEdge, result);
+    return result;
+}
+
+/**
+ * Side of the ray line to which the edge goes from its vertex on the line.
+ * @param {Edge} edge - edge that does not lie on the line
+ * @param {Line} line - supporting line of the ray
+ * @param {boolean} fromStart - true if the vertex is the start of the edge, false if it is the end
+ * @returns {boolean} true if the edge goes to the left of the line (along the line normal)
+ */
+function sideOfRayLine(edge, line, fromStart) {
+    const shape = edge.shape;
+    if (shape instanceof Flatten.Segment) {
+        // A segment that is not on the line has its other end off the line
+        return (fromStart ? shape.end : shape.start).leftTo(line);
+    }
+    // Arc: follow its tangent at the vertex. If the arc really touches the line there
+    // (center at distance r from the line), it bends towards its center.
+    // A tangent that is only nearly parallel to the ray (very large radius) keeps its own sign.
+    const tangent = fromStart ? shape.tangentInStart() : shape.tangentInEnd();
+    const dot = tangent.dot(line.norm);
+    if (!EQ_0(dot)) return dot > 0;
+    const centerDistance = Math.abs(new Flatten.Vector(line.pt, shape.pc).dot(line.norm));
+    if (EQ(centerDistance, shape.r)) return shape.pc.leftTo(line);
+    return dot > 0;
 }
 
 /**
@@ -2869,7 +2925,8 @@ function findAdjacentFaces(polygon) {
     const visited = new Set();
     for (const edge of polygon.edges) {
         visited.add(edge);
-        for (const other of polygon.edges.search(edge.box)) {
+        // Extend by the tolerance so that a seam whose edges differ by rounding noise is found (issue #207)
+        for (const other of polygon.edges.search(edge.box.extend(Flatten.DP_TOL))) {
             if (visited.has(other) || edge.face === other.face) continue;
             const orientation = edge.face.orientation();
             if (orientation === ORIENTATION.NOT_ORIENTABLE ||
@@ -2907,8 +2964,10 @@ function getIntersections(polygon1, polygon2)
     // calculate intersections
     for (let edge1 of polygon1.edges) {
 
-        // request edges of polygon2 in the box of edge1
-        let resp = polygon2.edges.search(edge1.box);
+        // Request edges of polygon2 in the box of edge1, extended by the tolerance:
+        // box search is exact, and an axis-aligned edge has a flat box, so edges that
+        // coincide within DP_TOL would otherwise never be compared (issue #207)
+        let resp = polygon2.edges.search(edge1.box.extend(Flatten.DP_TOL));
 
         // for each edge2 in response
         for (let edge2 of resp) {
@@ -3693,11 +3752,36 @@ function cover(shape1, shape2) {
  * If there is no intersection, element contains empty array
  * If intersection is irrelevant it left undefined. (For example, intersection
  * between two exteriors is usually irrelevant)
+ * Supported shapes are Line, Segment, Arc, Circle, Box and Polygon, in any combination and order.
+ * Throws {@link Flatten.Errors.OPERATION_IS_NOT_SUPPORTED} for other shapes (Point, Ray, Multiline, ...)
  * @param shape1
  * @param shape2
  * @returns {DE9IM}
+ * @throws {Error} when the relation between given types of shapes is not supported
  */
 function relate(shape1, shape2) {
+    // Issue #241: the dispatcher used to fall through and return undefined for unsupported
+    // pairs, e.g. two segments, so relate(...).intersect() failed with an obscure TypeError.
+    // Now pairs that are supported in the opposite order are computed by transposing the matrix,
+    // and any pair that is still unknown throws an explicit error.
+    let denim = relateOrdered(shape1, shape2);
+    if (denim) return denim;
+
+    denim = relateOrdered(shape2, shape1);
+    if (denim) return transpose(denim);
+
+    throw Flatten.Errors.OPERATION_IS_NOT_SUPPORTED;
+}
+
+/**
+ * Dispatch relation calculation by the types of the shapes in the given order.
+ * Returns undefined when this order of types is not supported.
+ * @param shape1
+ * @param shape2
+ * @returns {DE9IM | undefined}
+ * @private
+ */
+function relateOrdered(shape1, shape2) {
     if (shape1 instanceof Flatten.Line && shape2 instanceof Flatten.Line) {
         return relateLine2Line(shape1,  shape2);
     }
@@ -3717,6 +3801,11 @@ function relate(shape1, shape2) {
         (shape2 instanceof Flatten.Circle || shape2 instanceof Flatten.Box) ) {
         return relateShape2Polygon(shape1, new Flatten.Polygon(shape2));
     }
+    else if ( (shape1 instanceof Flatten.Segment || shape1 instanceof Flatten.Arc) &&
+        (shape2 instanceof Flatten.Segment || shape2 instanceof Flatten.Arc || shape2 instanceof Flatten.Line) ) {
+        // Issue #241: one-dimensional shapes, e.g. segment with segment
+        return relateCurve2Curve(shape1, shape2);
+    }
     else if (shape1 instanceof Flatten.Polygon && shape2 instanceof Flatten.Polygon) {
         return relatePolygon2Polygon(shape1, shape2);
     }
@@ -3730,6 +3819,151 @@ function relate(shape1, shape2) {
     else if (shape1 instanceof Flatten.Polygon && (shape2 instanceof Flatten.Circle || shape2 instanceof Flatten.Box)) {
         return relatePolygon2Polygon(shape1, new Flatten.Polygon(shape2));
     }
+    return undefined;
+}
+
+/**
+ * Return transposed matrix, i.e. the relation between shape2 and shape1
+ * built from the relation between shape1 and shape2 (I2B becomes B2I and so on)
+ * @param {DE9IM} denim
+ * @returns {DE9IM}
+ * @private
+ */
+function transpose(denim) {
+    let transposed = new DE9IM();
+    for (let row = 0; row < 3; row++) {
+        for (let col = 0; col < 3; col++) {
+            transposed.m[col * 3 + row] = denim.m[row * 3 + col];
+        }
+    }
+    return transposed;
+}
+
+/**
+ * Return true if segment or arc has zero length and thus is topologically a point
+ * @param shape - segment, arc or line
+ * @returns {boolean}
+ * @private
+ */
+function isDegenerateCurve(shape) {
+    if (shape instanceof Flatten.Segment) return shape.isZeroLength();
+    if (shape instanceof Flatten.Arc) return Flatten.Utils.EQ_0(shape.length);
+    return false;
+}
+
+/**
+ * Return boundary points of one-dimensional shape: two end points of segment or arc.
+ * Line and closed (full circle) arc have no boundary.
+ * Zero-length segment or arc is a point: its interior is the point itself and its boundary is empty
+ * @param shape
+ * @returns {Point[]}
+ * @private
+ */
+function curveBoundary(shape) {
+    if (shape instanceof Flatten.Line) return [];
+    if (isDegenerateCurve(shape)) return [];
+    if (shape instanceof Flatten.Arc && shape.start.equalTo(shape.end)) return [];
+    return [shape.start, shape.end];
+}
+
+/**
+ * Split one-dimensional shape by the points lying on it, return array of parts
+ * @param shape - segment, arc or line
+ * @param {Point[]} points
+ * @returns {Shape[]}
+ * @private
+ */
+function splitCurve(shape, points) {
+    let multiline = new Multiline$1([shape]);
+    multiline.split(points);
+    return multiline.toShapes();
+}
+
+/**
+ * Return true if part of a split curve lies on another (bounded) curve.
+ * Part is split at all intersection points, so it either overlaps the other curve
+ * entirely or touches it at its end points only; it is enough to check its middle point.
+ * Unbounded parts (rays or line) of a split line never lie on a bounded curve.
+ * @param part - segment, arc, ray or line
+ * @param other - segment, arc or line
+ * @returns {boolean}
+ * @private
+ */
+function partLiesOn(part, other) {
+    if (part instanceof Flatten.Ray || part instanceof Flatten.Line) return false;
+    return part.middle().on(other);
+}
+
+/**
+ * Return intersection points of two one-dimensional shapes.
+ * Zero-length curve is a point, and generic intersection may miss it, e.g. circle to circle
+ * intersection used for arcs ignores zero radius. So for a degenerate curve the intersection
+ * is derived from point membership (Copilot review on PR #276)
+ * @param shape1 - segment, arc or line
+ * @param shape2 - segment, arc or line
+ * @returns {Point[]}
+ * @private
+ */
+function curveIntersections(shape1, shape2) {
+    if (isDegenerateCurve(shape1)) {
+        return shape1.start.on(shape2) ? [shape1.start] : [];
+    }
+    if (isDegenerateCurve(shape2)) {
+        return shape2.start.on(shape1) ? [shape2.start] : [];
+    }
+    return shape1.intersect(shape2);
+}
+
+/**
+ * Calculate relation between two one-dimensional shapes (issue #241).
+ * Shape1 is segment or arc, shape2 is segment, arc or line. Shape1 may also be a line when
+ * the relation between a zero-length shape and a line is calculated with swapped shapes.
+ * Interior of the curve is the curve without its end points, boundary is the pair of end points.
+ * @param shape1 - segment, arc or line
+ * @param shape2 - segment, arc or line
+ * @returns {DE9IM}
+ * @private
+ */
+function relateCurve2Curve(shape1, shape2) {
+    // Zero-length shape1 is a point, it cannot be split into parts, and its middle point may lie
+    // on the boundary of shape2 rather than in its interior. Calculate the relation with the shapes
+    // swapped, where the point is handled as split point of shape2, and transpose the result.
+    // Then relate(a, b) and relate(b, a) always agree (Copilot review on PR #276)
+    if (isDegenerateCurve(shape1) && !isDegenerateCurve(shape2)) {
+        return transpose(relateCurve2Curve(shape2, shape1));
+    }
+
+    let denim = new DE9IM();
+    let ip = curveIntersections(shape1, shape2);
+
+    let boundary1 = curveBoundary(shape1);
+    let boundary2 = curveBoundary(shape2);
+    const onBoundary = (pt, boundary) => boundary.some(bp => bp.equalTo(pt));
+
+    // Split both shapes at intersection points. Intersection points include end points
+    // of one shape that lie on the other, so the parts either overlap entirely or not at all
+    let parts1 = splitCurve(shape1, ip);
+    let parts2 = splitCurve(shape2, ip);
+
+    // Interior to interior: overlapping parts, and points where interiors cross or touch
+    let overlap = parts1.filter(part => partLiesOn(part, shape2));
+    let crossPoints = ip.filter(pt =>
+        !onBoundary(pt, boundary1) && !onBoundary(pt, boundary2) &&
+        !overlap.some(part => pt.on(part))
+    );
+    denim.I2I = [...overlap, ...crossPoints];
+    denim.I2B = boundary2.filter(pt => pt.on(shape1) && !onBoundary(pt, boundary1));
+    denim.I2E = parts1.filter(part => !partLiesOn(part, shape2));
+
+    denim.B2I = boundary1.filter(pt => pt.on(shape2) && !onBoundary(pt, boundary2));
+    denim.B2B = boundary1.filter(pt => onBoundary(pt, boundary2));
+    denim.B2E = boundary1.filter(pt => !pt.on(shape2));
+
+    denim.E2I = parts2.filter(part => !partLiesOn(part, shape1));
+    denim.E2B = boundary2.filter(pt => !pt.on(shape1));
+    // denim.E2E    not relevant meanwhile
+
+    return denim;
 }
 
 function relateLine2Line(line1, line2) {
@@ -7965,8 +8199,9 @@ class Face extends CircularLinkedList {
         // calculate intersections
         for (let edge1 of face) {
 
-            // request edges of polygon in the box of edge1
-            let resp = edges.search(edge1.box);
+            // Request edges of polygon in the box of edge1, extended by the tolerance,
+            // so that edges touching within DP_TOL are compared too (issue #207)
+            let resp = edges.search(edge1.box.extend(Flatten.DP_TOL));
 
             // for each edge2 in response
             for (let edge2 of resp) {
