@@ -203,4 +203,20 @@ describe('#Algorithms.Intersection', function () {
             expect(ip.length).to.equal(1);
         });
     });
+
+    describe('Edges that coincide within tolerance are intersected (issue #207)', function () {
+        // Horizontal edges have flat bounding boxes, so a rounding-noise offset
+        // in y made the exact box search miss them
+        const y = -334.17999999999995;
+        const p1 = new Polygon([[-268, -334.18], [-1768, -334.18], [-1768, -686.18], [-268, -686.18]]);
+        const p2 = new Polygon([[-968, y], [-868, y], [-868, y + 100], [-968, y + 100]]);
+        const expected = [point(-968, -334.18), point(-868, -334.18)];
+
+        it('Polygon to polygon', function () {
+            for (let ip of [p1.intersect(p2), p2.intersect(p1)]) {
+                expect(ip.length).to.equal(2);
+                expect(containsAll(ip, expected)).to.be.true;
+            }
+        });
+    });
 });

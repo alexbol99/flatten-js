@@ -276,6 +276,18 @@ describe('#Algorithms.Relation', function() {
             expect(covered(p1,p2)).to.be.false;
             expect(cover(p1,p2)).to.be.false;
         });
+        it('Touching from outside when edges coincide within tolerance (issue #207)', () => {
+            // p2 y values differ from -334.18 by float rounding noise only
+            const y = -334.17999999999995;
+            const p1 = new Polygon([[-268, -334.18], [-1768, -334.18], [-1768, -686.18], [-268, -686.18]]);
+            const p2 = new Polygon([[-968, y], [-868, y], [-868, y + 100], [-968, y + 100]]);
+
+            expect(relate(p1, p2).I2I.length).to.equal(0);
+            expect(disjoint(p1, p2)).to.be.false;
+            expect(intersect(p1, p2)).to.be.true;
+            expect(touch(p1, p2)).to.be.true;
+            expect(contain(p1, p2)).to.be.false;
+        });
         it('May calculate relations. Case of inclusion', () => {
             let p1 = new Polygon(box(0,0,50,100).toSegments());
             let p2 = new Polygon(box(20,20,30,30).toSegments());

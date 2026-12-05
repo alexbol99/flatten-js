@@ -1061,6 +1061,47 @@ describe('#Algorithms.Boolean Operations', function () {
             expect(p0.edges.size).to.equal(4);
         })
     });
+    describe('Edges that coincide within tolerance (issue #207)', function () {
+        // poly2 lies on top of poly1 and shares part of its top edge, but its y values
+        // differ from -334.18 by float rounding noise (~5.7e-14), far below DP_TOL
+        const y = -334.17999999999995;
+        const poly1 = new Polygon([[-268, -334.18], [-1768, -334.18], [-1768, -686.18], [-268, -686.18]]);
+        const poly2 = new Polygon([[-968, y], [-868, y], [-868, y + 100], [-968, y + 100]]);
+
+        it('Intersection of polygons touching by edge is empty', function () {
+            const res = intersect(poly1, poly2);
+            expect(res.isEmpty()).to.be.true;
+        });
+        it('Union of polygons touching by edge is a single face', function () {
+            const res = unify(poly1, poly2);
+            expect(res.faces.size).to.equal(1);
+            expect(Flatten.Utils.EQ(res.area(), poly1.area() + poly2.area())).to.be.true;
+        });
+        it('Subtraction of polygon touching by edge keeps the first polygon', function () {
+            const res = subtract(poly1, poly2);
+            expect(res.faces.size).to.equal(1);
+            expect(Flatten.Utils.EQ(res.area(), poly1.area())).to.be.true;
+        });
+        it('Results do not depend on the rounding noise', function () {
+            const rounded = new Polygon([[-968, -334.18], [-868, -334.18], [-868, -234.18], [-968, -234.18]]);
+            for (const op of [unify, subtract, intersect]) {
+                const res = op(poly1, poly2);
+                const expected = op(poly1, rounded);
+                expect(res.faces.size).to.equal(expected.faces.size);
+                expect(Flatten.Utils.EQ(res.area(), expected.area())).to.be.true;
+            }
+        });
+        it('Faces of one polygon sharing an edge within tolerance are merged', function () {
+            const polygon = new Polygon();
+            polygon.addFace([...poly1.faces][0].shapes);
+            polygon.addFace([...poly2.faces][0].shapes);
+            const square = new Polygon(new Flatten.Box(-2000, -1000, 0, 0));
+            const res = intersect(polygon, square);
+            expect(res.faces.size).to.equal(1);
+            expect(Flatten.Utils.EQ(res.area(), poly1.area() + poly2.area())).to.be.true;
+        });
+    });
+
     describe("Boolean operations with empty polygon", function() {
         it ('Can operate with empty polygon', function() {
             const p1 = new Polygon([[[0, 0], [0, 100], [100, 100], [100, 0]]]);

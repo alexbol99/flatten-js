@@ -685,6 +685,13 @@ describe('#Flatten.Polygon', function() {
         polygon.addFace(points);
         expect(polygon.isValid()).to.be.false;
     });
+    it('Can check not valid polygon: face touches itself within tolerance (issue #207)', function() {
+        // The notch bottom (y) touches the bottom edge (-334.18) up to rounding noise only
+        const y = -334.17999999999995;
+        const polygon = new Polygon([[0, -334.18], [10, -334.18], [10, -329.18], [6, -329.18],
+            [6, y], [4, y], [4, -329.18], [0, -329.18]]);
+        expect(polygon.isValid()).to.be.false;
+    });
     describe('#Flatten.Polygon.intersect(shape) methods', function() {
         it('Intersect arc with polygon', function() {
             let points = [
