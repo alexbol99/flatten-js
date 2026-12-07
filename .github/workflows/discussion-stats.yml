@@ -1,0 +1,78 @@
+name: discussion-stats
+
+# Snapshots a GitHub Discussion (votes, reactions, comments, replies) into
+# discussion-<N>.json on the `rfc-stats` branch, so tools that can only use the
+# REST API can read it. Discussions are only available through GraphQL.
+# Temporary: used to follow feedback on the v2.0 RFC (#277). Delete when done.
+
+on:
+  schedule:
+    - cron: '40 6 * * *'
+  workflow_dispatch:
+    inputs:
+      discussion:
+        description: 'Discussion number'
+        required: false
+        default: '277'
+
+permissions:
+  contents: write
+  discussions: read
+
+concurrency:
+  group: discussion-stats
+  cancel-in-progress: false
+
+jobs:
+  snapshot:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      NUM: ${{ github.event.inputs.discussion || '277' }}
+      BRANCH: rfc-stats
+    steps:
+      - name: Query discussion
+        run: |
+          gh api graphql \
+            -F owner="${GITHUB_REPOSITORY%/*}" -F name="${GITHUB_REPOSITORY#*/}" -F num="$NUM" \
+            -f query='
+            query($owner: String!, $name: String!, $num: Int!) {
+              repository(owner: $owner, name: $name) {
+                discussion(number: $num) {
+                  title url createdAt upvoteCount
+                  reactionGroups { content reactors { totalCount } }
+                  comments(first: 100) {
+                    totalCount
+                    nodes {
+                      url createdAt upvoteCount body
+                      author { login }
+                      reactionGroups { content reactors { totalCount } }
+                      replies(first: 50) {
+                        totalCount
+                        nodes { url createdAt body author { login } }
+                      }
+                    }
+                  }
+                }
+              }
+            }' \
+            --jq '.data.repository.discussion
+                  | .reactionGroups |= map(select(.reactors.totalCount > 0) | {(.content): .reactors.totalCount}) | .reactionGroups |= add
+                  | .comments.nodes |= map(.reactionGroups |= (map(select(.reactors.totalCount > 0) | {(.content): .reactors.totalCount}) | add))
+                  | . + {snapshotAt: (now | todate)}' > snapshot.json
+          jq '{title, upvoteCount, reactionGroups, comments: .comments.totalCount}' snapshot.json
+
+      - name: Store on stats branch
+        run: |
+          if ! gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/$BRANCH" >/dev/null 2>&1; then
+            gh api -X POST "repos/$GITHUB_REPOSITORY/git/refs" \
+              -f ref="refs/heads/$BRANCH" -f sha="$GITHUB_SHA" >/dev/null
+          fi
+          path="discussion-$NUM.json"
+          sha=$(gh api "repos/$GITHUB_REPOSITORY/contents/$path?ref=$BRANCH" --jq .sha 2>/dev/null || true)
+          args=(-X PUT "repos/$GITHUB_REPOSITORY/contents/$path"
+                -f message="stats: discussion #$NUM snapshot [skip ci]"
+                -f branch="$BRANCH"
+                -f content="$(base64 -w0 snapshot.json)")
+          [ -n "$sha" ] && args+=(-f sha="$sha")
+          gh api "${args[@]}" --jq .commit.html_url
