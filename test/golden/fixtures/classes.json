@@ -1,0 +1,68 @@
+{
+  "description": "One shape of every class, placed so that most pairs interact. Every ordered pair is recorded.",
+  "shapes": [
+    {
+      "id": "point",
+      "type": "point",
+      "json": {"x":3,"y":2,"name":"point"}
+    },
+    {
+      "id": "vector",
+      "type": "vector",
+      "json": {"x":1,"y":2,"name":"vector"},
+      "note": "Not a shape: recorded for toJSON/transform only",
+      "pairs": false
+    },
+    {
+      "id": "segment",
+      "type": "segment",
+      "json": {"ps":{"x":0,"y":0,"name":"point"},"pe":{"x":8,"y":6,"name":"point"},"name":"segment"}
+    },
+    {
+      "id": "arc",
+      "type": "arc",
+      "json": {"pc":{"x":4,"y":4,"name":"point"},"r":3,"startAngle":0,"endAngle":3.141592653589793,"counterClockwise":true,"name":"arc"},
+      "note": "Upper half circle, counterclockwise"
+    },
+    {
+      "id": "circle",
+      "type": "circle",
+      "json": {"pc":{"x":5,"y":5,"name":"point"},"r":2,"name":"circle"}
+    },
+    {
+      "id": "line",
+      "type": "line",
+      "json": {"pt":{"x":0,"y":3,"name":"point"},"norm":{"x":0,"y":1,"name":"vector"},"name":"line"},
+      "note": "Horizontal line y = 3"
+    },
+    {
+      "id": "ray",
+      "type": "ray",
+      "json": {"pt":{"x":1,"y":1,"name":"point"},"norm":{"x":0,"y":1,"name":"vector"},"name":"ray"},
+      "note": "Ray from (1,1) with normal (0,1)"
+    },
+    {
+      "id": "box",
+      "type": "box",
+      "json": {"xmin":1,"ymin":1,"xmax":6,"ymax":4,"name":"box"}
+    },
+    {
+      "id": "multiline",
+      "type": "multiline",
+      "json": [{"ps":{"x":0,"y":5,"name":"point"},"pe":{"x":4,"y":9,"name":"point"},"name":"segment"},{"pc":{"x":6,"y":9,"name":"point"},"r":2,"startAngle":3.141592653589793,"endAngle":0,"counterClockwise":false,"name":"arc"},{"ps":{"x":8,"y":9,"name":"point"},"pe":{"x":10,"y":7,"name":"point"},"name":"segment"}],
+      "note": "Segment, clockwise arc, segment"
+    },
+    {
+      "id": "polygon",
+      "type": "polygon",
+      "json": [[{"ps":{"x":2,"y":-1,"name":"point"},"pe":{"x":9,"y":-1,"name":"point"},"name":"segment"},{"ps":{"x":9,"y":-1,"name":"point"},"pe":{"x":9,"y":5,"name":"point"},"name":"segment"},{"ps":{"x":9,"y":5,"name":"point"},"pe":{"x":2,"y":5,"name":"point"},"name":"segment"},{"ps":{"x":2,"y":5,"name":"point"},"pe":{"x":2,"y":-1,"name":"point"},"name":"segment"}]]
+    },
+    {
+      "id": "polygon-arc",
+      "type": "polygon",
+      "json": [[{"ps":{"x":6,"y":0,"name":"point"},"pe":{"x":10,"y":0,"name":"point"},"name":"segment"},{"pc":{"x":8,"y":0,"name":"point"},"r":2,"startAngle":0,"endAngle":3.141592653589793,"counterClockwise":true,"name":"arc"}]],
+      "note": "Half disk: one segment and one arc"
+    }
+  ],
+  "probes": [[3,2],[5,5],[0,0],[4,7],[8,6],[2,3],[9,5],[12,12],[6,0],[5.5,2]]
+}

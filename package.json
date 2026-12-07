@@ -26,7 +26,8 @@
     "create-patch": "npm version patch && git push --tags origin master",
     "publish-npm": "npm publish --access public",
     "coverage": "nyc report --reporter=text-lcov | coveralls",
-    "build": "rollup -c  --bundleConfigAsCjs"
+    "build": "rollup -c  --bundleConfigAsCjs",
+    "golden:record": "node scripts/golden/record.js"
   },
   "repository": {
     "type": "git",

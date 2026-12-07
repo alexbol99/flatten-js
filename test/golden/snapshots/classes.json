@@ -1,0 +1,2711 @@
+{
+ "fixture": "classes",
+ "recordedWith": "@flatten-js/core@1.7.1",
+ "conventions": "See test/golden/README.md and test/golden/lib/record.js",
+ "unary": {
+  "point": {
+   "toJSON": {
+    "x": 3,
+    "y": 2,
+    "name": "point"
+   },
+   "svg": "\n<circle cx=\"3\" cy=\"2\" r=\"3\"\n            fill=\"red\" stroke=\"black\"  />",
+   "transform": {
+    "translate(10,-5)": {"x":13,"y":-3,"name":"point"},
+    "rotate(pi/6)": {"x":1.598076211353316,"y":3.232050807568877,"name":"point"},
+    "rotate(pi/3,center 2,3)": {"x":3.3660254037844393,"y":3.3660254037844384,"name":"point"},
+    "scale(2,2)": {"x":6,"y":4,"name":"point"},
+    "scale(2,0.5)": {"x":6,"y":1,"name":"point"},
+    "mirror(x)": {"x":-3,"y":2,"name":"point"}
+   }
+  },
+  "vector": {
+   "toJSON": {
+    "x": 1,
+    "y": 2,
+    "name": "vector"
+   },
+   "svg": {
+    "$error": "Abstract method cannot be invoked",
+    "type": "Error"
+   },
+   "transform": {
+    "translate(10,-5)": {"x":11,"y":-3,"name":"vector"},
+    "rotate(pi/6)": {"x":-0.13397459621556118,"y":2.232050807568877,"name":"vector"},
+    "rotate(pi/3,center 2,3)": {"x":2.366025403784439,"y":1.6339745962155612,"name":"vector"},
+    "scale(2,2)": {"x":2,"y":4,"name":"vector"},
+    "scale(2,0.5)": {"x":2,"y":1,"name":"vector"},
+    "mirror(x)": {"x":-1,"y":2,"name":"vector"}
+   }
+  },
+  "segment": {
+   "toJSON": {
+    "ps": {"x":0,"y":0,"name":"point"},
+    "pe": {"x":8,"y":6,"name":"point"},
+    "name": "segment"
+   },
+   "svg": "\n<line x1=\"0\" y1=\"0\" x2=\"8\" y2=\"6\" stroke=\"black\"  />",
+   "transform": {
+    "translate(10,-5)": {"ps":{"x":10,"y":-5,"name":"point"},"pe":{"x":18,"y":1,"name":"point"},"name":"segment"},
+    "rotate(pi/6)": {"ps":{"x":0,"y":0,"name":"point"},"pe":{"x":3.92820323027551,"y":9.196152422706632,"name":"point"},"name":"segment"},
+    "rotate(pi/3,center 2,3)": {"ps":{"x":3.598076211353316,"y":-0.23205080756887764,"name":"point"},"pe":{"x":2.401923788646685,"y":9.696152422706632,"name":"point"},"name":"segment"},
+    "scale(2,2)": {"ps":{"x":0,"y":0,"name":"point"},"pe":{"x":16,"y":12,"name":"point"},"name":"segment"},
+    "scale(2,0.5)": {"ps":{"x":0,"y":0,"name":"point"},"pe":{"x":16,"y":3,"name":"point"},"name":"segment"},
+    "mirror(x)": {"ps":{"x":0,"y":0,"name":"point"},"pe":{"x":-8,"y":6,"name":"point"},"name":"segment"}
+   },
+   "contains": {
+    "3,2": false,
+    "5,5": false,
+    "0,0": true,
+    "4,7": false,
+    "8,6": true,
+    "2,3": false,
+    "9,5": false,
+    "12,12": false,
+    "6,0": false,
+    "5.5,2": false
+   },
+   "split": [
+    {"at":{"x":4,"y":3,"name":"point"},"result":[{"ps":{"x":0,"y":0,"name":"point"},"pe":{"x":4,"y":3,"name":"point"},"name":"segment"},{"ps":{"x":4,"y":3,"name":"point"},"pe":{"x":8,"y":6,"name":"point"},"name":"segment"}]},
+    {"at":{"x":0,"y":0,"name":"point"},"result":[null,{"ps":{"x":0,"y":0,"name":"point"},"pe":{"x":8,"y":6,"name":"point"},"name":"segment"}]},
+    {"at":{"x":8,"y":6,"name":"point"},"result":[{"ps":{"x":0,"y":0,"name":"point"},"pe":{"x":8,"y":6,"name":"point"},"name":"segment"},null]}
+   ]
+  },
+  "arc": {
+   "toJSON": {
+    "pc": {"x":4,"y":4,"name":"point"},
+    "r": 3,
+    "startAngle": 0,
+    "endAngle": 3.141592653589793,
+    "counterClockwise": true,
+    "name": "arc"
+   },
+   "svg": "\n<path d=\"M7,4\n                             A3,3 0 0,1 0.9999999999999991,4.000000000000001\"\n                    fill=\"none\" stroke=\"black\"  />",
+   "transform": {
+    "translate(10,-5)": {"pc":{"x":14,"y":-1,"name":"point"},"r":3,"startAngle":0,"endAngle":3.141592653589793,"counterClockwise":true,"name":"arc"},
+    "rotate(pi/6)": {"pc":{"x":1.464101615137755,"y":5.464101615137754,"name":"point"},"r":3,"startAngle":0.5235987755982988,"endAngle":3.6651914291880914,"counterClockwise":true,"name":"arc"},
+    "rotate(pi/3,center 2,3)": {"pc":{"x":2.133974596215562,"y":5.232050807568878,"name":"point"},"r":3.0000000000000004,"startAngle":1.0471975511965976,"endAngle":4.1887902047863905,"counterClockwise":true,"name":"arc"},
+    "scale(2,2)": {"pc":{"x":8,"y":8,"name":"point"},"r":6,"startAngle":0,"endAngle":3.141592653589793,"counterClockwise":true,"name":"arc"},
+    "scale(2,0.5)": {"pc":{"x":8,"y":2,"name":"point"},"r":6,"startAngle":0,"endAngle":3.141592653589793,"counterClockwise":true,"name":"arc"},
+    "mirror(x)": {"pc":{"x":-4,"y":4,"name":"point"},"r":3,"startAngle":3.141592653589793,"endAngle":2.96059473233375e-16,"counterClockwise":false,"name":"arc"}
+   },
+   "contains": {
+    "3,2": false,
+    "5,5": false,
+    "0,0": false,
+    "4,7": true,
+    "8,6": false,
+    "2,3": false,
+    "9,5": false,
+    "12,12": false,
+    "6,0": false,
+    "5.5,2": false
+   },
+   "split": [
+    {"at":{"x":4,"y":7,"name":"point"},"result":[{"pc":{"x":4,"y":4,"name":"point"},"r":3,"startAngle":0,"endAngle":1.5707963267948966,"counterClockwise":true,"name":"arc"},{"pc":{"x":4,"y":4,"name":"point"},"r":3,"startAngle":1.5707963267948966,"endAngle":3.141592653589793,"counterClockwise":true,"name":"arc"}]},
+    {"at":{"x":7,"y":4,"name":"point"},"result":[null,{"pc":{"x":4,"y":4,"name":"point"},"r":3,"startAngle":0,"endAngle":3.141592653589793,"counterClockwise":true,"name":"arc"}]},
+    {"at":{"x":0.9999999999999991,"y":4.000000000000001,"name":"point"},"result":[{"pc":{"x":4,"y":4,"name":"point"},"r":3,"startAngle":0,"endAngle":3.141592653589793,"counterClockwise":true,"name":"arc"},null]}
+   ]
+  },
+  "circle": {
+   "toJSON": {
+    "pc": {"x":5,"y":5,"name":"point"},
+    "r": 2,
+    "name": "circle"
+   },
+   "svg": "\n<circle cx=\"5\" cy=\"5\" r=\"2\"\n                fill=\"none\" stroke=\"black\"  />",
+   "transform": {
+    "translate(10,-5)": {"pc":{"x":15,"y":0,"name":"point"},"r":2,"name":"circle"},
+    "rotate(pi/6)": {"pc":{"x":1.830127018922194,"y":6.830127018922193,"name":"point"},"r":2,"name":"circle"},
+    "rotate(pi/3,center 2,3)": {"pc":{"x":1.7679491924311237,"y":6.598076211353315,"name":"point"},"r":2,"name":"circle"},
+    "scale(2,2)": {"pc":{"x":10,"y":10,"name":"point"},"r":2,"name":"circle"},
+    "scale(2,0.5)": {"pc":{"x":10,"y":2.5,"name":"point"},"r":2,"name":"circle"},
+    "mirror(x)": {"pc":{"x":-5,"y":5,"name":"point"},"r":2,"name":"circle"}
+   },
+   "contains": {
+    "3,2": false,
+    "5,5": true,
+    "0,0": false,
+    "4,7": false,
+    "8,6": false,
+    "2,3": false,
+    "9,5": false,
+    "12,12": false,
+    "6,0": false,
+    "5.5,2": false
+   }
+  },
+  "line": {
+   "toJSON": {
+    "pt": {"x":0,"y":3,"name":"point"},
+    "norm": {"x":0,"y":1,"name":"vector"},
+    "name": "line"
+   },
+   "svg": {
+    "$error": "Cannot read properties of undefined (reading 'toSegments')",
+    "type": "TypeError"
+   },
+   "transform": {
+    "translate(10,-5)": {"pt":{"x":10,"y":-2,"name":"point"},"norm":{"x":0,"y":1,"name":"vector"},"name":"line"},
+    "rotate(pi/6)": {"pt":{"x":-1.4999999999999998,"y":2.598076211353316,"name":"point"},"norm":{"x":-0.49999999999999994,"y":0.8660254037844387,"name":"vector"},"name":"line"},
+    "rotate(pi/3,center 2,3)": {"pt":{"x":1,"y":1.2679491924311228,"name":"point"},"norm":{"x":-0.8660254037844386,"y":0.5000000000000001,"name":"vector"},"name":"line"},
+    "scale(2,2)": {"pt":{"x":0,"y":6,"name":"point"},"norm":{"x":0,"y":1,"name":"vector"},"name":"line"},
+    "scale(2,0.5)": {"pt":{"x":0,"y":1.5,"name":"point"},"norm":{"x":0,"y":1,"name":"vector"},"name":"line"},
+    "mirror(x)": {"pt":{"x":0,"y":3,"name":"point"},"norm":{"x":0,"y":-1,"name":"vector"},"name":"line"}
+   },
+   "contains": {
+    "3,2": false,
+    "5,5": false,
+    "0,0": false,
+    "4,7": false,
+    "8,6": false,
+    "2,3": true,
+    "9,5": false,
+    "12,12": false,
+    "6,0": false,
+    "5.5,2": false
+   },
+   "split": [
+    {"at":{"x":2,"y":3,"name":"point"},"result":[{"pt":{"x":2,"y":3,"name":"point"},"norm":{"x":0,"y":-1,"name":"vector"},"name":"ray"},{"pt":{"x":2,"y":3,"name":"point"},"norm":{"x":0,"y":1,"name":"vector"},"name":"ray"}]}
+   ]
+  },
+  "ray": {
+   "toJSON": {
+    "pt": {"x":1,"y":1,"name":"point"},
+    "norm": {"x":0,"y":1,"name":"vector"},
+    "name": "ray"
+   },
+   "svg": {
+    "$error": "Cannot read properties of undefined (reading 'toSegments')",
+    "type": "TypeError"
+   },
+   "transform": {
+    "translate(10,-5)": {"pt":{"x":11,"y":-4,"name":"point"},"norm":{"x":0,"y":1,"name":"vector"},"name":"ray"},
+    "rotate(pi/6)": {"pt":{"x":0.36602540378443876,"y":1.3660254037844386,"name":"point"},"norm":{"x":-0.49999999999999994,"y":0.8660254037844387,"name":"vector"},"name":"ray"},
+    "rotate(pi/3,center 2,3)": {"pt":{"x":3.2320508075688776,"y":1.1339745962155612,"name":"point"},"norm":{"x":-0.8660254037844386,"y":0.5000000000000001,"name":"vector"},"name":"ray"},
+    "scale(2,2)": {"pt":{"x":2,"y":2,"name":"point"},"norm":{"x":0,"y":1,"name":"vector"},"name":"ray"},
+    "scale(2,0.5)": {"pt":{"x":2,"y":0.5,"name":"point"},"norm":{"x":0,"y":1,"name":"vector"},"name":"ray"},
+    "mirror(x)": {"pt":{"x":-1,"y":1,"name":"point"},"norm":{"x":0,"y":-1,"name":"vector"},"name":"ray"}
+   },
+   "contains": {
+    "3,2": false,
+    "5,5": false,
+    "0,0": false,
+    "4,7": false,
+    "8,6": false,
+    "2,3": false,
+    "9,5": false,
+    "12,12": false,
+    "6,0": false,
+    "5.5,2": false
+   },
+   "split": [
+    {"at":{"x":1,"y":1,"name":"point"},"result":[{"pt":{"x":1,"y":1,"name":"point"},"norm":{"x":0,"y":1,"name":"vector"},"name":"ray"}]}
+   ]
+  },
+  "box": {
+   "toJSON": {
+    "xmin": 1,
+    "ymin": 1,
+    "xmax": 6,
+    "ymax": 4,
+    "name": "box"
+   },
+   "svg": "\n<rect x=\"1\" y=\"1\" width=\"5\" height=\"3\"\n                fill=\"none\" stroke=\"black\"  />",
+   "transform": {
+    "translate(10,-5)": {"xmin":11,"ymin":-4,"xmax":16,"ymax":-1,"name":"box"},
+    "rotate(pi/6)": {"xmin":-1.1339745962155612,"ymin":1.3660254037844386,"xmax":4.696152422706632,"ymax":6.464101615137754,"name":"box"},
+    "rotate(pi/3,center 2,3)": {"xmin":0.6339745962155616,"ymin":1.1339745962155612,"xmax":5.7320508075688785,"ymax":6.964101615137754,"name":"box"},
+    "scale(2,2)": {"xmin":2,"ymin":2,"xmax":12,"ymax":8,"name":"box"},
+    "scale(2,0.5)": {"xmin":2,"ymin":0.5,"xmax":12,"ymax":2,"name":"box"},
+    "mirror(x)": {"xmin":-6,"ymin":1,"xmax":-1,"ymax":4,"name":"box"}
+   },
+   "contains": {
+    "3,2": true,
+    "5,5": false,
+    "0,0": false,
+    "4,7": false,
+    "8,6": false,
+    "2,3": true,
+    "9,5": false,
+    "12,12": false,
+    "6,0": false,
+    "5.5,2": true
+   }
+  },
+  "multiline": {
+   "toJSON": {
+    "type": "multiline",
+    "json": [{"ps":{"x":0,"y":5,"name":"point"},"pe":{"x":4,"y":9,"name":"point"},"name":"segment"},{"pc":{"x":6,"y":9,"name":"point"},"r":2,"startAngle":3.141592653589793,"endAngle":0,"counterClockwise":false,"name":"arc"},{"ps":{"x":8,"y":9,"name":"point"},"pe":{"x":10,"y":7,"name":"point"},"name":"segment"}]
+   },
+   "svg": "\n<path fill=\"none\" stroke=\"black\"  d=\"\nM0,5 L4,9 A2,2 0 0,0 8,9 L10,7\" >\n</path>",
+   "transform": {
+    "translate(10,-5)": {"type":"multiline","json":[{"ps":{"x":10,"y":0,"name":"point"},"pe":{"x":14,"y":4,"name":"point"},"name":"segment"},{"pc":{"x":16,"y":4,"name":"point"},"r":2.0000000000000018,"startAngle":3.1415926535897922,"endAngle":0,"counterClockwise":false,"name":"arc"},{"ps":{"x":18,"y":4,"name":"point"},"pe":{"x":20,"y":2,"name":"point"},"name":"segment"}]},
+    "rotate(pi/6)": {"type":"multiline","json":[{"ps":{"x":-2.4999999999999996,"y":4.330127018922194,"name":"point"},"pe":{"x":-1.0358983848622443,"y":9.794228634059948,"name":"point"},"name":"segment"},{"pc":{"x":0.6961524227066329,"y":10.794228634059948,"name":"point"},"r":2.0000000000000018,"startAngle":3.6651914291880914,"endAngle":0.5235987755982987,"counterClockwise":false,"name":"arc"},{"ps":{"x":2.4282032302755105,"y":11.794228634059948,"name":"point"},"pe":{"x":5.160254037844387,"y":11.06217782649107,"name":"point"},"name":"segment"}]},
+    "rotate(pi/3,center 2,3)": {"type":"multiline","json":[{"ps":{"x":-0.7320508075688767,"y":2.267949192431123,"name":"point"},"pe":{"x":-2.1961524227066302,"y":7.732050807568878,"name":"point"},"name":"segment"},{"pc":{"x":-1.1961524227066302,"y":9.464101615137753,"name":"point"},"r":2.0000000000000004,"startAngle":4.188790204786389,"endAngle":1.047197551196598,"counterClockwise":false,"name":"arc"},{"ps":{"x":-0.19615242270663025,"y":11.196152422706632,"name":"point"},"pe":{"x":2.5358983848622465,"y":11.928203230275507,"name":"point"},"name":"segment"}]},
+    "scale(2,2)": {"type":"multiline","json":[{"ps":{"x":0,"y":10,"name":"point"},"pe":{"x":8,"y":18,"name":"point"},"name":"segment"},{"pc":{"x":12,"y":18,"name":"point"},"r":4.0000000000000036,"startAngle":3.1415926535897922,"endAngle":0,"counterClockwise":false,"name":"arc"},{"ps":{"x":16,"y":18,"name":"point"},"pe":{"x":20,"y":14,"name":"point"},"name":"segment"}]},
+    "scale(2,0.5)": {"type":"multiline","json":[{"ps":{"x":0,"y":2.5,"name":"point"},"pe":{"x":8,"y":4.5,"name":"point"},"name":"segment"},{"pc":{"x":12,"y":4.5,"name":"point"},"r":4.0000000000000036,"startAngle":3.141592653589793,"endAngle":0,"counterClockwise":false,"name":"arc"},{"ps":{"x":16,"y":4.5,"name":"point"},"pe":{"x":20,"y":3.5,"name":"point"},"name":"segment"}]},
+    "mirror(x)": {"type":"multiline","json":[{"ps":{"x":0,"y":5,"name":"point"},"pe":{"x":-4,"y":9,"name":"point"},"name":"segment"},{"pc":{"x":-6,"y":9,"name":"point"},"r":2.0000000000000018,"startAngle":8.881784197001244e-16,"endAngle":3.141592653589793,"counterClockwise":true,"name":"arc"},{"ps":{"x":-8,"y":9,"name":"point"},"pe":{"x":-10,"y":7,"name":"point"},"name":"segment"}]}
+   },
+   "contains": {
+    "3,2": false,
+    "5,5": false,
+    "0,0": false,
+    "4,7": false,
+    "8,6": false,
+    "2,3": false,
+    "9,5": false,
+    "12,12": false,
+    "6,0": false,
+    "5.5,2": false
+   },
+   "split": [
+    {"at":{"x":2,"y":7,"name":"point"},"result":[{"type":"multiline","json":[{"ps":{"x":0,"y":5,"name":"point"},"pe":{"x":2,"y":7,"name":"point"},"name":"segment"}]},{"type":"multiline","json":[{"ps":{"x":2,"y":7,"name":"point"},"pe":{"x":4,"y":9,"name":"point"},"name":"segment"},{"pc":{"x":6,"y":9,"name":"point"},"r":2,"startAngle":3.141592653589793,"endAngle":0,"counterClockwise":false,"name":"arc"},{"ps":{"x":8,"y":9,"name":"point"},"pe":{"x":10,"y":7,"name":"point"},"name":"segment"}]}]},
+    {"at":{"x":0,"y":5,"name":"point"},"result":[null,{"type":"multiline","json":[{"ps":{"x":0,"y":5,"name":"point"},"pe":{"x":4,"y":9,"name":"point"},"name":"segment"},{"pc":{"x":6,"y":9,"name":"point"},"r":2,"startAngle":3.141592653589793,"endAngle":0,"counterClockwise":false,"name":"arc"},{"ps":{"x":8,"y":9,"name":"point"},"pe":{"x":10,"y":7,"name":"point"},"name":"segment"}]}]},
+    {"at":{"x":6,"y":11,"name":"point"},"result":[{"type":"multiline","json":[{"ps":{"x":0,"y":5,"name":"point"},"pe":{"x":4,"y":9,"name":"point"},"name":"segment"},{"pc":{"x":6,"y":9,"name":"point"},"r":2,"startAngle":3.141592653589793,"endAngle":1.5707963267948966,"counterClockwise":false,"name":"arc"}]},{"type":"multiline","json":[{"pc":{"x":6,"y":9,"name":"point"},"r":2,"startAngle":1.5707963267948966,"endAngle":0,"counterClockwise":false,"name":"arc"},{"ps":{"x":8,"y":9,"name":"point"},"pe":{"x":10,"y":7,"name":"point"},"name":"segment"}]}]},
+    {"at":{"x":3.9999999999999982,"y":9.000000000000002,"name":"point"},"result":[{"type":"multiline","json":[{"ps":{"x":0,"y":5,"name":"point"},"pe":{"x":4,"y":9,"name":"point"},"name":"segment"}]},{"type":"multiline","json":[{"pc":{"x":6,"y":9,"name":"point"},"r":2,"startAngle":3.141592653589793,"endAngle":0,"counterClockwise":false,"name":"arc"},{"ps":{"x":8,"y":9,"name":"point"},"pe":{"x":10,"y":7,"name":"point"},"name":"segment"}]}]},
+    {"at":{"x":9,"y":8,"name":"point"},"result":[{"type":"multiline","json":[{"ps":{"x":0,"y":5,"name":"point"},"pe":{"x":4,"y":9,"name":"point"},"name":"segment"},{"pc":{"x":6,"y":9,"name":"point"},"r":2,"startAngle":3.141592653589793,"endAngle":0,"counterClockwise":false,"name":"arc"},{"ps":{"x":8,"y":9,"name":"point"},"pe":{"x":9,"y":8,"name":"point"},"name":"segment"}]},{"type":"multiline","json":[{"ps":{"x":9,"y":8,"name":"point"},"pe":{"x":10,"y":7,"name":"point"},"name":"segment"}]}]},
+    {"at":{"x":8,"y":9,"name":"point"},"result":[{"type":"multiline","json":[{"ps":{"x":0,"y":5,"name":"point"},"pe":{"x":4,"y":9,"name":"point"},"name":"segment"},{"pc":{"x":6,"y":9,"name":"point"},"r":2,"startAngle":3.141592653589793,"endAngle":0,"counterClockwise":false,"name":"arc"}]},{"type":"multiline","json":[{"ps":{"x":8,"y":9,"name":"point"},"pe":{"x":10,"y":7,"name":"point"},"name":"segment"}]}]}
+   ]
+  },
+  "polygon": {
+   "toJSON": {
+    "type": "polygon",
+    "json": [[{"ps":{"x":2,"y":-1,"name":"point"},"pe":{"x":9,"y":-1,"name":"point"},"name":"segment"},{"ps":{"x":9,"y":-1,"name":"point"},"pe":{"x":9,"y":5,"name":"point"},"name":"segment"},{"ps":{"x":9,"y":5,"name":"point"},"pe":{"x":2,"y":5,"name":"point"},"name":"segment"},{"ps":{"x":2,"y":5,"name":"point"},"pe":{"x":2,"y":-1,"name":"point"},"name":"segment"}]]
+   },
+   "svg": "\n<path fill-rule=\"evenodd\" fill=\"lightcyan\" stroke=\"black\"  d=\"\nM2,-1 L9,-1 L9,5 L2,5 L2,-1 z\" >\n</path>",
+   "area": 42,
+   "transform": {
+    "translate(10,-5)": {"type":"polygon","json":[[{"ps":{"x":12,"y":-6,"name":"point"},"pe":{"x":19,"y":-6,"name":"point"},"name":"segment"},{"ps":{"x":19,"y":-6,"name":"point"},"pe":{"x":19,"y":0,"name":"point"},"name":"segment"},{"ps":{"x":19,"y":0,"name":"point"},"pe":{"x":12,"y":0,"name":"point"},"name":"segment"},{"ps":{"x":12,"y":0,"name":"point"},"pe":{"x":12,"y":-6,"name":"point"},"name":"segment"}]]},
+    "rotate(pi/6)": {"type":"polygon","json":[[{"ps":{"x":2.232050807568877,"y":0.13397459621556118,"name":"point"},"pe":{"x":8.294228634059948,"y":3.6339745962155603,"name":"point"},"name":"segment"},{"ps":{"x":8.294228634059948,"y":3.6339745962155603,"name":"point"},"pe":{"x":5.294228634059948,"y":8.830127018922193,"name":"point"},"name":"segment"},{"ps":{"x":5.294228634059948,"y":8.830127018922193,"name":"point"},"pe":{"x":-0.7679491924311221,"y":5.330127018922194,"name":"point"},"name":"segment"},{"ps":{"x":-0.7679491924311221,"y":5.330127018922194,"name":"point"},"pe":{"x":2.232050807568877,"y":0.13397459621556118,"name":"point"},"name":"segment"}]]},
+    "rotate(pi/3,center 2,3)": {"type":"polygon","json":[[{"ps":{"x":5.464101615137755,"y":0.9999999999999996,"name":"point"},"pe":{"x":8.964101615137755,"y":7.0621778264910695,"name":"point"},"name":"segment"},{"ps":{"x":8.964101615137755,"y":7.0621778264910695,"name":"point"},"pe":{"x":3.767949192431124,"y":10.06217782649107,"name":"point"},"name":"segment"},{"ps":{"x":3.767949192431124,"y":10.06217782649107,"name":"point"},"pe":{"x":0.26794919243112325,"y":4,"name":"point"},"name":"segment"},{"ps":{"x":0.26794919243112325,"y":4,"name":"point"},"pe":{"x":5.464101615137755,"y":0.9999999999999996,"name":"point"},"name":"segment"}]]},
+    "scale(2,2)": {"type":"polygon","json":[[{"ps":{"x":4,"y":-2,"name":"point"},"pe":{"x":18,"y":-2,"name":"point"},"name":"segment"},{"ps":{"x":18,"y":-2,"name":"point"},"pe":{"x":18,"y":10,"name":"point"},"name":"segment"},{"ps":{"x":18,"y":10,"name":"point"},"pe":{"x":4,"y":10,"name":"point"},"name":"segment"},{"ps":{"x":4,"y":10,"name":"point"},"pe":{"x":4,"y":-2,"name":"point"},"name":"segment"}]]},
+    "scale(2,0.5)": {"type":"polygon","json":[[{"ps":{"x":4,"y":-0.5,"name":"point"},"pe":{"x":18,"y":-0.5,"name":"point"},"name":"segment"},{"ps":{"x":18,"y":-0.5,"name":"point"},"pe":{"x":18,"y":2.5,"name":"point"},"name":"segment"},{"ps":{"x":18,"y":2.5,"name":"point"},"pe":{"x":4,"y":2.5,"name":"point"},"name":"segment"},{"ps":{"x":4,"y":2.5,"name":"point"},"pe":{"x":4,"y":-0.5,"name":"point"},"name":"segment"}]]},
+    "mirror(x)": {"type":"polygon","json":[[{"ps":{"x":-2,"y":-1,"name":"point"},"pe":{"x":-9,"y":-1,"name":"point"},"name":"segment"},{"ps":{"x":-9,"y":-1,"name":"point"},"pe":{"x":-9,"y":5,"name":"point"},"name":"segment"},{"ps":{"x":-9,"y":5,"name":"point"},"pe":{"x":-2,"y":5,"name":"point"},"name":"segment"},{"ps":{"x":-2,"y":5,"name":"point"},"pe":{"x":-2,"y":-1,"name":"point"},"name":"segment"}]]}
+   },
+   "contains": {
+    "3,2": true,
+    "5,5": true,
+    "0,0": false,
+    "4,7": false,
+    "8,6": false,
+    "2,3": true,
+    "9,5": true,
+    "12,12": false,
+    "6,0": true,
+    "5.5,2": true
+   },
+   "ray_shoot": {
+    "3,2": 1,
+    "5,5": 2,
+    "0,0": 0,
+    "4,7": 0,
+    "8,6": 0,
+    "2,3": 2,
+    "9,5": 2,
+    "12,12": 0,
+    "6,0": 1,
+    "5.5,2": 1
+   }
+  },
+  "polygon-arc": {
+   "toJSON": {
+    "type": "polygon",
+    "json": [[{"ps":{"x":6,"y":0,"name":"point"},"pe":{"x":10,"y":0,"name":"point"},"name":"segment"},{"pc":{"x":8,"y":0,"name":"point"},"r":2,"startAngle":0,"endAngle":3.141592653589793,"counterClockwise":true,"name":"arc"}]]
+   },
+   "svg": "\n<path fill-rule=\"evenodd\" fill=\"lightcyan\" stroke=\"black\"  d=\"\nM6,0 L10,0 A2,2 0 0,1 6,2.449293598294707e-16 z\" >\n</path>",
+   "area": 6.283185307179586,
+   "transform": {
+    "translate(10,-5)": {"type":"polygon","json":[[{"ps":{"x":16,"y":-5,"name":"point"},"pe":{"x":20,"y":-5,"name":"point"},"name":"segment"},{"pc":{"x":18,"y":-5,"name":"point"},"r":2,"startAngle":0,"endAngle":3.141592653589793,"counterClockwise":true,"name":"arc"}]]},
+    "rotate(pi/6)": {"type":"polygon","json":[[{"ps":{"x":5.196152422706632,"y":2.9999999999999996,"name":"point"},"pe":{"x":8.660254037844387,"y":4.999999999999999,"name":"point"},"name":"segment"},{"pc":{"x":6.92820323027551,"y":3.9999999999999996,"name":"point"},"r":2,"startAngle":0.5235987755982986,"endAngle":3.665191429188092,"counterClockwise":true,"name":"arc"}]]},
+    "rotate(pi/3,center 2,3)": {"type":"polygon","json":[[{"ps":{"x":6.598076211353317,"y":4.964101615137754,"name":"point"},"pe":{"x":8.598076211353316,"y":8.428203230275507,"name":"point"},"name":"segment"},{"pc":{"x":7.598076211353317,"y":6.696152422706631,"name":"point"},"r":1.9999999999999982,"startAngle":1.0471975511965979,"endAngle":4.1887902047863905,"counterClockwise":true,"name":"arc"}]]},
+    "scale(2,2)": {"type":"polygon","json":[[{"ps":{"x":12,"y":0,"name":"point"},"pe":{"x":20,"y":0,"name":"point"},"name":"segment"},{"pc":{"x":16,"y":0,"name":"point"},"r":4,"startAngle":0,"endAngle":3.141592653589793,"counterClockwise":true,"name":"arc"}]]},
+    "scale(2,0.5)": {"type":"polygon","json":[[{"ps":{"x":12,"y":0,"name":"point"},"pe":{"x":20,"y":0,"name":"point"},"name":"segment"},{"pc":{"x":16,"y":0,"name":"point"},"r":4,"startAngle":0,"endAngle":3.141592653589793,"counterClockwise":true,"name":"arc"}]]},
+    "mirror(x)": {"type":"polygon","json":[[{"ps":{"x":-6,"y":0,"name":"point"},"pe":{"x":-10,"y":0,"name":"point"},"name":"segment"},{"pc":{"x":-8,"y":0,"name":"point"},"r":2,"startAngle":3.141592653589793,"endAngle":1.2246467991473535e-16,"counterClockwise":false,"name":"arc"}]]}
+   },
+   "contains": {
+    "3,2": false,
+    "5,5": false,
+    "0,0": false,
+    "4,7": false,
+    "8,6": false,
+    "2,3": false,
+    "9,5": false,
+    "12,12": false,
+    "6,0": true,
+    "5.5,2": false
+   },
+   "ray_shoot": {
+    "3,2": 0,
+    "5,5": 0,
+    "0,0": 0,
+    "4,7": 0,
+    "8,6": 0,
+    "2,3": 0,
+    "9,5": 0,
+    "12,12": 0,
+    "6,0": 2,
+    "5.5,2": 0
+   }
+  }
+ },
+ "binary": {
+  "point|segment": {
+   "distanceTo": [
+    0.19999999999999973,
+    {"ps":{"x":3,"y":2,"name":"point"},"pe":{"x":2.880000000000001,"y":2.16,"name":"point"},"name":"segment"}
+   ],
+   "relate": {
+    "$error": "Operation is not supported",
+    "type": "Error"
+   },
+   "predicates": {
+    "equal": {"$error":"Operation is not supported","type":"Error"},
+    "intersect": {"$error":"Operation is not supported","type":"Error"},
+    "touch": {"$error":"Operation is not supported","type":"Error"},
+    "disjoint": {"$error":"Operation is not supported","type":"Error"},
+    "inside": {"$error":"Operation is not supported","type":"Error"},
+    "covered": {"$error":"Operation is not supported","type":"Error"},
+    "contain": {"$error":"Operation is not supported","type":"Error"},
+    "cover": {"$error":"Operation is not supported","type":"Error"}
+   }
+  },
+  "point|arc": {
+   "distanceTo": [
+    2.828427124746191,
+    {"ps":{"x":3,"y":2,"name":"point"},"pe":{"x":0.9999999999999991,"y":4.000000000000001,"name":"point"},"name":"segment"}
+   ],
+   "relate": {
+    "$error": "Operation is not supported",
+    "type": "Error"
+   },
+   "predicates": {
+    "equal": {"$error":"Operation is not supported","type":"Error"},
+    "intersect": {"$error":"Operation is not supported","type":"Error"},
+    "touch": {"$error":"Operation is not supported","type":"Error"},
+    "disjoint": {"$error":"Operation is not supported","type":"Error"},
+    "inside": {"$error":"Operation is not supported","type":"Error"},
+    "covered": {"$error":"Operation is not supported","type":"Error"},
+    "contain": {"$error":"Operation is not supported","type":"Error"},
+    "cover": {"$error":"Operation is not supported","type":"Error"}
+   }
+  },
+  "point|circle": {
+   "distanceTo": [
+    1.6055512754639891,
+    {"ps":{"x":3,"y":2,"name":"point"},"pe":{"x":3.8905996075495417,"y":3.335899411324313,"name":"point"},"name":"segment"}
+   ],
+   "relate": {
+    "$error": "Operation is not supported",
+    "type": "Error"
+   },
+   "predicates": {
+    "equal": {"$error":"Operation is not supported","type":"Error"},
+    "intersect": {"$error":"Operation is not supported","type":"Error"},
+    "touch": {"$error":"Operation is not supported","type":"Error"},
+    "disjoint": {"$error":"Operation is not supported","type":"Error"},
+    "inside": {"$error":"Operation is not supported","type":"Error"},
+    "covered": {"$error":"Operation is not supported","type":"Error"},
+    "contain": {"$error":"Operation is not supported","type":"Error"},
+    "cover": {"$error":"Operation is not supported","type":"Error"}
+   }
+  },
+  "point|line": {
+   "distanceTo": [
+    1,
+    {"ps":{"x":3,"y":2,"name":"point"},"pe":{"x":3,"y":3,"name":"point"},"name":"segment"}
+   ],
+   "relate": {
+    "$error": "Operation is not supported",
+    "type": "Error"
+   },
+   "predicates": {
+    "equal": {"$error":"Operation is not supported","type":"Error"},
+    "intersect": {"$error":"Operation is not supported","type":"Error"},
+    "touch": {"$error":"Operation is not supported","type":"Error"},
+    "disjoint": {"$error":"Operation is not supported","type":"Error"},
+    "inside": {"$error":"Operation is not supported","type":"Error"},
+    "covered": {"$error":"Operation is not supported","type":"Error"},
+    "contain": {"$error":"Operation is not supported","type":"Error"},
+    "cover": {"$error":"Operation is not supported","type":"Error"}
+   }
+  },
+  "point|ray": {
+   "distanceTo": {
+    "$undefined": true
+   },
+   "relate": {
+    "$error": "Operation is not supported",
+    "type": "Error"
+   },
+   "predicates": {
+    "equal": {"$error":"Operation is not supported","type":"Error"},
+    "intersect": {"$error":"Operation is not supported","type":"Error"},
+    "touch": {"$error":"Operation is not supported","type":"Error"},
+    "disjoint": {"$error":"Operation is not supported","type":"Error"},
+    "inside": {"$error":"Operation is not supported","type":"Error"},
+    "covered": {"$error":"Operation is not supported","type":"Error"},
+    "contain": {"$error":"Operation is not supported","type":"Error"},
+    "cover": {"$error":"Operation is not supported","type":"Error"}
+   }
+  },
+  "point|box": {
+   "distanceTo": [
+    1,
+    {"ps":{"x":3,"y":2,"name":"point"},"pe":{"x":3,"y":1,"name":"point"},"name":"segment"}
+   ],
+   "relate": {
+    "$error": "Operation is not supported",
+    "type": "Error"
+   },
+   "predicates": {
+    "equal": {"$error":"Operation is not supported","type":"Error"},
+    "intersect": {"$error":"Operation is not supported","type":"Error"},
+    "touch": {"$error":"Operation is not supported","type":"Error"},
+    "disjoint": {"$error":"Operation is not supported","type":"Error"},
+    "inside": {"$error":"Operation is not supported","type":"Error"},
+    "covered": {"$error":"Operation is not supported","type":"Error"},
+    "contain": {"$error":"Operation is not supported","type":"Error"},
+    "cover": {"$error":"Operation is not supported","type":"Error"}
+   }
+  },
+  "point|multiline": {
+   "distanceTo": [
+    4.242640687119285,
+    {"ps":{"x":3,"y":2,"name":"point"},"pe":{"x":0,"y":5,"name":"point"},"name":"segment"}
+   ],
+   "relate": {
+    "$error": "Operation is not supported",
+    "type": "Error"
+   },
+   "predicates": {
+    "equal": {"$error":"Operation is not supported","type":"Error"},
+    "intersect": {"$error":"Operation is not supported","type":"Error"},
+    "touch": {"$error":"Operation is not supported","type":"Error"},
+    "disjoint": {"$error":"Operation is not supported","type":"Error"},
+    "inside": {"$error":"Operation is not supported","type":"Error"},
+    "covered": {"$error":"Operation is not supported","type":"Error"},
+    "contain": {"$error":"Operation is not supported","type":"Error"},
+    "cover": {"$error":"Operation is not supported","type":"Error"}
+   }
+  },
+  "point|polygon": {
+   "distanceTo": [
+    1,
+    {"ps":{"x":3,"y":2,"name":"point"},"pe":{"x":2,"y":2,"name":"point"},"name":"segment"}
+   ],
+   "relate": {
+    "$error": "Operation is not supported",
+    "type": "Error"
+   },
+   "predicates": {
+    "equal": {"$error":"Operation is not supported","type":"Error"},
+    "intersect": {"$error":"Operation is not supported","type":"Error"},
+    "touch": {"$error":"Operation is not supported","type":"Error"},
+    "disjoint": {"$error":"Operation is not supported","type":"Error"},
+    "inside": {"$error":"Operation is not supported","type":"Error"},
+    "covered": {"$error":"Operation is not supported","type":"Error"},
+    "contain": {"$error":"Operation is not supported","type":"Error"},
+    "cover": {"$error":"Operation is not supported","type":"Error"}
+   }
+  },
+  "point|polygon-arc": {
+   "distanceTo": [
+    3.3851648071345037,
+    {"ps":{"x":3,"y":2,"name":"point"},"pe":{"x":6.143046618229481,"y":0.7427813527082074,"name":"point"},"name":"segment"}
+   ],
+   "relate": {
+    "$error": "Operation is not supported",
+    "type": "Error"
+   },
+   "predicates": {
+    "equal": {"$error":"Operation is not supported","type":"Error"},
+    "intersect": {"$error":"Operation is not supported","type":"Error"},
+    "touch": {"$error":"Operation is not supported","type":"Error"},
+    "disjoint": {"$error":"Operation is not supported","type":"Error"},
+    "inside": {"$error":"Operation is not supported","type":"Error"},
+    "covered": {"$error":"Operation is not supported","type":"Error"},
+    "contain": {"$error":"Operation is not supported","type":"Error"},
+    "cover": {"$error":"Operation is not supported","type":"Error"}
+   }
+  },
+  "segment|point": {
+   "intersect": {
+    "order": "sorted",
+    "value": []
+   },
+   "distanceTo": [
+    0.19999999999999973,
+    {"ps":{"x":2.880000000000001,"y":2.16,"name":"point"},"pe":{"x":3,"y":2,"name":"point"},"name":"segment"}
+   ],
+   "relate": {
+    "$error": "Operation is not supported",
+    "type": "Error"
+   },
+   "predicates": {
+    "equal": {"$error":"Operation is not supported","type":"Error"},
+    "intersect": {"$error":"Operation is not supported","type":"Error"},
+    "touch": {"$error":"Operation is not supported","type":"Error"},
+    "disjoint": {"$error":"Operation is not supported","type":"Error"},
+    "inside": {"$error":"Operation is not supported","type":"Error"},
+    "covered": {"$error":"Operation is not supported","type":"Error"},
+    "contain": {"$error":"Operation is not supported","type":"Error"},
+    "cover": {"$error":"Operation is not supported","type":"Error"}
+   }
+  },
+  "segment|arc": {
+   "intersect": {
+    "order": "sorted",
+    "value": [{"x":6.793093167168154,"y":5.094819875376115,"name":"point"}]
+   },
+   "distanceTo": [
+    0,
+    {"ps":{"x":6.793093167168154,"y":5.094819875376115,"name":"point"},"pe":{"x":6.793093167168154,"y":5.094819875376115,"name":"point"},"name":"segment"}
+   ],
+   "relate": {
+    "I2I": [{"x":6.793093167168154,"y":5.094819875376115,"name":"point"}],
+    "I2B": [],
+    "I2E": [{"ps":{"x":0,"y":0,"name":"point"},"pe":{"x":6.793093167168154,"y":5.094819875376115,"name":"point"},"name":"segment"},{"ps":{"x":6.793093167168154,"y":5.094819875376115,"name":"point"},"pe":{"x":8,"y":6,"name":"point"},"name":"segment"}],
+    "B2I": [],
+    "B2B": [],
+    "B2E": [{"x":0,"y":0,"name":"point"},{"x":8,"y":6,"name":"point"}],
+    "E2I": [{"pc":{"x":4,"y":4,"name":"point"},"r":3,"startAngle":0,"endAngle":0.37356831295988085,"counterClockwise":true,"name":"arc"},{"pc":{"x":4,"y":4,"name":"point"},"r":3,"startAngle":0.37356831295988085,"endAngle":3.141592653589793,"counterClockwise":true,"name":"arc"}],
+    "E2B": [{"x":7,"y":4,"name":"point"},{"x":0.9999999999999991,"y":4.000000000000001,"name":"point"}],
+    "E2E": {"$undefined":true}
+   },
+   "predicates": {
+    "equal": false,
+    "intersect": true,
+    "touch": false,
+    "disjoint": false,
+    "inside": false,
+    "covered": false,
+    "contain": false,
+    "cover": false
+   }
+  },
+  "segment|circle": {
+   "intersect": {
+    "order": "sorted",
+    "value": [{"x":4.214359353944897,"y":3.1607695154586737,"name":"point"},{"x":6.985640646055102,"y":5.239230484541327,"name":"point"}]
+   },
+   "distanceTo": [
+    0,
+    {"ps":{"x":4.214359353944897,"y":3.1607695154586737,"name":"point"},"pe":{"x":4.214359353944897,"y":3.1607695154586737,"name":"point"},"name":"segment"}
+   ],
+   "relate": {
+    "I2I": [{"ps":{"x":4.214359353944897,"y":3.1607695154586737,"name":"point"},"pe":{"x":6.985640646055102,"y":5.239230484541327,"name":"point"},"name":"segment"}],
+    "I2B": [{"x":4.214359353944897,"y":3.1607695154586737,"name":"point"},{"x":6.985640646055102,"y":5.239230484541327,"name":"point"}],
+    "I2E": [{"ps":{"x":0,"y":0,"name":"point"},"pe":{"x":4.214359353944897,"y":3.1607695154586737,"name":"point"},"name":"segment"},{"ps":{"x":6.985640646055102,"y":5.239230484541327,"name":"point"},"pe":{"x":8,"y":6,"name":"point"},"name":"segment"}],
+    "B2I": [],
+    "B2B": [],
+    "B2E": [{"x":0,"y":0,"name":"point"},{"x":8,"y":6,"name":"point"}],
+    "E2I": {"$undefined":true},
+    "E2B": {"$undefined":true},
+    "E2E": {"$undefined":true}
+   },
+   "predicates": {
+    "equal": false,
+    "intersect": true,
+    "touch": false,
+    "disjoint": false,
+    "inside": false,
+    "covered": false,
+    "contain": false,
+    "cover": false
+   }
+  },
+  "segment|line": {
+   "intersect": {
+    "order": "sorted",
+    "value": [{"x":4.000000000000001,"y":3,"name":"point"}]
+   },
+   "distanceTo": [
+    0,
+    {"ps":{"x":4.000000000000001,"y":3,"name":"point"},"pe":{"x":4.000000000000001,"y":3,"name":"point"},"name":"segment"}
+   ],
+   "relate": {
+    "I2I": [{"x":4.000000000000001,"y":3,"name":"point"}],
+    "I2B": [],
+    "I2E": [{"ps":{"x":0,"y":0,"name":"point"},"pe":{"x":4.000000000000001,"y":3,"name":"point"},"name":"segment"},{"ps":{"x":4.000000000000001,"y":3,"name":"point"},"pe":{"x":8,"y":6,"name":"point"},"name":"segment"}],
+    "B2I": [],
+    "B2B": [],
+    "B2E": [{"x":0,"y":0,"name":"point"},{"x":8,"y":6,"name":"point"}],
+    "E2I": [{"pt":{"x":4.000000000000001,"y":3,"name":"point"},"norm":{"x":0,"y":-1,"name":"vector"},"name":"ray"},{"pt":{"x":4.000000000000001,"y":3,"name":"point"},"norm":{"x":0,"y":1,"name":"vector"},"name":"ray"}],
+    "E2B": [],
+    "E2E": {"$undefined":true}
+   },
+   "predicates": {
+    "equal": false,
+    "intersect": true,
+    "touch": false,
+    "disjoint": false,
+    "inside": false,
+    "covered": false,
+    "contain": false,
+    "cover": false
+   }
+  },
+  "segment|ray": {
+   "intersect": {
+    "order": "sorted",
+    "value": [{"x":1.3333333333333335,"y":1,"name":"point"}]
+   },
+   "distanceTo": {
+    "$undefined": true
+   },
+   "relate": {
+    "$error": "Operation is not supported",
+    "type": "Error"
+   },
+   "predicates": {
+    "equal": {"$error":"Operation is not supported","type":"Error"},
+    "intersect": {"$error":"Operation is not supported","type":"Error"},
+    "touch": {"$error":"Operation is not supported","type":"Error"},
+    "disjoint": {"$error":"Operation is not supported","type":"Error"},
+    "inside": {"$error":"Operation is not supported","type":"Error"},
+    "covered": {"$error":"Operation is not supported","type":"Error"},
+    "contain": {"$error":"Operation is not supported","type":"Error"},
+    "cover": {"$error":"Operation is not supported","type":"Error"}
+   }
+  },
+  "segment|box": {
+   "intersect": {
+    "order": "sorted",
+    "value": [{"x":1.3333333333333335,"y":1,"name":"point"},{"x":5.333333333333334,"y":4,"name":"point"}]
+   },
+   "distanceTo": [
+    0,
+    {"ps":{"x":1.3333333333333335,"y":1,"name":"point"},"pe":{"x":1.3333333333333335,"y":1,"name":"point"},"name":"segment"}
+   ],
+   "relate": {
+    "I2I": [{"ps":{"x":1.3333333333333335,"y":1,"name":"point"},"pe":{"x":5.333333333333334,"y":4,"name":"point"},"name":"segment"}],
+    "I2B": [{"x":1.3333333333333335,"y":1,"name":"point"},{"x":5.333333333333334,"y":4,"name":"point"}],
+    "I2E": [{"ps":{"x":0,"y":0,"name":"point"},"pe":{"x":1.3333333333333335,"y":1,"name":"point"},"name":"segment"},{"ps":{"x":5.333333333333334,"y":4,"name":"point"},"pe":{"x":8,"y":6,"name":"point"},"name":"segment"}],
+    "B2I": [],
+    "B2B": [],
+    "B2E": [{"x":0,"y":0,"name":"point"},{"x":8,"y":6,"name":"point"}],
+    "E2I": {"$undefined":true},
+    "E2B": {"$undefined":true},
+    "E2E": {"$undefined":true}
+   },
+   "predicates": {
+    "equal": false,
+    "intersect": true,
+    "touch": false,
+    "disjoint": false,
+    "inside": false,
+    "covered": false,
+    "contain": false,
+    "cover": false
+   }
+  },
+  "segment|multiline": {
+   "intersect": {
+    "order": "sorted",
+    "value": []
+   },
+   "distanceTo": [
+    2.1213203435596424,
+    {"ps":{"x":8,"y":6,"name":"point"},"pe":{"x":9.5,"y":7.5,"name":"point"},"name":"segment"}
+   ],
+   "relate": {
+    "$error": "Operation is not supported",
+    "type": "Error"
+   },
+   "predicates": {
+    "equal": {"$error":"Operation is not supported","type":"Error"},
+    "intersect": {"$error":"Operation is not supported","type":"Error"},
+    "touch": {"$error":"Operation is not supported","type":"Error"},
+    "disjoint": {"$error":"Operation is not supported","type":"Error"},
+    "inside": {"$error":"Operation is not supported","type":"Error"},
+    "covered": {"$error":"Operation is not supported","type":"Error"},
+    "contain": {"$error":"Operation is not supported","type":"Error"},
+    "cover": {"$error":"Operation is not supported","type":"Error"}
+   }
+  },
+  "segment|polygon": {
+   "intersect": {
+    "order": "sorted",
+    "value": [{"x":2,"y":1.4999999999999998,"name":"point"},{"x":6.666666666666667,"y":5,"name":"point"}]
+   },
+   "distanceTo": [
+    0,
+    {"ps":{"x":6.666666666666667,"y":5,"name":"point"},"pe":{"x":6.666666666666667,"y":5,"name":"point"},"name":"segment"}
+   ],
+   "relate": {
+    "I2I": [{"ps":{"x":2,"y":1.4999999999999998,"name":"point"},"pe":{"x":6.666666666666667,"y":5,"name":"point"},"name":"segment"}],
+    "I2B": [{"x":2,"y":1.4999999999999998,"name":"point"},{"x":6.666666666666667,"y":5,"name":"point"}],
+    "I2E": [{"ps":{"x":0,"y":0,"name":"point"},"pe":{"x":2,"y":1.4999999999999998,"name":"point"},"name":"segment"},{"ps":{"x":6.666666666666667,"y":5,"name":"point"},"pe":{"x":8,"y":6,"name":"point"},"name":"segment"}],
+    "B2I": [],
+    "B2B": [],
+    "B2E": [{"x":0,"y":0,"name":"point"},{"x":8,"y":6,"name":"point"}],
+    "E2I": {"$undefined":true},
+    "E2B": {"$undefined":true},
+    "E2E": {"$undefined":true}
+   },
+   "predicates": {
+    "equal": false,
+    "intersect": true,
+    "touch": false,
+    "disjoint": false,
+    "inside": false,
+    "covered": false,
+    "contain": false,
+    "cover": false
+   }
+  },
+  "segment|polygon-arc": {
+   "intersect": {
+    "order": "sorted",
+    "value": []
+   },
+   "distanceTo": [
+    2.8,
+    {"ps":{"x":5.12,"y":3.84,"name":"point"},"pe":{"x":6.8,"y":1.6,"name":"point"},"name":"segment"}
+   ],
+   "relate": {
+    "I2I": [],
+    "I2B": [],
+    "I2E": [{"ps":{"x":0,"y":0,"name":"point"},"pe":{"x":8,"y":6,"name":"point"},"name":"segment"}],
+    "B2I": [],
+    "B2B": [],
+    "B2E": [{"x":0,"y":0,"name":"point"},{"x":8,"y":6,"name":"point"}],
+    "E2I": {"$undefined":true},
+    "E2B": {"$undefined":true},
+    "E2E": {"$undefined":true}
+   },
+   "predicates": {
+    "equal": false,
+    "intersect": false,
+    "touch": false,
+    "disjoint": true,
+    "inside": false,
+    "covered": false,
+    "contain": false,
+    "cover": false
+   }
+  },
+  "arc|point": {
+   "intersect": {
+    "order": "sorted",
+    "value": []
+   },
+   "distanceTo": [
+    2.828427124746191,
+    {"ps":{"x":0.9999999999999991,"y":4.000000000000001,"name":"point"},"pe":{"x":3,"y":2,"name":"point"},"name":"segment"}
+   ],
+   "relate": {
+    "$error": "Operation is not supported",
+    "type": "Error"
+   },
+   "predicates": {
+    "equal": {"$error":"Operation is not supported","type":"Error"},
+    "intersect": {"$error":"Operation is not supported","type":"Error"},
+    "touch": {"$error":"Operation is not supported","type":"Error"},
+    "disjoint": {"$error":"Operation is not supported","type":"Error"},
+    "inside": {"$error":"Operation is not supported","type":"Error"},
+    "covered": {"$error":"Operation is not supported","type":"Error"},
+    "contain": {"$error":"Operation is not supported","type":"Error"},
+    "cover": {"$error":"Operation is not supported","type":"Error"}
+   }
+  },
+  "arc|segment": {
+   "intersect": {
+    "order": "sorted",
+    "value": [{"x":6.793093167168154,"y":5.094819875376115,"name":"point"}]
+   },
+   "distanceTo": [
+    0,
+    {"ps":{"x":6.793093167168154,"y":5.094819875376115,"name":"point"},"pe":{"x":6.793093167168154,"y":5.094819875376115,"name":"point"},"name":"segment"}
+   ],
+   "relate": {
+    "I2I": [{"x":6.793093167168154,"y":5.094819875376115,"name":"point"}],
+    "I2B": [],
+    "I2E": [{"pc":{"x":4,"y":4,"name":"point"},"r":3,"startAngle":0,"endAngle":0.37356831295988085,"counterClockwise":true,"name":"arc"},{"pc":{"x":4,"y":4,"name":"point"},"r":3,"startAngle":0.37356831295988085,"endAngle":3.141592653589793,"counterClockwise":true,"name":"arc"}],
+    "B2I": [],
+    "B2B": [],
+    "B2E": [{"x":7,"y":4,"name":"point"},{"x":0.9999999999999991,"y":4.000000000000001,"name":"point"}],
+    "E2I": [{"ps":{"x":0,"y":0,"name":"point"},"pe":{"x":6.793093167168154,"y":5.094819875376115,"name":"point"},"name":"segment"},{"ps":{"x":6.793093167168154,"y":5.094819875376115,"name":"point"},"pe":{"x":8,"y":6,"name":"point"},"name":"segment"}],
+    "E2B": [{"x":0,"y":0,"name":"point"},{"x":8,"y":6,"name":"point"}],
+    "E2E": {"$undefined":true}
+   },
+   "predicates": {
+    "equal": false,
+    "intersect": true,
+    "touch": false,
+    "disjoint": false,
+    "inside": false,
+    "covered": false,
+    "contain": false,
+    "cover": false
+   }
+  },
+  "arc|circle": {
+   "intersect": {
+    "order": "sorted",
+    "value": [{"x":4.55104211917182,"y":6.94895788082818,"name":"point"},{"x":6.94895788082818,"y":4.55104211917182,"name":"point"}]
+   },
+   "distanceTo": [
+    0,
+    {"ps":{"x":6.94895788082818,"y":4.55104211917182,"name":"point"},"pe":{"x":6.94895788082818,"y":4.55104211917182,"name":"point"},"name":"segment"}
+   ],
+   "relate": {
+    "I2I": [{"pc":{"x":4,"y":4,"name":"point"},"r":3,"startAngle":0.1847295649498848,"endAngle":1.3860667618450118,"counterClockwise":true,"name":"arc"}],
+    "I2B": [{"x":6.94895788082818,"y":4.55104211917182,"name":"point"},{"x":4.55104211917182,"y":6.94895788082818,"name":"point"}],
+    "I2E": [{"pc":{"x":4,"y":4,"name":"point"},"r":3,"startAngle":0,"endAngle":0.1847295649498848,"counterClockwise":true,"name":"arc"},{"pc":{"x":4,"y":4,"name":"point"},"r":3,"startAngle":1.3860667618450118,"endAngle":3.141592653589793,"counterClockwise":true,"name":"arc"}],
+    "B2I": [],
+    "B2B": [],
+    "B2E": [{"x":7,"y":4,"name":"point"},{"x":0.9999999999999991,"y":4.000000000000001,"name":"point"}],
+    "E2I": {"$undefined":true},
+    "E2B": {"$undefined":true},
+    "E2E": {"$undefined":true}
+   },
+   "predicates": {
+    "equal": false,
+    "intersect": true,
+    "touch": false,
+    "disjoint": false,
+    "inside": false,
+    "covered": false,
+    "contain": false,
+    "cover": false
+   }
+  },
+  "arc|line": {
+   "intersect": {
+    "order": "sorted",
+    "value": []
+   },
+   "distanceTo": [
+    1,
+    {"ps":{"x":7,"y":4,"name":"point"},"pe":{"x":7,"y":3,"name":"point"},"name":"segment"}
+   ],
+   "relate": {
+    "I2I": [],
+    "I2B": [],
+    "I2E": [{"pc":{"x":4,"y":4,"name":"point"},"r":3,"startAngle":0,"endAngle":3.141592653589793,"counterClockwise":true,"name":"arc"}],
+    "B2I": [],
+    "B2B": [],
+    "B2E": [{"x":7,"y":4,"name":"point"},{"x":0.9999999999999991,"y":4.000000000000001,"name":"point"}],
+    "E2I": [{"pt":{"x":0,"y":3,"name":"point"},"norm":{"x":0,"y":1,"name":"vector"},"name":"line"}],
+    "E2B": [],
+    "E2E": {"$undefined":true}
+   },
+   "predicates": {
+    "equal": false,
+    "intersect": false,
+    "touch": false,
+    "disjoint": true,
+    "inside": false,
+    "covered": false,
+    "contain": false,
+    "cover": false
+   }
+  },
+  "arc|ray": {
+   "intersect": {
+    "order": "sorted",
+    "value": []
+   },
+   "distanceTo": {
+    "$undefined": true
+   },
+   "relate": {
+    "$error": "Operation is not supported",
+    "type": "Error"
+   },
+   "predicates": {
+    "equal": {"$error":"Operation is not supported","type":"Error"},
+    "intersect": {"$error":"Operation is not supported","type":"Error"},
+    "touch": {"$error":"Operation is not supported","type":"Error"},
+    "disjoint": {"$error":"Operation is not supported","type":"Error"},
+    "inside": {"$error":"Operation is not supported","type":"Error"},
+    "covered": {"$error":"Operation is not supported","type":"Error"},
+    "contain": {"$error":"Operation is not supported","type":"Error"},
+    "cover": {"$error":"Operation is not supported","type":"Error"}
+   }
+  },
+  "arc|box": {
+   "intersect": {
+    "order": "sorted",
+    "value": [{"x":1,"y":4,"name":"point"}]
+   },
+   "distanceTo": [
+    0,
+    {"ps":{"x":1,"y":4,"name":"point"},"pe":{"x":1,"y":4,"name":"point"},"name":"segment"}
+   ],
+   "relate": {
+    "I2I": [],
+    "I2B": [],
+    "I2E": [{"pc":{"x":4,"y":4,"name":"point"},"r":3,"startAngle":0,"endAngle":3.141592653589793,"counterClockwise":true,"name":"arc"}],
+    "B2I": [],
+    "B2B": [{"x":0.9999999999999991,"y":4.000000000000001,"name":"point"}],
+    "B2E": [{"x":7,"y":4,"name":"point"}],
+    "E2I": {"$undefined":true},
+    "E2B": {"$undefined":true},
+    "E2E": {"$undefined":true}
+   },
+   "predicates": {
+    "equal": false,
+    "intersect": true,
+    "touch": true,
+    "disjoint": false,
+    "inside": false,
+    "covered": false,
+    "contain": false,
+    "cover": false
+   }
+  },
+  "arc|multiline": {
+   "intersect": {
+    "order": "sorted",
+    "value": []
+   },
+   "distanceTo": [
+    0.5355339059327373,
+    {"ps":{"x":1.8786796564403576,"y":6.121320343559643,"name":"point"},"pe":{"x":1.5000000000000004,"y":6.5,"name":"point"},"name":"segment"}
+   ],
+   "relate": {
+    "$error": "Operation is not supported",
+    "type": "Error"
+   },
+   "predicates": {
+    "equal": {"$error":"Operation is not supported","type":"Error"},
+    "intersect": {"$error":"Operation is not supported","type":"Error"},
+    "touch": {"$error":"Operation is not supported","type":"Error"},
+    "disjoint": {"$error":"Operation is not supported","type":"Error"},
+    "inside": {"$error":"Operation is not supported","type":"Error"},
+    "covered": {"$error":"Operation is not supported","type":"Error"},
+    "contain": {"$error":"Operation is not supported","type":"Error"},
+    "cover": {"$error":"Operation is not supported","type":"Error"}
+   }
+  },
+  "arc|polygon": {
+   "intersect": {
+    "order": "sorted",
+    "value": [{"x":6.82842712474619,"y":5,"name":"point"}]
+   },
+   "distanceTo": [
+    0,
+    {"ps":{"x":6.82842712474619,"y":5,"name":"point"},"pe":{"x":6.82842712474619,"y":5,"name":"point"},"name":"segment"}
+   ],
+   "relate": {
+    "I2I": [{"pc":{"x":4,"y":4,"name":"point"},"r":3,"startAngle":0,"endAngle":0.339836909454122,"counterClockwise":true,"name":"arc"}],
+    "I2B": [{"x":6.82842712474619,"y":5,"name":"point"}],
+    "I2E": [{"pc":{"x":4,"y":4,"name":"point"},"r":3,"startAngle":0.339836909454122,"endAngle":3.141592653589793,"counterClockwise":true,"name":"arc"}],
+    "B2I": [{"x":7,"y":4,"name":"point"}],
+    "B2B": [],
+    "B2E": [{"x":0.9999999999999991,"y":4.000000000000001,"name":"point"}],
+    "E2I": {"$undefined":true},
+    "E2B": {"$undefined":true},
+    "E2E": {"$undefined":true}
+   },
+   "predicates": {
+    "equal": false,
+    "intersect": true,
+    "touch": false,
+    "disjoint": false,
+    "inside": false,
+    "covered": false,
+    "contain": false,
+    "cover": false
+   }
+  },
+  "arc|polygon-arc": {
+   "intersect": {
+    "order": "sorted",
+    "value": []
+   },
+   "distanceTo": [
+    2.1231056256176606,
+    {"ps":{"x":7,"y":4,"name":"point"},"pe":{"x":7.514928749927334,"y":1.9402850002906638,"name":"point"},"name":"segment"}
+   ],
+   "relate": {
+    "I2I": [],
+    "I2B": [],
+    "I2E": [{"pc":{"x":4,"y":4,"name":"point"},"r":3,"startAngle":0,"endAngle":3.141592653589793,"counterClockwise":true,"name":"arc"}],
+    "B2I": [],
+    "B2B": [],
+    "B2E": [{"x":7,"y":4,"name":"point"},{"x":0.9999999999999991,"y":4.000000000000001,"name":"point"}],
+    "E2I": {"$undefined":true},
+    "E2B": {"$undefined":true},
+    "E2E": {"$undefined":true}
+   },
+   "predicates": {
+    "equal": false,
+    "intersect": false,
+    "touch": false,
+    "disjoint": true,
+    "inside": false,
+    "covered": false,
+    "contain": false,
+    "cover": false
+   }
+  },
+  "circle|point": {
+   "intersect": {
+    "order": "sorted",
+    "value": []
+   },
+   "distanceTo": [
+    1.6055512754639891,
+    {"ps":{"x":3.8905996075495417,"y":3.335899411324313,"name":"point"},"pe":{"x":3,"y":2,"name":"point"},"name":"segment"}
+   ],
+   "relate": {
+    "$error": "Operation is not supported",
+    "type": "Error"
+   },
+   "predicates": {
+    "equal": {"$error":"Operation is not supported","type":"Error"},
+    "intersect": {"$error":"Operation is not supported","type":"Error"},
+    "touch": {"$error":"Operation is not supported","type":"Error"},
+    "disjoint": {"$error":"Operation is not supported","type":"Error"},
+    "inside": {"$error":"Operation is not supported","type":"Error"},
+    "covered": {"$error":"Operation is not supported","type":"Error"},
+    "contain": {"$error":"Operation is not supported","type":"Error"},
+    "cover": {"$error":"Operation is not supported","type":"Error"}
+   }
+  },
+  "circle|segment": {
+   "intersect": {
+    "order": "sorted",
+    "value": [{"x":4.214359353944897,"y":3.1607695154586737,"name":"point"},{"x":6.985640646055102,"y":5.239230484541327,"name":"point"}]
+   },
+   "distanceTo": [
+    0,
+    {"ps":{"x":4.214359353944897,"y":3.1607695154586737,"name":"point"},"pe":{"x":4.214359353944897,"y":3.1607695154586737,"name":"point"},"name":"segment"}
+   ],
+   "relate": {
+    "I2I": [{"ps":{"x":4.214359353944897,"y":3.1607695154586737,"name":"point"},"pe":{"x":6.985640646055102,"y":5.239230484541327,"name":"point"},"name":"segment"}],
+    "I2B": [],
+    "I2E": {"$undefined":true},
+    "B2I": [{"x":4.214359353944897,"y":3.1607695154586737,"name":"point"},{"x":6.985640646055102,"y":5.239230484541327,"name":"point"}],
+    "B2B": [],
+    "B2E": {"$undefined":true},
+    "E2I": [{"ps":{"x":0,"y":0,"name":"point"},"pe":{"x":4.214359353944897,"y":3.1607695154586737,"name":"point"},"name":"segment"},{"ps":{"x":6.985640646055102,"y":5.239230484541327,"name":"point"},"pe":{"x":8,"y":6,"name":"point"},"name":"segment"}],
+    "E2B": [{"x":0,"y":0,"name":"point"},{"x":8,"y":6,"name":"point"}],
+    "E2E": {"$undefined":true}
+   },
+   "predicates": {
+    "equal": false,
+    "intersect": true,
+    "touch": false,
+    "disjoint": false,
+    "inside": false,
+    "covered": false,
+    "contain": false,
+    "cover": false
+   }
+  },
+  "circle|arc": {
+   "intersect": {
+    "order": "sorted",
+    "value": [{"x":4.55104211917182,"y":6.94895788082818,"name":"point"},{"x":6.94895788082818,"y":4.55104211917182,"name":"point"}]
+   },
+   "distanceTo": [
+    0,
+    {"ps":{"x":6.94895788082818,"y":4.55104211917182,"name":"point"},"pe":{"x":6.94895788082818,"y":4.55104211917182,"name":"point"},"name":"segment"}
+   ],
+   "relate": {
+    "I2I": [{"pc":{"x":4,"y":4,"name":"point"},"r":3,"startAngle":0.1847295649498848,"endAngle":1.3860667618450118,"counterClockwise":true,"name":"arc"}],
+    "I2B": [],
+    "I2E": {"$undefined":true},
+    "B2I": [{"x":6.94895788082818,"y":4.55104211917182,"name":"point"},{"x":4.55104211917182,"y":6.94895788082818,"name":"point"}],
+    "B2B": [],
+    "B2E": {"$undefined":true},
+    "E2I": [{"pc":{"x":4,"y":4,"name":"point"},"r":3,"startAngle":0,"endAngle":0.1847295649498848,"counterClockwise":true,"name":"arc"},{"pc":{"x":4,"y":4,"name":"point"},"r":3,"startAngle":1.3860667618450118,"endAngle":3.141592653589793,"counterClockwise":true,"name":"arc"}],
+    "E2B": [{"x":7,"y":4,"name":"point"},{"x":0.9999999999999991,"y":4.000000000000001,"name":"point"}],
+    "E2E": {"$undefined":true}
+   },
+   "predicates": {
+    "equal": false,
+    "intersect": true,
+    "touch": false,
+    "disjoint": false,
+    "inside": false,
+    "covered": false,
+    "contain": false,
+    "cover": false
+   }
+  },
+  "circle|line": {
+   "intersect": {
+    "order": "sorted",
+    "value": [{"x":5,"y":3,"name":"point"}]
+   },
+   "distanceTo": [
+    0,
+    {"ps":{"x":5,"y":3,"name":"point"},"pe":{"x":5,"y":3,"name":"point"},"name":"segment"}
+   ],
+   "relate": {
+    "I2I": [],
+    "I2B": {"$undefined":true},
+    "I2E": [{"pc":{"x":5,"y":5,"name":"point"},"r":2,"name":"circle"}],
+    "B2I": [{"x":5,"y":3,"name":"point"}],
+    "B2B": {"$undefined":true},
+    "B2E": {"$undefined":true},
+    "E2I": [{"pt":{"x":5,"y":3,"name":"point"},"norm":{"x":0,"y":-1,"name":"vector"},"name":"ray"},{"pt":{"x":5,"y":3,"name":"point"},"norm":{"x":0,"y":1,"name":"vector"},"name":"ray"}],
+    "E2B": {"$undefined":true},
+    "E2E": {"$undefined":true}
+   },
+   "predicates": {
+    "equal": false,
+    "intersect": true,
+    "touch": true,
+    "disjoint": false,
+    "inside": false,
+    "covered": false,
+    "contain": false,
+    "cover": false
+   }
+  },
+  "circle|ray": {
+   "intersect": {
+    "order": "sorted",
+    "value": []
+   },
+   "distanceTo": {
+    "$undefined": true
+   },
+   "relate": {
+    "$error": "Operation is not supported",
+    "type": "Error"
+   },
+   "predicates": {
+    "equal": {"$error":"Operation is not supported","type":"Error"},
+    "intersect": {"$error":"Operation is not supported","type":"Error"},
+    "touch": {"$error":"Operation is not supported","type":"Error"},
+    "disjoint": {"$error":"Operation is not supported","type":"Error"},
+    "inside": {"$error":"Operation is not supported","type":"Error"},
+    "covered": {"$error":"Operation is not supported","type":"Error"},
+    "contain": {"$error":"Operation is not supported","type":"Error"},
+    "cover": {"$error":"Operation is not supported","type":"Error"}
+   }
+  },
+  "circle|box": {
+   "intersect": {
+    "order": "sorted",
+    "value": [{"x":3.267949192431123,"y":4,"name":"point"},{"x":6,"y":3.267949192431123,"name":"point"}]
+   },
+   "distanceTo": [
+    0,
+    {"ps":{"x":6,"y":3.267949192431123,"name":"point"},"pe":{"x":6,"y":3.267949192431123,"name":"point"},"name":"segment"}
+   ],
+   "relate": {
+    "I2I": [{"type":"polygon","json":[[{"ps":{"x":6,"y":3.267949192431123,"name":"point"},"pe":{"x":6,"y":4,"name":"point"},"name":"segment"},{"ps":{"x":6,"y":4,"name":"point"},"pe":{"x":3.267949192431123,"y":4,"name":"point"},"name":"segment"},{"pc":{"x":5,"y":5,"name":"point"},"r":2,"startAngle":3.665191429188092,"endAngle":5.235987755982989,"counterClockwise":true,"name":"arc"}]]}],
+    "I2B": [{"ps":{"x":6,"y":3.267949192431123,"name":"point"},"pe":{"x":6,"y":4,"name":"point"},"name":"segment"},{"ps":{"x":6,"y":4,"name":"point"},"pe":{"x":3.267949192431123,"y":4,"name":"point"},"name":"segment"}],
+    "I2E": [{"type":"polygon","json":[[{"pc":{"x":5,"y":5,"name":"point"},"r":2,"startAngle":5.235987755982989,"endAngle":-3.141592653589793,"counterClockwise":true,"name":"arc"},{"pc":{"x":5,"y":5,"name":"point"},"r":2,"startAngle":3.141592653589793,"endAngle":3.665191429188092,"counterClockwise":true,"name":"arc"},{"ps":{"x":3.267949192431123,"y":4,"name":"point"},"pe":{"x":6,"y":4,"name":"point"},"name":"segment"},{"ps":{"x":6,"y":4,"name":"point"},"pe":{"x":6,"y":3.267949192431123,"name":"point"},"name":"segment"}]]}],
+    "B2I": [{"pc":{"x":5,"y":5,"name":"point"},"r":2,"startAngle":3.665191429188092,"endAngle":5.235987755982989,"counterClockwise":true,"name":"arc"}],
+    "B2B": [{"x":3.267949192431123,"y":4,"name":"point"},{"x":6,"y":3.267949192431123,"name":"point"}],
+    "B2E": [{"pc":{"x":5,"y":5,"name":"point"},"r":2,"startAngle":5.235987755982989,"endAngle":-3.141592653589793,"counterClockwise":true,"name":"arc"},{"pc":{"x":5,"y":5,"name":"point"},"r":2,"startAngle":3.141592653589793,"endAngle":3.665191429188092,"counterClockwise":true,"name":"arc"}],
+    "E2I": [{"type":"polygon","json":[[{"pc":{"x":5,"y":5,"name":"point"},"r":2,"startAngle":5.235987755982989,"endAngle":3.665191429188092,"counterClockwise":false,"name":"arc"},{"ps":{"x":3.267949192431123,"y":4,"name":"point"},"pe":{"x":1,"y":4,"name":"point"},"name":"segment"},{"ps":{"x":1,"y":4,"name":"point"},"pe":{"x":1,"y":1,"name":"point"},"name":"segment"},{"ps":{"x":1,"y":1,"name":"point"},"pe":{"x":6,"y":1,"name":"point"},"name":"segment"},{"ps":{"x":6,"y":1,"name":"point"},"pe":{"x":6,"y":3.267949192431123,"name":"point"},"name":"segment"}]]}],
+    "E2B": [{"ps":{"x":1,"y":1,"name":"point"},"pe":{"x":6,"y":1,"name":"point"},"name":"segment"},{"ps":{"x":6,"y":1,"name":"point"},"pe":{"x":6,"y":3.267949192431123,"name":"point"},"name":"segment"},{"ps":{"x":3.267949192431123,"y":4,"name":"point"},"pe":{"x":1,"y":4,"name":"point"},"name":"segment"},{"ps":{"x":1,"y":4,"name":"point"},"pe":{"x":1,"y":1,"name":"point"},"name":"segment"}],
+    "E2E": {"$undefined":true}
+   },
+   "predicates": {
+    "equal": false,
+    "intersect": true,
+    "touch": false,
+    "disjoint": false,
+    "inside": false,
+    "covered": false,
+    "contain": false,
+    "cover": false
+   }
+  },
+  "circle|multiline": {
+   "intersect": {
+    "order": "sorted",
+    "value": []
+   },
+   "distanceTo": [
+    1.5355339059327373,
+    {"ps":{"x":3.585786437626905,"y":6.414213562373095,"name":"point"},"pe":{"x":2.5000000000000004,"y":7.5,"name":"point"},"name":"segment"}
+   ],
+   "relate": {
+    "$error": "Operation is not supported",
+    "type": "Error"
+   },
+   "predicates": {
+    "equal": {"$error":"Operation is not supported","type":"Error"},
+    "intersect": {"$error":"Operation is not supported","type":"Error"},
+    "touch": {"$error":"Operation is not supported","type":"Error"},
+    "disjoint": {"$error":"Operation is not supported","type":"Error"},
+    "inside": {"$error":"Operation is not supported","type":"Error"},
+    "covered": {"$error":"Operation is not supported","type":"Error"},
+    "contain": {"$error":"Operation is not supported","type":"Error"},
+    "cover": {"$error":"Operation is not supported","type":"Error"}
+   }
+  },
+  "circle|polygon": {
+   "intersect": {
+    "order": "sorted",
+    "value": [{"x":3,"y":5,"name":"point"},{"x":7,"y":5,"name":"point"}]
+   },
+   "distanceTo": [
+    0,
+    {"ps":{"x":7,"y":5,"name":"point"},"pe":{"x":7,"y":5,"name":"point"},"name":"segment"}
+   ],
+   "relate": {
+    "I2I": [{"type":"polygon","json":[[{"ps":{"x":7,"y":5,"name":"point"},"pe":{"x":3,"y":5,"name":"point"},"name":"segment"},{"pc":{"x":5,"y":5,"name":"point"},"r":2,"startAngle":3.141592653589793,"endAngle":0,"counterClockwise":true,"name":"arc"}]]}],
+    "I2B": [{"ps":{"x":7,"y":5,"name":"point"},"pe":{"x":3,"y":5,"name":"point"},"name":"segment"}],
+    "I2E": [{"type":"polygon","json":[[{"ps":{"x":3,"y":5,"name":"point"},"pe":{"x":7,"y":5,"name":"point"},"name":"segment"},{"pc":{"x":5,"y":5,"name":"point"},"r":2,"startAngle":0,"endAngle":-3.141592653589793,"counterClockwise":true,"name":"arc"}]]}],
+    "B2I": [{"pc":{"x":5,"y":5,"name":"point"},"r":2,"startAngle":3.141592653589793,"endAngle":0,"counterClockwise":true,"name":"arc"}],
+    "B2B": [{"x":3,"y":5,"name":"point"},{"x":7,"y":5,"name":"point"}],
+    "B2E": [{"pc":{"x":5,"y":5,"name":"point"},"r":2,"startAngle":0,"endAngle":-3.141592653589793,"counterClockwise":true,"name":"arc"}],
+    "E2I": [{"type":"polygon","json":[[{"pc":{"x":5,"y":5,"name":"point"},"r":2,"startAngle":0,"endAngle":3.141592653589793,"counterClockwise":false,"name":"arc"},{"ps":{"x":3,"y":5,"name":"point"},"pe":{"x":2,"y":5,"name":"point"},"name":"segment"},{"ps":{"x":2,"y":5,"name":"point"},"pe":{"x":2,"y":-1,"name":"point"},"name":"segment"},{"ps":{"x":2,"y":-1,"name":"point"},"pe":{"x":9,"y":-1,"name":"point"},"name":"segment"},{"ps":{"x":9,"y":-1,"name":"point"},"pe":{"x":9,"y":5,"name":"point"},"name":"segment"},{"ps":{"x":9,"y":5,"name":"point"},"pe":{"x":7,"y":5,"name":"point"},"name":"segment"}]]}],
+    "E2B": [{"ps":{"x":2,"y":-1,"name":"point"},"pe":{"x":9,"y":-1,"name":"point"},"name":"segment"},{"ps":{"x":9,"y":-1,"name":"point"},"pe":{"x":9,"y":5,"name":"point"},"name":"segment"},{"ps":{"x":9,"y":5,"name":"point"},"pe":{"x":7,"y":5,"name":"point"},"name":"segment"},{"ps":{"x":3,"y":5,"name":"point"},"pe":{"x":2,"y":5,"name":"point"},"name":"segment"},{"ps":{"x":2,"y":5,"name":"point"},"pe":{"x":2,"y":-1,"name":"point"},"name":"segment"}],
+    "E2E": {"$undefined":true}
+   },
+   "predicates": {
+    "equal": false,
+    "intersect": true,
+    "touch": false,
+    "disjoint": false,
+    "inside": false,
+    "covered": false,
+    "contain": false,
+    "cover": false
+   }
+  },
+  "circle|polygon-arc": {
+   "intersect": {
+    "order": "sorted",
+    "value": []
+   },
+   "distanceTo": [
+    1.830951894845301,
+    {"ps":{"x":6.028991510855053,"y":3.285014148574912,"name":"point"},"pe":{"x":6.971008489144947,"y":1.7149858514250882,"name":"point"},"name":"segment"}
+   ],
+   "relate": {
+    "I2I": [],
+    "I2B": [],
+    "I2E": [{"type":"polygon","json":[[{"pc":{"x":5,"y":5,"name":"point"},"r":2,"startAngle":3.141592653589793,"endAngle":-3.141592653589793,"counterClockwise":true,"name":"arc"}]]}],
+    "B2I": [],
+    "B2B": [],
+    "B2E": [{"pc":{"x":5,"y":5,"name":"point"},"r":2,"startAngle":3.141592653589793,"endAngle":-3.141592653589793,"counterClockwise":true,"name":"arc"}],
+    "E2I": [{"type":"polygon","json":[[{"ps":{"x":6,"y":0,"name":"point"},"pe":{"x":10,"y":0,"name":"point"},"name":"segment"},{"pc":{"x":8,"y":0,"name":"point"},"r":2,"startAngle":0,"endAngle":3.141592653589793,"counterClockwise":true,"name":"arc"}]]}],
+    "E2B": [{"ps":{"x":6,"y":0,"name":"point"},"pe":{"x":10,"y":0,"name":"point"},"name":"segment"},{"pc":{"x":8,"y":0,"name":"point"},"r":2,"startAngle":0,"endAngle":3.141592653589793,"counterClockwise":true,"name":"arc"}],
+    "E2E": {"$undefined":true}
+   },
+   "predicates": {
+    "equal": false,
+    "intersect": false,
+    "touch": false,
+    "disjoint": true,
+    "inside": false,
+    "covered": false,
+    "contain": false,
+    "cover": false
+   }
+  },
+  "line|point": {
+   "intersect": {
+    "order": "sorted",
+    "value": []
+   },
+   "distanceTo": [
+    1,
+    {"ps":{"x":3,"y":3,"name":"point"},"pe":{"x":3,"y":2,"name":"point"},"name":"segment"}
+   ],
+   "relate": {
+    "$error": "Operation is not supported",
+    "type": "Error"
+   },
+   "predicates": {
+    "equal": {"$error":"Operation is not supported","type":"Error"},
+    "intersect": {"$error":"Operation is not supported","type":"Error"},
+    "touch": {"$error":"Operation is not supported","type":"Error"},
+    "disjoint": {"$error":"Operation is not supported","type":"Error"},
+    "inside": {"$error":"Operation is not supported","type":"Error"},
+    "covered": {"$error":"Operation is not supported","type":"Error"},
+    "contain": {"$error":"Operation is not supported","type":"Error"},
+    "cover": {"$error":"Operation is not supported","type":"Error"}
+   }
+  },
+  "line|segment": {
+   "intersect": {
+    "order": "sorted",
+    "value": [{"x":4.000000000000001,"y":3,"name":"point"}]
+   },
+   "distanceTo": [
+    0,
+    {"ps":{"x":4.000000000000001,"y":3,"name":"point"},"pe":{"x":4.000000000000001,"y":3,"name":"point"},"name":"segment"}
+   ],
+   "relate": {
+    "I2I": [{"x":4.000000000000001,"y":3,"name":"point"}],
+    "I2B": [],
+    "I2E": [{"pt":{"x":4.000000000000001,"y":3,"name":"point"},"norm":{"x":0,"y":-1,"name":"vector"},"name":"ray"},{"pt":{"x":4.000000000000001,"y":3,"name":"point"},"norm":{"x":0,"y":1,"name":"vector"},"name":"ray"}],
+    "B2I": [],
+    "B2B": [],
+    "B2E": [],
+    "E2I": [{"ps":{"x":0,"y":0,"name":"point"},"pe":{"x":4.000000000000001,"y":3,"name":"point"},"name":"segment"},{"ps":{"x":4.000000000000001,"y":3,"name":"point"},"pe":{"x":8,"y":6,"name":"point"},"name":"segment"}],
+    "E2B": [{"x":0,"y":0,"name":"point"},{"x":8,"y":6,"name":"point"}],
+    "E2E": {"$undefined":true}
+   },
+   "predicates": {
+    "equal": false,
+    "intersect": true,
+    "touch": false,
+    "disjoint": false,
+    "inside": false,
+    "covered": false,
+    "contain": false,
+    "cover": false
+   }
+  },
+  "line|arc": {
+   "intersect": {
+    "order": "sorted",
+    "value": []
+   },
+   "distanceTo": [
+    1,
+    {"ps":{"x":7,"y":3,"name":"point"},"pe":{"x":7,"y":4,"name":"point"},"name":"segment"}
+   ],
+   "relate": {
+    "I2I": [],
+    "I2B": [],
+    "I2E": [{"pt":{"x":0,"y":3,"name":"point"},"norm":{"x":0,"y":1,"name":"vector"},"name":"line"}],
+    "B2I": [],
+    "B2B": [],
+    "B2E": [],
+    "E2I": [{"pc":{"x":4,"y":4,"name":"point"},"r":3,"startAngle":0,"endAngle":3.141592653589793,"counterClockwise":true,"name":"arc"}],
+    "E2B": [{"x":7,"y":4,"name":"point"},{"x":0.9999999999999991,"y":4.000000000000001,"name":"point"}],
+    "E2E": {"$undefined":true}
+   },
+   "predicates": {
+    "equal": false,
+    "intersect": false,
+    "touch": false,
+    "disjoint": true,
+    "inside": false,
+    "covered": false,
+    "contain": false,
+    "cover": false
+   }
+  },
+  "line|circle": {
+   "intersect": {
+    "order": "sorted",
+    "value": [{"x":5,"y":3,"name":"point"}]
+   },
+   "distanceTo": [
+    0,
+    {"ps":{"x":5,"y":3,"name":"point"},"pe":{"x":5,"y":3,"name":"point"},"name":"segment"}
+   ],
+   "relate": {
+    "I2I": [],
+    "I2B": [{"x":5,"y":3,"name":"point"}],
+    "I2E": [{"pt":{"x":5,"y":3,"name":"point"},"norm":{"x":0,"y":-1,"name":"vector"},"name":"ray"},{"pt":{"x":5,"y":3,"name":"point"},"norm":{"x":0,"y":1,"name":"vector"},"name":"ray"}],
+    "B2I": {"$undefined":true},
+    "B2B": {"$undefined":true},
+    "B2E": {"$undefined":true},
+    "E2I": [{"pc":{"x":5,"y":5,"name":"point"},"r":2,"name":"circle"}],
+    "E2B": {"$undefined":true},
+    "E2E": {"$undefined":true}
+   },
+   "predicates": {
+    "equal": false,
+    "intersect": true,
+    "touch": true,
+    "disjoint": false,
+    "inside": false,
+    "covered": false,
+    "contain": false,
+    "cover": false
+   }
+  },
+  "line|ray": {
+   "intersect": {
+    "order": "sorted",
+    "value": []
+   },
+   "distanceTo": {
+    "$undefined": true
+   },
+   "relate": {
+    "$error": "Operation is not supported",
+    "type": "Error"
+   },
+   "predicates": {
+    "equal": {"$error":"Operation is not supported","type":"Error"},
+    "intersect": {"$error":"Operation is not supported","type":"Error"},
+    "touch": {"$error":"Operation is not supported","type":"Error"},
+    "disjoint": {"$error":"Operation is not supported","type":"Error"},
+    "inside": {"$error":"Operation is not supported","type":"Error"},
+    "covered": {"$error":"Operation is not supported","type":"Error"},
+    "contain": {"$error":"Operation is not supported","type":"Error"},
+    "cover": {"$error":"Operation is not supported","type":"Error"}
+   }
+  },
+  "line|box": {
+   "intersect": {
+    "order": "sorted",
+    "value": [{"x":1,"y":3,"name":"point"},{"x":6,"y":3,"name":"point"}]
+   },
+   "distanceTo": [
+    0,
+    {"ps":{"x":6,"y":3,"name":"point"},"pe":{"x":6,"y":3,"name":"point"},"name":"segment"}
+   ],
+   "relate": {
+    "I2I": [{"ps":{"x":1,"y":3,"name":"point"},"pe":{"x":6,"y":3,"name":"point"},"name":"segment"}],
+    "I2B": [{"x":1,"y":3,"name":"point"},{"x":6,"y":3,"name":"point"}],
+    "I2E": [{"pt":{"x":1,"y":3,"name":"point"},"norm":{"x":0,"y":-1,"name":"vector"},"name":"ray"},{"pt":{"x":6,"y":3,"name":"point"},"norm":{"x":0,"y":1,"name":"vector"},"name":"ray"}],
+    "B2I": {"$undefined":true},
+    "B2B": {"$undefined":true},
+    "B2E": {"$undefined":true},
+    "E2I": {"type":"polygon","json":[[{"ps":{"x":1,"y":1,"name":"point"},"pe":{"x":6,"y":1,"name":"point"},"name":"segment"},{"ps":{"x":6,"y":1,"name":"point"},"pe":{"x":6,"y":3,"name":"point"},"name":"segment"},{"ps":{"x":6,"y":3,"name":"point"},"pe":{"x":1,"y":3,"name":"point"},"name":"segment"},{"ps":{"x":1,"y":3,"name":"point"},"pe":{"x":1,"y":1,"name":"point"},"name":"segment"}],[{"ps":{"x":6,"y":4,"name":"point"},"pe":{"x":1,"y":4,"name":"point"},"name":"segment"},{"ps":{"x":1,"y":4,"name":"point"},"pe":{"x":1,"y":3,"name":"point"},"name":"segment"},{"ps":{"x":1,"y":3,"name":"point"},"pe":{"x":6,"y":3,"name":"point"},"name":"segment"},{"ps":{"x":6,"y":3,"name":"point"},"pe":{"x":6,"y":4,"name":"point"},"name":"segment"}]]},
+    "E2B": {"$undefined":true},
+    "E2E": {"$undefined":true}
+   },
+   "predicates": {
+    "equal": false,
+    "intersect": true,
+    "touch": false,
+    "disjoint": false,
+    "inside": false,
+    "covered": false,
+    "contain": false,
+    "cover": false
+   }
+  },
+  "line|multiline": {
+   "intersect": {
+    "order": "sorted",
+    "value": []
+   },
+   "distanceTo": {
+    "$undefined": true
+   },
+   "relate": {
+    "$error": "Operation is not supported",
+    "type": "Error"
+   },
+   "predicates": {
+    "equal": {"$error":"Operation is not supported","type":"Error"},
+    "intersect": {"$error":"Operation is not supported","type":"Error"},
+    "touch": {"$error":"Operation is not supported","type":"Error"},
+    "disjoint": {"$error":"Operation is not supported","type":"Error"},
+    "inside": {"$error":"Operation is not supported","type":"Error"},
+    "covered": {"$error":"Operation is not supported","type":"Error"},
+    "contain": {"$error":"Operation is not supported","type":"Error"},
+    "cover": {"$error":"Operation is not supported","type":"Error"}
+   }
+  },
+  "line|polygon": {
+   "intersect": {
+    "order": "sorted",
+    "value": [{"x":2,"y":3,"name":"point"},{"x":9,"y":3,"name":"point"}]
+   },
+   "distanceTo": [
+    0,
+    {"ps":{"x":9,"y":3,"name":"point"},"pe":{"x":9,"y":3,"name":"point"},"name":"segment"}
+   ],
+   "relate": {
+    "I2I": [{"ps":{"x":2,"y":3,"name":"point"},"pe":{"x":9,"y":3,"name":"point"},"name":"segment"}],
+    "I2B": [{"x":2,"y":3,"name":"point"},{"x":9,"y":3,"name":"point"}],
+    "I2E": [{"pt":{"x":2,"y":3,"name":"point"},"norm":{"x":0,"y":-1,"name":"vector"},"name":"ray"},{"pt":{"x":9,"y":3,"name":"point"},"norm":{"x":0,"y":1,"name":"vector"},"name":"ray"}],
+    "B2I": {"$undefined":true},
+    "B2B": {"$undefined":true},
+    "B2E": {"$undefined":true},
+    "E2I": {"type":"polygon","json":[[{"ps":{"x":2,"y":-1,"name":"point"},"pe":{"x":9,"y":-1,"name":"point"},"name":"segment"},{"ps":{"x":9,"y":-1,"name":"point"},"pe":{"x":9,"y":3,"name":"point"},"name":"segment"},{"ps":{"x":9,"y":3,"name":"point"},"pe":{"x":2,"y":3,"name":"point"},"name":"segment"},{"ps":{"x":2,"y":3,"name":"point"},"pe":{"x":2,"y":-1,"name":"point"},"name":"segment"}],[{"ps":{"x":9,"y":5,"name":"point"},"pe":{"x":2,"y":5,"name":"point"},"name":"segment"},{"ps":{"x":2,"y":5,"name":"point"},"pe":{"x":2,"y":3,"name":"point"},"name":"segment"},{"ps":{"x":2,"y":3,"name":"point"},"pe":{"x":9,"y":3,"name":"point"},"name":"segment"},{"ps":{"x":9,"y":3,"name":"point"},"pe":{"x":9,"y":5,"name":"point"},"name":"segment"}]]},
+    "E2B": {"$undefined":true},
+    "E2E": {"$undefined":true}
+   },
+   "predicates": {
+    "equal": false,
+    "intersect": true,
+    "touch": false,
+    "disjoint": false,
+    "inside": false,
+    "covered": false,
+    "contain": false,
+    "cover": false
+   }
+  },
+  "line|polygon-arc": {
+   "intersect": {
+    "order": "sorted",
+    "value": []
+   },
+   "distanceTo": [
+    1,
+    {"ps":{"x":8,"y":2,"name":"point"},"pe":{"x":8,"y":3,"name":"point"},"name":"segment"}
+   ],
+   "relate": {
+    "I2I": [],
+    "I2B": [],
+    "I2E": [{"pt":{"x":0,"y":3,"name":"point"},"norm":{"x":0,"y":1,"name":"vector"},"name":"line"}],
+    "B2I": {"$undefined":true},
+    "B2B": {"$undefined":true},
+    "B2E": {"$undefined":true},
+    "E2I": {"type":"polygon","json":[[{"ps":{"x":6,"y":0,"name":"point"},"pe":{"x":10,"y":0,"name":"point"},"name":"segment"},{"pc":{"x":8,"y":0,"name":"point"},"r":2,"startAngle":0,"endAngle":3.141592653589793,"counterClockwise":true,"name":"arc"}]]},
+    "E2B": {"$undefined":true},
+    "E2E": {"$undefined":true}
+   },
+   "predicates": {
+    "equal": false,
+    "intersect": false,
+    "touch": false,
+    "disjoint": true,
+    "inside": false,
+    "covered": false,
+    "contain": false,
+    "cover": false
+   }
+  },
+  "ray|point": {
+   "intersect": {
+    "order": "sorted",
+    "value": []
+   },
+   "relate": {
+    "$error": "Operation is not supported",
+    "type": "Error"
+   },
+   "predicates": {
+    "equal": {"$error":"Operation is not supported","type":"Error"},
+    "intersect": {"$error":"Operation is not supported","type":"Error"},
+    "touch": {"$error":"Operation is not supported","type":"Error"},
+    "disjoint": {"$error":"Operation is not supported","type":"Error"},
+    "inside": {"$error":"Operation is not supported","type":"Error"},
+    "covered": {"$error":"Operation is not supported","type":"Error"},
+    "contain": {"$error":"Operation is not supported","type":"Error"},
+    "cover": {"$error":"Operation is not supported","type":"Error"}
+   }
+  },
+  "ray|segment": {
+   "intersect": {
+    "order": "sorted",
+    "value": [{"x":1.3333333333333335,"y":1,"name":"point"}]
+   },
+   "relate": {
+    "$error": "Operation is not supported",
+    "type": "Error"
+   },
+   "predicates": {
+    "equal": {"$error":"Operation is not supported","type":"Error"},
+    "intersect": {"$error":"Operation is not supported","type":"Error"},
+    "touch": {"$error":"Operation is not supported","type":"Error"},
+    "disjoint": {"$error":"Operation is not supported","type":"Error"},
+    "inside": {"$error":"Operation is not supported","type":"Error"},
+    "covered": {"$error":"Operation is not supported","type":"Error"},
+    "contain": {"$error":"Operation is not supported","type":"Error"},
+    "cover": {"$error":"Operation is not supported","type":"Error"}
+   }
+  },
+  "ray|arc": {
+   "intersect": {
+    "order": "sorted",
+    "value": []
+   },
+   "relate": {
+    "$error": "Operation is not supported",
+    "type": "Error"
+   },
+   "predicates": {
+    "equal": {"$error":"Operation is not supported","type":"Error"},
+    "intersect": {"$error":"Operation is not supported","type":"Error"},
+    "touch": {"$error":"Operation is not supported","type":"Error"},
+    "disjoint": {"$error":"Operation is not supported","type":"Error"},
+    "inside": {"$error":"Operation is not supported","type":"Error"},
+    "covered": {"$error":"Operation is not supported","type":"Error"},
+    "contain": {"$error":"Operation is not supported","type":"Error"},
+    "cover": {"$error":"Operation is not supported","type":"Error"}
+   }
+  },
+  "ray|circle": {
+   "intersect": {
+    "order": "sorted",
+    "value": []
+   },
+   "relate": {
+    "$error": "Operation is not supported",
+    "type": "Error"
+   },
+   "predicates": {
+    "equal": {"$error":"Operation is not supported","type":"Error"},
+    "intersect": {"$error":"Operation is not supported","type":"Error"},
+    "touch": {"$error":"Operation is not supported","type":"Error"},
+    "disjoint": {"$error":"Operation is not supported","type":"Error"},
+    "inside": {"$error":"Operation is not supported","type":"Error"},
+    "covered": {"$error":"Operation is not supported","type":"Error"},
+    "contain": {"$error":"Operation is not supported","type":"Error"},
+    "cover": {"$error":"Operation is not supported","type":"Error"}
+   }
+  },
+  "ray|line": {
+   "intersect": {
+    "order": "sorted",
+    "value": []
+   },
+   "relate": {
+    "$error": "Operation is not supported",
+    "type": "Error"
+   },
+   "predicates": {
+    "equal": {"$error":"Operation is not supported","type":"Error"},
+    "intersect": {"$error":"Operation is not supported","type":"Error"},
+    "touch": {"$error":"Operation is not supported","type":"Error"},
+    "disjoint": {"$error":"Operation is not supported","type":"Error"},
+    "inside": {"$error":"Operation is not supported","type":"Error"},
+    "covered": {"$error":"Operation is not supported","type":"Error"},
+    "contain": {"$error":"Operation is not supported","type":"Error"},
+    "cover": {"$error":"Operation is not supported","type":"Error"}
+   }
+  },
+  "ray|box": {
+   "intersect": {
+    "order": "sorted",
+    "value": [{"x":1,"y":1,"name":"point"},{"x":6,"y":1,"name":"point"}]
+   },
+   "relate": {
+    "$error": "Operation is not supported",
+    "type": "Error"
+   },
+   "predicates": {
+    "equal": {"$error":"Operation is not supported","type":"Error"},
+    "intersect": {"$error":"Operation is not supported","type":"Error"},
+    "touch": {"$error":"Operation is not supported","type":"Error"},
+    "disjoint": {"$error":"Operation is not supported","type":"Error"},
+    "inside": {"$error":"Operation is not supported","type":"Error"},
+    "covered": {"$error":"Operation is not supported","type":"Error"},
+    "contain": {"$error":"Operation is not supported","type":"Error"},
+    "cover": {"$error":"Operation is not supported","type":"Error"}
+   }
+  },
+  "ray|multiline": {
+   "intersect": {
+    "order": "sorted",
+    "value": []
+   },
+   "relate": {
+    "$error": "Operation is not supported",
+    "type": "Error"
+   },
+   "predicates": {
+    "equal": {"$error":"Operation is not supported","type":"Error"},
+    "intersect": {"$error":"Operation is not supported","type":"Error"},
+    "touch": {"$error":"Operation is not supported","type":"Error"},
+    "disjoint": {"$error":"Operation is not supported","type":"Error"},
+    "inside": {"$error":"Operation is not supported","type":"Error"},
+    "covered": {"$error":"Operation is not supported","type":"Error"},
+    "contain": {"$error":"Operation is not supported","type":"Error"},
+    "cover": {"$error":"Operation is not supported","type":"Error"}
+   }
+  },
+  "ray|polygon": {
+   "intersect": {
+    "order": "sorted",
+    "value": [{"x":2,"y":1,"name":"point"},{"x":9,"y":1,"name":"point"}]
+   },
+   "relate": {
+    "$error": "Operation is not supported",
+    "type": "Error"
+   },
+   "predicates": {
+    "equal": {"$error":"Operation is not supported","type":"Error"},
+    "intersect": {"$error":"Operation is not supported","type":"Error"},
+    "touch": {"$error":"Operation is not supported","type":"Error"},
+    "disjoint": {"$error":"Operation is not supported","type":"Error"},
+    "inside": {"$error":"Operation is not supported","type":"Error"},
+    "covered": {"$error":"Operation is not supported","type":"Error"},
+    "contain": {"$error":"Operation is not supported","type":"Error"},
+    "cover": {"$error":"Operation is not supported","type":"Error"}
+   }
+  },
+  "ray|polygon-arc": {
+   "intersect": {
+    "order": "sorted",
+    "value": [{"x":6.267949192431123,"y":1,"name":"point"},{"x":9.732050807568877,"y":1,"name":"point"}]
+   },
+   "relate": {
+    "$error": "Operation is not supported",
+    "type": "Error"
+   },
+   "predicates": {
+    "equal": {"$error":"Operation is not supported","type":"Error"},
+    "intersect": {"$error":"Operation is not supported","type":"Error"},
+    "touch": {"$error":"Operation is not supported","type":"Error"},
+    "disjoint": {"$error":"Operation is not supported","type":"Error"},
+    "inside": {"$error":"Operation is not supported","type":"Error"},
+    "covered": {"$error":"Operation is not supported","type":"Error"},
+    "contain": {"$error":"Operation is not supported","type":"Error"},
+    "cover": {"$error":"Operation is not supported","type":"Error"}
+   }
+  },
+  "box|point": {
+   "intersect": true,
+   "distanceTo": [
+    1,
+    {"ps":{"x":3,"y":1,"name":"point"},"pe":{"x":3,"y":2,"name":"point"},"name":"segment"}
+   ],
+   "relate": {
+    "$error": "Operation is not supported",
+    "type": "Error"
+   },
+   "predicates": {
+    "equal": {"$error":"Operation is not supported","type":"Error"},
+    "intersect": {"$error":"Operation is not supported","type":"Error"},
+    "touch": {"$error":"Operation is not supported","type":"Error"},
+    "disjoint": {"$error":"Operation is not supported","type":"Error"},
+    "inside": {"$error":"Operation is not supported","type":"Error"},
+    "covered": {"$error":"Operation is not supported","type":"Error"},
+    "contain": {"$error":"Operation is not supported","type":"Error"},
+    "cover": {"$error":"Operation is not supported","type":"Error"}
+   }
+  },
+  "box|segment": {
+   "intersect": true,
+   "distanceTo": [
+    0,
+    {"ps":{"x":1.3333333333333335,"y":1,"name":"point"},"pe":{"x":1.3333333333333335,"y":1,"name":"point"},"name":"segment"}
+   ],
+   "relate": {
+    "I2I": [{"ps":{"x":1.3333333333333335,"y":1,"name":"point"},"pe":{"x":5.333333333333334,"y":4,"name":"point"},"name":"segment"}],
+    "I2B": [],
+    "I2E": {"$undefined":true},
+    "B2I": [{"x":1.3333333333333335,"y":1,"name":"point"},{"x":5.333333333333334,"y":4,"name":"point"}],
+    "B2B": [],
+    "B2E": {"$undefined":true},
+    "E2I": [{"ps":{"x":0,"y":0,"name":"point"},"pe":{"x":1.3333333333333335,"y":1,"name":"point"},"name":"segment"},{"ps":{"x":5.333333333333334,"y":4,"name":"point"},"pe":{"x":8,"y":6,"name":"point"},"name":"segment"}],
+    "E2B": [{"x":0,"y":0,"name":"point"},{"x":8,"y":6,"name":"point"}],
+    "E2E": {"$undefined":true}
+   },
+   "predicates": {
+    "equal": false,
+    "intersect": true,
+    "touch": false,
+    "disjoint": false,
+    "inside": false,
+    "covered": false,
+    "contain": false,
+    "cover": false
+   }
+  },
+  "box|arc": {
+   "intersect": true,
+   "distanceTo": [
+    0,
+    {"ps":{"x":1,"y":4,"name":"point"},"pe":{"x":1,"y":4,"name":"point"},"name":"segment"}
+   ],
+   "relate": {
+    "I2I": [],
+    "I2B": [],
+    "I2E": {"$undefined":true},
+    "B2I": [],
+    "B2B": [{"x":0.9999999999999991,"y":4.000000000000001,"name":"point"}],
+    "B2E": {"$undefined":true},
+    "E2I": [{"pc":{"x":4,"y":4,"name":"point"},"r":3,"startAngle":0,"endAngle":3.141592653589793,"counterClockwise":true,"name":"arc"}],
+    "E2B": [{"x":7,"y":4,"name":"point"}],
+    "E2E": {"$undefined":true}
+   },
+   "predicates": {
+    "equal": false,
+    "intersect": true,
+    "touch": true,
+    "disjoint": false,
+    "inside": false,
+    "covered": false,
+    "contain": false,
+    "cover": false
+   }
+  },
+  "box|circle": {
+   "intersect": true,
+   "distanceTo": [
+    0,
+    {"ps":{"x":6,"y":3.267949192431123,"name":"point"},"pe":{"x":6,"y":3.267949192431123,"name":"point"},"name":"segment"}
+   ],
+   "relate": {
+    "I2I": [{"type":"polygon","json":[[{"ps":{"x":6,"y":3.267949192431123,"name":"point"},"pe":{"x":6,"y":4,"name":"point"},"name":"segment"},{"ps":{"x":6,"y":4,"name":"point"},"pe":{"x":3.267949192431123,"y":4,"name":"point"},"name":"segment"},{"pc":{"x":5,"y":5,"name":"point"},"r":2,"startAngle":3.665191429188092,"endAngle":5.235987755982989,"counterClockwise":true,"name":"arc"}]]}],
+    "I2B": [{"pc":{"x":5,"y":5,"name":"point"},"r":2,"startAngle":3.665191429188092,"endAngle":5.235987755982989,"counterClockwise":true,"name":"arc"}],
+    "I2E": [{"type":"polygon","json":[[{"pc":{"x":5,"y":5,"name":"point"},"r":2,"startAngle":5.235987755982989,"endAngle":3.665191429188092,"counterClockwise":false,"name":"arc"},{"ps":{"x":3.267949192431123,"y":4,"name":"point"},"pe":{"x":1,"y":4,"name":"point"},"name":"segment"},{"ps":{"x":1,"y":4,"name":"point"},"pe":{"x":1,"y":1,"name":"point"},"name":"segment"},{"ps":{"x":1,"y":1,"name":"point"},"pe":{"x":6,"y":1,"name":"point"},"name":"segment"},{"ps":{"x":6,"y":1,"name":"point"},"pe":{"x":6,"y":3.267949192431123,"name":"point"},"name":"segment"}]]}],
+    "B2I": [{"ps":{"x":6,"y":3.267949192431123,"name":"point"},"pe":{"x":6,"y":4,"name":"point"},"name":"segment"},{"ps":{"x":6,"y":4,"name":"point"},"pe":{"x":3.267949192431123,"y":4,"name":"point"},"name":"segment"}],
+    "B2B": [{"x":6,"y":3.267949192431123,"name":"point"},{"x":3.267949192431123,"y":4,"name":"point"}],
+    "B2E": [{"ps":{"x":1,"y":1,"name":"point"},"pe":{"x":6,"y":1,"name":"point"},"name":"segment"},{"ps":{"x":6,"y":1,"name":"point"},"pe":{"x":6,"y":3.267949192431123,"name":"point"},"name":"segment"},{"ps":{"x":3.267949192431123,"y":4,"name":"point"},"pe":{"x":1,"y":4,"name":"point"},"name":"segment"},{"ps":{"x":1,"y":4,"name":"point"},"pe":{"x":1,"y":1,"name":"point"},"name":"segment"}],
+    "E2I": [{"type":"polygon","json":[[{"pc":{"x":5,"y":5,"name":"point"},"r":2,"startAngle":5.235987755982989,"endAngle":-3.141592653589793,"counterClockwise":true,"name":"arc"},{"pc":{"x":5,"y":5,"name":"point"},"r":2,"startAngle":3.141592653589793,"endAngle":3.665191429188092,"counterClockwise":true,"name":"arc"},{"ps":{"x":3.267949192431123,"y":4,"name":"point"},"pe":{"x":6,"y":4,"name":"point"},"name":"segment"},{"ps":{"x":6,"y":4,"name":"point"},"pe":{"x":6,"y":3.267949192431123,"name":"point"},"name":"segment"}]]}],
+    "E2B": [{"pc":{"x":5,"y":5,"name":"point"},"r":2,"startAngle":5.235987755982989,"endAngle":-3.141592653589793,"counterClockwise":true,"name":"arc"},{"pc":{"x":5,"y":5,"name":"point"},"r":2,"startAngle":3.141592653589793,"endAngle":3.665191429188092,"counterClockwise":true,"name":"arc"}],
+    "E2E": {"$undefined":true}
+   },
+   "predicates": {
+    "equal": false,
+    "intersect": true,
+    "touch": false,
+    "disjoint": false,
+    "inside": false,
+    "covered": false,
+    "contain": false,
+    "cover": false
+   }
+  },
+  "box|line": {
+   "intersect": true,
+   "distanceTo": [
+    0,
+    {"ps":{"x":6,"y":3,"name":"point"},"pe":{"x":6,"y":3,"name":"point"},"name":"segment"}
+   ],
+   "relate": {
+    "I2I": [{"ps":{"x":1,"y":3,"name":"point"},"pe":{"x":6,"y":3,"name":"point"},"name":"segment"}],
+    "I2B": {"$undefined":true},
+    "I2E": {"type":"polygon","json":[[{"ps":{"x":1,"y":1,"name":"point"},"pe":{"x":6,"y":1,"name":"point"},"name":"segment"},{"ps":{"x":6,"y":1,"name":"point"},"pe":{"x":6,"y":3,"name":"point"},"name":"segment"},{"ps":{"x":6,"y":3,"name":"point"},"pe":{"x":1,"y":3,"name":"point"},"name":"segment"},{"ps":{"x":1,"y":3,"name":"point"},"pe":{"x":1,"y":1,"name":"point"},"name":"segment"}],[{"ps":{"x":6,"y":4,"name":"point"},"pe":{"x":1,"y":4,"name":"point"},"name":"segment"},{"ps":{"x":1,"y":4,"name":"point"},"pe":{"x":1,"y":3,"name":"point"},"name":"segment"},{"ps":{"x":1,"y":3,"name":"point"},"pe":{"x":6,"y":3,"name":"point"},"name":"segment"},{"ps":{"x":6,"y":3,"name":"point"},"pe":{"x":6,"y":4,"name":"point"},"name":"segment"}]]},
+    "B2I": [{"x":1,"y":3,"name":"point"},{"x":6,"y":3,"name":"point"}],
+    "B2B": {"$undefined":true},
+    "B2E": {"$undefined":true},
+    "E2I": [{"pt":{"x":1,"y":3,"name":"point"},"norm":{"x":0,"y":-1,"name":"vector"},"name":"ray"},{"pt":{"x":6,"y":3,"name":"point"},"norm":{"x":0,"y":1,"name":"vector"},"name":"ray"}],
+    "E2B": {"$undefined":true},
+    "E2E": {"$undefined":true}
+   },
+   "predicates": {
+    "equal": false,
+    "intersect": true,
+    "touch": false,
+    "disjoint": false,
+    "inside": false,
+    "covered": false,
+    "contain": false,
+    "cover": false
+   }
+  },
+  "box|ray": {
+   "intersect": true,
+   "distanceTo": {
+    "$error": "Cannot read properties of undefined (reading '0')",
+    "type": "TypeError"
+   },
+   "relate": {
+    "$error": "Operation is not supported",
+    "type": "Error"
+   },
+   "predicates": {
+    "equal": {"$error":"Operation is not supported","type":"Error"},
+    "intersect": {"$error":"Operation is not supported","type":"Error"},
+    "touch": {"$error":"Operation is not supported","type":"Error"},
+    "disjoint": {"$error":"Operation is not supported","type":"Error"},
+    "inside": {"$error":"Operation is not supported","type":"Error"},
+    "covered": {"$error":"Operation is not supported","type":"Error"},
+    "contain": {"$error":"Operation is not supported","type":"Error"},
+    "cover": {"$error":"Operation is not supported","type":"Error"}
+   }
+  },
+  "box|multiline": {
+   "intersect": true,
+   "distanceTo": [
+    1.4142135623730951,
+    {"ps":{"x":1,"y":4,"name":"point"},"pe":{"x":0,"y":5,"name":"point"},"name":"segment"}
+   ],
+   "relate": {
+    "$error": "Operation is not supported",
+    "type": "Error"
+   },
+   "predicates": {
+    "equal": {"$error":"Operation is not supported","type":"Error"},
+    "intersect": {"$error":"Operation is not supported","type":"Error"},
+    "touch": {"$error":"Operation is not supported","type":"Error"},
+    "disjoint": {"$error":"Operation is not supported","type":"Error"},
+    "inside": {"$error":"Operation is not supported","type":"Error"},
+    "covered": {"$error":"Operation is not supported","type":"Error"},
+    "contain": {"$error":"Operation is not supported","type":"Error"},
+    "cover": {"$error":"Operation is not supported","type":"Error"}
+   }
+  },
+  "box|polygon": {
+   "intersect": true,
+   "distanceTo": [
+    0,
+    {"ps":{"x":2,"y":1,"name":"point"},"pe":{"x":2,"y":1,"name":"point"},"name":"segment"}
+   ],
+   "relate": {
+    "I2I": [{"type":"polygon","json":[[{"ps":{"x":2,"y":1,"name":"point"},"pe":{"x":6,"y":1,"name":"point"},"name":"segment"},{"ps":{"x":6,"y":1,"name":"point"},"pe":{"x":6,"y":4,"name":"point"},"name":"segment"},{"ps":{"x":6,"y":4,"name":"point"},"pe":{"x":2,"y":4,"name":"point"},"name":"segment"},{"ps":{"x":2,"y":4,"name":"point"},"pe":{"x":2,"y":1,"name":"point"},"name":"segment"}]]}],
+    "I2B": [{"ps":{"x":2,"y":4,"name":"point"},"pe":{"x":2,"y":1,"name":"point"},"name":"segment"}],
+    "I2E": [{"type":"polygon","json":[[{"ps":{"x":2,"y":1,"name":"point"},"pe":{"x":2,"y":4,"name":"point"},"name":"segment"},{"ps":{"x":2,"y":4,"name":"point"},"pe":{"x":1,"y":4,"name":"point"},"name":"segment"},{"ps":{"x":1,"y":4,"name":"point"},"pe":{"x":1,"y":1,"name":"point"},"name":"segment"},{"ps":{"x":1,"y":1,"name":"point"},"pe":{"x":2,"y":1,"name":"point"},"name":"segment"}]]}],
+    "B2I": [{"ps":{"x":2,"y":1,"name":"point"},"pe":{"x":6,"y":1,"name":"point"},"name":"segment"},{"ps":{"x":6,"y":1,"name":"point"},"pe":{"x":6,"y":4,"name":"point"},"name":"segment"},{"ps":{"x":6,"y":4,"name":"point"},"pe":{"x":2,"y":4,"name":"point"},"name":"segment"}],
+    "B2B": [{"x":2,"y":1,"name":"point"},{"x":2,"y":4,"name":"point"}],
+    "B2E": [{"ps":{"x":2,"y":4,"name":"point"},"pe":{"x":1,"y":4,"name":"point"},"name":"segment"},{"ps":{"x":1,"y":4,"name":"point"},"pe":{"x":1,"y":1,"name":"point"},"name":"segment"},{"ps":{"x":1,"y":1,"name":"point"},"pe":{"x":2,"y":1,"name":"point"},"name":"segment"}],
+    "E2I": [{"type":"polygon","json":[[{"ps":{"x":2,"y":1,"name":"point"},"pe":{"x":2,"y":-1,"name":"point"},"name":"segment"},{"ps":{"x":2,"y":-1,"name":"point"},"pe":{"x":9,"y":-1,"name":"point"},"name":"segment"},{"ps":{"x":9,"y":-1,"name":"point"},"pe":{"x":9,"y":5,"name":"point"},"name":"segment"},{"ps":{"x":9,"y":5,"name":"point"},"pe":{"x":2,"y":5,"name":"point"},"name":"segment"},{"ps":{"x":2,"y":5,"name":"point"},"pe":{"x":2,"y":4,"name":"point"},"name":"segment"},{"ps":{"x":2,"y":4,"name":"point"},"pe":{"x":6,"y":4,"name":"point"},"name":"segment"},{"ps":{"x":6,"y":4,"name":"point"},"pe":{"x":6,"y":1,"name":"point"},"name":"segment"},{"ps":{"x":6,"y":1,"name":"point"},"pe":{"x":2,"y":1,"name":"point"},"name":"segment"}]]}],
+    "E2B": [{"ps":{"x":2,"y":-1,"name":"point"},"pe":{"x":9,"y":-1,"name":"point"},"name":"segment"},{"ps":{"x":9,"y":-1,"name":"point"},"pe":{"x":9,"y":5,"name":"point"},"name":"segment"},{"ps":{"x":9,"y":5,"name":"point"},"pe":{"x":2,"y":5,"name":"point"},"name":"segment"},{"ps":{"x":2,"y":5,"name":"point"},"pe":{"x":2,"y":4,"name":"point"},"name":"segment"},{"ps":{"x":2,"y":1,"name":"point"},"pe":{"x":2,"y":-1,"name":"point"},"name":"segment"}],
+    "E2E": {"$undefined":true}
+   },
+   "predicates": {
+    "equal": false,
+    "intersect": true,
+    "touch": false,
+    "disjoint": false,
+    "inside": false,
+    "covered": false,
+    "contain": false,
+    "cover": false
+   }
+  },
+  "box|polygon-arc": {
+   "intersect": true,
+   "distanceTo": [
+    0.2360679774997898,
+    {"ps":{"x":6,"y":1,"name":"point"},"pe":{"x":6.2111456180001685,"y":0.8944271909999159,"name":"point"},"name":"segment"}
+   ],
+   "relate": {
+    "I2I": [],
+    "I2B": [],
+    "I2E": [{"type":"polygon","json":[[{"ps":{"x":1,"y":1,"name":"point"},"pe":{"x":6,"y":1,"name":"point"},"name":"segment"},{"ps":{"x":6,"y":1,"name":"point"},"pe":{"x":6,"y":4,"name":"point"},"name":"segment"},{"ps":{"x":6,"y":4,"name":"point"},"pe":{"x":1,"y":4,"name":"point"},"name":"segment"},{"ps":{"x":1,"y":4,"name":"point"},"pe":{"x":1,"y":1,"name":"point"},"name":"segment"}]]}],
+    "B2I": [],
+    "B2B": [],
+    "B2E": [{"ps":{"x":1,"y":1,"name":"point"},"pe":{"x":6,"y":1,"name":"point"},"name":"segment"},{"ps":{"x":6,"y":1,"name":"point"},"pe":{"x":6,"y":4,"name":"point"},"name":"segment"},{"ps":{"x":6,"y":4,"name":"point"},"pe":{"x":1,"y":4,"name":"point"},"name":"segment"},{"ps":{"x":1,"y":4,"name":"point"},"pe":{"x":1,"y":1,"name":"point"},"name":"segment"}],
+    "E2I": [{"type":"polygon","json":[[{"ps":{"x":6,"y":0,"name":"point"},"pe":{"x":10,"y":0,"name":"point"},"name":"segment"},{"pc":{"x":8,"y":0,"name":"point"},"r":2,"startAngle":0,"endAngle":3.141592653589793,"counterClockwise":true,"name":"arc"}]]}],
+    "E2B": [{"ps":{"x":6,"y":0,"name":"point"},"pe":{"x":10,"y":0,"name":"point"},"name":"segment"},{"pc":{"x":8,"y":0,"name":"point"},"r":2,"startAngle":0,"endAngle":3.141592653589793,"counterClockwise":true,"name":"arc"}],
+    "E2E": {"$undefined":true}
+   },
+   "predicates": {
+    "equal": false,
+    "intersect": false,
+    "touch": false,
+    "disjoint": true,
+    "inside": false,
+    "covered": false,
+    "contain": false,
+    "cover": false
+   }
+  },
+  "multiline|point": {
+   "intersect": {
+    "$error": "Unsupported shape type",
+    "type": "Error"
+   },
+   "distanceTo": [
+    4.242640687119285,
+    {"ps":{"x":0,"y":5,"name":"point"},"pe":{"x":3,"y":2,"name":"point"},"name":"segment"}
+   ],
+   "relate": {
+    "$error": "Operation is not supported",
+    "type": "Error"
+   },
+   "predicates": {
+    "equal": {"$error":"Operation is not supported","type":"Error"},
+    "intersect": {"$error":"Operation is not supported","type":"Error"},
+    "touch": {"$error":"Operation is not supported","type":"Error"},
+    "disjoint": {"$error":"Operation is not supported","type":"Error"},
+    "inside": {"$error":"Operation is not supported","type":"Error"},
+    "covered": {"$error":"Operation is not supported","type":"Error"},
+    "contain": {"$error":"Operation is not supported","type":"Error"},
+    "cover": {"$error":"Operation is not supported","type":"Error"}
+   }
+  },
+  "multiline|segment": {
+   "intersect": {
+    "order": "sorted",
+    "value": []
+   },
+   "distanceTo": [
+    2.1213203435596424,
+    {"ps":{"x":9.5,"y":7.5,"name":"point"},"pe":{"x":8,"y":6,"name":"point"},"name":"segment"}
+   ],
+   "relate": {
+    "$error": "Operation is not supported",
+    "type": "Error"
+   },
+   "predicates": {
+    "equal": {"$error":"Operation is not supported","type":"Error"},
+    "intersect": {"$error":"Operation is not supported","type":"Error"},
+    "touch": {"$error":"Operation is not supported","type":"Error"},
+    "disjoint": {"$error":"Operation is not supported","type":"Error"},
+    "inside": {"$error":"Operation is not supported","type":"Error"},
+    "covered": {"$error":"Operation is not supported","type":"Error"},
+    "contain": {"$error":"Operation is not supported","type":"Error"},
+    "cover": {"$error":"Operation is not supported","type":"Error"}
+   }
+  },
+  "multiline|arc": {
+   "intersect": {
+    "order": "sorted",
+    "value": []
+   },
+   "distanceTo": [
+    0.5355339059327373,
+    {"ps":{"x":1.5000000000000004,"y":6.5,"name":"point"},"pe":{"x":1.8786796564403576,"y":6.121320343559643,"name":"point"},"name":"segment"}
+   ],
+   "relate": {
+    "$error": "Operation is not supported",
+    "type": "Error"
+   },
+   "predicates": {
+    "equal": {"$error":"Operation is not supported","type":"Error"},
+    "intersect": {"$error":"Operation is not supported","type":"Error"},
+    "touch": {"$error":"Operation is not supported","type":"Error"},
+    "disjoint": {"$error":"Operation is not supported","type":"Error"},
+    "inside": {"$error":"Operation is not supported","type":"Error"},
+    "covered": {"$error":"Operation is not supported","type":"Error"},
+    "contain": {"$error":"Operation is not supported","type":"Error"},
+    "cover": {"$error":"Operation is not supported","type":"Error"}
+   }
+  },
+  "multiline|circle": {
+   "intersect": {
+    "order": "sorted",
+    "value": []
+   },
+   "distanceTo": [
+    1.5355339059327373,
+    {"ps":{"x":2.5000000000000004,"y":7.5,"name":"point"},"pe":{"x":3.585786437626905,"y":6.414213562373095,"name":"point"},"name":"segment"}
+   ],
+   "relate": {
+    "$error": "Operation is not supported",
+    "type": "Error"
+   },
+   "predicates": {
+    "equal": {"$error":"Operation is not supported","type":"Error"},
+    "intersect": {"$error":"Operation is not supported","type":"Error"},
+    "touch": {"$error":"Operation is not supported","type":"Error"},
+    "disjoint": {"$error":"Operation is not supported","type":"Error"},
+    "inside": {"$error":"Operation is not supported","type":"Error"},
+    "covered": {"$error":"Operation is not supported","type":"Error"},
+    "contain": {"$error":"Operation is not supported","type":"Error"},
+    "cover": {"$error":"Operation is not supported","type":"Error"}
+   }
+  },
+  "multiline|line": {
+   "intersect": {
+    "order": "sorted",
+    "value": []
+   },
+   "distanceTo": {
+    "$error": "Invalid attempt to destructure non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method.",
+    "type": "TypeError"
+   },
+   "relate": {
+    "$error": "Operation is not supported",
+    "type": "Error"
+   },
+   "predicates": {
+    "equal": {"$error":"Operation is not supported","type":"Error"},
+    "intersect": {"$error":"Operation is not supported","type":"Error"},
+    "touch": {"$error":"Operation is not supported","type":"Error"},
+    "disjoint": {"$error":"Operation is not supported","type":"Error"},
+    "inside": {"$error":"Operation is not supported","type":"Error"},
+    "covered": {"$error":"Operation is not supported","type":"Error"},
+    "contain": {"$error":"Operation is not supported","type":"Error"},
+    "cover": {"$error":"Operation is not supported","type":"Error"}
+   }
+  },
+  "multiline|ray": {
+   "intersect": {
+    "order": "sorted",
+    "value": []
+   },
+   "distanceTo": {
+    "$error": "Unsupported shape type",
+    "type": "Error"
+   },
+   "relate": {
+    "$error": "Operation is not supported",
+    "type": "Error"
+   },
+   "predicates": {
+    "equal": {"$error":"Operation is not supported","type":"Error"},
+    "intersect": {"$error":"Operation is not supported","type":"Error"},
+    "touch": {"$error":"Operation is not supported","type":"Error"},
+    "disjoint": {"$error":"Operation is not supported","type":"Error"},
+    "inside": {"$error":"Operation is not supported","type":"Error"},
+    "covered": {"$error":"Operation is not supported","type":"Error"},
+    "contain": {"$error":"Operation is not supported","type":"Error"},
+    "cover": {"$error":"Operation is not supported","type":"Error"}
+   }
+  },
+  "multiline|box": {
+   "intersect": {
+    "$error": "intersectShape2Shape(...)[Symbol.iterator] is not a function",
+    "type": "TypeError"
+   },
+   "distanceTo": [
+    1.414213562373095,
+    {"ps":{"x":0,"y":5,"name":"point"},"pe":{"x":1,"y":4,"name":"point"},"name":"segment"}
+   ],
+   "relate": {
+    "$error": "Operation is not supported",
+    "type": "Error"
+   },
+   "predicates": {
+    "equal": {"$error":"Operation is not supported","type":"Error"},
+    "intersect": {"$error":"Operation is not supported","type":"Error"},
+    "touch": {"$error":"Operation is not supported","type":"Error"},
+    "disjoint": {"$error":"Operation is not supported","type":"Error"},
+    "inside": {"$error":"Operation is not supported","type":"Error"},
+    "covered": {"$error":"Operation is not supported","type":"Error"},
+    "contain": {"$error":"Operation is not supported","type":"Error"},
+    "cover": {"$error":"Operation is not supported","type":"Error"}
+   }
+  },
+  "multiline|polygon": {
+   "intersect": {
+    "order": "sorted",
+    "value": []
+   },
+   "distanceTo": {
+    "$error": "Unsupported shape type",
+    "type": "Error"
+   },
+   "relate": {
+    "$error": "Operation is not supported",
+    "type": "Error"
+   },
+   "predicates": {
+    "equal": {"$error":"Operation is not supported","type":"Error"},
+    "intersect": {"$error":"Operation is not supported","type":"Error"},
+    "touch": {"$error":"Operation is not supported","type":"Error"},
+    "disjoint": {"$error":"Operation is not supported","type":"Error"},
+    "inside": {"$error":"Operation is not supported","type":"Error"},
+    "covered": {"$error":"Operation is not supported","type":"Error"},
+    "contain": {"$error":"Operation is not supported","type":"Error"},
+    "cover": {"$error":"Operation is not supported","type":"Error"}
+   }
+  },
+  "multiline|polygon-arc": {
+   "intersect": {
+    "order": "sorted",
+    "value": []
+   },
+   "distanceTo": {
+    "$error": "Unsupported shape type",
+    "type": "Error"
+   },
+   "relate": {
+    "$error": "Operation is not supported",
+    "type": "Error"
+   },
+   "predicates": {
+    "equal": {"$error":"Operation is not supported","type":"Error"},
+    "intersect": {"$error":"Operation is not supported","type":"Error"},
+    "touch": {"$error":"Operation is not supported","type":"Error"},
+    "disjoint": {"$error":"Operation is not supported","type":"Error"},
+    "inside": {"$error":"Operation is not supported","type":"Error"},
+    "covered": {"$error":"Operation is not supported","type":"Error"},
+    "contain": {"$error":"Operation is not supported","type":"Error"},
+    "cover": {"$error":"Operation is not supported","type":"Error"}
+   }
+  },
+  "polygon|point": {
+   "intersect": {
+    "order": "sorted",
+    "value": [{"x":3,"y":2,"name":"point"}]
+   },
+   "distanceTo": [
+    1,
+    {"ps":{"x":2,"y":2,"name":"point"},"pe":{"x":3,"y":2,"name":"point"},"name":"segment"}
+   ],
+   "relate": {
+    "$error": "Operation is not supported",
+    "type": "Error"
+   },
+   "predicates": {
+    "equal": {"$error":"Operation is not supported","type":"Error"},
+    "intersect": {"$error":"Operation is not supported","type":"Error"},
+    "touch": {"$error":"Operation is not supported","type":"Error"},
+    "disjoint": {"$error":"Operation is not supported","type":"Error"},
+    "inside": {"$error":"Operation is not supported","type":"Error"},
+    "covered": {"$error":"Operation is not supported","type":"Error"},
+    "contain": {"$error":"Operation is not supported","type":"Error"},
+    "cover": {"$error":"Operation is not supported","type":"Error"}
+   }
+  },
+  "polygon|segment": {
+   "intersect": {
+    "order": "sorted",
+    "value": [{"x":2,"y":1.4999999999999998,"name":"point"},{"x":6.666666666666667,"y":5,"name":"point"}]
+   },
+   "distanceTo": [
+    0,
+    {"ps":{"x":6.666666666666667,"y":5,"name":"point"},"pe":{"x":6.666666666666667,"y":5,"name":"point"},"name":"segment"}
+   ],
+   "relate": {
+    "I2I": [{"ps":{"x":2,"y":1.4999999999999998,"name":"point"},"pe":{"x":6.666666666666667,"y":5,"name":"point"},"name":"segment"}],
+    "I2B": [],
+    "I2E": {"$undefined":true},
+    "B2I": [{"x":2,"y":1.4999999999999998,"name":"point"},{"x":6.666666666666667,"y":5,"name":"point"}],
+    "B2B": [],
+    "B2E": {"$undefined":true},
+    "E2I": [{"ps":{"x":0,"y":0,"name":"point"},"pe":{"x":2,"y":1.4999999999999998,"name":"point"},"name":"segment"},{"ps":{"x":6.666666666666667,"y":5,"name":"point"},"pe":{"x":8,"y":6,"name":"point"},"name":"segment"}],
+    "E2B": [{"x":0,"y":0,"name":"point"},{"x":8,"y":6,"name":"point"}],
+    "E2E": {"$undefined":true}
+   },
+   "predicates": {
+    "equal": false,
+    "intersect": true,
+    "touch": false,
+    "disjoint": false,
+    "inside": false,
+    "covered": false,
+    "contain": false,
+    "cover": false
+   }
+  },
+  "polygon|arc": {
+   "intersect": {
+    "order": "sorted",
+    "value": [{"x":6.82842712474619,"y":5,"name":"point"}]
+   },
+   "distanceTo": [
+    0,
+    {"ps":{"x":6.82842712474619,"y":5,"name":"point"},"pe":{"x":6.82842712474619,"y":5,"name":"point"},"name":"segment"}
+   ],
+   "relate": {
+    "I2I": [{"pc":{"x":4,"y":4,"name":"point"},"r":3,"startAngle":0,"endAngle":0.339836909454122,"counterClockwise":true,"name":"arc"}],
+    "I2B": [{"x":7,"y":4,"name":"point"}],
+    "I2E": {"$undefined":true},
+    "B2I": [{"x":6.82842712474619,"y":5,"name":"point"}],
+    "B2B": [],
+    "B2E": {"$undefined":true},
+    "E2I": [{"pc":{"x":4,"y":4,"name":"point"},"r":3,"startAngle":0.339836909454122,"endAngle":3.141592653589793,"counterClockwise":true,"name":"arc"}],
+    "E2B": [{"x":0.9999999999999991,"y":4.000000000000001,"name":"point"}],
+    "E2E": {"$undefined":true}
+   },
+   "predicates": {
+    "equal": false,
+    "intersect": true,
+    "touch": false,
+    "disjoint": false,
+    "inside": false,
+    "covered": false,
+    "contain": false,
+    "cover": false
+   }
+  },
+  "polygon|circle": {
+   "intersect": {
+    "order": "sorted",
+    "value": [{"x":3,"y":5,"name":"point"},{"x":7,"y":5,"name":"point"}]
+   },
+   "distanceTo": [
+    0,
+    {"ps":{"x":7,"y":5,"name":"point"},"pe":{"x":7,"y":5,"name":"point"},"name":"segment"}
+   ],
+   "relate": {
+    "I2I": [{"type":"polygon","json":[[{"ps":{"x":7,"y":5,"name":"point"},"pe":{"x":3,"y":5,"name":"point"},"name":"segment"},{"pc":{"x":5,"y":5,"name":"point"},"r":2,"startAngle":3.141592653589793,"endAngle":0,"counterClockwise":true,"name":"arc"}]]}],
+    "I2B": [{"pc":{"x":5,"y":5,"name":"point"},"r":2,"startAngle":3.141592653589793,"endAngle":0,"counterClockwise":true,"name":"arc"}],
+    "I2E": [{"type":"polygon","json":[[{"pc":{"x":5,"y":5,"name":"point"},"r":2,"startAngle":0,"endAngle":3.141592653589793,"counterClockwise":false,"name":"arc"},{"ps":{"x":3,"y":5,"name":"point"},"pe":{"x":2,"y":5,"name":"point"},"name":"segment"},{"ps":{"x":2,"y":5,"name":"point"},"pe":{"x":2,"y":-1,"name":"point"},"name":"segment"},{"ps":{"x":2,"y":-1,"name":"point"},"pe":{"x":9,"y":-1,"name":"point"},"name":"segment"},{"ps":{"x":9,"y":-1,"name":"point"},"pe":{"x":9,"y":5,"name":"point"},"name":"segment"},{"ps":{"x":9,"y":5,"name":"point"},"pe":{"x":7,"y":5,"name":"point"},"name":"segment"}]]}],
+    "B2I": [{"ps":{"x":7,"y":5,"name":"point"},"pe":{"x":3,"y":5,"name":"point"},"name":"segment"}],
+    "B2B": [{"x":7,"y":5,"name":"point"},{"x":3,"y":5,"name":"point"}],
+    "B2E": [{"ps":{"x":2,"y":-1,"name":"point"},"pe":{"x":9,"y":-1,"name":"point"},"name":"segment"},{"ps":{"x":9,"y":-1,"name":"point"},"pe":{"x":9,"y":5,"name":"point"},"name":"segment"},{"ps":{"x":9,"y":5,"name":"point"},"pe":{"x":7,"y":5,"name":"point"},"name":"segment"},{"ps":{"x":3,"y":5,"name":"point"},"pe":{"x":2,"y":5,"name":"point"},"name":"segment"},{"ps":{"x":2,"y":5,"name":"point"},"pe":{"x":2,"y":-1,"name":"point"},"name":"segment"}],
+    "E2I": [{"type":"polygon","json":[[{"ps":{"x":3,"y":5,"name":"point"},"pe":{"x":7,"y":5,"name":"point"},"name":"segment"},{"pc":{"x":5,"y":5,"name":"point"},"r":2,"startAngle":0,"endAngle":-3.141592653589793,"counterClockwise":true,"name":"arc"}]]}],
+    "E2B": [{"pc":{"x":5,"y":5,"name":"point"},"r":2,"startAngle":0,"endAngle":-3.141592653589793,"counterClockwise":true,"name":"arc"}],
+    "E2E": {"$undefined":true}
+   },
+   "predicates": {
+    "equal": false,
+    "intersect": true,
+    "touch": false,
+    "disjoint": false,
+    "inside": false,
+    "covered": false,
+    "contain": false,
+    "cover": false
+   }
+  },
+  "polygon|line": {
+   "intersect": {
+    "order": "sorted",
+    "value": [{"x":2,"y":3,"name":"point"},{"x":9,"y":3,"name":"point"}]
+   },
+   "distanceTo": [
+    0,
+    {"ps":{"x":9,"y":3,"name":"point"},"pe":{"x":9,"y":3,"name":"point"},"name":"segment"}
+   ],
+   "relate": {
+    "I2I": [{"ps":{"x":2,"y":3,"name":"point"},"pe":{"x":9,"y":3,"name":"point"},"name":"segment"}],
+    "I2B": {"$undefined":true},
+    "I2E": {"type":"polygon","json":[[{"ps":{"x":2,"y":-1,"name":"point"},"pe":{"x":9,"y":-1,"name":"point"},"name":"segment"},{"ps":{"x":9,"y":-1,"name":"point"},"pe":{"x":9,"y":3,"name":"point"},"name":"segment"},{"ps":{"x":9,"y":3,"name":"point"},"pe":{"x":2,"y":3,"name":"point"},"name":"segment"},{"ps":{"x":2,"y":3,"name":"point"},"pe":{"x":2,"y":-1,"name":"point"},"name":"segment"}],[{"ps":{"x":9,"y":5,"name":"point"},"pe":{"x":2,"y":5,"name":"point"},"name":"segment"},{"ps":{"x":2,"y":5,"name":"point"},"pe":{"x":2,"y":3,"name":"point"},"name":"segment"},{"ps":{"x":2,"y":3,"name":"point"},"pe":{"x":9,"y":3,"name":"point"},"name":"segment"},{"ps":{"x":9,"y":3,"name":"point"},"pe":{"x":9,"y":5,"name":"point"},"name":"segment"}]]},
+    "B2I": [{"x":2,"y":3,"name":"point"},{"x":9,"y":3,"name":"point"}],
+    "B2B": {"$undefined":true},
+    "B2E": {"$undefined":true},
+    "E2I": [{"pt":{"x":2,"y":3,"name":"point"},"norm":{"x":0,"y":-1,"name":"vector"},"name":"ray"},{"pt":{"x":9,"y":3,"name":"point"},"norm":{"x":0,"y":1,"name":"vector"},"name":"ray"}],
+    "E2B": {"$undefined":true},
+    "E2E": {"$undefined":true}
+   },
+   "predicates": {
+    "equal": false,
+    "intersect": true,
+    "touch": false,
+    "disjoint": false,
+    "inside": false,
+    "covered": false,
+    "contain": false,
+    "cover": false
+   }
+  },
+  "polygon|ray": {
+   "intersect": {
+    "order": "sorted",
+    "value": [{"x":2,"y":1,"name":"point"},{"x":9,"y":1,"name":"point"}]
+   },
+   "distanceTo": {
+    "$undefined": true
+   },
+   "relate": {
+    "$error": "Operation is not supported",
+    "type": "Error"
+   },
+   "predicates": {
+    "equal": {"$error":"Operation is not supported","type":"Error"},
+    "intersect": {"$error":"Operation is not supported","type":"Error"},
+    "touch": {"$error":"Operation is not supported","type":"Error"},
+    "disjoint": {"$error":"Operation is not supported","type":"Error"},
+    "inside": {"$error":"Operation is not supported","type":"Error"},
+    "covered": {"$error":"Operation is not supported","type":"Error"},
+    "contain": {"$error":"Operation is not supported","type":"Error"},
+    "cover": {"$error":"Operation is not supported","type":"Error"}
+   }
+  },
+  "polygon|box": {
+   "intersect": {
+    "$undefined": true
+   },
+   "distanceTo": [
+    0,
+    {"ps":{"x":2,"y":1,"name":"point"},"pe":{"x":2,"y":1,"name":"point"},"name":"segment"}
+   ],
+   "relate": {
+    "I2I": [{"type":"polygon","json":[[{"ps":{"x":2,"y":1,"name":"point"},"pe":{"x":6,"y":1,"name":"point"},"name":"segment"},{"ps":{"x":6,"y":1,"name":"point"},"pe":{"x":6,"y":4,"name":"point"},"name":"segment"},{"ps":{"x":6,"y":4,"name":"point"},"pe":{"x":2,"y":4,"name":"point"},"name":"segment"},{"ps":{"x":2,"y":4,"name":"point"},"pe":{"x":2,"y":1,"name":"point"},"name":"segment"}]]}],
+    "I2B": [{"ps":{"x":2,"y":1,"name":"point"},"pe":{"x":6,"y":1,"name":"point"},"name":"segment"},{"ps":{"x":6,"y":1,"name":"point"},"pe":{"x":6,"y":4,"name":"point"},"name":"segment"},{"ps":{"x":6,"y":4,"name":"point"},"pe":{"x":2,"y":4,"name":"point"},"name":"segment"}],
+    "I2E": [{"type":"polygon","json":[[{"ps":{"x":2,"y":1,"name":"point"},"pe":{"x":2,"y":-1,"name":"point"},"name":"segment"},{"ps":{"x":2,"y":-1,"name":"point"},"pe":{"x":9,"y":-1,"name":"point"},"name":"segment"},{"ps":{"x":9,"y":-1,"name":"point"},"pe":{"x":9,"y":5,"name":"point"},"name":"segment"},{"ps":{"x":9,"y":5,"name":"point"},"pe":{"x":2,"y":5,"name":"point"},"name":"segment"},{"ps":{"x":2,"y":5,"name":"point"},"pe":{"x":2,"y":4,"name":"point"},"name":"segment"},{"ps":{"x":2,"y":4,"name":"point"},"pe":{"x":6,"y":4,"name":"point"},"name":"segment"},{"ps":{"x":6,"y":4,"name":"point"},"pe":{"x":6,"y":1,"name":"point"},"name":"segment"},{"ps":{"x":6,"y":1,"name":"point"},"pe":{"x":2,"y":1,"name":"point"},"name":"segment"}]]}],
+    "B2I": [{"ps":{"x":2,"y":4,"name":"point"},"pe":{"x":2,"y":1,"name":"point"},"name":"segment"}],
+    "B2B": [{"x":2,"y":4,"name":"point"},{"x":2,"y":1,"name":"point"}],
+    "B2E": [{"ps":{"x":2,"y":-1,"name":"point"},"pe":{"x":9,"y":-1,"name":"point"},"name":"segment"},{"ps":{"x":9,"y":-1,"name":"point"},"pe":{"x":9,"y":5,"name":"point"},"name":"segment"},{"ps":{"x":9,"y":5,"name":"point"},"pe":{"x":2,"y":5,"name":"point"},"name":"segment"},{"ps":{"x":2,"y":5,"name":"point"},"pe":{"x":2,"y":4,"name":"point"},"name":"segment"},{"ps":{"x":2,"y":1,"name":"point"},"pe":{"x":2,"y":-1,"name":"point"},"name":"segment"}],
+    "E2I": [{"type":"polygon","json":[[{"ps":{"x":2,"y":1,"name":"point"},"pe":{"x":2,"y":4,"name":"point"},"name":"segment"},{"ps":{"x":2,"y":4,"name":"point"},"pe":{"x":1,"y":4,"name":"point"},"name":"segment"},{"ps":{"x":1,"y":4,"name":"point"},"pe":{"x":1,"y":1,"name":"point"},"name":"segment"},{"ps":{"x":1,"y":1,"name":"point"},"pe":{"x":2,"y":1,"name":"point"},"name":"segment"}]]}],
+    "E2B": [{"ps":{"x":2,"y":4,"name":"point"},"pe":{"x":1,"y":4,"name":"point"},"name":"segment"},{"ps":{"x":1,"y":4,"name":"point"},"pe":{"x":1,"y":1,"name":"point"},"name":"segment"},{"ps":{"x":1,"y":1,"name":"point"},"pe":{"x":2,"y":1,"name":"point"},"name":"segment"}],
+    "E2E": {"$undefined":true}
+   },
+   "predicates": {
+    "equal": false,
+    "intersect": true,
+    "touch": false,
+    "disjoint": false,
+    "inside": false,
+    "covered": false,
+    "contain": false,
+    "cover": false
+   }
+  },
+  "polygon|multiline": {
+   "intersect": {
+    "order": "sorted",
+    "value": []
+   },
+   "distanceTo": {
+    "$undefined": true
+   },
+   "relate": {
+    "$error": "Operation is not supported",
+    "type": "Error"
+   },
+   "predicates": {
+    "equal": {"$error":"Operation is not supported","type":"Error"},
+    "intersect": {"$error":"Operation is not supported","type":"Error"},
+    "touch": {"$error":"Operation is not supported","type":"Error"},
+    "disjoint": {"$error":"Operation is not supported","type":"Error"},
+    "inside": {"$error":"Operation is not supported","type":"Error"},
+    "covered": {"$error":"Operation is not supported","type":"Error"},
+    "contain": {"$error":"Operation is not supported","type":"Error"},
+    "cover": {"$error":"Operation is not supported","type":"Error"}
+   }
+  },
+  "polygon|polygon-arc": {
+   "intersect": {
+    "order": "sorted",
+    "value": [{"x":9,"y":0,"name":"point"},{"x":9,"y":1.7320508075688772,"name":"point"}]
+   },
+   "distanceTo": [
+    0,
+    {"ps":{"x":9,"y":0,"name":"point"},"pe":{"x":9,"y":0,"name":"point"},"name":"segment"}
+   ],
+   "relate": {
+    "I2I": [{"type":"polygon","json":[[{"ps":{"x":9,"y":0,"name":"point"},"pe":{"x":9,"y":1.7320508075688772,"name":"point"},"name":"segment"},{"pc":{"x":8,"y":0,"name":"point"},"r":2,"startAngle":1.0471975511965976,"endAngle":3.141592653589793,"counterClockwise":true,"name":"arc"},{"ps":{"x":6,"y":0,"name":"point"},"pe":{"x":9,"y":0,"name":"point"},"name":"segment"}]]}],
+    "I2B": [{"pc":{"x":8,"y":0,"name":"point"},"r":2,"startAngle":1.0471975511965976,"endAngle":3.141592653589793,"counterClockwise":true,"name":"arc"},{"ps":{"x":6,"y":0,"name":"point"},"pe":{"x":9,"y":0,"name":"point"},"name":"segment"}],
+    "I2E": [{"type":"polygon","json":[[{"ps":{"x":9,"y":0,"name":"point"},"pe":{"x":6,"y":0,"name":"point"},"name":"segment"},{"pc":{"x":8,"y":0,"name":"point"},"r":2,"startAngle":3.141592653589793,"endAngle":1.0471975511965976,"counterClockwise":false,"name":"arc"},{"ps":{"x":9,"y":1.7320508075688772,"name":"point"},"pe":{"x":9,"y":5,"name":"point"},"name":"segment"},{"ps":{"x":9,"y":5,"name":"point"},"pe":{"x":2,"y":5,"name":"point"},"name":"segment"},{"ps":{"x":2,"y":5,"name":"point"},"pe":{"x":2,"y":-1,"name":"point"},"name":"segment"},{"ps":{"x":2,"y":-1,"name":"point"},"pe":{"x":9,"y":-1,"name":"point"},"name":"segment"},{"ps":{"x":9,"y":-1,"name":"point"},"pe":{"x":9,"y":0,"name":"point"},"name":"segment"}]]}],
+    "B2I": [{"ps":{"x":9,"y":0,"name":"point"},"pe":{"x":9,"y":1.7320508075688772,"name":"point"},"name":"segment"}],
+    "B2B": [{"x":9,"y":0,"name":"point"},{"x":9,"y":1.7320508075688772,"name":"point"}],
+    "B2E": [{"ps":{"x":2,"y":-1,"name":"point"},"pe":{"x":9,"y":-1,"name":"point"},"name":"segment"},{"ps":{"x":9,"y":-1,"name":"point"},"pe":{"x":9,"y":0,"name":"point"},"name":"segment"},{"ps":{"x":9,"y":1.7320508075688772,"name":"point"},"pe":{"x":9,"y":5,"name":"point"},"name":"segment"},{"ps":{"x":9,"y":5,"name":"point"},"pe":{"x":2,"y":5,"name":"point"},"name":"segment"},{"ps":{"x":2,"y":5,"name":"point"},"pe":{"x":2,"y":-1,"name":"point"},"name":"segment"}],
+    "E2I": [{"type":"polygon","json":[[{"ps":{"x":9,"y":0,"name":"point"},"pe":{"x":10,"y":0,"name":"point"},"name":"segment"},{"pc":{"x":8,"y":0,"name":"point"},"r":2,"startAngle":0,"endAngle":1.0471975511965976,"counterClockwise":true,"name":"arc"},{"ps":{"x":9,"y":1.7320508075688772,"name":"point"},"pe":{"x":9,"y":0,"name":"point"},"name":"segment"}]]}],
+    "E2B": [{"ps":{"x":9,"y":0,"name":"point"},"pe":{"x":10,"y":0,"name":"point"},"name":"segment"},{"pc":{"x":8,"y":0,"name":"point"},"r":2,"startAngle":0,"endAngle":1.0471975511965976,"counterClockwise":true,"name":"arc"}],
+    "E2E": {"$undefined":true}
+   },
+   "predicates": {
+    "equal": false,
+    "intersect": true,
+    "touch": false,
+    "disjoint": false,
+    "inside": false,
+    "covered": false,
+    "contain": false,
+    "cover": false
+   },
+   "boolean": {
+    "unify": {"type":"polygon","json":[[{"ps":{"x":9,"y":0,"name":"point"},"pe":{"x":10,"y":0,"name":"point"},"name":"segment"},{"pc":{"x":8,"y":0,"name":"point"},"r":2,"startAngle":0,"endAngle":1.0471975511965976,"counterClockwise":true,"name":"arc"},{"ps":{"x":9,"y":1.7320508075688772,"name":"point"},"pe":{"x":9,"y":5,"name":"point"},"name":"segment"},{"ps":{"x":9,"y":5,"name":"point"},"pe":{"x":2,"y":5,"name":"point"},"name":"segment"},{"ps":{"x":2,"y":5,"name":"point"},"pe":{"x":2,"y":-1,"name":"point"},"name":"segment"},{"ps":{"x":2,"y":-1,"name":"point"},"pe":{"x":9,"y":-1,"name":"point"},"name":"segment"},{"ps":{"x":9,"y":-1,"name":"point"},"pe":{"x":9,"y":0,"name":"point"},"name":"segment"}]]},
+    "subtract": {"type":"polygon","json":[[{"ps":{"x":9,"y":0,"name":"point"},"pe":{"x":6,"y":0,"name":"point"},"name":"segment"},{"pc":{"x":8,"y":0,"name":"point"},"r":2,"startAngle":3.141592653589793,"endAngle":1.0471975511965976,"counterClockwise":false,"name":"arc"},{"ps":{"x":9,"y":1.7320508075688772,"name":"point"},"pe":{"x":9,"y":5,"name":"point"},"name":"segment"},{"ps":{"x":9,"y":5,"name":"point"},"pe":{"x":2,"y":5,"name":"point"},"name":"segment"},{"ps":{"x":2,"y":5,"name":"point"},"pe":{"x":2,"y":-1,"name":"point"},"name":"segment"},{"ps":{"x":2,"y":-1,"name":"point"},"pe":{"x":9,"y":-1,"name":"point"},"name":"segment"},{"ps":{"x":9,"y":-1,"name":"point"},"pe":{"x":9,"y":0,"name":"point"},"name":"segment"}]]},
+    "intersect": {"type":"polygon","json":[[{"ps":{"x":9,"y":0,"name":"point"},"pe":{"x":9,"y":1.7320508075688772,"name":"point"},"name":"segment"},{"pc":{"x":8,"y":0,"name":"point"},"r":2,"startAngle":1.0471975511965976,"endAngle":3.141592653589793,"counterClockwise":true,"name":"arc"},{"ps":{"x":6,"y":0,"name":"point"},"pe":{"x":9,"y":0,"name":"point"},"name":"segment"}]]},
+    "innerClip": [[{"ps":{"x":9,"y":0,"name":"point"},"pe":{"x":9,"y":1.7320508075688772,"name":"point"},"name":"segment"}],[{"pc":{"x":8,"y":0,"name":"point"},"r":2,"startAngle":1.0471975511965976,"endAngle":3.141592653589793,"counterClockwise":true,"name":"arc"},{"ps":{"x":6,"y":0,"name":"point"},"pe":{"x":9,"y":0,"name":"point"},"name":"segment"}]],
+    "outerClip": [{"ps":{"x":2,"y":-1,"name":"point"},"pe":{"x":9,"y":-1,"name":"point"},"name":"segment"},{"ps":{"x":9,"y":-1,"name":"point"},"pe":{"x":9,"y":0,"name":"point"},"name":"segment"},{"ps":{"x":9,"y":1.7320508075688772,"name":"point"},"pe":{"x":9,"y":5,"name":"point"},"name":"segment"},{"ps":{"x":9,"y":5,"name":"point"},"pe":{"x":2,"y":5,"name":"point"},"name":"segment"},{"ps":{"x":2,"y":5,"name":"point"},"pe":{"x":2,"y":-1,"name":"point"},"name":"segment"}]
+   }
+  },
+  "polygon-arc|point": {
+   "intersect": {
+    "order": "sorted",
+    "value": []
+   },
+   "distanceTo": [
+    3.3851648071345037,
+    {"ps":{"x":6.143046618229481,"y":0.7427813527082074,"name":"point"},"pe":{"x":3,"y":2,"name":"point"},"name":"segment"}
+   ],
+   "relate": {
+    "$error": "Operation is not supported",
+    "type": "Error"
+   },
+   "predicates": {
+    "equal": {"$error":"Operation is not supported","type":"Error"},
+    "intersect": {"$error":"Operation is not supported","type":"Error"},
+    "touch": {"$error":"Operation is not supported","type":"Error"},
+    "disjoint": {"$error":"Operation is not supported","type":"Error"},
+    "inside": {"$error":"Operation is not supported","type":"Error"},
+    "covered": {"$error":"Operation is not supported","type":"Error"},
+    "contain": {"$error":"Operation is not supported","type":"Error"},
+    "cover": {"$error":"Operation is not supported","type":"Error"}
+   }
+  },
+  "polygon-arc|segment": {
+   "intersect": {
+    "order": "sorted",
+    "value": []
+   },
+   "distanceTo": [
+    2.8,
+    {"ps":{"x":6.8,"y":1.6,"name":"point"},"pe":{"x":5.12,"y":3.84,"name":"point"},"name":"segment"}
+   ],
+   "relate": {
+    "I2I": [],
+    "I2B": [],
+    "I2E": {"$undefined":true},
+    "B2I": [],
+    "B2B": [],
+    "B2E": {"$undefined":true},
+    "E2I": [{"ps":{"x":0,"y":0,"name":"point"},"pe":{"x":8,"y":6,"name":"point"},"name":"segment"}],
+    "E2B": [{"x":0,"y":0,"name":"point"},{"x":8,"y":6,"name":"point"}],
+    "E2E": {"$undefined":true}
+   },
+   "predicates": {
+    "equal": false,
+    "intersect": false,
+    "touch": false,
+    "disjoint": true,
+    "inside": false,
+    "covered": false,
+    "contain": false,
+    "cover": false
+   }
+  },
+  "polygon-arc|arc": {
+   "intersect": {
+    "order": "sorted",
+    "value": []
+   },
+   "distanceTo": [
+    2.1231056256176606,
+    {"ps":{"x":7.514928749927334,"y":1.9402850002906638,"name":"point"},"pe":{"x":7,"y":4,"name":"point"},"name":"segment"}
+   ],
+   "relate": {
+    "I2I": [],
+    "I2B": [],
+    "I2E": {"$undefined":true},
+    "B2I": [],
+    "B2B": [],
+    "B2E": {"$undefined":true},
+    "E2I": [{"pc":{"x":4,"y":4,"name":"point"},"r":3,"startAngle":0,"endAngle":3.141592653589793,"counterClockwise":true,"name":"arc"}],
+    "E2B": [{"x":7,"y":4,"name":"point"},{"x":0.9999999999999991,"y":4.000000000000001,"name":"point"}],
+    "E2E": {"$undefined":true}
+   },
+   "predicates": {
+    "equal": false,
+    "intersect": false,
+    "touch": false,
+    "disjoint": true,
+    "inside": false,
+    "covered": false,
+    "contain": false,
+    "cover": false
+   }
+  },
+  "polygon-arc|circle": {
+   "intersect": {
+    "order": "sorted",
+    "value": []
+   },
+   "distanceTo": [
+    1.830951894845301,
+    {"ps":{"x":6.971008489144947,"y":1.7149858514250882,"name":"point"},"pe":{"x":6.028991510855053,"y":3.285014148574912,"name":"point"},"name":"segment"}
+   ],
+   "relate": {
+    "I2I": [],
+    "I2B": [],
+    "I2E": [{"type":"polygon","json":[[{"ps":{"x":6,"y":0,"name":"point"},"pe":{"x":10,"y":0,"name":"point"},"name":"segment"},{"pc":{"x":8,"y":0,"name":"point"},"r":2,"startAngle":0,"endAngle":3.141592653589793,"counterClockwise":true,"name":"arc"}]]}],
+    "B2I": [],
+    "B2B": [],
+    "B2E": [{"ps":{"x":6,"y":0,"name":"point"},"pe":{"x":10,"y":0,"name":"point"},"name":"segment"},{"pc":{"x":8,"y":0,"name":"point"},"r":2,"startAngle":0,"endAngle":3.141592653589793,"counterClockwise":true,"name":"arc"}],
+    "E2I": [{"type":"polygon","json":[[{"pc":{"x":5,"y":5,"name":"point"},"r":2,"startAngle":3.141592653589793,"endAngle":-3.141592653589793,"counterClockwise":true,"name":"arc"}]]}],
+    "E2B": [{"pc":{"x":5,"y":5,"name":"point"},"r":2,"startAngle":3.141592653589793,"endAngle":-3.141592653589793,"counterClockwise":true,"name":"arc"}],
+    "E2E": {"$undefined":true}
+   },
+   "predicates": {
+    "equal": false,
+    "intersect": false,
+    "touch": false,
+    "disjoint": true,
+    "inside": false,
+    "covered": false,
+    "contain": false,
+    "cover": false
+   }
+  },
+  "polygon-arc|line": {
+   "intersect": {
+    "order": "sorted",
+    "value": []
+   },
+   "distanceTo": [
+    1,
+    {"ps":{"x":8,"y":3,"name":"point"},"pe":{"x":8,"y":2,"name":"point"},"name":"segment"}
+   ],
+   "relate": {
+    "I2I": [],
+    "I2B": {"$undefined":true},
+    "I2E": {"type":"polygon","json":[[{"ps":{"x":6,"y":0,"name":"point"},"pe":{"x":10,"y":0,"name":"point"},"name":"segment"},{"pc":{"x":8,"y":0,"name":"point"},"r":2,"startAngle":0,"endAngle":3.141592653589793,"counterClockwise":true,"name":"arc"}]]},
+    "B2I": [],
+    "B2B": {"$undefined":true},
+    "B2E": {"$undefined":true},
+    "E2I": [{"pt":{"x":0,"y":3,"name":"point"},"norm":{"x":0,"y":1,"name":"vector"},"name":"line"}],
+    "E2B": {"$undefined":true},
+    "E2E": {"$undefined":true}
+   },
+   "predicates": {
+    "equal": false,
+    "intersect": false,
+    "touch": false,
+    "disjoint": true,
+    "inside": false,
+    "covered": false,
+    "contain": false,
+    "cover": false
+   }
+  },
+  "polygon-arc|ray": {
+   "intersect": {
+    "order": "sorted",
+    "value": [{"x":6.267949192431123,"y":1,"name":"point"},{"x":9.732050807568877,"y":1,"name":"point"}]
+   },
+   "distanceTo": {
+    "$undefined": true
+   },
+   "relate": {
+    "$error": "Operation is not supported",
+    "type": "Error"
+   },
+   "predicates": {
+    "equal": {"$error":"Operation is not supported","type":"Error"},
+    "intersect": {"$error":"Operation is not supported","type":"Error"},
+    "touch": {"$error":"Operation is not supported","type":"Error"},
+    "disjoint": {"$error":"Operation is not supported","type":"Error"},
+    "inside": {"$error":"Operation is not supported","type":"Error"},
+    "covered": {"$error":"Operation is not supported","type":"Error"},
+    "contain": {"$error":"Operation is not supported","type":"Error"},
+    "cover": {"$error":"Operation is not supported","type":"Error"}
+   }
+  },
+  "polygon-arc|box": {
+   "intersect": {
+    "$undefined": true
+   },
+   "distanceTo": [
+    0.2360679774997898,
+    {"ps":{"x":6.2111456180001685,"y":0.8944271909999159,"name":"point"},"pe":{"x":6,"y":1,"name":"point"},"name":"segment"}
+   ],
+   "relate": {
+    "I2I": [],
+    "I2B": [],
+    "I2E": [{"type":"polygon","json":[[{"ps":{"x":6,"y":0,"name":"point"},"pe":{"x":10,"y":0,"name":"point"},"name":"segment"},{"pc":{"x":8,"y":0,"name":"point"},"r":2,"startAngle":0,"endAngle":3.141592653589793,"counterClockwise":true,"name":"arc"}]]}],
+    "B2I": [],
+    "B2B": [],
+    "B2E": [{"ps":{"x":6,"y":0,"name":"point"},"pe":{"x":10,"y":0,"name":"point"},"name":"segment"},{"pc":{"x":8,"y":0,"name":"point"},"r":2,"startAngle":0,"endAngle":3.141592653589793,"counterClockwise":true,"name":"arc"}],
+    "E2I": [{"type":"polygon","json":[[{"ps":{"x":1,"y":1,"name":"point"},"pe":{"x":6,"y":1,"name":"point"},"name":"segment"},{"ps":{"x":6,"y":1,"name":"point"},"pe":{"x":6,"y":4,"name":"point"},"name":"segment"},{"ps":{"x":6,"y":4,"name":"point"},"pe":{"x":1,"y":4,"name":"point"},"name":"segment"},{"ps":{"x":1,"y":4,"name":"point"},"pe":{"x":1,"y":1,"name":"point"},"name":"segment"}]]}],
+    "E2B": [{"ps":{"x":1,"y":1,"name":"point"},"pe":{"x":6,"y":1,"name":"point"},"name":"segment"},{"ps":{"x":6,"y":1,"name":"point"},"pe":{"x":6,"y":4,"name":"point"},"name":"segment"},{"ps":{"x":6,"y":4,"name":"point"},"pe":{"x":1,"y":4,"name":"point"},"name":"segment"},{"ps":{"x":1,"y":4,"name":"point"},"pe":{"x":1,"y":1,"name":"point"},"name":"segment"}],
+    "E2E": {"$undefined":true}
+   },
+   "predicates": {
+    "equal": false,
+    "intersect": false,
+    "touch": false,
+    "disjoint": true,
+    "inside": false,
+    "covered": false,
+    "contain": false,
+    "cover": false
+   }
+  },
+  "polygon-arc|multiline": {
+   "intersect": {
+    "order": "sorted",
+    "value": []
+   },
+   "distanceTo": {
+    "$undefined": true
+   },
+   "relate": {
+    "$error": "Operation is not supported",
+    "type": "Error"
+   },
+   "predicates": {
+    "equal": {"$error":"Operation is not supported","type":"Error"},
+    "intersect": {"$error":"Operation is not supported","type":"Error"},
+    "touch": {"$error":"Operation is not supported","type":"Error"},
+    "disjoint": {"$error":"Operation is not supported","type":"Error"},
+    "inside": {"$error":"Operation is not supported","type":"Error"},
+    "covered": {"$error":"Operation is not supported","type":"Error"},
+    "contain": {"$error":"Operation is not supported","type":"Error"},
+    "cover": {"$error":"Operation is not supported","type":"Error"}
+   }
+  },
+  "polygon-arc|polygon": {
+   "intersect": {
+    "order": "sorted",
+    "value": [{"x":9,"y":0,"name":"point"},{"x":9,"y":1.7320508075688772,"name":"point"}]
+   },
+   "distanceTo": [
+    0,
+    {"ps":{"x":9,"y":0,"name":"point"},"pe":{"x":9,"y":0,"name":"point"},"name":"segment"}
+   ],
+   "relate": {
+    "I2I": [{"type":"polygon","json":[[{"ps":{"x":9,"y":0,"name":"point"},"pe":{"x":9,"y":1.7320508075688772,"name":"point"},"name":"segment"},{"pc":{"x":8,"y":0,"name":"point"},"r":2,"startAngle":1.0471975511965976,"endAngle":3.141592653589793,"counterClockwise":true,"name":"arc"},{"ps":{"x":6,"y":0,"name":"point"},"pe":{"x":9,"y":0,"name":"point"},"name":"segment"}]]}],
+    "I2B": [{"ps":{"x":9,"y":0,"name":"point"},"pe":{"x":9,"y":1.7320508075688772,"name":"point"},"name":"segment"}],
+    "I2E": [{"type":"polygon","json":[[{"ps":{"x":9,"y":0,"name":"point"},"pe":{"x":10,"y":0,"name":"point"},"name":"segment"},{"pc":{"x":8,"y":0,"name":"point"},"r":2,"startAngle":0,"endAngle":1.0471975511965976,"counterClockwise":true,"name":"arc"},{"ps":{"x":9,"y":1.7320508075688772,"name":"point"},"pe":{"x":9,"y":0,"name":"point"},"name":"segment"}]]}],
+    "B2I": [{"pc":{"x":8,"y":0,"name":"point"},"r":2,"startAngle":1.0471975511965976,"endAngle":3.141592653589793,"counterClockwise":true,"name":"arc"},{"ps":{"x":6,"y":0,"name":"point"},"pe":{"x":9,"y":0,"name":"point"},"name":"segment"}],
+    "B2B": [{"x":9,"y":0,"name":"point"},{"x":9,"y":1.7320508075688772,"name":"point"}],
+    "B2E": [{"ps":{"x":9,"y":0,"name":"point"},"pe":{"x":10,"y":0,"name":"point"},"name":"segment"},{"pc":{"x":8,"y":0,"name":"point"},"r":2,"startAngle":0,"endAngle":1.0471975511965976,"counterClockwise":true,"name":"arc"}],
+    "E2I": [{"type":"polygon","json":[[{"ps":{"x":9,"y":0,"name":"point"},"pe":{"x":6,"y":0,"name":"point"},"name":"segment"},{"pc":{"x":8,"y":0,"name":"point"},"r":2,"startAngle":3.141592653589793,"endAngle":1.0471975511965976,"counterClockwise":false,"name":"arc"},{"ps":{"x":9,"y":1.7320508075688772,"name":"point"},"pe":{"x":9,"y":5,"name":"point"},"name":"segment"},{"ps":{"x":9,"y":5,"name":"point"},"pe":{"x":2,"y":5,"name":"point"},"name":"segment"},{"ps":{"x":2,"y":5,"name":"point"},"pe":{"x":2,"y":-1,"name":"point"},"name":"segment"},{"ps":{"x":2,"y":-1,"name":"point"},"pe":{"x":9,"y":-1,"name":"point"},"name":"segment"},{"ps":{"x":9,"y":-1,"name":"point"},"pe":{"x":9,"y":0,"name":"point"},"name":"segment"}]]}],
+    "E2B": [{"ps":{"x":2,"y":-1,"name":"point"},"pe":{"x":9,"y":-1,"name":"point"},"name":"segment"},{"ps":{"x":9,"y":-1,"name":"point"},"pe":{"x":9,"y":0,"name":"point"},"name":"segment"},{"ps":{"x":9,"y":1.7320508075688772,"name":"point"},"pe":{"x":9,"y":5,"name":"point"},"name":"segment"},{"ps":{"x":9,"y":5,"name":"point"},"pe":{"x":2,"y":5,"name":"point"},"name":"segment"},{"ps":{"x":2,"y":5,"name":"point"},"pe":{"x":2,"y":-1,"name":"point"},"name":"segment"}],
+    "E2E": {"$undefined":true}
+   },
+   "predicates": {
+    "equal": false,
+    "intersect": true,
+    "touch": false,
+    "disjoint": false,
+    "inside": false,
+    "covered": false,
+    "contain": false,
+    "cover": false
+   },
+   "boolean": {
+    "unify": {"type":"polygon","json":[[{"ps":{"x":9,"y":0,"name":"point"},"pe":{"x":10,"y":0,"name":"point"},"name":"segment"},{"pc":{"x":8,"y":0,"name":"point"},"r":2,"startAngle":0,"endAngle":1.0471975511965976,"counterClockwise":true,"name":"arc"},{"ps":{"x":9,"y":1.7320508075688772,"name":"point"},"pe":{"x":9,"y":5,"name":"point"},"name":"segment"},{"ps":{"x":9,"y":5,"name":"point"},"pe":{"x":2,"y":5,"name":"point"},"name":"segment"},{"ps":{"x":2,"y":5,"name":"point"},"pe":{"x":2,"y":-1,"name":"point"},"name":"segment"},{"ps":{"x":2,"y":-1,"name":"point"},"pe":{"x":9,"y":-1,"name":"point"},"name":"segment"},{"ps":{"x":9,"y":-1,"name":"point"},"pe":{"x":9,"y":0,"name":"point"},"name":"segment"}]]},
+    "subtract": {"type":"polygon","json":[[{"ps":{"x":9,"y":0,"name":"point"},"pe":{"x":10,"y":0,"name":"point"},"name":"segment"},{"pc":{"x":8,"y":0,"name":"point"},"r":2,"startAngle":0,"endAngle":1.0471975511965976,"counterClockwise":true,"name":"arc"},{"ps":{"x":9,"y":1.7320508075688772,"name":"point"},"pe":{"x":9,"y":0,"name":"point"},"name":"segment"}]]},
+    "intersect": {"type":"polygon","json":[[{"ps":{"x":9,"y":0,"name":"point"},"pe":{"x":9,"y":1.7320508075688772,"name":"point"},"name":"segment"},{"pc":{"x":8,"y":0,"name":"point"},"r":2,"startAngle":1.0471975511965976,"endAngle":3.141592653589793,"counterClockwise":true,"name":"arc"},{"ps":{"x":6,"y":0,"name":"point"},"pe":{"x":9,"y":0,"name":"point"},"name":"segment"}]]},
+    "innerClip": [[{"pc":{"x":8,"y":0,"name":"point"},"r":2,"startAngle":1.0471975511965976,"endAngle":3.141592653589793,"counterClockwise":true,"name":"arc"},{"ps":{"x":6,"y":0,"name":"point"},"pe":{"x":9,"y":0,"name":"point"},"name":"segment"}],[{"ps":{"x":9,"y":0,"name":"point"},"pe":{"x":9,"y":1.7320508075688772,"name":"point"},"name":"segment"}]],
+    "outerClip": [{"ps":{"x":9,"y":0,"name":"point"},"pe":{"x":10,"y":0,"name":"point"},"name":"segment"},{"pc":{"x":8,"y":0,"name":"point"},"r":2,"startAngle":0,"endAngle":1.0471975511965976,"counterClockwise":true,"name":"arc"}]
+   }
+  }
+ }
+}
