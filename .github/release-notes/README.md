@@ -17,3 +17,19 @@ X.Y.Z matches `package.json`, and tag `vX.Y.Z` does not exist yet.
 
 Pushing an annotated tag `vX.Y.Z` yourself still works too: the workflow publishes to npm
 and creates the GitHub release if there is none yet.
+
+## Prereleases (2.0.0-alpha.N, -beta.N, -rc.N)
+
+Prereleases are released the same way, but from the `next` branch: add `v2.0.0-alpha.0.md`,
+bump to `2.0.0-alpha.0`, commit `chore: release 2.0.0-alpha.0` and push it to `next`.
+Each prerelease's notes list what changed since the previous prerelease.
+
+The workflow publishes any version with a `-` under the npm dist-tag `next`
+(`npm i @flatten-js/core@next`) and marks the GitHub release as a prerelease, so it
+never becomes `latest`. It refuses a prerelease version on master and a stable
+version on next.
+
+To check the publish path without publishing, run the `release` workflow by hand
+(Actions > release > Run workflow) and optionally give a version such as
+`2.0.0-alpha.0`. It builds, tests and runs `npm publish --dry-run` with the
+dist-tag that version would get.

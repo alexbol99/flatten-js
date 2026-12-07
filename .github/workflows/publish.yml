@@ -2,17 +2,34 @@ name: release
 
 # Two ways to release:
 #
-# 1. From a release commit (works from any session that can push to master):
-#    push a commit whose subject is "chore: release X.Y.Z" to master, where X.Y.Z
-#    is the version in package.json and tag vX.Y.Z does not exist yet.
-#    The workflow builds, tests, publishes to npm, then creates the annotated
-#    tag vX.Y.Z and the GitHub release.
+# 1. From a release commit (works from any session that can push to master or
+#    next): push a commit whose subject is "chore: release X.Y.Z" to master or
+#    next, where X.Y.Z is the version in package.json and tag vX.Y.Z does not
+#    exist yet. The workflow builds, tests, publishes to npm, then creates the
+#    annotated tag vX.Y.Z and the GitHub release.
 #
 # 2. From a tag: push an annotated tag vX.Y.Z yourself. The workflow builds,
 #    tests, publishes to npm and creates the GitHub release if there is none yet.
 #
+# Stable and prerelease versions:
+#
+# - A stable version (1.7.2, 2.0.0) is released from master and published under
+#   the npm dist-tag "latest".
+# - A prerelease version (2.0.0-alpha.0, 2.0.0-beta.1, 2.0.0-rc.0: any version
+#   with a "-") is released from next, published under the npm dist-tag "next"
+#   and marked as a prerelease on GitHub. It never becomes "latest".
+# - A release commit with a prerelease version on master, or with a stable
+#   version on next, fails the run instead of publishing.
+#
+# Dry run: start the workflow by hand (Actions > release > Run workflow) on
+# master or next. It builds, tests and runs "npm publish --dry-run" with the
+# dist-tag the version would get, and creates no tag and no release. Give a
+# version (for example 2.0.0-alpha.0) to try the prerelease path without
+# bumping package.json.
+#
 # Release notes come from .github/release-notes/vX.Y.Z.md; without that file
-# GitHub generates them. Every other push to master only runs the "plan" job.
+# GitHub generates them. Every other push to master or next only runs the
+# "plan" job.
 #
 # The file keeps its name (publish.yml) because npm trusted publishing is
 # configured for this workflow file.
@@ -21,8 +38,15 @@ on:
   push:
     branches:
       - master
+      - next            # 2.0 prereleases
     tags:
-      - 'v*'            # e.g. v1.6.7
+      - 'v*'            # e.g. v1.6.7, v2.0.0-alpha.0
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Dry run only: version to try instead of package.json (e.g. 2.0.0-alpha.0)'
+        required: false
+        default: ''
 
 permissions:
   contents: read
@@ -34,8 +58,11 @@ jobs:
     outputs:
       release: ${{ steps.plan.outputs.release }}
       create_tag: ${{ steps.plan.outputs.create_tag }}
+      dry_run: ${{ steps.plan.outputs.dry_run }}
       version: ${{ steps.plan.outputs.version }}
       tag: ${{ steps.plan.outputs.tag }}
+      prerelease: ${{ steps.plan.outputs.prerelease }}
+      dist_tag: ${{ steps.plan.outputs.dist_tag }}
     steps:
       - uses: actions/checkout@v6
         with:
@@ -43,11 +70,38 @@ jobs:
 
       - name: Plan release
         id: plan
+        env:
+          INPUT_VERSION: ${{ github.event.inputs.version }}
         run: |
           version=$(node -p "require('./package.json').version")
+          if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ] && [ -n "$INPUT_VERSION" ]; then
+            version="$INPUT_VERSION"
+          fi
+          if ! node -e 'process.exit(/^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$/.test(process.argv[1]) ? 0 : 1)' "$version"; then
+            echo "::error::Not a valid version: $version"
+            exit 1
+          fi
           tag="v$version"
+          # Any version with a "-" is a prerelease and goes to the "next" dist-tag.
+          case "$version" in
+            *-*) prerelease=true;  dist_tag=next ;;
+            *)   prerelease=false; dist_tag=latest ;;
+          esac
           echo "version=$version" >> "$GITHUB_OUTPUT"
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "prerelease=$prerelease" >> "$GITHUB_OUTPUT"
+          echo "dist_tag=$dist_tag" >> "$GITHUB_OUTPUT"
+          echo "Version $version, npm dist-tag $dist_tag"
+
+          if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then
+            # Manual run: check the whole publish path, publish nothing.
+            echo "Dry run of $tag from $GITHUB_REF_NAME"
+            echo "release=true" >> "$GITHUB_OUTPUT"
+            echo "create_tag=false" >> "$GITHUB_OUTPUT"
+            echo "dry_run=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "dry_run=false" >> "$GITHUB_OUTPUT"
 
           if [ "$GITHUB_REF_TYPE" = "tag" ]; then
             # Tag path: the pushed tag must match package.json.
@@ -65,6 +119,12 @@ jobs:
           if [ "$subject" != "chore: release $version" ]; then
             echo "Not a release commit: $subject"
             echo "release=false" >> "$GITHUB_OUTPUT"
+          elif [ "$GITHUB_REF_NAME" = "master" ] && [ "$prerelease" = "true" ]; then
+            echo "::error::Prerelease $version must be released from next, not master"
+            exit 1
+          elif [ "$GITHUB_REF_NAME" = "next" ] && [ "$prerelease" != "true" ]; then
+            echo "::error::Stable version $version must be released from master, not next"
+            exit 1
           elif git rev-parse -q --verify "refs/tags/$tag" > /dev/null; then
             if [ "$(git rev-parse "$tag^{commit}")" = "$(git rev-parse HEAD)" ]; then
               # Re-run of this release commit after the tag was created (for example,
@@ -78,7 +138,7 @@ jobs:
               echo "release=false" >> "$GITHUB_OUTPUT"
             fi
           else
-            echo "Releasing $tag from master"
+            echo "Releasing $tag from $GITHUB_REF_NAME"
             echo "release=true" >> "$GITHUB_OUTPUT"
             echo "create_tag=true" >> "$GITHUB_OUTPUT"
           fi
@@ -108,9 +168,21 @@ jobs:
       - run: npm run -s build
       - run: npm test --silent
 
+      - name: Dry run
+        if: needs.plan.outputs.dry_run == 'true'
+        env:
+          VERSION: ${{ needs.plan.outputs.version }}
+          DIST_TAG: ${{ needs.plan.outputs.dist_tag }}
+        run: |
+          if [ "$(node -p "require('./package.json').version")" != "$VERSION" ]; then
+            npm version "$VERSION" --no-git-tag-version --allow-same-version
+          fi
+          npm publish --dry-run --access public --tag "$DIST_TAG"
+
       # Skip publishing if this version is already on npm, so a failed run
       # (for example, when creating the GitHub release) can be re-run safely.
       - name: Check npm
+        if: needs.plan.outputs.dry_run != 'true'
         id: npm
         env:
           VERSION: ${{ needs.plan.outputs.version }}
@@ -122,14 +194,19 @@ jobs:
             echo "published=false" >> "$GITHUB_OUTPUT"
           fi
 
+      # Always pass --tag: without it npm would tag a prerelease as "latest"
+      # (or refuse to publish it, in newer npm versions).
       - name: Publish
-        if: steps.npm.outputs.published != 'true'
-        run: npm publish --provenance --access public
+        if: needs.plan.outputs.dry_run != 'true' && steps.npm.outputs.published != 'true'
+        env:
+          DIST_TAG: ${{ needs.plan.outputs.dist_tag }}
+        run: npm publish --provenance --access public --tag "$DIST_TAG"
 
   # Runs only after a successful publish, so a failed publish leaves no tag
   # and no release behind. The only job with write access to the repository.
   github-release:
     needs: [plan, publish]
+    if: needs.plan.outputs.dry_run != 'true'
     runs-on: ubuntu-latest
     concurrency:
       group: github-release-${{ needs.plan.outputs.tag }}
@@ -161,15 +238,21 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ needs.plan.outputs.tag }}
+          PRERELEASE: ${{ needs.plan.outputs.prerelease }}
         run: |
           if gh release view "$TAG" > /dev/null 2>&1; then
             echo "Release $TAG already exists"
             exit 0
           fi
+          # A prerelease is marked as such and never becomes the "Latest" release.
+          args=(--verify-tag --title "$TAG")
+          if [ "$PRERELEASE" = "true" ]; then
+            args+=(--prerelease --latest=false)
+          fi
           notes=".github/release-notes/$TAG.md"
           if [ -f "$notes" ]; then
-            gh release create "$TAG" --verify-tag --title "$TAG" --notes-file "$notes"
+            gh release create "$TAG" "${args[@]}" --notes-file "$notes"
           else
             echo "::warning::$notes not found, using generated notes"
-            gh release create "$TAG" --verify-tag --title "$TAG" --generate-notes
+            gh release create "$TAG" "${args[@]}" --generate-notes
           fi
