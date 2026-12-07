@@ -22,3 +22,6 @@ packages/
 
 # Release notes (used by the release workflow, not by the package)
 .github/release-notes/
+
+# Maintainer scripts (golden corpus, benchmarks)
+scripts/

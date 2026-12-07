@@ -1,0 +1,680 @@
+{
+ "fixture": "wkt",
+ "recordedWith": "@flatten-js/core@1.7.1",
+ "conventions": "See test/golden/README.md and test/golden/lib/record.js",
+ "unary": {
+  "wkt-point": {
+   "toJSON": {
+    "x": 30,
+    "y": 10,
+    "name": "point"
+   },
+   "svg": "\n<circle cx=\"30\" cy=\"10\" r=\"3\"\n            fill=\"red\" stroke=\"black\"  />",
+   "transform": {
+    "translate(10,-5)": {"x":40,"y":5,"name":"point"},
+    "rotate(pi/6)": {"x":20.98076211353316,"y":23.660254037844386,"name":"point"},
+    "rotate(pi/3,center 2,3)": {"x":9.937822173508934,"y":30.748711305964278,"name":"point"},
+    "scale(2,2)": {"x":60,"y":20,"name":"point"},
+    "scale(2,0.5)": {"x":60,"y":5,"name":"point"},
+    "mirror(x)": {"x":-30,"y":10,"name":"point"}
+   }
+  },
+  "wkt-linestring": {
+   "toJSON": {
+    "type": "multiline",
+    "json": [{"ps":{"x":30,"y":10,"name":"point"},"pe":{"x":10,"y":30,"name":"point"},"name":"segment"},{"ps":{"x":10,"y":30,"name":"point"},"pe":{"x":40,"y":40,"name":"point"},"name":"segment"}]
+   },
+   "svg": "\n<path fill=\"none\" stroke=\"black\"  d=\"\nM30,10 L10,30 L40,40\" >\n</path>",
+   "transform": {
+    "translate(10,-5)": {"type":"multiline","json":[{"ps":{"x":40,"y":5,"name":"point"},"pe":{"x":20,"y":25,"name":"point"},"name":"segment"},{"ps":{"x":20,"y":25,"name":"point"},"pe":{"x":50,"y":35,"name":"point"},"name":"segment"}]},
+    "rotate(pi/6)": {"type":"multiline","json":[{"ps":{"x":20.98076211353316,"y":23.660254037844386,"name":"point"},"pe":{"x":-6.339745962155611,"y":30.98076211353316,"name":"point"},"name":"segment"},{"ps":{"x":-6.339745962155611,"y":30.98076211353316,"name":"point"},"pe":{"x":14.641016151377553,"y":54.64101615137754,"name":"point"},"name":"segment"}]},
+    "rotate(pi/3,center 2,3)": {"type":"multiline","json":[{"ps":{"x":9.937822173508934,"y":30.748711305964278,"name":"point"},"pe":{"x":-17.38268590217984,"y":23.42820323027551,"name":"point"},"name":"segment"},{"ps":{"x":-17.38268590217984,"y":23.42820323027551,"name":"point"},"pe":{"x":-11.042939940024223,"y":54.40896534380867,"name":"point"},"name":"segment"}]},
+    "scale(2,2)": {"type":"multiline","json":[{"ps":{"x":60,"y":20,"name":"point"},"pe":{"x":20,"y":60,"name":"point"},"name":"segment"},{"ps":{"x":20,"y":60,"name":"point"},"pe":{"x":80,"y":80,"name":"point"},"name":"segment"}]},
+    "scale(2,0.5)": {"type":"multiline","json":[{"ps":{"x":60,"y":5,"name":"point"},"pe":{"x":20,"y":15,"name":"point"},"name":"segment"},{"ps":{"x":20,"y":15,"name":"point"},"pe":{"x":80,"y":20,"name":"point"},"name":"segment"}]},
+    "mirror(x)": {"type":"multiline","json":[{"ps":{"x":-30,"y":10,"name":"point"},"pe":{"x":-10,"y":30,"name":"point"},"name":"segment"},{"ps":{"x":-10,"y":30,"name":"point"},"pe":{"x":-40,"y":40,"name":"point"},"name":"segment"}]}
+   },
+   "contains": {
+    "30,10": true,
+    "25,25": false,
+    "30,30": false,
+    "40,40": true,
+    "27,21": false,
+    "137400,58550": false,
+    "0,0": false
+   },
+   "split": [
+    {"at":{"x":20,"y":20,"name":"point"},"result":[{"type":"multiline","json":[{"ps":{"x":30,"y":10,"name":"point"},"pe":{"x":20,"y":20,"name":"point"},"name":"segment"}]},{"type":"multiline","json":[{"ps":{"x":20,"y":20,"name":"point"},"pe":{"x":10,"y":30,"name":"point"},"name":"segment"},{"ps":{"x":10,"y":30,"name":"point"},"pe":{"x":40,"y":40,"name":"point"},"name":"segment"}]}]},
+    {"at":{"x":30,"y":10,"name":"point"},"result":[null,{"type":"multiline","json":[{"ps":{"x":30,"y":10,"name":"point"},"pe":{"x":10,"y":30,"name":"point"},"name":"segment"},{"ps":{"x":10,"y":30,"name":"point"},"pe":{"x":40,"y":40,"name":"point"},"name":"segment"}]}]},
+    {"at":{"x":25,"y":35,"name":"point"},"result":[{"type":"multiline","json":[{"ps":{"x":30,"y":10,"name":"point"},"pe":{"x":10,"y":30,"name":"point"},"name":"segment"},{"ps":{"x":10,"y":30,"name":"point"},"pe":{"x":25,"y":35,"name":"point"},"name":"segment"}]},{"type":"multiline","json":[{"ps":{"x":25,"y":35,"name":"point"},"pe":{"x":40,"y":40,"name":"point"},"name":"segment"}]}]},
+    {"at":{"x":10,"y":30,"name":"point"},"result":[{"type":"multiline","json":[{"ps":{"x":30,"y":10,"name":"point"},"pe":{"x":10,"y":30,"name":"point"},"name":"segment"}]},{"type":"multiline","json":[{"ps":{"x":10,"y":30,"name":"point"},"pe":{"x":40,"y":40,"name":"point"},"name":"segment"}]}]},
+    {"at":{"x":40,"y":40,"name":"point"},"result":[{"type":"multiline","json":[{"ps":{"x":30,"y":10,"name":"point"},"pe":{"x":10,"y":30,"name":"point"},"name":"segment"},{"ps":{"x":10,"y":30,"name":"point"},"pe":{"x":40,"y":40,"name":"point"},"name":"segment"}]},null]}
+   ]
+  },
+  "wkt-polygon-hole": {
+   "toJSON": {
+    "type": "polygon",
+    "json": [[{"ps":{"x":35,"y":10,"name":"point"},"pe":{"x":45,"y":45,"name":"point"},"name":"segment"},{"ps":{"x":45,"y":45,"name":"point"},"pe":{"x":15,"y":40,"name":"point"},"name":"segment"},{"ps":{"x":15,"y":40,"name":"point"},"pe":{"x":10,"y":20,"name":"point"},"name":"segment"},{"ps":{"x":10,"y":20,"name":"point"},"pe":{"x":35,"y":10,"name":"point"},"name":"segment"}],[{"ps":{"x":20,"y":30,"name":"point"},"pe":{"x":35,"y":35,"name":"point"},"name":"segment"},{"ps":{"x":35,"y":35,"name":"point"},"pe":{"x":30,"y":20,"name":"point"},"name":"segment"},{"ps":{"x":30,"y":20,"name":"point"},"pe":{"x":20,"y":30,"name":"point"},"name":"segment"}]]
+   },
+   "svg": "\n<path fill-rule=\"evenodd\" fill=\"lightcyan\" stroke=\"black\"  d=\"\nM35,10 L45,45 L15,40 L10,20 L35,10 z\nM20,30 L35,35 L30,20 L20,30 z\" >\n</path>",
+   "area": 675,
+   "transform": {
+    "translate(10,-5)": {"type":"polygon","json":[[{"ps":{"x":45,"y":5,"name":"point"},"pe":{"x":55,"y":40,"name":"point"},"name":"segment"},{"ps":{"x":55,"y":40,"name":"point"},"pe":{"x":25,"y":35,"name":"point"},"name":"segment"},{"ps":{"x":25,"y":35,"name":"point"},"pe":{"x":20,"y":15,"name":"point"},"name":"segment"},{"ps":{"x":20,"y":15,"name":"point"},"pe":{"x":45,"y":5,"name":"point"},"name":"segment"}],[{"ps":{"x":30,"y":25,"name":"point"},"pe":{"x":45,"y":30,"name":"point"},"name":"segment"},{"ps":{"x":45,"y":30,"name":"point"},"pe":{"x":40,"y":15,"name":"point"},"name":"segment"},{"ps":{"x":40,"y":15,"name":"point"},"pe":{"x":30,"y":25,"name":"point"},"name":"segment"}]]},
+    "rotate(pi/6)": {"type":"polygon","json":[[{"ps":{"x":25.310889132455355,"y":26.160254037844382,"name":"point"},"pe":{"x":16.471143170299744,"y":61.47114317029974,"name":"point"},"name":"segment"},{"ps":{"x":16.471143170299744,"y":61.47114317029974,"name":"point"},"pe":{"x":-7.009618943233416,"y":42.14101615137755,"name":"point"},"name":"segment"},{"ps":{"x":-7.009618943233416,"y":42.14101615137755,"name":"point"},"pe":{"x":-1.339745962155611,"y":22.320508075688775,"name":"point"},"name":"segment"},{"ps":{"x":-1.339745962155611,"y":22.320508075688775,"name":"point"},"pe":{"x":25.310889132455355,"y":26.160254037844382,"name":"point"},"name":"segment"}],[{"ps":{"x":2.3205080756887764,"y":35.98076211353316,"name":"point"},"pe":{"x":12.810889132455358,"y":47.81088913245535,"name":"point"},"name":"segment"},{"ps":{"x":12.810889132455358,"y":47.81088913245535,"name":"point"},"pe":{"x":15.980762113533162,"y":32.32050807568877,"name":"point"},"name":"segment"},{"ps":{"x":15.980762113533162,"y":32.32050807568877,"name":"point"},"pe":{"x":2.3205080756887764,"y":35.98076211353316,"name":"point"},"name":"segment"}]]},
+    "rotate(pi/3,center 2,3)": {"type":"polygon","json":[[{"ps":{"x":12.437822173508934,"y":35.078838324886476,"name":"point"},"pe":{"x":-12.87306695894642,"y":61.239092362730865,"name":"point"},"name":"segment"},{"ps":{"x":-12.87306695894642,"y":61.239092362730865,"name":"point"},"pe":{"x":-23.542939940024226,"y":32.758330249197705,"name":"point"},"name":"segment"},{"ps":{"x":-23.542939940024226,"y":32.758330249197705,"name":"point"},"pe":{"x":-8.722431864335455,"y":18.42820323027551,"name":"point"},"name":"segment"},{"ps":{"x":-8.722431864335455,"y":18.42820323027551,"name":"point"},"pe":{"x":12.437822173508934,"y":35.078838324886476,"name":"point"},"name":"segment"}],[{"ps":{"x":-12.382685902179839,"y":32.0884572681199,"name":"point"},"pe":{"x":-9.212812921102032,"y":47.57883832488648,"name":"point"},"name":"segment"},{"ps":{"x":-9.212812921102032,"y":47.57883832488648,"name":"point"},"pe":{"x":1.2775681356645485,"y":35.748711305964285,"name":"point"},"name":"segment"},{"ps":{"x":1.2775681356645485,"y":35.748711305964285,"name":"point"},"pe":{"x":-12.382685902179839,"y":32.0884572681199,"name":"point"},"name":"segment"}]]},
+    "scale(2,2)": {"type":"polygon","json":[[{"ps":{"x":70,"y":20,"name":"point"},"pe":{"x":90,"y":90,"name":"point"},"name":"segment"},{"ps":{"x":90,"y":90,"name":"point"},"pe":{"x":30,"y":80,"name":"point"},"name":"segment"},{"ps":{"x":30,"y":80,"name":"point"},"pe":{"x":20,"y":40,"name":"point"},"name":"segment"},{"ps":{"x":20,"y":40,"name":"point"},"pe":{"x":70,"y":20,"name":"point"},"name":"segment"}],[{"ps":{"x":40,"y":60,"name":"point"},"pe":{"x":70,"y":70,"name":"point"},"name":"segment"},{"ps":{"x":70,"y":70,"name":"point"},"pe":{"x":60,"y":40,"name":"point"},"name":"segment"},{"ps":{"x":60,"y":40,"name":"point"},"pe":{"x":40,"y":60,"name":"point"},"name":"segment"}]]},
+    "scale(2,0.5)": {"type":"polygon","json":[[{"ps":{"x":70,"y":5,"name":"point"},"pe":{"x":90,"y":22.5,"name":"point"},"name":"segment"},{"ps":{"x":90,"y":22.5,"name":"point"},"pe":{"x":30,"y":20,"name":"point"},"name":"segment"},{"ps":{"x":30,"y":20,"name":"point"},"pe":{"x":20,"y":10,"name":"point"},"name":"segment"},{"ps":{"x":20,"y":10,"name":"point"},"pe":{"x":70,"y":5,"name":"point"},"name":"segment"}],[{"ps":{"x":40,"y":15,"name":"point"},"pe":{"x":70,"y":17.5,"name":"point"},"name":"segment"},{"ps":{"x":70,"y":17.5,"name":"point"},"pe":{"x":60,"y":10,"name":"point"},"name":"segment"},{"ps":{"x":60,"y":10,"name":"point"},"pe":{"x":40,"y":15,"name":"point"},"name":"segment"}]]},
+    "mirror(x)": {"type":"polygon","json":[[{"ps":{"x":-35,"y":10,"name":"point"},"pe":{"x":-45,"y":45,"name":"point"},"name":"segment"},{"ps":{"x":-45,"y":45,"name":"point"},"pe":{"x":-15,"y":40,"name":"point"},"name":"segment"},{"ps":{"x":-15,"y":40,"name":"point"},"pe":{"x":-10,"y":20,"name":"point"},"name":"segment"},{"ps":{"x":-10,"y":20,"name":"point"},"pe":{"x":-35,"y":10,"name":"point"},"name":"segment"}],[{"ps":{"x":-20,"y":30,"name":"point"},"pe":{"x":-35,"y":35,"name":"point"},"name":"segment"},{"ps":{"x":-35,"y":35,"name":"point"},"pe":{"x":-30,"y":20,"name":"point"},"name":"segment"},{"ps":{"x":-30,"y":20,"name":"point"},"pe":{"x":-20,"y":30,"name":"point"},"name":"segment"}]]}
+   },
+   "contains": {
+    "30,10": false,
+    "25,25": true,
+    "30,30": false,
+    "40,40": true,
+    "27,21": true,
+    "137400,58550": false,
+    "0,0": false
+   },
+   "ray_shoot": {
+    "30,10": 0,
+    "25,25": 2,
+    "30,30": 0,
+    "40,40": 1,
+    "27,21": 1,
+    "137400,58550": 0,
+    "0,0": 0
+   }
+  },
+  "wkt-multipolygon": {
+   "toJSON": {
+    "type": "polygon",
+    "json": [[{"ps":{"x":40,"y":40,"name":"point"},"pe":{"x":20,"y":45,"name":"point"},"name":"segment"},{"ps":{"x":20,"y":45,"name":"point"},"pe":{"x":45,"y":30,"name":"point"},"name":"segment"},{"ps":{"x":45,"y":30,"name":"point"},"pe":{"x":40,"y":40,"name":"point"},"name":"segment"}],[{"ps":{"x":20,"y":35,"name":"point"},"pe":{"x":10,"y":30,"name":"point"},"name":"segment"},{"ps":{"x":10,"y":30,"name":"point"},"pe":{"x":10,"y":10,"name":"point"},"name":"segment"},{"ps":{"x":10,"y":10,"name":"point"},"pe":{"x":30,"y":5,"name":"point"},"name":"segment"},{"ps":{"x":30,"y":5,"name":"point"},"pe":{"x":45,"y":20,"name":"point"},"name":"segment"},{"ps":{"x":45,"y":20,"name":"point"},"pe":{"x":20,"y":35,"name":"point"},"name":"segment"}],[{"ps":{"x":30,"y":20,"name":"point"},"pe":{"x":20,"y":15,"name":"point"},"name":"segment"},{"ps":{"x":20,"y":15,"name":"point"},"pe":{"x":20,"y":25,"name":"point"},"name":"segment"},{"ps":{"x":20,"y":25,"name":"point"},"pe":{"x":30,"y":20,"name":"point"},"name":"segment"}]]
+   },
+   "svg": "\n<path fill-rule=\"evenodd\" fill=\"lightcyan\" stroke=\"black\"  d=\"\nM40,40 L20,45 L45,30 L40,40 z\nM20,35 L10,30 L10,10 L30,5 L45,20 L20,35 z\nM30,20 L20,15 L20,25 L30,20 z\" >\n</path>",
+   "area": 712.5,
+   "transform": {
+    "translate(10,-5)": {"type":"polygon","json":[[{"ps":{"x":50,"y":35,"name":"point"},"pe":{"x":30,"y":40,"name":"point"},"name":"segment"},{"ps":{"x":30,"y":40,"name":"point"},"pe":{"x":55,"y":25,"name":"point"},"name":"segment"},{"ps":{"x":55,"y":25,"name":"point"},"pe":{"x":50,"y":35,"name":"point"},"name":"segment"}],[{"ps":{"x":30,"y":30,"name":"point"},"pe":{"x":20,"y":25,"name":"point"},"name":"segment"},{"ps":{"x":20,"y":25,"name":"point"},"pe":{"x":20,"y":5,"name":"point"},"name":"segment"},{"ps":{"x":20,"y":5,"name":"point"},"pe":{"x":40,"y":0,"name":"point"},"name":"segment"},{"ps":{"x":40,"y":0,"name":"point"},"pe":{"x":55,"y":15,"name":"point"},"name":"segment"},{"ps":{"x":55,"y":15,"name":"point"},"pe":{"x":30,"y":30,"name":"point"},"name":"segment"}],[{"ps":{"x":40,"y":15,"name":"point"},"pe":{"x":30,"y":10,"name":"point"},"name":"segment"},{"ps":{"x":30,"y":10,"name":"point"},"pe":{"x":30,"y":20,"name":"point"},"name":"segment"},{"ps":{"x":30,"y":20,"name":"point"},"pe":{"x":40,"y":15,"name":"point"},"name":"segment"}]]},
+    "rotate(pi/6)": {"type":"polygon","json":[[{"ps":{"x":14.641016151377553,"y":54.64101615137754,"name":"point"},"pe":{"x":-5.179491924311222,"y":48.97114317029974,"name":"point"},"name":"segment"},{"ps":{"x":-5.179491924311222,"y":48.97114317029974,"name":"point"},"pe":{"x":23.97114317029974,"y":48.48076211353316,"name":"point"},"name":"segment"},{"ps":{"x":23.97114317029974,"y":48.48076211353316,"name":"point"},"pe":{"x":14.641016151377553,"y":54.64101615137754,"name":"point"},"name":"segment"}],[{"ps":{"x":-0.17949192431122185,"y":40.31088913245535,"name":"point"},"pe":{"x":-6.339745962155611,"y":30.98076211353316,"name":"point"},"name":"segment"},{"ps":{"x":-6.339745962155611,"y":30.98076211353316,"name":"point"},"pe":{"x":3.660254037844388,"y":13.660254037844386,"name":"point"},"name":"segment"},{"ps":{"x":3.660254037844388,"y":13.660254037844386,"name":"point"},"pe":{"x":23.48076211353316,"y":19.33012701892219,"name":"point"},"name":"segment"},{"ps":{"x":23.48076211353316,"y":19.33012701892219,"name":"point"},"pe":{"x":28.97114317029974,"y":39.82050807568877,"name":"point"},"name":"segment"},{"ps":{"x":28.97114317029974,"y":39.82050807568877,"name":"point"},"pe":{"x":-0.17949192431122185,"y":40.31088913245535,"name":"point"},"name":"segment"}],[{"ps":{"x":15.980762113533162,"y":32.32050807568877,"name":"point"},"pe":{"x":9.820508075688775,"y":22.99038105676658,"name":"point"},"name":"segment"},{"ps":{"x":9.820508075688775,"y":22.99038105676658,"name":"point"},"pe":{"x":4.820508075688776,"y":31.65063509461097,"name":"point"},"name":"segment"},{"ps":{"x":4.820508075688776,"y":31.65063509461097,"name":"point"},"pe":{"x":15.980762113533162,"y":32.32050807568877,"name":"point"},"name":"segment"}]]},
+    "rotate(pi/3,center 2,3)": {"type":"polygon","json":[[{"ps":{"x":-11.042939940024223,"y":54.40896534380867,"name":"point"},"pe":{"x":-25.373066958946424,"y":39.5884572681199,"name":"point"},"name":"segment"},{"ps":{"x":-25.373066958946424,"y":39.5884572681199,"name":"point"},"pe":{"x":0.117314097820163,"y":53.739092362730865,"name":"point"},"name":"segment"},{"ps":{"x":0.117314097820163,"y":53.739092362730865,"name":"point"},"pe":{"x":-11.042939940024223,"y":54.40896534380867,"name":"point"},"name":"segment"}],[{"ps":{"x":-16.712812921102035,"y":34.5884572681199,"name":"point"},"pe":{"x":-17.38268590217984,"y":23.42820323027551,"name":"point"},"name":"segment"},{"ps":{"x":-17.38268590217984,"y":23.42820323027551,"name":"point"},"pe":{"x":-0.06217782649106862,"y":13.428203230275507,"name":"point"},"name":"segment"},{"ps":{"x":-0.06217782649106862,"y":13.428203230275507,"name":"point"},"pe":{"x":14.267949192431127,"y":28.248711305964278,"name":"point"},"name":"segment"},{"ps":{"x":14.267949192431127,"y":28.248711305964278,"name":"point"},"pe":{"x":8.777568135664549,"y":48.739092362730865,"name":"point"},"name":"segment"},{"ps":{"x":8.777568135664549,"y":48.739092362730865,"name":"point"},"pe":{"x":-16.712812921102035,"y":34.5884572681199,"name":"point"},"name":"segment"}],[{"ps":{"x":1.2775681356645485,"y":35.748711305964285,"name":"point"},"pe":{"x":0.6076951545867395,"y":24.588457268119893,"name":"point"},"name":"segment"},{"ps":{"x":0.6076951545867395,"y":24.588457268119893,"name":"point"},"pe":{"x":-8.052558883257648,"y":29.588457268119896,"name":"point"},"name":"segment"},{"ps":{"x":-8.052558883257648,"y":29.588457268119896,"name":"point"},"pe":{"x":1.2775681356645485,"y":35.748711305964285,"name":"point"},"name":"segment"}]]},
+    "scale(2,2)": {"type":"polygon","json":[[{"ps":{"x":80,"y":80,"name":"point"},"pe":{"x":40,"y":90,"name":"point"},"name":"segment"},{"ps":{"x":40,"y":90,"name":"point"},"pe":{"x":90,"y":60,"name":"point"},"name":"segment"},{"ps":{"x":90,"y":60,"name":"point"},"pe":{"x":80,"y":80,"name":"point"},"name":"segment"}],[{"ps":{"x":40,"y":70,"name":"point"},"pe":{"x":20,"y":60,"name":"point"},"name":"segment"},{"ps":{"x":20,"y":60,"name":"point"},"pe":{"x":20,"y":20,"name":"point"},"name":"segment"},{"ps":{"x":20,"y":20,"name":"point"},"pe":{"x":60,"y":10,"name":"point"},"name":"segment"},{"ps":{"x":60,"y":10,"name":"point"},"pe":{"x":90,"y":40,"name":"point"},"name":"segment"},{"ps":{"x":90,"y":40,"name":"point"},"pe":{"x":40,"y":70,"name":"point"},"name":"segment"}],[{"ps":{"x":60,"y":40,"name":"point"},"pe":{"x":40,"y":30,"name":"point"},"name":"segment"},{"ps":{"x":40,"y":30,"name":"point"},"pe":{"x":40,"y":50,"name":"point"},"name":"segment"},{"ps":{"x":40,"y":50,"name":"point"},"pe":{"x":60,"y":40,"name":"point"},"name":"segment"}]]},
+    "scale(2,0.5)": {"type":"polygon","json":[[{"ps":{"x":80,"y":20,"name":"point"},"pe":{"x":40,"y":22.5,"name":"point"},"name":"segment"},{"ps":{"x":40,"y":22.5,"name":"point"},"pe":{"x":90,"y":15,"name":"point"},"name":"segment"},{"ps":{"x":90,"y":15,"name":"point"},"pe":{"x":80,"y":20,"name":"point"},"name":"segment"}],[{"ps":{"x":40,"y":17.5,"name":"point"},"pe":{"x":20,"y":15,"name":"point"},"name":"segment"},{"ps":{"x":20,"y":15,"name":"point"},"pe":{"x":20,"y":5,"name":"point"},"name":"segment"},{"ps":{"x":20,"y":5,"name":"point"},"pe":{"x":60,"y":2.5,"name":"point"},"name":"segment"},{"ps":{"x":60,"y":2.5,"name":"point"},"pe":{"x":90,"y":10,"name":"point"},"name":"segment"},{"ps":{"x":90,"y":10,"name":"point"},"pe":{"x":40,"y":17.5,"name":"point"},"name":"segment"}],[{"ps":{"x":60,"y":10,"name":"point"},"pe":{"x":40,"y":7.5,"name":"point"},"name":"segment"},{"ps":{"x":40,"y":7.5,"name":"point"},"pe":{"x":40,"y":12.5,"name":"point"},"name":"segment"},{"ps":{"x":40,"y":12.5,"name":"point"},"pe":{"x":60,"y":10,"name":"point"},"name":"segment"}]]},
+    "mirror(x)": {"type":"polygon","json":[[{"ps":{"x":-40,"y":40,"name":"point"},"pe":{"x":-20,"y":45,"name":"point"},"name":"segment"},{"ps":{"x":-20,"y":45,"name":"point"},"pe":{"x":-45,"y":30,"name":"point"},"name":"segment"},{"ps":{"x":-45,"y":30,"name":"point"},"pe":{"x":-40,"y":40,"name":"point"},"name":"segment"}],[{"ps":{"x":-20,"y":35,"name":"point"},"pe":{"x":-10,"y":30,"name":"point"},"name":"segment"},{"ps":{"x":-10,"y":30,"name":"point"},"pe":{"x":-10,"y":10,"name":"point"},"name":"segment"},{"ps":{"x":-10,"y":10,"name":"point"},"pe":{"x":-30,"y":5,"name":"point"},"name":"segment"},{"ps":{"x":-30,"y":5,"name":"point"},"pe":{"x":-45,"y":20,"name":"point"},"name":"segment"},{"ps":{"x":-45,"y":20,"name":"point"},"pe":{"x":-20,"y":35,"name":"point"},"name":"segment"}],[{"ps":{"x":-30,"y":20,"name":"point"},"pe":{"x":-20,"y":15,"name":"point"},"name":"segment"},{"ps":{"x":-20,"y":15,"name":"point"},"pe":{"x":-20,"y":25,"name":"point"},"name":"segment"},{"ps":{"x":-20,"y":25,"name":"point"},"pe":{"x":-30,"y":20,"name":"point"},"name":"segment"}]]}
+   },
+   "contains": {
+    "30,10": true,
+    "25,25": true,
+    "30,30": false,
+    "40,40": true,
+    "27,21": false,
+    "137400,58550": false,
+    "0,0": false
+   },
+   "ray_shoot": {
+    "30,10": 1,
+    "25,25": 1,
+    "30,30": 0,
+    "40,40": 2,
+    "27,21": 0,
+    "137400,58550": 0,
+    "0,0": 0
+   }
+  },
+  "wkt-rounded-rects": {
+   "toJSON": {
+    "$digest": "sha256:a7e03a2132008f9028f669099183013dfbde1c25cb89194bce37474e238133de",
+    "chars": 26619,
+    "summary": {"faces":16,"edges":192,"area":91988.74939692675}
+   },
+   "svg": "\n<path fill-rule=\"evenodd\" fill=\"lightcyan\" stroke=\"black\"  d=\"\nM137399.5114952398,58503.91149523979 L137399.5,58504.145486221285 L137399.5,58579.854513778715 L137399.5114952398,58580.08850476021 L137399.7454862211,58580.1 L137474.7545137789,58580.1 L137474.9885047602,58580.08850476021 L137475,58579.854513778715 L137475,58504.145486221285 L137474.9885047602,58503.91149523979 L137474.7545137789,58503.9 L137399.7454862211,58503.9 L137399.5114952398,58503.91149523979 z\nM138334.5114952398,58503.91149523979 L138334.5,58504.145486221285 L138334.5,58579.854513778715 L138334.5114952398,58580.08850476021 L138334.7454862211,58580.1 L138409.7545137789,58580.1 L138409.9885047602,58580.08850476021 L138410,58579.854513778715 L138410,58504.145486221285 L138409.9885047602,58503.91149523979 L138409.7545137789,58503.9 L138334.7454862211,58503.9 L138334.5114952398,58503.91149523979 z\nM137399.5114952398,59443.611495239784 L137399.5,59443.84548622128 L137399.5,59519.55451377872 L137399.5114952398,59519.78850476022 L137399.7454862211,59519.8 L137474.7545137789,59519.8 L137474.9885047602,59519.78850476022 L137475,59519.55451377872 L137475,59443.84548622128 L137474.9885047602,59443.611495239784 L137474.7545137789,59443.6 L137399.7454862211,59443.6 L137399.5114952398,59443.611495239784 z\nM138334.5114952398,59443.611495239784 L138334.5,59443.84548622128 L138334.5,59519.55451377872 L138334.5114952398,59519.78850476022 L138334.7454862211,59519.8 L138409.7545137789,59519.8 L138409.9885047602,59519.78850476022 L138410,59519.55451377872 L138410,59443.84548622128 L138409.9885047602,59443.611495239784 L138409.7545137789,59443.6 L138334.7454862211,59443.6 L138334.5114952398,59443.611495239784 z\nM137399.5114952398,60404.81149523979 L137399.5,60405.04548622129 L137399.5,60480.65451377872 L137399.5114952398,60480.888504760216 L137399.7454862211,60480.9 L137474.7545137789,60480.9 L137474.9885047602,60480.888504760216 L137475,60480.65451377872 L137475,60405.04548622129 L137474.9885047602,60404.81149523979 L137474.7545137789,60404.8 L137399.7454862211,60404.8 L137399.5114952398,60404.81149523979 z\nM138334.5114952398,60404.81149523979 L138334.5,60405.04548622129 L138334.5,60480.65451377872 L138334.5114952398,60480.888504760216 L138334.7454862211,60480.9 L138409.7545137789,60480.9 L138409.9885047602,60480.888504760216 L138410,60480.65451377872 L138410,60405.04548622129 L138409.9885047602,60404.81149523979 L138409.7545137789,60404.8 L138334.7454862211,60404.8 L138334.5114952398,60404.81149523979 z\nM137399.5114952398,61345.41149523979 L137399.5,61345.645486221285 L137399.5,61421.354513778715 L137399.5114952398,61421.58850476021 L137399.7454862211,61421.6 L137474.7545137789,61421.6 L137474.9885047602,61421.58850476021 L137475,61421.354513778715 L137475,61345.645486221285 L137474.9885047602,61345.41149523979 L137474.7545137789,61345.4 L137399.7454862211,61345.4 L137399.5114952398,61345.41149523979 z\nM138334.5114952398,61345.41149523979 L138334.5,61345.645486221285 L138334.5,61421.354513778715 L138334.5114952398,61421.58850476021 L138334.7454862211,61421.6 L138409.7545137789,61421.6 L138409.9885047602,61421.58850476021 L138410,61421.354513778715 L138410,61345.645486221285 L138409.9885047602,61345.41149523979 L138409.7545137789,61345.4 L138334.7454862211,61345.4 L138334.5114952398,61345.41149523979 z\nM139292.2114952398,58503.91149523979 L139292.2,58504.145486221285 L139292.2,58579.854513778715 L139292.2114952398,58580.08850476021 L139292.4454862211,58580.1 L139367.3545137789,58580.1 L139367.5885047602,58580.08850476021 L139367.6,58579.854513778715 L139367.6,58504.145486221285 L139367.5885047602,58503.91149523979 L139367.3545137789,58503.9 L139292.4454862211,58503.9 L139292.2114952398,58503.91149523979 z\nM140239.0114952398,58503.91149523979 L140239,58504.145486221285 L140239,58579.854513778715 L140239.0114952398,58580.08850476021 L140239.2454862211,58580.1 L140314.2545137789,58580.1 L140314.4885047602,58580.08850476021 L140314.5,58579.854513778715 L140314.5,58504.145486221285 L140314.4885047602,58503.91149523979 L140314.2545137789,58503.9 L140239.2454862211,58503.9 L140239.0114952398,58503.91149523979 z\nM139292.2114952398,59443.611495239784 L139292.2,59443.84548622128 L139292.2,59519.55451377872 L139292.2114952398,59519.78850476022 L139292.4454862211,59519.8 L139367.3545137789,59519.8 L139367.5885047602,59519.78850476022 L139367.6,59519.55451377872 L139367.6,59443.84548622128 L139367.5885047602,59443.611495239784 L139367.3545137789,59443.6 L139292.4454862211,59443.6 L139292.2114952398,59443.611495239784 z\nM140239.0114952398,59443.611495239784 L140239,59443.84548622128 L140239,59519.55451377872 L140239.0114952398,59519.78850476022 L140239.2454862211,59519.8 L140314.2545137789,59519.8 L140314.4885047602,59519.78850476022 L140314.5,59519.55451377872 L140314.5,59443.84548622128 L140314.4885047602,59443.611495239784 L140314.2545137789,59443.6 L140239.2454862211,59443.6 L140239.0114952398,59443.611495239784 z\nM139292.2114952398,60404.81149523979 L139292.2,60405.04548622129 L139292.2,60480.65451377872 L139292.2114952398,60480.888504760216 L139292.4454862211,60480.9 L139367.3545137789,60480.9 L139367.5885047602,60480.888504760216 L139367.6,60480.65451377872 L139367.6,60405.04548622129 L139367.5885047602,60404.81149523979 L139367.3545137789,60404.8 L139292.4454862211,60404.8 L139292.2114952398,60404.81149523979 z\nM140239.0114952398,60404.81149523979 L140239,60405.04548622129 L140239,60480.65451377872 L140239.0114952398,60480.888504760216 L140239.2454862211,60480.9 L140314.2545137789,60480.9 L140314.4885047602,60480.888504760216 L140314.5,60480.65451377872 L140314.5,60405.04548622129 L140314.4885047602,60404.81149523979 L140314.2545137789,60404.8 L140239.2454862211,60404.8 L140239.0114952398,60404.81149523979 z\nM139292.2114952398,61345.41149523979 L139292.2,61345.645486221285 L139292.2,61421.354513778715 L139292.2114952398,61421.58850476021 L139292.4454862211,61421.6 L139367.3545137789,61421.6 L139367.5885047602,61421.58850476021 L139367.6,61421.354513778715 L139367.6,61345.645486221285 L139367.5885047602,61345.41149523979 L139367.3545137789,61345.4 L139292.4454862211,61345.4 L139292.2114952398,61345.41149523979 z\nM140239.0114952398,61345.41149523979 L140239,61345.645486221285 L140239,61421.354513778715 L140239.0114952398,61421.58850476021 L140239.2454862211,61421.6 L140314.2545137789,61421.6 L140314.4885047602,61421.58850476021 L140314.5,61421.354513778715 L140314.5,61345.645486221285 L140314.4885047602,61345.41149523979 L140314.2545137789,61345.4 L140239.2454862211,61345.4 L140239.0114952398,61345.41149523979 z\" >\n</path>",
+   "area": 91988.74939692675,
+   "transform": {
+    "translate(10,-5)": {"$digest":"sha256:58194eb430d735e64c58d98ee300eec139206f5866dbf88a3a0c783a9d77bba4","chars":26619,"summary":{"faces":16,"edges":192,"area":91988.74939692675}},
+    "rotate(pi/6)": {"$digest":"sha256:e13a8c3bda46dc22124f7f6961c849c0754ed36c4b7b5a3d00564a1d23a4cc7d","chars":29301,"summary":{"faces":16,"edges":192,"area":91988.7493969284}},
+    "rotate(pi/3,center 2,3)": {"$digest":"sha256:35995140214e3a54b358af9dad06657bfce310821d07922e68400212441a655e","chars":29461,"summary":{"faces":16,"edges":192,"area":91988.74939692073}},
+    "scale(2,2)": {"$digest":"sha256:f1cd5fd9f07bc9703b12b2ab170c960df01f0326e08d7ec29baf8d4a63ec96af","chars":26811,"summary":{"faces":16,"edges":192,"area":367954.997587707}},
+    "scale(2,0.5)": {"$digest":"sha256:ba873cb0341afcd404c1e2ad8529357ecb6f3d754a5dae3664476319b6d0f04f","chars":26667,"summary":{"faces":16,"edges":192,"area":91988.74939692675}},
+    "mirror(x)": {"$digest":"sha256:b7fccf4b6d8e1d9c61b2b773a55b8af407393ff0b7240c0d7b4ee0563930720e","chars":27003,"summary":{"faces":16,"edges":192,"area":91988.74939692675}}
+   },
+   "contains": {
+    "30,10": false,
+    "25,25": false,
+    "30,30": false,
+    "40,40": false,
+    "27,21": false,
+    "137400,58550": true,
+    "0,0": false
+   },
+   "ray_shoot": {
+    "30,10": 0,
+    "25,25": 0,
+    "30,30": 0,
+    "40,40": 0,
+    "27,21": 0,
+    "137400,58550": 1,
+    "0,0": 0
+   }
+  }
+ },
+ "binary": {
+  "wkt-point|wkt-linestring": {
+   "distanceTo": [
+    0,
+    {"ps":{"x":30,"y":10,"name":"point"},"pe":{"x":30,"y":10,"name":"point"},"name":"segment"}
+   ],
+   "relate": {
+    "$error": "Operation is not supported",
+    "type": "Error"
+   },
+   "predicates": {
+    "equal": {"$error":"Operation is not supported","type":"Error"},
+    "intersect": {"$error":"Operation is not supported","type":"Error"},
+    "touch": {"$error":"Operation is not supported","type":"Error"},
+    "disjoint": {"$error":"Operation is not supported","type":"Error"},
+    "inside": {"$error":"Operation is not supported","type":"Error"},
+    "covered": {"$error":"Operation is not supported","type":"Error"},
+    "contain": {"$error":"Operation is not supported","type":"Error"},
+    "cover": {"$error":"Operation is not supported","type":"Error"}
+   }
+  },
+  "wkt-point|wkt-polygon-hole": {
+   "distanceTo": [
+    1.8569533817705182,
+    {"ps":{"x":30,"y":10,"name":"point"},"pe":{"x":30.68965517241379,"y":11.724137931034484,"name":"point"},"name":"segment"}
+   ],
+   "relate": {
+    "$error": "Operation is not supported",
+    "type": "Error"
+   },
+   "predicates": {
+    "equal": {"$error":"Operation is not supported","type":"Error"},
+    "intersect": {"$error":"Operation is not supported","type":"Error"},
+    "touch": {"$error":"Operation is not supported","type":"Error"},
+    "disjoint": {"$error":"Operation is not supported","type":"Error"},
+    "inside": {"$error":"Operation is not supported","type":"Error"},
+    "covered": {"$error":"Operation is not supported","type":"Error"},
+    "contain": {"$error":"Operation is not supported","type":"Error"},
+    "cover": {"$error":"Operation is not supported","type":"Error"}
+   }
+  },
+  "wkt-point|wkt-multipolygon": {
+   "distanceTo": [
+    3.5355339059327373,
+    {"ps":{"x":30,"y":10,"name":"point"},"pe":{"x":32.5,"y":7.5,"name":"point"},"name":"segment"}
+   ],
+   "relate": {
+    "$error": "Operation is not supported",
+    "type": "Error"
+   },
+   "predicates": {
+    "equal": {"$error":"Operation is not supported","type":"Error"},
+    "intersect": {"$error":"Operation is not supported","type":"Error"},
+    "touch": {"$error":"Operation is not supported","type":"Error"},
+    "disjoint": {"$error":"Operation is not supported","type":"Error"},
+    "inside": {"$error":"Operation is not supported","type":"Error"},
+    "covered": {"$error":"Operation is not supported","type":"Error"},
+    "contain": {"$error":"Operation is not supported","type":"Error"},
+    "cover": {"$error":"Operation is not supported","type":"Error"}
+   }
+  },
+  "wkt-point|wkt-rounded-rects": {
+   "distanceTo": [
+    149304.79017919608,
+    {"ps":{"x":30,"y":10,"name":"point"},"pe":{"x":137399.5114952398,"y":58503.91149523979,"name":"point"},"name":"segment"}
+   ],
+   "relate": {
+    "$error": "Operation is not supported",
+    "type": "Error"
+   },
+   "predicates": {
+    "equal": {"$error":"Operation is not supported","type":"Error"},
+    "intersect": {"$error":"Operation is not supported","type":"Error"},
+    "touch": {"$error":"Operation is not supported","type":"Error"},
+    "disjoint": {"$error":"Operation is not supported","type":"Error"},
+    "inside": {"$error":"Operation is not supported","type":"Error"},
+    "covered": {"$error":"Operation is not supported","type":"Error"},
+    "contain": {"$error":"Operation is not supported","type":"Error"},
+    "cover": {"$error":"Operation is not supported","type":"Error"}
+   }
+  },
+  "wkt-linestring|wkt-point": {
+   "intersect": {
+    "$error": "Unsupported shape type",
+    "type": "Error"
+   },
+   "distanceTo": [
+    0,
+    {"ps":{"x":30,"y":10,"name":"point"},"pe":{"x":30,"y":10,"name":"point"},"name":"segment"}
+   ],
+   "relate": {
+    "$error": "Operation is not supported",
+    "type": "Error"
+   },
+   "predicates": {
+    "equal": {"$error":"Operation is not supported","type":"Error"},
+    "intersect": {"$error":"Operation is not supported","type":"Error"},
+    "touch": {"$error":"Operation is not supported","type":"Error"},
+    "disjoint": {"$error":"Operation is not supported","type":"Error"},
+    "inside": {"$error":"Operation is not supported","type":"Error"},
+    "covered": {"$error":"Operation is not supported","type":"Error"},
+    "contain": {"$error":"Operation is not supported","type":"Error"},
+    "cover": {"$error":"Operation is not supported","type":"Error"}
+   }
+  },
+  "wkt-linestring|wkt-polygon-hole": {
+   "intersect": {
+    "order": "sorted",
+    "value": [{"x":11.999999999999998,"y":28.000000000000004,"name":"point"},{"x":12.727272727272728,"y":30.909090909090917,"name":"point"},{"x":26.66666666666667,"y":13.33333333333333,"name":"point"}]
+   },
+   "distanceTo": {
+    "$error": "Unsupported shape type",
+    "type": "Error"
+   },
+   "relate": {
+    "$error": "Operation is not supported",
+    "type": "Error"
+   },
+   "predicates": {
+    "equal": {"$error":"Operation is not supported","type":"Error"},
+    "intersect": {"$error":"Operation is not supported","type":"Error"},
+    "touch": {"$error":"Operation is not supported","type":"Error"},
+    "disjoint": {"$error":"Operation is not supported","type":"Error"},
+    "inside": {"$error":"Operation is not supported","type":"Error"},
+    "covered": {"$error":"Operation is not supported","type":"Error"},
+    "contain": {"$error":"Operation is not supported","type":"Error"},
+    "cover": {"$error":"Operation is not supported","type":"Error"}
+   }
+  },
+  "wkt-linestring|wkt-multipolygon": {
+   "intersect": {
+    "order": "sorted",
+    "value": [{"x":10,"y":30,"name":"point"},{"x":20,"y":20,"name":"point"},{"x":21.785714285714285,"y":33.92857142857142,"name":"point"},{"x":23.333333333333332,"y":16.666666666666668,"name":"point"},{"x":32.49999999999999,"y":37.5,"name":"point"},{"x":40,"y":40,"name":"point"}]
+   },
+   "distanceTo": {
+    "$error": "Unsupported shape type",
+    "type": "Error"
+   },
+   "relate": {
+    "$error": "Operation is not supported",
+    "type": "Error"
+   },
+   "predicates": {
+    "equal": {"$error":"Operation is not supported","type":"Error"},
+    "intersect": {"$error":"Operation is not supported","type":"Error"},
+    "touch": {"$error":"Operation is not supported","type":"Error"},
+    "disjoint": {"$error":"Operation is not supported","type":"Error"},
+    "inside": {"$error":"Operation is not supported","type":"Error"},
+    "covered": {"$error":"Operation is not supported","type":"Error"},
+    "contain": {"$error":"Operation is not supported","type":"Error"},
+    "cover": {"$error":"Operation is not supported","type":"Error"}
+   }
+  },
+  "wkt-linestring|wkt-rounded-rects": {
+   "intersect": {
+    "order": "sorted",
+    "value": []
+   },
+   "distanceTo": {
+    "$error": "Unsupported shape type",
+    "type": "Error"
+   },
+   "relate": {
+    "$error": "Operation is not supported",
+    "type": "Error"
+   },
+   "predicates": {
+    "equal": {"$error":"Operation is not supported","type":"Error"},
+    "intersect": {"$error":"Operation is not supported","type":"Error"},
+    "touch": {"$error":"Operation is not supported","type":"Error"},
+    "disjoint": {"$error":"Operation is not supported","type":"Error"},
+    "inside": {"$error":"Operation is not supported","type":"Error"},
+    "covered": {"$error":"Operation is not supported","type":"Error"},
+    "contain": {"$error":"Operation is not supported","type":"Error"},
+    "cover": {"$error":"Operation is not supported","type":"Error"}
+   }
+  },
+  "wkt-polygon-hole|wkt-point": {
+   "intersect": {
+    "order": "sorted",
+    "value": []
+   },
+   "distanceTo": [
+    1.8569533817705182,
+    {"ps":{"x":30.68965517241379,"y":11.724137931034484,"name":"point"},"pe":{"x":30,"y":10,"name":"point"},"name":"segment"}
+   ],
+   "relate": {
+    "$error": "Operation is not supported",
+    "type": "Error"
+   },
+   "predicates": {
+    "equal": {"$error":"Operation is not supported","type":"Error"},
+    "intersect": {"$error":"Operation is not supported","type":"Error"},
+    "touch": {"$error":"Operation is not supported","type":"Error"},
+    "disjoint": {"$error":"Operation is not supported","type":"Error"},
+    "inside": {"$error":"Operation is not supported","type":"Error"},
+    "covered": {"$error":"Operation is not supported","type":"Error"},
+    "contain": {"$error":"Operation is not supported","type":"Error"},
+    "cover": {"$error":"Operation is not supported","type":"Error"}
+   }
+  },
+  "wkt-polygon-hole|wkt-linestring": {
+   "intersect": {
+    "order": "sorted",
+    "value": [{"x":11.999999999999998,"y":28.000000000000004,"name":"point"},{"x":12.727272727272728,"y":30.909090909090917,"name":"point"},{"x":26.66666666666667,"y":13.33333333333333,"name":"point"}]
+   },
+   "distanceTo": {
+    "$undefined": true
+   },
+   "relate": {
+    "$error": "Operation is not supported",
+    "type": "Error"
+   },
+   "predicates": {
+    "equal": {"$error":"Operation is not supported","type":"Error"},
+    "intersect": {"$error":"Operation is not supported","type":"Error"},
+    "touch": {"$error":"Operation is not supported","type":"Error"},
+    "disjoint": {"$error":"Operation is not supported","type":"Error"},
+    "inside": {"$error":"Operation is not supported","type":"Error"},
+    "covered": {"$error":"Operation is not supported","type":"Error"},
+    "contain": {"$error":"Operation is not supported","type":"Error"},
+    "cover": {"$error":"Operation is not supported","type":"Error"}
+   }
+  },
+  "wkt-polygon-hole|wkt-multipolygon": {
+   "intersect": {
+    "order": "sorted",
+    "value": [{"x":10,"y":20,"name":"point"},{"x":12.857142857142856,"y":31.428571428571427,"name":"point"},{"x":20,"y":15.999999999999998,"name":"point"},{"x":21.111111111111107,"y":15.555555555555557,"name":"point"},{"x":25.357142857142854,"y":31.785714285714285,"name":"point"},{"x":25.43478260869566,"y":41.73913043478261,"name":"point"},{"x":30,"y":20,"name":"point"},{"x":30.000000000000014,"y":42.5,"name":"point"},{"x":32.5,"y":27.499999999999996,"name":"point"},{"x":35,"y":10,"name":"point"},{"x":38.90243902439024,"y":23.658536585365848,"name":"point"},{"x":41.34146341463415,"y":32.19512195121951,"name":"point"},{"x":42.27272727272727,"y":35.45454545454545,"name":"point"}]
+   },
+   "distanceTo": [
+    0,
+    {"ps":{"x":42.27272727272727,"y":35.45454545454545,"name":"point"},"pe":{"x":42.27272727272727,"y":35.45454545454545,"name":"point"},"name":"segment"}
+   ],
+   "relate": {
+    "I2I": [{"type":"polygon","json":[[{"ps":{"x":35,"y":10,"name":"point"},"pe":{"x":38.90243902439024,"y":23.658536585365848,"name":"point"},"name":"segment"},{"ps":{"x":38.90243902439024,"y":23.658536585365848,"name":"point"},"pe":{"x":32.5,"y":27.499999999999996,"name":"point"},"name":"segment"},{"ps":{"x":32.5,"y":27.499999999999996,"name":"point"},"pe":{"x":30,"y":20,"name":"point"},"name":"segment"},{"ps":{"x":30,"y":20,"name":"point"},"pe":{"x":20,"y":30,"name":"point"},"name":"segment"},{"ps":{"x":20,"y":30,"name":"point"},"pe":{"x":25.357142857142854,"y":31.785714285714285,"name":"point"},"name":"segment"},{"ps":{"x":25.357142857142854,"y":31.785714285714285,"name":"point"},"pe":{"x":20,"y":35,"name":"point"},"name":"segment"},{"ps":{"x":20,"y":35,"name":"point"},"pe":{"x":12.857142857142856,"y":31.428571428571427,"name":"point"},"name":"segment"},{"ps":{"x":12.857142857142856,"y":31.428571428571427,"name":"point"},"pe":{"x":10,"y":20,"name":"point"},"name":"segment"},{"ps":{"x":10,"y":20,"name":"point"},"pe":{"x":20,"y":15.999999999999998,"name":"point"},"name":"segment"},{"ps":{"x":20,"y":15.999999999999998,"name":"point"},"pe":{"x":20,"y":25,"name":"point"},"name":"segment"},{"ps":{"x":20,"y":25,"name":"point"},"pe":{"x":30,"y":20,"name":"point"},"name":"segment"},{"ps":{"x":30,"y":20,"name":"point"},"pe":{"x":21.111111111111107,"y":15.555555555555557,"name":"point"},"name":"segment"},{"ps":{"x":21.111111111111107,"y":15.555555555555557,"name":"point"},"pe":{"x":35,"y":10,"name":"point"},"name":"segment"}],[{"ps":{"x":41.34146341463415,"y":32.19512195121951,"name":"point"},"pe":{"x":42.27272727272727,"y":35.45454545454545,"name":"point"},"name":"segment"},{"ps":{"x":42.27272727272727,"y":35.45454545454545,"name":"point"},"pe":{"x":40,"y":40,"name":"point"},"name":"segment"},{"ps":{"x":40,"y":40,"name":"point"},"pe":{"x":30.000000000000014,"y":42.5,"name":"point"},"name":"segment"},{"ps":{"x":30.000000000000014,"y":42.5,"name":"point"},"pe":{"x":25.43478260869566,"y":41.73913043478261,"name":"point"},"name":"segment"},{"ps":{"x":25.43478260869566,"y":41.73913043478261,"name":"point"},"pe":{"x":41.34146341463415,"y":32.19512195121951,"name":"point"},"name":"segment"}]]}],
+    "I2B": [{"ps":{"x":25.43478260869566,"y":41.73913043478261,"name":"point"},"pe":{"x":41.34146341463415,"y":32.19512195121951,"name":"point"},"name":"segment"},{"ps":{"x":42.27272727272727,"y":35.45454545454545,"name":"point"},"pe":{"x":40,"y":40,"name":"point"},"name":"segment"},{"ps":{"x":40,"y":40,"name":"point"},"pe":{"x":30.000000000000014,"y":42.5,"name":"point"},"name":"segment"},{"ps":{"x":38.90243902439024,"y":23.658536585365848,"name":"point"},"pe":{"x":32.5,"y":27.499999999999996,"name":"point"},"name":"segment"},{"ps":{"x":25.357142857142854,"y":31.785714285714285,"name":"point"},"pe":{"x":20,"y":35,"name":"point"},"name":"segment"},{"ps":{"x":20,"y":35,"name":"point"},"pe":{"x":12.857142857142856,"y":31.428571428571427,"name":"point"},"name":"segment"},{"ps":{"x":20,"y":15.999999999999998,"name":"point"},"pe":{"x":20,"y":25,"name":"point"},"name":"segment"},{"ps":{"x":20,"y":25,"name":"point"},"pe":{"x":30,"y":20,"name":"point"},"name":"segment"},{"ps":{"x":30,"y":20,"name":"point"},"pe":{"x":21.111111111111107,"y":15.555555555555557,"name":"point"},"name":"segment"}],
+    "I2E": [{"type":"polygon","json":[[{"ps":{"x":38.90243902439024,"y":23.658536585365848,"name":"point"},"pe":{"x":41.34146341463415,"y":32.19512195121951,"name":"point"},"name":"segment"},{"ps":{"x":41.34146341463415,"y":32.19512195121951,"name":"point"},"pe":{"x":25.43478260869566,"y":41.73913043478261,"name":"point"},"name":"segment"},{"ps":{"x":25.43478260869566,"y":41.73913043478261,"name":"point"},"pe":{"x":15,"y":40,"name":"point"},"name":"segment"},{"ps":{"x":15,"y":40,"name":"point"},"pe":{"x":12.857142857142856,"y":31.428571428571427,"name":"point"},"name":"segment"},{"ps":{"x":12.857142857142856,"y":31.428571428571427,"name":"point"},"pe":{"x":20,"y":35,"name":"point"},"name":"segment"},{"ps":{"x":20,"y":35,"name":"point"},"pe":{"x":25.357142857142854,"y":31.785714285714285,"name":"point"},"name":"segment"},{"ps":{"x":25.357142857142854,"y":31.785714285714285,"name":"point"},"pe":{"x":35,"y":35,"name":"point"},"name":"segment"},{"ps":{"x":35,"y":35,"name":"point"},"pe":{"x":32.5,"y":27.499999999999996,"name":"point"},"name":"segment"},{"ps":{"x":32.5,"y":27.499999999999996,"name":"point"},"pe":{"x":38.90243902439024,"y":23.658536585365848,"name":"point"},"name":"segment"}],[{"ps":{"x":42.27272727272727,"y":35.45454545454545,"name":"point"},"pe":{"x":45,"y":45,"name":"point"},"name":"segment"},{"ps":{"x":45,"y":45,"name":"point"},"pe":{"x":30.000000000000014,"y":42.5,"name":"point"},"name":"segment"},{"ps":{"x":30.000000000000014,"y":42.5,"name":"point"},"pe":{"x":40,"y":40,"name":"point"},"name":"segment"},{"ps":{"x":40,"y":40,"name":"point"},"pe":{"x":42.27272727272727,"y":35.45454545454545,"name":"point"},"name":"segment"}],[{"ps":{"x":21.111111111111114,"y":15.555555555555555,"name":"point"},"pe":{"x":30,"y":20,"name":"point"},"name":"segment"},{"ps":{"x":30,"y":20,"name":"point"},"pe":{"x":20,"y":25,"name":"point"},"name":"segment"},{"ps":{"x":20,"y":25,"name":"point"},"pe":{"x":20,"y":15.999999999999998,"name":"point"},"name":"segment"},{"ps":{"x":20,"y":15.999999999999998,"name":"point"},"pe":{"x":21.111111111111114,"y":15.555555555555555,"name":"point"},"name":"segment"}]]}],
+    "B2I": [{"ps":{"x":30.000000000000014,"y":42.5,"name":"point"},"pe":{"x":25.43478260869566,"y":41.73913043478261,"name":"point"},"name":"segment"},{"ps":{"x":12.857142857142856,"y":31.428571428571427,"name":"point"},"pe":{"x":10,"y":20,"name":"point"},"name":"segment"},{"ps":{"x":10,"y":20,"name":"point"},"pe":{"x":20,"y":15.999999999999998,"name":"point"},"name":"segment"},{"ps":{"x":21.111111111111107,"y":15.555555555555557,"name":"point"},"pe":{"x":35,"y":10,"name":"point"},"name":"segment"},{"ps":{"x":35,"y":10,"name":"point"},"pe":{"x":38.90243902439024,"y":23.658536585365848,"name":"point"},"name":"segment"},{"ps":{"x":41.34146341463415,"y":32.19512195121951,"name":"point"},"pe":{"x":42.27272727272727,"y":35.45454545454545,"name":"point"},"name":"segment"},{"ps":{"x":32.5,"y":27.499999999999996,"name":"point"},"pe":{"x":30,"y":20,"name":"point"},"name":"segment"},{"ps":{"x":30,"y":20,"name":"point"},"pe":{"x":20,"y":30,"name":"point"},"name":"segment"},{"ps":{"x":20,"y":30,"name":"point"},"pe":{"x":25.357142857142854,"y":31.785714285714285,"name":"point"},"name":"segment"}],
+    "B2B": [{"x":35,"y":10,"name":"point"},{"x":38.90243902439024,"y":23.658536585365848,"name":"point"},{"x":41.34146341463415,"y":32.19512195121951,"name":"point"},{"x":42.27272727272727,"y":35.45454545454545,"name":"point"},{"x":30.000000000000014,"y":42.5,"name":"point"},{"x":25.43478260869566,"y":41.73913043478261,"name":"point"},{"x":12.857142857142856,"y":31.428571428571427,"name":"point"},{"x":10,"y":20,"name":"point"},{"x":20,"y":15.999999999999998,"name":"point"},{"x":21.111111111111107,"y":15.555555555555557,"name":"point"},{"x":25.357142857142854,"y":31.785714285714285,"name":"point"},{"x":32.5,"y":27.499999999999996,"name":"point"},{"x":30,"y":20,"name":"point"}],
+    "B2E": [{"ps":{"x":42.27272727272727,"y":35.45454545454545,"name":"point"},"pe":{"x":45,"y":45,"name":"point"},"name":"segment"},{"ps":{"x":45,"y":45,"name":"point"},"pe":{"x":30.000000000000014,"y":42.5,"name":"point"},"name":"segment"},{"ps":{"x":25.43478260869566,"y":41.73913043478261,"name":"point"},"pe":{"x":15,"y":40,"name":"point"},"name":"segment"},{"ps":{"x":15,"y":40,"name":"point"},"pe":{"x":12.857142857142856,"y":31.428571428571427,"name":"point"},"name":"segment"},{"ps":{"x":20,"y":15.999999999999998,"name":"point"},"pe":{"x":21.111111111111107,"y":15.555555555555557,"name":"point"},"name":"segment"},{"ps":{"x":38.90243902439024,"y":23.658536585365848,"name":"point"},"pe":{"x":41.34146341463415,"y":32.19512195121951,"name":"point"},"name":"segment"},{"ps":{"x":25.357142857142854,"y":31.785714285714285,"name":"point"},"pe":{"x":35,"y":35,"name":"point"},"name":"segment"},{"ps":{"x":35,"y":35,"name":"point"},"pe":{"x":32.5,"y":27.499999999999996,"name":"point"},"name":"segment"}],
+    "E2I": [{"type":"polygon","json":[[{"ps":{"x":30.000000000000014,"y":42.5,"name":"point"},"pe":{"x":20,"y":45,"name":"point"},"name":"segment"},{"ps":{"x":20,"y":45,"name":"point"},"pe":{"x":25.43478260869566,"y":41.73913043478261,"name":"point"},"name":"segment"},{"ps":{"x":25.43478260869566,"y":41.73913043478261,"name":"point"},"pe":{"x":30.000000000000014,"y":42.5,"name":"point"},"name":"segment"}],[{"ps":{"x":41.34146341463415,"y":32.19512195121951,"name":"point"},"pe":{"x":45,"y":30,"name":"point"},"name":"segment"},{"ps":{"x":45,"y":30,"name":"point"},"pe":{"x":42.27272727272727,"y":35.45454545454546,"name":"point"},"name":"segment"},{"ps":{"x":42.27272727272727,"y":35.45454545454546,"name":"point"},"pe":{"x":41.34146341463415,"y":32.19512195121951,"name":"point"},"name":"segment"}],[{"ps":{"x":12.857142857142856,"y":31.428571428571427,"name":"point"},"pe":{"x":10,"y":30,"name":"point"},"name":"segment"},{"ps":{"x":10,"y":30,"name":"point"},"pe":{"x":10,"y":20,"name":"point"},"name":"segment"},{"ps":{"x":10,"y":20,"name":"point"},"pe":{"x":10,"y":10,"name":"point"},"name":"segment"},{"ps":{"x":10,"y":10,"name":"point"},"pe":{"x":30,"y":5,"name":"point"},"name":"segment"},{"ps":{"x":30,"y":5,"name":"point"},"pe":{"x":35,"y":10,"name":"point"},"name":"segment"},{"ps":{"x":35,"y":10,"name":"point"},"pe":{"x":45,"y":20,"name":"point"},"name":"segment"},{"ps":{"x":45,"y":20,"name":"point"},"pe":{"x":38.90243902439023,"y":23.658536585365848,"name":"point"},"name":"segment"},{"ps":{"x":38.90243902439023,"y":23.658536585365848,"name":"point"},"pe":{"x":35,"y":10,"name":"point"},"name":"segment"},{"ps":{"x":35,"y":10,"name":"point"},"pe":{"x":21.111111111111114,"y":15.555555555555559,"name":"point"},"name":"segment"},{"ps":{"x":21.111111111111114,"y":15.555555555555559,"name":"point"},"pe":{"x":20,"y":15,"name":"point"},"name":"segment"},{"ps":{"x":20,"y":15,"name":"point"},"pe":{"x":20,"y":16.000000000000004,"name":"point"},"name":"segment"},{"ps":{"x":20,"y":16.000000000000004,"name":"point"},"pe":{"x":10,"y":20,"name":"point"},"name":"segment"},{"ps":{"x":10,"y":20,"name":"point"},"pe":{"x":12.857142857142856,"y":31.428571428571427,"name":"point"},"name":"segment"}],[{"ps":{"x":32.5,"y":27.499999999999996,"name":"point"},"pe":{"x":25.357142857142854,"y":31.785714285714285,"name":"point"},"name":"segment"},{"ps":{"x":25.357142857142854,"y":31.785714285714285,"name":"point"},"pe":{"x":20,"y":30,"name":"point"},"name":"segment"},{"ps":{"x":20,"y":30,"name":"point"},"pe":{"x":30,"y":20,"name":"point"},"name":"segment"},{"ps":{"x":30,"y":20,"name":"point"},"pe":{"x":32.5,"y":27.499999999999996,"name":"point"},"name":"segment"}]]}],
+    "E2B": [{"ps":{"x":30.000000000000014,"y":42.5,"name":"point"},"pe":{"x":20,"y":45,"name":"point"},"name":"segment"},{"ps":{"x":20,"y":45,"name":"point"},"pe":{"x":25.43478260869566,"y":41.73913043478261,"name":"point"},"name":"segment"},{"ps":{"x":41.34146341463415,"y":32.19512195121951,"name":"point"},"pe":{"x":45,"y":30,"name":"point"},"name":"segment"},{"ps":{"x":45,"y":30,"name":"point"},"pe":{"x":42.27272727272727,"y":35.45454545454545,"name":"point"},"name":"segment"},{"ps":{"x":12.857142857142856,"y":31.428571428571427,"name":"point"},"pe":{"x":10,"y":30,"name":"point"},"name":"segment"},{"ps":{"x":10,"y":30,"name":"point"},"pe":{"x":10,"y":20,"name":"point"},"name":"segment"},{"ps":{"x":10,"y":20,"name":"point"},"pe":{"x":10,"y":10,"name":"point"},"name":"segment"},{"ps":{"x":10,"y":10,"name":"point"},"pe":{"x":30,"y":5,"name":"point"},"name":"segment"},{"ps":{"x":30,"y":5,"name":"point"},"pe":{"x":35,"y":10,"name":"point"},"name":"segment"},{"ps":{"x":35,"y":10,"name":"point"},"pe":{"x":45,"y":20,"name":"point"},"name":"segment"},{"ps":{"x":45,"y":20,"name":"point"},"pe":{"x":38.90243902439024,"y":23.658536585365848,"name":"point"},"name":"segment"},{"ps":{"x":32.5,"y":27.499999999999996,"name":"point"},"pe":{"x":25.357142857142854,"y":31.785714285714285,"name":"point"},"name":"segment"},{"ps":{"x":21.111111111111107,"y":15.555555555555557,"name":"point"},"pe":{"x":20,"y":15,"name":"point"},"name":"segment"},{"ps":{"x":20,"y":15,"name":"point"},"pe":{"x":20,"y":15.999999999999998,"name":"point"},"name":"segment"}],
+    "E2E": {"$undefined":true}
+   },
+   "predicates": {
+    "equal": false,
+    "intersect": true,
+    "touch": false,
+    "disjoint": false,
+    "inside": false,
+    "covered": false,
+    "contain": false,
+    "cover": false
+   },
+   "boolean": {
+    "unify": {"type":"polygon","json":[[{"ps":{"x":38.90243902439024,"y":23.658536585365848,"name":"point"},"pe":{"x":41.34146341463415,"y":32.19512195121951,"name":"point"},"name":"segment"},{"ps":{"x":41.34146341463415,"y":32.19512195121951,"name":"point"},"pe":{"x":45,"y":30,"name":"point"},"name":"segment"},{"ps":{"x":45,"y":30,"name":"point"},"pe":{"x":42.27272727272727,"y":35.45454545454545,"name":"point"},"name":"segment"},{"ps":{"x":42.27272727272727,"y":35.45454545454545,"name":"point"},"pe":{"x":45,"y":45,"name":"point"},"name":"segment"},{"ps":{"x":45,"y":45,"name":"point"},"pe":{"x":30.000000000000014,"y":42.5,"name":"point"},"name":"segment"},{"ps":{"x":30.000000000000014,"y":42.5,"name":"point"},"pe":{"x":20,"y":45,"name":"point"},"name":"segment"},{"ps":{"x":20,"y":45,"name":"point"},"pe":{"x":25.43478260869566,"y":41.73913043478261,"name":"point"},"name":"segment"},{"ps":{"x":25.43478260869566,"y":41.73913043478261,"name":"point"},"pe":{"x":15,"y":40,"name":"point"},"name":"segment"},{"ps":{"x":15,"y":40,"name":"point"},"pe":{"x":12.857142857142856,"y":31.428571428571427,"name":"point"},"name":"segment"},{"ps":{"x":12.857142857142856,"y":31.428571428571427,"name":"point"},"pe":{"x":10,"y":30,"name":"point"},"name":"segment"},{"ps":{"x":10,"y":30,"name":"point"},"pe":{"x":10,"y":20,"name":"point"},"name":"segment"},{"ps":{"x":10,"y":20,"name":"point"},"pe":{"x":10,"y":10,"name":"point"},"name":"segment"},{"ps":{"x":10,"y":10,"name":"point"},"pe":{"x":30,"y":5,"name":"point"},"name":"segment"},{"ps":{"x":30,"y":5,"name":"point"},"pe":{"x":35,"y":10,"name":"point"},"name":"segment"},{"ps":{"x":35,"y":10,"name":"point"},"pe":{"x":45,"y":20,"name":"point"},"name":"segment"},{"ps":{"x":45,"y":20,"name":"point"},"pe":{"x":38.90243902439024,"y":23.658536585365848,"name":"point"},"name":"segment"}],[{"ps":{"x":21.111111111111107,"y":15.555555555555557,"name":"point"},"pe":{"x":20,"y":15,"name":"point"},"name":"segment"},{"ps":{"x":20,"y":15,"name":"point"},"pe":{"x":20,"y":15.999999999999998,"name":"point"},"name":"segment"},{"ps":{"x":20,"y":15.999999999999998,"name":"point"},"pe":{"x":21.111111111111107,"y":15.555555555555557,"name":"point"},"name":"segment"}],[{"ps":{"x":25.357142857142854,"y":31.785714285714285,"name":"point"},"pe":{"x":35,"y":35,"name":"point"},"name":"segment"},{"ps":{"x":35,"y":35,"name":"point"},"pe":{"x":32.5,"y":27.499999999999996,"name":"point"},"name":"segment"},{"ps":{"x":32.5,"y":27.499999999999996,"name":"point"},"pe":{"x":25.357142857142854,"y":31.785714285714285,"name":"point"},"name":"segment"}]]},
+    "subtract": {"type":"polygon","json":[[{"ps":{"x":38.90243902439024,"y":23.658536585365848,"name":"point"},"pe":{"x":41.34146341463415,"y":32.19512195121951,"name":"point"},"name":"segment"},{"ps":{"x":41.34146341463415,"y":32.19512195121951,"name":"point"},"pe":{"x":25.43478260869566,"y":41.73913043478261,"name":"point"},"name":"segment"},{"ps":{"x":25.43478260869566,"y":41.73913043478261,"name":"point"},"pe":{"x":15,"y":40,"name":"point"},"name":"segment"},{"ps":{"x":15,"y":40,"name":"point"},"pe":{"x":12.857142857142856,"y":31.428571428571427,"name":"point"},"name":"segment"},{"ps":{"x":12.857142857142856,"y":31.428571428571427,"name":"point"},"pe":{"x":20,"y":35,"name":"point"},"name":"segment"},{"ps":{"x":20,"y":35,"name":"point"},"pe":{"x":25.357142857142854,"y":31.785714285714285,"name":"point"},"name":"segment"},{"ps":{"x":25.357142857142854,"y":31.785714285714285,"name":"point"},"pe":{"x":35,"y":35,"name":"point"},"name":"segment"},{"ps":{"x":35,"y":35,"name":"point"},"pe":{"x":32.5,"y":27.499999999999996,"name":"point"},"name":"segment"},{"ps":{"x":32.5,"y":27.499999999999996,"name":"point"},"pe":{"x":38.90243902439024,"y":23.658536585365848,"name":"point"},"name":"segment"}],[{"ps":{"x":42.27272727272727,"y":35.45454545454545,"name":"point"},"pe":{"x":45,"y":45,"name":"point"},"name":"segment"},{"ps":{"x":45,"y":45,"name":"point"},"pe":{"x":30.000000000000014,"y":42.5,"name":"point"},"name":"segment"},{"ps":{"x":30.000000000000014,"y":42.5,"name":"point"},"pe":{"x":40,"y":40,"name":"point"},"name":"segment"},{"ps":{"x":40,"y":40,"name":"point"},"pe":{"x":42.27272727272727,"y":35.45454545454545,"name":"point"},"name":"segment"}],[{"ps":{"x":21.111111111111114,"y":15.555555555555555,"name":"point"},"pe":{"x":30,"y":20,"name":"point"},"name":"segment"},{"ps":{"x":30,"y":20,"name":"point"},"pe":{"x":20,"y":25,"name":"point"},"name":"segment"},{"ps":{"x":20,"y":25,"name":"point"},"pe":{"x":20,"y":15.999999999999998,"name":"point"},"name":"segment"},{"ps":{"x":20,"y":15.999999999999998,"name":"point"},"pe":{"x":21.111111111111114,"y":15.555555555555555,"name":"point"},"name":"segment"}]]},
+    "intersect": {"type":"polygon","json":[[{"ps":{"x":35,"y":10,"name":"point"},"pe":{"x":38.90243902439024,"y":23.658536585365848,"name":"point"},"name":"segment"},{"ps":{"x":38.90243902439024,"y":23.658536585365848,"name":"point"},"pe":{"x":32.5,"y":27.499999999999996,"name":"point"},"name":"segment"},{"ps":{"x":32.5,"y":27.499999999999996,"name":"point"},"pe":{"x":30,"y":20,"name":"point"},"name":"segment"},{"ps":{"x":30,"y":20,"name":"point"},"pe":{"x":20,"y":30,"name":"point"},"name":"segment"},{"ps":{"x":20,"y":30,"name":"point"},"pe":{"x":25.357142857142854,"y":31.785714285714285,"name":"point"},"name":"segment"},{"ps":{"x":25.357142857142854,"y":31.785714285714285,"name":"point"},"pe":{"x":20,"y":35,"name":"point"},"name":"segment"},{"ps":{"x":20,"y":35,"name":"point"},"pe":{"x":12.857142857142856,"y":31.428571428571427,"name":"point"},"name":"segment"},{"ps":{"x":12.857142857142856,"y":31.428571428571427,"name":"point"},"pe":{"x":10,"y":20,"name":"point"},"name":"segment"},{"ps":{"x":10,"y":20,"name":"point"},"pe":{"x":20,"y":15.999999999999998,"name":"point"},"name":"segment"},{"ps":{"x":20,"y":15.999999999999998,"name":"point"},"pe":{"x":20,"y":25,"name":"point"},"name":"segment"},{"ps":{"x":20,"y":25,"name":"point"},"pe":{"x":30,"y":20,"name":"point"},"name":"segment"},{"ps":{"x":30,"y":20,"name":"point"},"pe":{"x":21.111111111111107,"y":15.555555555555557,"name":"point"},"name":"segment"},{"ps":{"x":21.111111111111107,"y":15.555555555555557,"name":"point"},"pe":{"x":35,"y":10,"name":"point"},"name":"segment"}],[{"ps":{"x":41.34146341463415,"y":32.19512195121951,"name":"point"},"pe":{"x":42.27272727272727,"y":35.45454545454545,"name":"point"},"name":"segment"},{"ps":{"x":42.27272727272727,"y":35.45454545454545,"name":"point"},"pe":{"x":40,"y":40,"name":"point"},"name":"segment"},{"ps":{"x":40,"y":40,"name":"point"},"pe":{"x":30.000000000000014,"y":42.5,"name":"point"},"name":"segment"},{"ps":{"x":30.000000000000014,"y":42.5,"name":"point"},"pe":{"x":25.43478260869566,"y":41.73913043478261,"name":"point"},"name":"segment"},{"ps":{"x":25.43478260869566,"y":41.73913043478261,"name":"point"},"pe":{"x":41.34146341463415,"y":32.19512195121951,"name":"point"},"name":"segment"}]]},
+    "innerClip": [[{"ps":{"x":30.000000000000014,"y":42.5,"name":"point"},"pe":{"x":25.43478260869566,"y":41.73913043478261,"name":"point"},"name":"segment"},{"ps":{"x":12.857142857142856,"y":31.428571428571427,"name":"point"},"pe":{"x":10,"y":20,"name":"point"},"name":"segment"},{"ps":{"x":10,"y":20,"name":"point"},"pe":{"x":20,"y":15.999999999999998,"name":"point"},"name":"segment"},{"ps":{"x":21.111111111111107,"y":15.555555555555557,"name":"point"},"pe":{"x":35,"y":10,"name":"point"},"name":"segment"},{"ps":{"x":35,"y":10,"name":"point"},"pe":{"x":38.90243902439024,"y":23.658536585365848,"name":"point"},"name":"segment"},{"ps":{"x":41.34146341463415,"y":32.19512195121951,"name":"point"},"pe":{"x":42.27272727272727,"y":35.45454545454545,"name":"point"},"name":"segment"},{"ps":{"x":32.5,"y":27.499999999999996,"name":"point"},"pe":{"x":30,"y":20,"name":"point"},"name":"segment"},{"ps":{"x":30,"y":20,"name":"point"},"pe":{"x":20,"y":30,"name":"point"},"name":"segment"},{"ps":{"x":20,"y":30,"name":"point"},"pe":{"x":25.357142857142854,"y":31.785714285714285,"name":"point"},"name":"segment"}],[{"ps":{"x":25.43478260869566,"y":41.73913043478261,"name":"point"},"pe":{"x":41.34146341463415,"y":32.19512195121951,"name":"point"},"name":"segment"},{"ps":{"x":42.27272727272727,"y":35.45454545454545,"name":"point"},"pe":{"x":40,"y":40,"name":"point"},"name":"segment"},{"ps":{"x":40,"y":40,"name":"point"},"pe":{"x":30.000000000000014,"y":42.5,"name":"point"},"name":"segment"},{"ps":{"x":38.90243902439024,"y":23.658536585365848,"name":"point"},"pe":{"x":32.5,"y":27.499999999999996,"name":"point"},"name":"segment"},{"ps":{"x":25.357142857142854,"y":31.785714285714285,"name":"point"},"pe":{"x":20,"y":35,"name":"point"},"name":"segment"},{"ps":{"x":20,"y":35,"name":"point"},"pe":{"x":12.857142857142856,"y":31.428571428571427,"name":"point"},"name":"segment"},{"ps":{"x":20,"y":15.999999999999998,"name":"point"},"pe":{"x":20,"y":25,"name":"point"},"name":"segment"},{"ps":{"x":20,"y":25,"name":"point"},"pe":{"x":30,"y":20,"name":"point"},"name":"segment"},{"ps":{"x":30,"y":20,"name":"point"},"pe":{"x":21.111111111111107,"y":15.555555555555557,"name":"point"},"name":"segment"}]],
+    "outerClip": [{"ps":{"x":42.27272727272727,"y":35.45454545454545,"name":"point"},"pe":{"x":45,"y":45,"name":"point"},"name":"segment"},{"ps":{"x":45,"y":45,"name":"point"},"pe":{"x":30.000000000000014,"y":42.5,"name":"point"},"name":"segment"},{"ps":{"x":25.43478260869566,"y":41.73913043478261,"name":"point"},"pe":{"x":15,"y":40,"name":"point"},"name":"segment"},{"ps":{"x":15,"y":40,"name":"point"},"pe":{"x":12.857142857142856,"y":31.428571428571427,"name":"point"},"name":"segment"},{"ps":{"x":20,"y":15.999999999999998,"name":"point"},"pe":{"x":21.111111111111107,"y":15.555555555555557,"name":"point"},"name":"segment"},{"ps":{"x":38.90243902439024,"y":23.658536585365848,"name":"point"},"pe":{"x":41.34146341463415,"y":32.19512195121951,"name":"point"},"name":"segment"},{"ps":{"x":25.357142857142854,"y":31.785714285714285,"name":"point"},"pe":{"x":35,"y":35,"name":"point"},"name":"segment"},{"ps":{"x":35,"y":35,"name":"point"},"pe":{"x":32.5,"y":27.499999999999996,"name":"point"},"name":"segment"}]
+   }
+  },
+  "wkt-polygon-hole|wkt-rounded-rects": {
+   "intersect": {
+    "order": "sorted",
+    "value": []
+   },
+   "distanceTo": [
+    149277.27945439066,
+    {"ps":{"x":45,"y":45,"name":"point"},"pe":{"x":137399.5114952398,"y":58503.91149523979,"name":"point"},"name":"segment"}
+   ],
+   "relate": {
+    "$digest": "sha256:ff94d8c93985a621dd70d1d3d1a9e9c240a6a37d08e5b449b4ef802c08847ef5",
+    "chars": 54581,
+    "summary": {}
+   },
+   "predicates": {
+    "equal": false,
+    "intersect": false,
+    "touch": false,
+    "disjoint": true,
+    "inside": false,
+    "covered": false,
+    "contain": false,
+    "cover": false
+   },
+   "boolean": {
+    "unify": {"$digest":"sha256:3cbf189e5b69421eec1c202a824e5907ffc0c44696c4dfd62ffeb7452ea7cce0","chars":27260,"summary":{"faces":18,"edges":199,"area":91313.74939692675}},
+    "subtract": {"type":"polygon","json":[[{"ps":{"x":35,"y":10,"name":"point"},"pe":{"x":45,"y":45,"name":"point"},"name":"segment"},{"ps":{"x":45,"y":45,"name":"point"},"pe":{"x":15,"y":40,"name":"point"},"name":"segment"},{"ps":{"x":15,"y":40,"name":"point"},"pe":{"x":10,"y":20,"name":"point"},"name":"segment"},{"ps":{"x":10,"y":20,"name":"point"},"pe":{"x":35,"y":10,"name":"point"},"name":"segment"}],[{"ps":{"x":20,"y":30,"name":"point"},"pe":{"x":35,"y":35,"name":"point"},"name":"segment"},{"ps":{"x":35,"y":35,"name":"point"},"pe":{"x":30,"y":20,"name":"point"},"name":"segment"},{"ps":{"x":30,"y":20,"name":"point"},"pe":{"x":20,"y":30,"name":"point"},"name":"segment"}]]},
+    "intersect": {"type":"polygon","json":[]},
+    "innerClip": [[],[]],
+    "outerClip": [{"ps":{"x":35,"y":10,"name":"point"},"pe":{"x":45,"y":45,"name":"point"},"name":"segment"},{"ps":{"x":45,"y":45,"name":"point"},"pe":{"x":15,"y":40,"name":"point"},"name":"segment"},{"ps":{"x":15,"y":40,"name":"point"},"pe":{"x":10,"y":20,"name":"point"},"name":"segment"},{"ps":{"x":10,"y":20,"name":"point"},"pe":{"x":35,"y":10,"name":"point"},"name":"segment"},{"ps":{"x":20,"y":30,"name":"point"},"pe":{"x":35,"y":35,"name":"point"},"name":"segment"},{"ps":{"x":35,"y":35,"name":"point"},"pe":{"x":30,"y":20,"name":"point"},"name":"segment"},{"ps":{"x":30,"y":20,"name":"point"},"pe":{"x":20,"y":30,"name":"point"},"name":"segment"}]
+   }
+  },
+  "wkt-multipolygon|wkt-point": {
+   "intersect": {
+    "order": "sorted",
+    "value": [{"x":30,"y":10,"name":"point"}]
+   },
+   "distanceTo": [
+    3.5355339059327373,
+    {"ps":{"x":32.5,"y":7.5,"name":"point"},"pe":{"x":30,"y":10,"name":"point"},"name":"segment"}
+   ],
+   "relate": {
+    "$error": "Operation is not supported",
+    "type": "Error"
+   },
+   "predicates": {
+    "equal": {"$error":"Operation is not supported","type":"Error"},
+    "intersect": {"$error":"Operation is not supported","type":"Error"},
+    "touch": {"$error":"Operation is not supported","type":"Error"},
+    "disjoint": {"$error":"Operation is not supported","type":"Error"},
+    "inside": {"$error":"Operation is not supported","type":"Error"},
+    "covered": {"$error":"Operation is not supported","type":"Error"},
+    "contain": {"$error":"Operation is not supported","type":"Error"},
+    "cover": {"$error":"Operation is not supported","type":"Error"}
+   }
+  },
+  "wkt-multipolygon|wkt-linestring": {
+   "intersect": {
+    "order": "sorted",
+    "value": [{"x":10,"y":30,"name":"point"},{"x":20,"y":20,"name":"point"},{"x":21.785714285714285,"y":33.92857142857142,"name":"point"},{"x":23.333333333333332,"y":16.666666666666668,"name":"point"},{"x":32.49999999999999,"y":37.5,"name":"point"},{"x":40,"y":40,"name":"point"}]
+   },
+   "distanceTo": {
+    "$undefined": true
+   },
+   "relate": {
+    "$error": "Operation is not supported",
+    "type": "Error"
+   },
+   "predicates": {
+    "equal": {"$error":"Operation is not supported","type":"Error"},
+    "intersect": {"$error":"Operation is not supported","type":"Error"},
+    "touch": {"$error":"Operation is not supported","type":"Error"},
+    "disjoint": {"$error":"Operation is not supported","type":"Error"},
+    "inside": {"$error":"Operation is not supported","type":"Error"},
+    "covered": {"$error":"Operation is not supported","type":"Error"},
+    "contain": {"$error":"Operation is not supported","type":"Error"},
+    "cover": {"$error":"Operation is not supported","type":"Error"}
+   }
+  },
+  "wkt-multipolygon|wkt-polygon-hole": {
+   "intersect": {
+    "order": "sorted",
+    "value": [{"x":10,"y":20,"name":"point"},{"x":12.857142857142856,"y":31.428571428571427,"name":"point"},{"x":20,"y":15.999999999999998,"name":"point"},{"x":21.111111111111107,"y":15.555555555555557,"name":"point"},{"x":25.357142857142854,"y":31.785714285714285,"name":"point"},{"x":25.43478260869566,"y":41.73913043478261,"name":"point"},{"x":30,"y":20,"name":"point"},{"x":30.000000000000014,"y":42.5,"name":"point"},{"x":32.5,"y":27.499999999999996,"name":"point"},{"x":35,"y":10,"name":"point"},{"x":38.90243902439024,"y":23.658536585365848,"name":"point"},{"x":41.34146341463415,"y":32.19512195121951,"name":"point"},{"x":42.27272727272727,"y":35.45454545454545,"name":"point"}]
+   },
+   "distanceTo": [
+    0,
+    {"ps":{"x":30.000000000000014,"y":42.5,"name":"point"},"pe":{"x":30.000000000000014,"y":42.5,"name":"point"},"name":"segment"}
+   ],
+   "relate": {
+    "I2I": [{"type":"polygon","json":[[{"ps":{"x":30.000000000000014,"y":42.5,"name":"point"},"pe":{"x":25.43478260869566,"y":41.73913043478261,"name":"point"},"name":"segment"},{"ps":{"x":25.43478260869566,"y":41.73913043478261,"name":"point"},"pe":{"x":41.34146341463415,"y":32.19512195121951,"name":"point"},"name":"segment"},{"ps":{"x":41.34146341463415,"y":32.19512195121951,"name":"point"},"pe":{"x":42.27272727272727,"y":35.45454545454545,"name":"point"},"name":"segment"},{"ps":{"x":42.27272727272727,"y":35.45454545454545,"name":"point"},"pe":{"x":40,"y":40,"name":"point"},"name":"segment"},{"ps":{"x":40,"y":40,"name":"point"},"pe":{"x":30.000000000000014,"y":42.5,"name":"point"},"name":"segment"}],[{"ps":{"x":12.857142857142856,"y":31.428571428571427,"name":"point"},"pe":{"x":10,"y":20,"name":"point"},"name":"segment"},{"ps":{"x":10,"y":20,"name":"point"},"pe":{"x":20,"y":15.999999999999998,"name":"point"},"name":"segment"},{"ps":{"x":20,"y":15.999999999999998,"name":"point"},"pe":{"x":20,"y":25,"name":"point"},"name":"segment"},{"ps":{"x":20,"y":25,"name":"point"},"pe":{"x":30,"y":20,"name":"point"},"name":"segment"},{"ps":{"x":30,"y":20,"name":"point"},"pe":{"x":21.111111111111107,"y":15.555555555555557,"name":"point"},"name":"segment"},{"ps":{"x":21.111111111111107,"y":15.555555555555557,"name":"point"},"pe":{"x":35,"y":10,"name":"point"},"name":"segment"},{"ps":{"x":35,"y":10,"name":"point"},"pe":{"x":38.90243902439024,"y":23.658536585365848,"name":"point"},"name":"segment"},{"ps":{"x":38.90243902439024,"y":23.658536585365848,"name":"point"},"pe":{"x":32.5,"y":27.499999999999996,"name":"point"},"name":"segment"},{"ps":{"x":32.5,"y":27.499999999999996,"name":"point"},"pe":{"x":30,"y":20,"name":"point"},"name":"segment"},{"ps":{"x":30,"y":20,"name":"point"},"pe":{"x":20,"y":30,"name":"point"},"name":"segment"},{"ps":{"x":20,"y":30,"name":"point"},"pe":{"x":25.357142857142854,"y":31.785714285714285,"name":"point"},"name":"segment"},{"ps":{"x":25.357142857142854,"y":31.785714285714285,"name":"point"},"pe":{"x":20,"y":35,"name":"point"},"name":"segment"},{"ps":{"x":20,"y":35,"name":"point"},"pe":{"x":12.857142857142856,"y":31.428571428571427,"name":"point"},"name":"segment"}]]}],
+    "I2B": [{"ps":{"x":30.000000000000014,"y":42.5,"name":"point"},"pe":{"x":25.43478260869566,"y":41.73913043478261,"name":"point"},"name":"segment"},{"ps":{"x":12.857142857142856,"y":31.428571428571427,"name":"point"},"pe":{"x":10,"y":20,"name":"point"},"name":"segment"},{"ps":{"x":10,"y":20,"name":"point"},"pe":{"x":20,"y":15.999999999999998,"name":"point"},"name":"segment"},{"ps":{"x":21.111111111111107,"y":15.555555555555557,"name":"point"},"pe":{"x":35,"y":10,"name":"point"},"name":"segment"},{"ps":{"x":35,"y":10,"name":"point"},"pe":{"x":38.90243902439024,"y":23.658536585365848,"name":"point"},"name":"segment"},{"ps":{"x":41.34146341463415,"y":32.19512195121951,"name":"point"},"pe":{"x":42.27272727272727,"y":35.45454545454545,"name":"point"},"name":"segment"},{"ps":{"x":32.5,"y":27.499999999999996,"name":"point"},"pe":{"x":30,"y":20,"name":"point"},"name":"segment"},{"ps":{"x":30,"y":20,"name":"point"},"pe":{"x":20,"y":30,"name":"point"},"name":"segment"},{"ps":{"x":20,"y":30,"name":"point"},"pe":{"x":25.357142857142854,"y":31.785714285714285,"name":"point"},"name":"segment"}],
+    "I2E": [{"type":"polygon","json":[[{"ps":{"x":30.000000000000014,"y":42.5,"name":"point"},"pe":{"x":20,"y":45,"name":"point"},"name":"segment"},{"ps":{"x":20,"y":45,"name":"point"},"pe":{"x":25.43478260869566,"y":41.73913043478261,"name":"point"},"name":"segment"},{"ps":{"x":25.43478260869566,"y":41.73913043478261,"name":"point"},"pe":{"x":30.000000000000014,"y":42.5,"name":"point"},"name":"segment"}],[{"ps":{"x":41.34146341463415,"y":32.19512195121951,"name":"point"},"pe":{"x":45,"y":30,"name":"point"},"name":"segment"},{"ps":{"x":45,"y":30,"name":"point"},"pe":{"x":42.27272727272727,"y":35.45454545454546,"name":"point"},"name":"segment"},{"ps":{"x":42.27272727272727,"y":35.45454545454546,"name":"point"},"pe":{"x":41.34146341463415,"y":32.19512195121951,"name":"point"},"name":"segment"}],[{"ps":{"x":12.857142857142856,"y":31.428571428571427,"name":"point"},"pe":{"x":10,"y":30,"name":"point"},"name":"segment"},{"ps":{"x":10,"y":30,"name":"point"},"pe":{"x":10,"y":20,"name":"point"},"name":"segment"},{"ps":{"x":10,"y":20,"name":"point"},"pe":{"x":10,"y":10,"name":"point"},"name":"segment"},{"ps":{"x":10,"y":10,"name":"point"},"pe":{"x":30,"y":5,"name":"point"},"name":"segment"},{"ps":{"x":30,"y":5,"name":"point"},"pe":{"x":35,"y":10,"name":"point"},"name":"segment"},{"ps":{"x":35,"y":10,"name":"point"},"pe":{"x":45,"y":20,"name":"point"},"name":"segment"},{"ps":{"x":45,"y":20,"name":"point"},"pe":{"x":38.90243902439023,"y":23.658536585365848,"name":"point"},"name":"segment"},{"ps":{"x":38.90243902439023,"y":23.658536585365848,"name":"point"},"pe":{"x":35,"y":10,"name":"point"},"name":"segment"},{"ps":{"x":35,"y":10,"name":"point"},"pe":{"x":21.111111111111114,"y":15.555555555555559,"name":"point"},"name":"segment"},{"ps":{"x":21.111111111111114,"y":15.555555555555559,"name":"point"},"pe":{"x":20,"y":15,"name":"point"},"name":"segment"},{"ps":{"x":20,"y":15,"name":"point"},"pe":{"x":20,"y":16.000000000000004,"name":"point"},"name":"segment"},{"ps":{"x":20,"y":16.000000000000004,"name":"point"},"pe":{"x":10,"y":20,"name":"point"},"name":"segment"},{"ps":{"x":10,"y":20,"name":"point"},"pe":{"x":12.857142857142856,"y":31.428571428571427,"name":"point"},"name":"segment"}],[{"ps":{"x":32.5,"y":27.499999999999996,"name":"point"},"pe":{"x":25.357142857142854,"y":31.785714285714285,"name":"point"},"name":"segment"},{"ps":{"x":25.357142857142854,"y":31.785714285714285,"name":"point"},"pe":{"x":20,"y":30,"name":"point"},"name":"segment"},{"ps":{"x":20,"y":30,"name":"point"},"pe":{"x":30,"y":20,"name":"point"},"name":"segment"},{"ps":{"x":30,"y":20,"name":"point"},"pe":{"x":32.5,"y":27.499999999999996,"name":"point"},"name":"segment"}]]}],
+    "B2I": [{"ps":{"x":25.43478260869566,"y":41.73913043478261,"name":"point"},"pe":{"x":41.34146341463415,"y":32.19512195121951,"name":"point"},"name":"segment"},{"ps":{"x":42.27272727272727,"y":35.45454545454545,"name":"point"},"pe":{"x":40,"y":40,"name":"point"},"name":"segment"},{"ps":{"x":40,"y":40,"name":"point"},"pe":{"x":30.000000000000014,"y":42.5,"name":"point"},"name":"segment"},{"ps":{"x":38.90243902439024,"y":23.658536585365848,"name":"point"},"pe":{"x":32.5,"y":27.499999999999996,"name":"point"},"name":"segment"},{"ps":{"x":25.357142857142854,"y":31.785714285714285,"name":"point"},"pe":{"x":20,"y":35,"name":"point"},"name":"segment"},{"ps":{"x":20,"y":35,"name":"point"},"pe":{"x":12.857142857142856,"y":31.428571428571427,"name":"point"},"name":"segment"},{"ps":{"x":20,"y":15.999999999999998,"name":"point"},"pe":{"x":20,"y":25,"name":"point"},"name":"segment"},{"ps":{"x":20,"y":25,"name":"point"},"pe":{"x":30,"y":20,"name":"point"},"name":"segment"},{"ps":{"x":30,"y":20,"name":"point"},"pe":{"x":21.111111111111107,"y":15.555555555555557,"name":"point"},"name":"segment"}],
+    "B2B": [{"x":30.000000000000014,"y":42.5,"name":"point"},{"x":25.43478260869566,"y":41.73913043478261,"name":"point"},{"x":41.34146341463415,"y":32.19512195121951,"name":"point"},{"x":42.27272727272727,"y":35.45454545454545,"name":"point"},{"x":12.857142857142856,"y":31.428571428571427,"name":"point"},{"x":10,"y":20,"name":"point"},{"x":35,"y":10,"name":"point"},{"x":38.90243902439024,"y":23.658536585365848,"name":"point"},{"x":32.5,"y":27.499999999999996,"name":"point"},{"x":25.357142857142854,"y":31.785714285714285,"name":"point"},{"x":30,"y":20,"name":"point"},{"x":21.111111111111107,"y":15.555555555555557,"name":"point"},{"x":20,"y":15.999999999999998,"name":"point"}],
+    "B2E": [{"ps":{"x":30.000000000000014,"y":42.5,"name":"point"},"pe":{"x":20,"y":45,"name":"point"},"name":"segment"},{"ps":{"x":20,"y":45,"name":"point"},"pe":{"x":25.43478260869566,"y":41.73913043478261,"name":"point"},"name":"segment"},{"ps":{"x":41.34146341463415,"y":32.19512195121951,"name":"point"},"pe":{"x":45,"y":30,"name":"point"},"name":"segment"},{"ps":{"x":45,"y":30,"name":"point"},"pe":{"x":42.27272727272727,"y":35.45454545454545,"name":"point"},"name":"segment"},{"ps":{"x":12.857142857142856,"y":31.428571428571427,"name":"point"},"pe":{"x":10,"y":30,"name":"point"},"name":"segment"},{"ps":{"x":10,"y":30,"name":"point"},"pe":{"x":10,"y":20,"name":"point"},"name":"segment"},{"ps":{"x":10,"y":20,"name":"point"},"pe":{"x":10,"y":10,"name":"point"},"name":"segment"},{"ps":{"x":10,"y":10,"name":"point"},"pe":{"x":30,"y":5,"name":"point"},"name":"segment"},{"ps":{"x":30,"y":5,"name":"point"},"pe":{"x":35,"y":10,"name":"point"},"name":"segment"},{"ps":{"x":35,"y":10,"name":"point"},"pe":{"x":45,"y":20,"name":"point"},"name":"segment"},{"ps":{"x":45,"y":20,"name":"point"},"pe":{"x":38.90243902439024,"y":23.658536585365848,"name":"point"},"name":"segment"},{"ps":{"x":32.5,"y":27.499999999999996,"name":"point"},"pe":{"x":25.357142857142854,"y":31.785714285714285,"name":"point"},"name":"segment"},{"ps":{"x":21.111111111111107,"y":15.555555555555557,"name":"point"},"pe":{"x":20,"y":15,"name":"point"},"name":"segment"},{"ps":{"x":20,"y":15,"name":"point"},"pe":{"x":20,"y":15.999999999999998,"name":"point"},"name":"segment"}],
+    "E2I": [{"type":"polygon","json":[[{"ps":{"x":38.90243902439024,"y":23.658536585365848,"name":"point"},"pe":{"x":41.34146341463415,"y":32.19512195121951,"name":"point"},"name":"segment"},{"ps":{"x":41.34146341463415,"y":32.19512195121951,"name":"point"},"pe":{"x":25.43478260869566,"y":41.73913043478261,"name":"point"},"name":"segment"},{"ps":{"x":25.43478260869566,"y":41.73913043478261,"name":"point"},"pe":{"x":15,"y":40,"name":"point"},"name":"segment"},{"ps":{"x":15,"y":40,"name":"point"},"pe":{"x":12.857142857142856,"y":31.428571428571427,"name":"point"},"name":"segment"},{"ps":{"x":12.857142857142856,"y":31.428571428571427,"name":"point"},"pe":{"x":20,"y":35,"name":"point"},"name":"segment"},{"ps":{"x":20,"y":35,"name":"point"},"pe":{"x":25.357142857142854,"y":31.785714285714285,"name":"point"},"name":"segment"},{"ps":{"x":25.357142857142854,"y":31.785714285714285,"name":"point"},"pe":{"x":35,"y":35,"name":"point"},"name":"segment"},{"ps":{"x":35,"y":35,"name":"point"},"pe":{"x":32.5,"y":27.499999999999996,"name":"point"},"name":"segment"},{"ps":{"x":32.5,"y":27.499999999999996,"name":"point"},"pe":{"x":38.90243902439024,"y":23.658536585365848,"name":"point"},"name":"segment"}],[{"ps":{"x":42.27272727272727,"y":35.45454545454545,"name":"point"},"pe":{"x":45,"y":45,"name":"point"},"name":"segment"},{"ps":{"x":45,"y":45,"name":"point"},"pe":{"x":30.000000000000014,"y":42.5,"name":"point"},"name":"segment"},{"ps":{"x":30.000000000000014,"y":42.5,"name":"point"},"pe":{"x":40,"y":40,"name":"point"},"name":"segment"},{"ps":{"x":40,"y":40,"name":"point"},"pe":{"x":42.27272727272727,"y":35.45454545454545,"name":"point"},"name":"segment"}],[{"ps":{"x":21.111111111111114,"y":15.555555555555555,"name":"point"},"pe":{"x":30,"y":20,"name":"point"},"name":"segment"},{"ps":{"x":30,"y":20,"name":"point"},"pe":{"x":20,"y":25,"name":"point"},"name":"segment"},{"ps":{"x":20,"y":25,"name":"point"},"pe":{"x":20,"y":15.999999999999998,"name":"point"},"name":"segment"},{"ps":{"x":20,"y":15.999999999999998,"name":"point"},"pe":{"x":21.111111111111114,"y":15.555555555555555,"name":"point"},"name":"segment"}]]}],
+    "E2B": [{"ps":{"x":42.27272727272727,"y":35.45454545454545,"name":"point"},"pe":{"x":45,"y":45,"name":"point"},"name":"segment"},{"ps":{"x":45,"y":45,"name":"point"},"pe":{"x":30.000000000000014,"y":42.5,"name":"point"},"name":"segment"},{"ps":{"x":25.43478260869566,"y":41.73913043478261,"name":"point"},"pe":{"x":15,"y":40,"name":"point"},"name":"segment"},{"ps":{"x":15,"y":40,"name":"point"},"pe":{"x":12.857142857142856,"y":31.428571428571427,"name":"point"},"name":"segment"},{"ps":{"x":20,"y":15.999999999999998,"name":"point"},"pe":{"x":21.111111111111107,"y":15.555555555555557,"name":"point"},"name":"segment"},{"ps":{"x":38.90243902439024,"y":23.658536585365848,"name":"point"},"pe":{"x":41.34146341463415,"y":32.19512195121951,"name":"point"},"name":"segment"},{"ps":{"x":25.357142857142854,"y":31.785714285714285,"name":"point"},"pe":{"x":35,"y":35,"name":"point"},"name":"segment"},{"ps":{"x":35,"y":35,"name":"point"},"pe":{"x":32.5,"y":27.499999999999996,"name":"point"},"name":"segment"}],
+    "E2E": {"$undefined":true}
+   },
+   "predicates": {
+    "equal": false,
+    "intersect": true,
+    "touch": false,
+    "disjoint": false,
+    "inside": false,
+    "covered": false,
+    "contain": false,
+    "cover": false
+   },
+   "boolean": {
+    "unify": {"type":"polygon","json":[[{"ps":{"x":30.000000000000014,"y":42.5,"name":"point"},"pe":{"x":20,"y":45,"name":"point"},"name":"segment"},{"ps":{"x":20,"y":45,"name":"point"},"pe":{"x":25.43478260869566,"y":41.73913043478261,"name":"point"},"name":"segment"},{"ps":{"x":25.43478260869566,"y":41.73913043478261,"name":"point"},"pe":{"x":15,"y":40,"name":"point"},"name":"segment"},{"ps":{"x":15,"y":40,"name":"point"},"pe":{"x":12.857142857142856,"y":31.428571428571427,"name":"point"},"name":"segment"},{"ps":{"x":12.857142857142856,"y":31.428571428571427,"name":"point"},"pe":{"x":10,"y":30,"name":"point"},"name":"segment"},{"ps":{"x":10,"y":30,"name":"point"},"pe":{"x":10,"y":20,"name":"point"},"name":"segment"},{"ps":{"x":10,"y":20,"name":"point"},"pe":{"x":10,"y":10,"name":"point"},"name":"segment"},{"ps":{"x":10,"y":10,"name":"point"},"pe":{"x":30,"y":5,"name":"point"},"name":"segment"},{"ps":{"x":30,"y":5,"name":"point"},"pe":{"x":35,"y":10,"name":"point"},"name":"segment"},{"ps":{"x":35,"y":10,"name":"point"},"pe":{"x":45,"y":20,"name":"point"},"name":"segment"},{"ps":{"x":45,"y":20,"name":"point"},"pe":{"x":38.90243902439024,"y":23.658536585365848,"name":"point"},"name":"segment"},{"ps":{"x":38.90243902439024,"y":23.658536585365848,"name":"point"},"pe":{"x":41.34146341463415,"y":32.19512195121951,"name":"point"},"name":"segment"},{"ps":{"x":41.34146341463415,"y":32.19512195121951,"name":"point"},"pe":{"x":45,"y":30,"name":"point"},"name":"segment"},{"ps":{"x":45,"y":30,"name":"point"},"pe":{"x":42.27272727272727,"y":35.45454545454545,"name":"point"},"name":"segment"},{"ps":{"x":42.27272727272727,"y":35.45454545454545,"name":"point"},"pe":{"x":45,"y":45,"name":"point"},"name":"segment"},{"ps":{"x":45,"y":45,"name":"point"},"pe":{"x":30.000000000000014,"y":42.5,"name":"point"},"name":"segment"}],[{"ps":{"x":32.5,"y":27.499999999999996,"name":"point"},"pe":{"x":25.357142857142854,"y":31.785714285714285,"name":"point"},"name":"segment"},{"ps":{"x":25.357142857142854,"y":31.785714285714285,"name":"point"},"pe":{"x":35,"y":35,"name":"point"},"name":"segment"},{"ps":{"x":35,"y":35,"name":"point"},"pe":{"x":32.5,"y":27.499999999999996,"name":"point"},"name":"segment"}],[{"ps":{"x":21.111111111111107,"y":15.555555555555557,"name":"point"},"pe":{"x":20,"y":15,"name":"point"},"name":"segment"},{"ps":{"x":20,"y":15,"name":"point"},"pe":{"x":20,"y":15.999999999999998,"name":"point"},"name":"segment"},{"ps":{"x":20,"y":15.999999999999998,"name":"point"},"pe":{"x":21.111111111111107,"y":15.555555555555557,"name":"point"},"name":"segment"}]]},
+    "subtract": {"type":"polygon","json":[[{"ps":{"x":30.000000000000014,"y":42.5,"name":"point"},"pe":{"x":20,"y":45,"name":"point"},"name":"segment"},{"ps":{"x":20,"y":45,"name":"point"},"pe":{"x":25.43478260869566,"y":41.73913043478261,"name":"point"},"name":"segment"},{"ps":{"x":25.43478260869566,"y":41.73913043478261,"name":"point"},"pe":{"x":30.000000000000014,"y":42.5,"name":"point"},"name":"segment"}],[{"ps":{"x":41.34146341463415,"y":32.19512195121951,"name":"point"},"pe":{"x":45,"y":30,"name":"point"},"name":"segment"},{"ps":{"x":45,"y":30,"name":"point"},"pe":{"x":42.27272727272727,"y":35.45454545454546,"name":"point"},"name":"segment"},{"ps":{"x":42.27272727272727,"y":35.45454545454546,"name":"point"},"pe":{"x":41.34146341463415,"y":32.19512195121951,"name":"point"},"name":"segment"}],[{"ps":{"x":12.857142857142856,"y":31.428571428571427,"name":"point"},"pe":{"x":10,"y":30,"name":"point"},"name":"segment"},{"ps":{"x":10,"y":30,"name":"point"},"pe":{"x":10,"y":20,"name":"point"},"name":"segment"},{"ps":{"x":10,"y":20,"name":"point"},"pe":{"x":10,"y":10,"name":"point"},"name":"segment"},{"ps":{"x":10,"y":10,"name":"point"},"pe":{"x":30,"y":5,"name":"point"},"name":"segment"},{"ps":{"x":30,"y":5,"name":"point"},"pe":{"x":35,"y":10,"name":"point"},"name":"segment"},{"ps":{"x":35,"y":10,"name":"point"},"pe":{"x":45,"y":20,"name":"point"},"name":"segment"},{"ps":{"x":45,"y":20,"name":"point"},"pe":{"x":38.90243902439023,"y":23.658536585365848,"name":"point"},"name":"segment"},{"ps":{"x":38.90243902439023,"y":23.658536585365848,"name":"point"},"pe":{"x":35,"y":10,"name":"point"},"name":"segment"},{"ps":{"x":35,"y":10,"name":"point"},"pe":{"x":21.111111111111114,"y":15.555555555555559,"name":"point"},"name":"segment"},{"ps":{"x":21.111111111111114,"y":15.555555555555559,"name":"point"},"pe":{"x":20,"y":15,"name":"point"},"name":"segment"},{"ps":{"x":20,"y":15,"name":"point"},"pe":{"x":20,"y":16.000000000000004,"name":"point"},"name":"segment"},{"ps":{"x":20,"y":16.000000000000004,"name":"point"},"pe":{"x":10,"y":20,"name":"point"},"name":"segment"},{"ps":{"x":10,"y":20,"name":"point"},"pe":{"x":12.857142857142856,"y":31.428571428571427,"name":"point"},"name":"segment"}],[{"ps":{"x":32.5,"y":27.499999999999996,"name":"point"},"pe":{"x":25.357142857142854,"y":31.785714285714285,"name":"point"},"name":"segment"},{"ps":{"x":25.357142857142854,"y":31.785714285714285,"name":"point"},"pe":{"x":20,"y":30,"name":"point"},"name":"segment"},{"ps":{"x":20,"y":30,"name":"point"},"pe":{"x":30,"y":20,"name":"point"},"name":"segment"},{"ps":{"x":30,"y":20,"name":"point"},"pe":{"x":32.5,"y":27.499999999999996,"name":"point"},"name":"segment"}]]},
+    "intersect": {"type":"polygon","json":[[{"ps":{"x":30.000000000000014,"y":42.5,"name":"point"},"pe":{"x":25.43478260869566,"y":41.73913043478261,"name":"point"},"name":"segment"},{"ps":{"x":25.43478260869566,"y":41.73913043478261,"name":"point"},"pe":{"x":41.34146341463415,"y":32.19512195121951,"name":"point"},"name":"segment"},{"ps":{"x":41.34146341463415,"y":32.19512195121951,"name":"point"},"pe":{"x":42.27272727272727,"y":35.45454545454545,"name":"point"},"name":"segment"},{"ps":{"x":42.27272727272727,"y":35.45454545454545,"name":"point"},"pe":{"x":40,"y":40,"name":"point"},"name":"segment"},{"ps":{"x":40,"y":40,"name":"point"},"pe":{"x":30.000000000000014,"y":42.5,"name":"point"},"name":"segment"}],[{"ps":{"x":12.857142857142856,"y":31.428571428571427,"name":"point"},"pe":{"x":10,"y":20,"name":"point"},"name":"segment"},{"ps":{"x":10,"y":20,"name":"point"},"pe":{"x":20,"y":15.999999999999998,"name":"point"},"name":"segment"},{"ps":{"x":20,"y":15.999999999999998,"name":"point"},"pe":{"x":20,"y":25,"name":"point"},"name":"segment"},{"ps":{"x":20,"y":25,"name":"point"},"pe":{"x":30,"y":20,"name":"point"},"name":"segment"},{"ps":{"x":30,"y":20,"name":"point"},"pe":{"x":21.111111111111107,"y":15.555555555555557,"name":"point"},"name":"segment"},{"ps":{"x":21.111111111111107,"y":15.555555555555557,"name":"point"},"pe":{"x":35,"y":10,"name":"point"},"name":"segment"},{"ps":{"x":35,"y":10,"name":"point"},"pe":{"x":38.90243902439024,"y":23.658536585365848,"name":"point"},"name":"segment"},{"ps":{"x":38.90243902439024,"y":23.658536585365848,"name":"point"},"pe":{"x":32.5,"y":27.499999999999996,"name":"point"},"name":"segment"},{"ps":{"x":32.5,"y":27.499999999999996,"name":"point"},"pe":{"x":30,"y":20,"name":"point"},"name":"segment"},{"ps":{"x":30,"y":20,"name":"point"},"pe":{"x":20,"y":30,"name":"point"},"name":"segment"},{"ps":{"x":20,"y":30,"name":"point"},"pe":{"x":25.357142857142854,"y":31.785714285714285,"name":"point"},"name":"segment"},{"ps":{"x":25.357142857142854,"y":31.785714285714285,"name":"point"},"pe":{"x":20,"y":35,"name":"point"},"name":"segment"},{"ps":{"x":20,"y":35,"name":"point"},"pe":{"x":12.857142857142856,"y":31.428571428571427,"name":"point"},"name":"segment"}]]},
+    "innerClip": [[{"ps":{"x":25.43478260869566,"y":41.73913043478261,"name":"point"},"pe":{"x":41.34146341463415,"y":32.19512195121951,"name":"point"},"name":"segment"},{"ps":{"x":42.27272727272727,"y":35.45454545454545,"name":"point"},"pe":{"x":40,"y":40,"name":"point"},"name":"segment"},{"ps":{"x":40,"y":40,"name":"point"},"pe":{"x":30.000000000000014,"y":42.5,"name":"point"},"name":"segment"},{"ps":{"x":38.90243902439024,"y":23.658536585365848,"name":"point"},"pe":{"x":32.5,"y":27.499999999999996,"name":"point"},"name":"segment"},{"ps":{"x":25.357142857142854,"y":31.785714285714285,"name":"point"},"pe":{"x":20,"y":35,"name":"point"},"name":"segment"},{"ps":{"x":20,"y":35,"name":"point"},"pe":{"x":12.857142857142856,"y":31.428571428571427,"name":"point"},"name":"segment"},{"ps":{"x":20,"y":15.999999999999998,"name":"point"},"pe":{"x":20,"y":25,"name":"point"},"name":"segment"},{"ps":{"x":20,"y":25,"name":"point"},"pe":{"x":30,"y":20,"name":"point"},"name":"segment"},{"ps":{"x":30,"y":20,"name":"point"},"pe":{"x":21.111111111111107,"y":15.555555555555557,"name":"point"},"name":"segment"}],[{"ps":{"x":30.000000000000014,"y":42.5,"name":"point"},"pe":{"x":25.43478260869566,"y":41.73913043478261,"name":"point"},"name":"segment"},{"ps":{"x":12.857142857142856,"y":31.428571428571427,"name":"point"},"pe":{"x":10,"y":20,"name":"point"},"name":"segment"},{"ps":{"x":10,"y":20,"name":"point"},"pe":{"x":20,"y":15.999999999999998,"name":"point"},"name":"segment"},{"ps":{"x":21.111111111111107,"y":15.555555555555557,"name":"point"},"pe":{"x":35,"y":10,"name":"point"},"name":"segment"},{"ps":{"x":35,"y":10,"name":"point"},"pe":{"x":38.90243902439024,"y":23.658536585365848,"name":"point"},"name":"segment"},{"ps":{"x":41.34146341463415,"y":32.19512195121951,"name":"point"},"pe":{"x":42.27272727272727,"y":35.45454545454545,"name":"point"},"name":"segment"},{"ps":{"x":32.5,"y":27.499999999999996,"name":"point"},"pe":{"x":30,"y":20,"name":"point"},"name":"segment"},{"ps":{"x":30,"y":20,"name":"point"},"pe":{"x":20,"y":30,"name":"point"},"name":"segment"},{"ps":{"x":20,"y":30,"name":"point"},"pe":{"x":25.357142857142854,"y":31.785714285714285,"name":"point"},"name":"segment"}]],
+    "outerClip": [{"ps":{"x":30.000000000000014,"y":42.5,"name":"point"},"pe":{"x":20,"y":45,"name":"point"},"name":"segment"},{"ps":{"x":20,"y":45,"name":"point"},"pe":{"x":25.43478260869566,"y":41.73913043478261,"name":"point"},"name":"segment"},{"ps":{"x":41.34146341463415,"y":32.19512195121951,"name":"point"},"pe":{"x":45,"y":30,"name":"point"},"name":"segment"},{"ps":{"x":45,"y":30,"name":"point"},"pe":{"x":42.27272727272727,"y":35.45454545454545,"name":"point"},"name":"segment"},{"ps":{"x":12.857142857142856,"y":31.428571428571427,"name":"point"},"pe":{"x":10,"y":30,"name":"point"},"name":"segment"},{"ps":{"x":10,"y":30,"name":"point"},"pe":{"x":10,"y":20,"name":"point"},"name":"segment"},{"ps":{"x":10,"y":20,"name":"point"},"pe":{"x":10,"y":10,"name":"point"},"name":"segment"},{"ps":{"x":10,"y":10,"name":"point"},"pe":{"x":30,"y":5,"name":"point"},"name":"segment"},{"ps":{"x":30,"y":5,"name":"point"},"pe":{"x":35,"y":10,"name":"point"},"name":"segment"},{"ps":{"x":35,"y":10,"name":"point"},"pe":{"x":45,"y":20,"name":"point"},"name":"segment"},{"ps":{"x":45,"y":20,"name":"point"},"pe":{"x":38.90243902439024,"y":23.658536585365848,"name":"point"},"name":"segment"},{"ps":{"x":32.5,"y":27.499999999999996,"name":"point"},"pe":{"x":25.357142857142854,"y":31.785714285714285,"name":"point"},"name":"segment"},{"ps":{"x":21.111111111111107,"y":15.555555555555557,"name":"point"},"pe":{"x":20,"y":15,"name":"point"},"name":"segment"},{"ps":{"x":20,"y":15,"name":"point"},"pe":{"x":20,"y":15.999999999999998,"name":"point"},"name":"segment"}]
+   }
+  },
+  "wkt-multipolygon|wkt-rounded-rects": {
+   "intersect": {
+    "order": "sorted",
+    "value": []
+   },
+   "distanceTo": [
+    149283.1542862392,
+    {"ps":{"x":45,"y":30,"name":"point"},"pe":{"x":137399.5114952398,"y":58503.91149523979,"name":"point"},"name":"segment"}
+   ],
+   "relate": {
+    "$digest": "sha256:5f01a3728096ce7b44df3810b28780510e0a5135a31e610246b054e0d9b28f2f",
+    "chars": 55307,
+    "summary": {}
+   },
+   "predicates": {
+    "equal": false,
+    "intersect": false,
+    "touch": false,
+    "disjoint": true,
+    "inside": false,
+    "covered": false,
+    "contain": false,
+    "cover": false
+   },
+   "boolean": {
+    "unify": {"$digest":"sha256:99480311b3d3a1e1a62c0c5dcbf4be14ad6dfccb965c549530b0639e2c9f27c7","chars":27624,"summary":{"faces":19,"edges":203,"area":91276.24939692675}},
+    "subtract": {"type":"polygon","json":[[{"ps":{"x":40,"y":40,"name":"point"},"pe":{"x":20,"y":45,"name":"point"},"name":"segment"},{"ps":{"x":20,"y":45,"name":"point"},"pe":{"x":45,"y":30,"name":"point"},"name":"segment"},{"ps":{"x":45,"y":30,"name":"point"},"pe":{"x":40,"y":40,"name":"point"},"name":"segment"}],[{"ps":{"x":20,"y":35,"name":"point"},"pe":{"x":10,"y":30,"name":"point"},"name":"segment"},{"ps":{"x":10,"y":30,"name":"point"},"pe":{"x":10,"y":10,"name":"point"},"name":"segment"},{"ps":{"x":10,"y":10,"name":"point"},"pe":{"x":30,"y":5,"name":"point"},"name":"segment"},{"ps":{"x":30,"y":5,"name":"point"},"pe":{"x":45,"y":20,"name":"point"},"name":"segment"},{"ps":{"x":45,"y":20,"name":"point"},"pe":{"x":20,"y":35,"name":"point"},"name":"segment"}],[{"ps":{"x":30,"y":20,"name":"point"},"pe":{"x":20,"y":15,"name":"point"},"name":"segment"},{"ps":{"x":20,"y":15,"name":"point"},"pe":{"x":20,"y":25,"name":"point"},"name":"segment"},{"ps":{"x":20,"y":25,"name":"point"},"pe":{"x":30,"y":20,"name":"point"},"name":"segment"}]]},
+    "intersect": {"type":"polygon","json":[]},
+    "innerClip": [[],[]],
+    "outerClip": [{"ps":{"x":40,"y":40,"name":"point"},"pe":{"x":20,"y":45,"name":"point"},"name":"segment"},{"ps":{"x":20,"y":45,"name":"point"},"pe":{"x":45,"y":30,"name":"point"},"name":"segment"},{"ps":{"x":45,"y":30,"name":"point"},"pe":{"x":40,"y":40,"name":"point"},"name":"segment"},{"ps":{"x":20,"y":35,"name":"point"},"pe":{"x":10,"y":30,"name":"point"},"name":"segment"},{"ps":{"x":10,"y":30,"name":"point"},"pe":{"x":10,"y":10,"name":"point"},"name":"segment"},{"ps":{"x":10,"y":10,"name":"point"},"pe":{"x":30,"y":5,"name":"point"},"name":"segment"},{"ps":{"x":30,"y":5,"name":"point"},"pe":{"x":45,"y":20,"name":"point"},"name":"segment"},{"ps":{"x":45,"y":20,"name":"point"},"pe":{"x":20,"y":35,"name":"point"},"name":"segment"},{"ps":{"x":30,"y":20,"name":"point"},"pe":{"x":20,"y":15,"name":"point"},"name":"segment"},{"ps":{"x":20,"y":15,"name":"point"},"pe":{"x":20,"y":25,"name":"point"},"name":"segment"},{"ps":{"x":20,"y":25,"name":"point"},"pe":{"x":30,"y":20,"name":"point"},"name":"segment"}]
+   }
+  },
+  "wkt-rounded-rects|wkt-point": {
+   "intersect": {
+    "order": "sorted",
+    "value": []
+   },
+   "distanceTo": [
+    149304.79017919608,
+    {"ps":{"x":137399.5114952398,"y":58503.91149523979,"name":"point"},"pe":{"x":30,"y":10,"name":"point"},"name":"segment"}
+   ],
+   "relate": {
+    "$error": "Operation is not supported",
+    "type": "Error"
+   },
+   "predicates": {
+    "equal": {"$error":"Operation is not supported","type":"Error"},
+    "intersect": {"$error":"Operation is not supported","type":"Error"},
+    "touch": {"$error":"Operation is not supported","type":"Error"},
+    "disjoint": {"$error":"Operation is not supported","type":"Error"},
+    "inside": {"$error":"Operation is not supported","type":"Error"},
+    "covered": {"$error":"Operation is not supported","type":"Error"},
+    "contain": {"$error":"Operation is not supported","type":"Error"},
+    "cover": {"$error":"Operation is not supported","type":"Error"}
+   }
+  },
+  "wkt-rounded-rects|wkt-linestring": {
+   "intersect": {
+    "order": "sorted",
+    "value": []
+   },
+   "distanceTo": {
+    "$undefined": true
+   },
+   "relate": {
+    "$error": "Operation is not supported",
+    "type": "Error"
+   },
+   "predicates": {
+    "equal": {"$error":"Operation is not supported","type":"Error"},
+    "intersect": {"$error":"Operation is not supported","type":"Error"},
+    "touch": {"$error":"Operation is not supported","type":"Error"},
+    "disjoint": {"$error":"Operation is not supported","type":"Error"},
+    "inside": {"$error":"Operation is not supported","type":"Error"},
+    "covered": {"$error":"Operation is not supported","type":"Error"},
+    "contain": {"$error":"Operation is not supported","type":"Error"},
+    "cover": {"$error":"Operation is not supported","type":"Error"}
+   }
+  },
+  "wkt-rounded-rects|wkt-polygon-hole": {
+   "intersect": {
+    "order": "sorted",
+    "value": []
+   },
+   "distanceTo": [
+    149277.27945439066,
+    {"ps":{"x":137399.5114952398,"y":58503.91149523979,"name":"point"},"pe":{"x":45,"y":45,"name":"point"},"name":"segment"}
+   ],
+   "relate": {
+    "$digest": "sha256:34998801e0642919e99766b411849b8685ae2a523d105936201bb6b98c593737",
+    "chars": 54581,
+    "summary": {}
+   },
+   "predicates": {
+    "equal": false,
+    "intersect": false,
+    "touch": false,
+    "disjoint": true,
+    "inside": false,
+    "covered": false,
+    "contain": false,
+    "cover": false
+   },
+   "boolean": {
+    "unify": {"$digest":"sha256:d4f4d8fdaac8dcbad311fe44b1c7f6f21fe9cea7f19ab4d3f094fcffb18648f7","chars":27260,"summary":{"faces":18,"edges":199,"area":91313.74939692675}},
+    "subtract": {"$digest":"sha256:a7e03a2132008f9028f669099183013dfbde1c25cb89194bce37474e238133de","chars":26619,"summary":{"faces":16,"edges":192,"area":91988.74939692675}},
+    "intersect": {"type":"polygon","json":[]},
+    "innerClip": [[],[]],
+    "outerClip": {"$digest":"sha256:a0da57ed47c2d6aa2424d7221a424d5479e53265365a577fc91f44ad5832d575","chars":26561,"summary":{"length":192}}
+   }
+  },
+  "wkt-rounded-rects|wkt-multipolygon": {
+   "intersect": {
+    "order": "sorted",
+    "value": []
+   },
+   "distanceTo": [
+    149283.1542862392,
+    {"ps":{"x":137399.5114952398,"y":58503.91149523979,"name":"point"},"pe":{"x":45,"y":30,"name":"point"},"name":"segment"}
+   ],
+   "relate": {
+    "$digest": "sha256:8417c922e59170cf3610f195c42613609a34912b9c73be88e991f66cf29ffd69",
+    "chars": 55307,
+    "summary": {}
+   },
+   "predicates": {
+    "equal": false,
+    "intersect": false,
+    "touch": false,
+    "disjoint": true,
+    "inside": false,
+    "covered": false,
+    "contain": false,
+    "cover": false
+   },
+   "boolean": {
+    "unify": {"$digest":"sha256:c2e00ffd59ba36f29a8d48d5d4c311b8f5a9d44000af1bc54524fa39ddd1c640","chars":27624,"summary":{"faces":19,"edges":203,"area":91276.24939692675}},
+    "subtract": {"$digest":"sha256:a7e03a2132008f9028f669099183013dfbde1c25cb89194bce37474e238133de","chars":26619,"summary":{"faces":16,"edges":192,"area":91988.74939692675}},
+    "intersect": {"type":"polygon","json":[]},
+    "innerClip": [[],[]],
+    "outerClip": {"$digest":"sha256:a0da57ed47c2d6aa2424d7221a424d5479e53265365a577fc91f44ad5832d575","chars":26561,"summary":{"length":192}}
+   }
+  }
+ }
+}

@@ -1,0 +1,124 @@
+{
+  "description": "Degenerate and boundary cases: zero-length segment, full-circle arcs, tangency, polygons that touch by edge, by vertex, coincide, share part of an edge, holes, islands, collinear vertices. Every ordered pair is recorded.",
+  "shapes": [
+    {
+      "id": "seg-zero",
+      "type": "segment",
+      "json": {"ps":{"x":2,"y":0,"name":"point"},"pe":{"x":2,"y":0,"name":"point"},"name":"segment"},
+      "note": "Zero-length segment lying on seg-base"
+    },
+    {
+      "id": "seg-base",
+      "type": "segment",
+      "json": {"ps":{"x":0,"y":0,"name":"point"},"pe":{"x":4,"y":0,"name":"point"},"name":"segment"}
+    },
+    {
+      "id": "seg-overlap",
+      "type": "segment",
+      "json": {"ps":{"x":3,"y":0,"name":"point"},"pe":{"x":6,"y":0,"name":"point"},"name":"segment"},
+      "note": "Collinear with seg-base, overlapping [3,4]"
+    },
+    {
+      "id": "seg-touch-end",
+      "type": "segment",
+      "json": {"ps":{"x":4,"y":0,"name":"point"},"pe":{"x":4,"y":3,"name":"point"},"name":"segment"},
+      "note": "Starts at the end of seg-base"
+    },
+    {
+      "id": "arc-full-ccw",
+      "type": "arc",
+      "json": {"pc":{"x":0,"y":0,"name":"point"},"r":3,"startAngle":0,"endAngle":6.283185307179586,"counterClockwise":true,"name":"arc"},
+      "note": "Full circle as an arc"
+    },
+    {
+      "id": "arc-full-cw",
+      "type": "arc",
+      "json": {"pc":{"x":0,"y":0,"name":"point"},"r":3,"startAngle":0,"endAngle":6.283185307179586,"counterClockwise":false,"name":"arc"},
+      "note": "Full circle as a clockwise arc (0 to 2pi, cw)"
+    },
+    {
+      "id": "circle-r3",
+      "type": "circle",
+      "json": {"pc":{"x":0,"y":0,"name":"point"},"r":3,"name":"circle"},
+      "note": "Coincides with the full arcs"
+    },
+    {
+      "id": "circle-tangent",
+      "type": "circle",
+      "json": {"pc":{"x":5,"y":0,"name":"point"},"r":2,"name":"circle"},
+      "note": "Externally tangent to circle-r3 at (3,0)"
+    },
+    {
+      "id": "line-tangent",
+      "type": "line",
+      "json": {"pt":{"x":0,"y":3,"name":"point"},"norm":{"x":0,"y":1,"name":"vector"},"name":"line"},
+      "note": "Tangent to circle-r3 at (0,3)"
+    },
+    {
+      "id": "sq-a",
+      "type": "polygon",
+      "json": [[{"ps":{"x":0,"y":0,"name":"point"},"pe":{"x":4,"y":0,"name":"point"},"name":"segment"},{"ps":{"x":4,"y":0,"name":"point"},"pe":{"x":4,"y":4,"name":"point"},"name":"segment"},{"ps":{"x":4,"y":4,"name":"point"},"pe":{"x":0,"y":4,"name":"point"},"name":"segment"},{"ps":{"x":0,"y":4,"name":"point"},"pe":{"x":0,"y":0,"name":"point"},"name":"segment"}]]
+    },
+    {
+      "id": "sq-edge",
+      "type": "polygon",
+      "json": [[{"ps":{"x":4,"y":0,"name":"point"},"pe":{"x":8,"y":0,"name":"point"},"name":"segment"},{"ps":{"x":8,"y":0,"name":"point"},"pe":{"x":8,"y":4,"name":"point"},"name":"segment"},{"ps":{"x":8,"y":4,"name":"point"},"pe":{"x":4,"y":4,"name":"point"},"name":"segment"},{"ps":{"x":4,"y":4,"name":"point"},"pe":{"x":4,"y":0,"name":"point"},"name":"segment"}]],
+      "note": "Shares the whole edge x=4 with sq-a"
+    },
+    {
+      "id": "sq-vertex",
+      "type": "polygon",
+      "json": [[{"ps":{"x":4,"y":4,"name":"point"},"pe":{"x":8,"y":4,"name":"point"},"name":"segment"},{"ps":{"x":8,"y":4,"name":"point"},"pe":{"x":8,"y":8,"name":"point"},"name":"segment"},{"ps":{"x":8,"y":8,"name":"point"},"pe":{"x":4,"y":8,"name":"point"},"name":"segment"},{"ps":{"x":4,"y":8,"name":"point"},"pe":{"x":4,"y":4,"name":"point"},"name":"segment"}]],
+      "note": "Touches sq-a at the vertex (4,4)"
+    },
+    {
+      "id": "sq-same",
+      "type": "polygon",
+      "json": [[{"ps":{"x":0,"y":0,"name":"point"},"pe":{"x":4,"y":0,"name":"point"},"name":"segment"},{"ps":{"x":4,"y":0,"name":"point"},"pe":{"x":4,"y":4,"name":"point"},"name":"segment"},{"ps":{"x":4,"y":4,"name":"point"},"pe":{"x":0,"y":4,"name":"point"},"name":"segment"},{"ps":{"x":0,"y":4,"name":"point"},"pe":{"x":0,"y":0,"name":"point"},"name":"segment"}]],
+      "note": "Coincides with sq-a"
+    },
+    {
+      "id": "sq-part-edge",
+      "type": "polygon",
+      "json": [[{"ps":{"x":4,"y":1,"name":"point"},"pe":{"x":6,"y":1,"name":"point"},"name":"segment"},{"ps":{"x":6,"y":1,"name":"point"},"pe":{"x":6,"y":3,"name":"point"},"name":"segment"},{"ps":{"x":6,"y":3,"name":"point"},"pe":{"x":4,"y":3,"name":"point"},"name":"segment"},{"ps":{"x":4,"y":3,"name":"point"},"pe":{"x":4,"y":1,"name":"point"},"name":"segment"}]],
+      "note": "Shares part of edge x=4 with sq-a"
+    },
+    {
+      "id": "sq-inner-corner",
+      "type": "polygon",
+      "json": [[{"ps":{"x":0,"y":0,"name":"point"},"pe":{"x":2,"y":0,"name":"point"},"name":"segment"},{"ps":{"x":2,"y":0,"name":"point"},"pe":{"x":2,"y":2,"name":"point"},"name":"segment"},{"ps":{"x":2,"y":2,"name":"point"},"pe":{"x":0,"y":2,"name":"point"},"name":"segment"},{"ps":{"x":0,"y":2,"name":"point"},"pe":{"x":0,"y":0,"name":"point"},"name":"segment"}]],
+      "note": "Inside sq-a, sharing its corner and two edge parts"
+    },
+    {
+      "id": "poly-hole",
+      "type": "polygon",
+      "json": [[{"ps":{"x":0,"y":0,"name":"point"},"pe":{"x":10,"y":0,"name":"point"},"name":"segment"},{"ps":{"x":10,"y":0,"name":"point"},"pe":{"x":10,"y":10,"name":"point"},"name":"segment"},{"ps":{"x":10,"y":10,"name":"point"},"pe":{"x":0,"y":10,"name":"point"},"name":"segment"},{"ps":{"x":0,"y":10,"name":"point"},"pe":{"x":0,"y":0,"name":"point"},"name":"segment"}],[{"ps":{"x":3,"y":3,"name":"point"},"pe":{"x":3,"y":7,"name":"point"},"name":"segment"},{"ps":{"x":3,"y":7,"name":"point"},"pe":{"x":7,"y":7,"name":"point"},"name":"segment"},{"ps":{"x":7,"y":7,"name":"point"},"pe":{"x":7,"y":3,"name":"point"},"name":"segment"},{"ps":{"x":7,"y":3,"name":"point"},"pe":{"x":3,"y":3,"name":"point"},"name":"segment"}]],
+      "note": "10x10 square with a 4x4 hole"
+    },
+    {
+      "id": "poly-hole-filler",
+      "type": "polygon",
+      "json": [[{"ps":{"x":3,"y":3,"name":"point"},"pe":{"x":7,"y":3,"name":"point"},"name":"segment"},{"ps":{"x":7,"y":3,"name":"point"},"pe":{"x":7,"y":7,"name":"point"},"name":"segment"},{"ps":{"x":7,"y":7,"name":"point"},"pe":{"x":3,"y":7,"name":"point"},"name":"segment"},{"ps":{"x":3,"y":7,"name":"point"},"pe":{"x":3,"y":3,"name":"point"},"name":"segment"}]],
+      "note": "Exactly fills the hole of poly-hole"
+    },
+    {
+      "id": "poly-islands",
+      "type": "polygon",
+      "json": [[{"ps":{"x":0,"y":12,"name":"point"},"pe":{"x":2,"y":12,"name":"point"},"name":"segment"},{"ps":{"x":2,"y":12,"name":"point"},"pe":{"x":2,"y":14,"name":"point"},"name":"segment"},{"ps":{"x":2,"y":14,"name":"point"},"pe":{"x":0,"y":14,"name":"point"},"name":"segment"},{"ps":{"x":0,"y":14,"name":"point"},"pe":{"x":0,"y":12,"name":"point"},"name":"segment"}],[{"ps":{"x":5,"y":12,"name":"point"},"pe":{"x":7,"y":12,"name":"point"},"name":"segment"},{"ps":{"x":7,"y":12,"name":"point"},"pe":{"x":7,"y":14,"name":"point"},"name":"segment"},{"ps":{"x":7,"y":14,"name":"point"},"pe":{"x":5,"y":14,"name":"point"},"name":"segment"},{"ps":{"x":5,"y":14,"name":"point"},"pe":{"x":5,"y":12,"name":"point"},"name":"segment"}]],
+      "note": "Two disjoint faces"
+    },
+    {
+      "id": "poly-collinear",
+      "type": "polygon",
+      "json": [[{"ps":{"x":0,"y":-2,"name":"point"},"pe":{"x":2,"y":-2,"name":"point"},"name":"segment"},{"ps":{"x":2,"y":-2,"name":"point"},"pe":{"x":4,"y":-2,"name":"point"},"name":"segment"},{"ps":{"x":4,"y":-2,"name":"point"},"pe":{"x":4,"y":-1,"name":"point"},"name":"segment"},{"ps":{"x":4,"y":-1,"name":"point"},"pe":{"x":0,"y":-1,"name":"point"},"name":"segment"},{"ps":{"x":0,"y":-1,"name":"point"},"pe":{"x":0,"y":-2,"name":"point"},"name":"segment"}]],
+      "note": "Rectangle with an extra collinear vertex at (2,-2)"
+    },
+    {
+      "id": "poly-disk",
+      "type": "polygon",
+      "json": [[{"pc":{"x":2,"y":2,"name":"point"},"r":2,"startAngle":3.141592653589793,"endAngle":-3.141592653589793,"counterClockwise":true,"name":"arc"}]],
+      "note": "Polygon made of a circle (arcs only)"
+    }
+  ],
+  "probes": [[2,0],[4,0],[4,4],[3,0],[0,3],[5,5],[2,2],[4,2],[1,13],[3.5,12],[2,-2],[10,10],[0,0],[-3,0],[6,2],[20,20]]
+}

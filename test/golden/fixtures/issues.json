@@ -1,0 +1,127 @@
+{
+  "description": "Shapes from closed issues #207, #211, #229 and #241. Pairs are recorded within each issue group only.",
+  "shapes": [
+    {
+      "id": "i207-a",
+      "type": "polygon",
+      "json": [[{"ps":{"x":-268,"y":-334.18,"name":"point"},"pe":{"x":-1768,"y":-334.18,"name":"point"},"name":"segment"},{"ps":{"x":-1768,"y":-334.18,"name":"point"},"pe":{"x":-1768,"y":-686.18,"name":"point"},"name":"segment"},{"ps":{"x":-1768,"y":-686.18,"name":"point"},"pe":{"x":-268,"y":-686.18,"name":"point"},"name":"segment"},{"ps":{"x":-268,"y":-686.18,"name":"point"},"pe":{"x":-268,"y":-334.18,"name":"point"},"name":"segment"}]],
+      "note": "#207: rectangle from the issue"
+    },
+    {
+      "id": "i207-b",
+      "type": "polygon",
+      "json": [[{"ps":{"x":-968,"y":-334.17999999999995,"name":"point"},"pe":{"x":-868,"y":-334.17999999999995,"name":"point"},"name":"segment"},{"ps":{"x":-868,"y":-334.17999999999995,"name":"point"},"pe":{"x":-868,"y":-234.17999999999995,"name":"point"},"name":"segment"},{"ps":{"x":-868,"y":-234.17999999999995,"name":"point"},"pe":{"x":-968,"y":-234.17999999999995,"name":"point"},"name":"segment"},{"ps":{"x":-968,"y":-234.17999999999995,"name":"point"},"pe":{"x":-968,"y":-334.17999999999995,"name":"point"},"name":"segment"}]],
+      "note": "#207: rectangle whose bottom edge differs from i207-a top edge by float noise"
+    },
+    {
+      "id": "i211-a",
+      "type": "box",
+      "json": {"xmin":0,"ymin":0,"xmax":1,"ymax":1,"name":"box"},
+      "note": "#211: Box.not_intersect ignored tolerance"
+    },
+    {
+      "id": "i211-touch-noise",
+      "type": "box",
+      "json": {"xmin":1.0000000000000002,"ymin":0,"xmax":2,"ymax":1,"name":"box"},
+      "note": "#211: touches i211-a within tolerance"
+    },
+    {
+      "id": "i211-gap-tol",
+      "type": "box",
+      "json": {"xmin":1.0000005,"ymin":0,"xmax":2,"ymax":1,"name":"box"},
+      "note": "#211: gap below DP_TOL (1e-6)"
+    },
+    {
+      "id": "i211-gap",
+      "type": "box",
+      "json": {"xmin":1.001,"ymin":0,"xmax":2,"ymax":1,"name":"box"},
+      "note": "#211: real gap"
+    },
+    {
+      "id": "i229-p1-a",
+      "type": "polygon",
+      "json": [[{"ps":{"x":1.035,"y":-0.4445,"name":"point"},"pe":{"x":1.5870000000000002,"y":-0.44450000000000006,"name":"point"},"name":"segment"},{"pc":{"x":1.5870000000000002,"y":-0.11600000000000008,"name":"point"},"r":0.3285,"startAngle":4.71238898038469,"endAngle":6.283185307179586,"counterClockwise":true,"name":"arc"},{"ps":{"x":1.9155000000000002,"y":-0.11600000000000005,"name":"point"},"pe":{"x":1.9155000000000002,"y":0.116,"name":"point"},"name":"segment"},{"pc":{"x":1.5870000000000002,"y":0.11600000000000008,"name":"point"},"r":0.3285,"startAngle":0,"endAngle":1.5707963267948966,"counterClockwise":true,"name":"arc"},{"ps":{"x":1.5870000000000002,"y":0.44450000000000006,"name":"point"},"pe":{"x":1.035,"y":0.4445,"name":"point"},"name":"segment"},{"ps":{"x":1.035,"y":0.4445,"name":"point"},"pe":{"x":1.035,"y":0.625,"name":"point"},"name":"segment"},{"pc":{"x":0.875,"y":0.625,"name":"point"},"r":0.15999999999999992,"startAngle":0,"endAngle":1.5707963267948966,"counterClockwise":true,"name":"arc"},{"ps":{"x":0.875,"y":0.7849999999999999,"name":"point"},"pe":{"x":-0.875,"y":0.7849999999999999,"name":"point"},"name":"segment"},{"pc":{"x":-0.8750000000000001,"y":0.6249999999999999,"name":"point"},"r":0.16000000000000003,"startAngle":1.570796326794896,"endAngle":3.1415926535897927,"counterClockwise":true,"name":"arc"},{"ps":{"x":-1.0350000000000001,"y":0.625,"name":"point"},"pe":{"x":-1.0349999999999997,"y":-0.625,"name":"point"},"name":"segment"},{"pc":{"x":-0.8749999999999999,"y":-0.6250000000000001,"name":"point"},"r":0.1599999999999998,"startAngle":3.1415926535897927,"endAngle":4.712388980384689,"counterClockwise":true,"name":"arc"},{"ps":{"x":-0.875,"y":-0.7849999999999999,"name":"point"},"pe":{"x":0.8749999999999999,"y":-0.7849999999999999,"name":"point"},"name":"segment"},{"pc":{"x":0.875,"y":-0.6250000000000001,"name":"point"},"r":0.1599999999999998,"startAngle":4.712388980384689,"endAngle":6.283185307179587,"counterClockwise":true,"name":"arc"},{"ps":{"x":1.0349999999999997,"y":-0.625,"name":"point"},"pe":{"x":1.035,"y":-0.4445,"name":"point"},"name":"segment"}]],
+      "note": "#229 pair 1, shape A (rounded rectangle with tab)"
+    },
+    {
+      "id": "i229-p1-b",
+      "type": "polygon",
+      "json": [[{"pc":{"x":-1.5870000000000002,"y":-0.11600000000000002,"name":"point"},"r":0.3285,"startAngle":3.141592653589793,"endAngle":4.71238898038469,"counterClockwise":true,"name":"arc"},{"ps":{"x":-1.5870000000000002,"y":-0.4445,"name":"point"},"pe":{"x":-0.3223999999999999,"y":-0.4445,"name":"point"},"name":"segment"},{"pc":{"x":-0.3223999999999999,"y":-0.11600000000000002,"name":"point"},"r":0.3285,"startAngle":4.71238898038469,"endAngle":6.283185307179586,"counterClockwise":true,"name":"arc"},{"ps":{"x":0.006100000000000105,"y":-0.11599999999999999,"name":"point"},"pe":{"x":0.006100000000000105,"y":0.11599999999999999,"name":"point"},"name":"segment"},{"pc":{"x":-0.3223999999999999,"y":0.11600000000000002,"name":"point"},"r":0.3285,"startAngle":0,"endAngle":1.5707963267948966,"counterClockwise":true,"name":"arc"},{"ps":{"x":-0.3223999999999999,"y":0.4445,"name":"point"},"pe":{"x":-1.5870000000000002,"y":0.4445,"name":"point"},"name":"segment"},{"pc":{"x":-1.5870000000000002,"y":0.11600000000000002,"name":"point"},"r":0.3285,"startAngle":1.5707963267948966,"endAngle":3.141592653589793,"counterClockwise":true,"name":"arc"},{"ps":{"x":-1.9155000000000002,"y":0.11599999999999999,"name":"point"},"pe":{"x":-1.9155000000000002,"y":-0.11599999999999999,"name":"point"},"name":"segment"}]],
+      "note": "#229 pair 1, shape B"
+    },
+    {
+      "id": "i229-p2-a",
+      "type": "polygon",
+      "json": [[{"ps":{"x":2.435,"y":-1.0635000000000001,"name":"point"},"pe":{"x":2.6975000000000002,"y":-1.0635,"name":"point"},"name":"segment"},{"pc":{"x":2.6975,"y":-0.5970999999999997,"name":"point"},"r":0.46640000000000015,"startAngle":4.712388980384691,"endAngle":6.283185307179585,"counterClockwise":true,"name":"arc"},{"ps":{"x":3.1639,"y":-0.5971000000000002,"name":"point"},"pe":{"x":3.1639,"y":0.5971000000000001,"name":"point"},"name":"segment"},{"pc":{"x":2.6975000000000002,"y":0.5971000000000002,"name":"point"},"r":0.4663999999999997,"startAngle":6.283185307179586,"endAngle":7.853981633974482,"counterClockwise":true,"name":"arc"},{"ps":{"x":2.6975000000000007,"y":1.0635,"name":"point"},"pe":{"x":2.435,"y":1.0635000000000001,"name":"point"},"name":"segment"},{"ps":{"x":2.435,"y":1.0635000000000001,"name":"point"},"pe":{"x":2.435,"y":1.25,"name":"point"},"name":"segment"},{"pc":{"x":2.15,"y":1.25,"name":"point"},"r":0.28500000000000014,"startAngle":0,"endAngle":1.5707963267948966,"counterClockwise":true,"name":"arc"},{"ps":{"x":2.1499999999999995,"y":1.5350000000000001,"name":"point"},"pe":{"x":-2.15,"y":1.5350000000000001,"name":"point"},"name":"segment"},{"pc":{"x":-2.1500000000000004,"y":1.25,"name":"point"},"r":0.28500000000000014,"startAngle":1.570796326794895,"endAngle":3.141592653589793,"counterClockwise":true,"name":"arc"},{"ps":{"x":-2.4350000000000005,"y":1.25,"name":"point"},"pe":{"x":-2.4349999999999996,"y":-1.25,"name":"point"},"name":"segment"},{"pc":{"x":-2.1499999999999995,"y":-1.2500000000000002,"name":"point"},"r":0.2849999999999999,"startAngle":3.1415926535897927,"endAngle":4.712388980384688,"counterClockwise":true,"name":"arc"},{"ps":{"x":-2.15,"y":-1.5350000000000001,"name":"point"},"pe":{"x":2.15,"y":-1.5350000000000001,"name":"point"},"name":"segment"},{"pc":{"x":2.15,"y":-1.25,"name":"point"},"r":0.28500000000000014,"startAngle":4.71238898038469,"endAngle":6.283185307179586,"counterClockwise":true,"name":"arc"},{"ps":{"x":2.435,"y":-1.25,"name":"point"},"pe":{"x":2.435,"y":-1.0635000000000001,"name":"point"},"name":"segment"}]],
+      "note": "#229 pair 2, shape A"
+    },
+    {
+      "id": "i229-p2-b",
+      "type": "polygon",
+      "json": [[{"pc":{"x":-2.6975,"y":-0.5971000000000002,"name":"point"},"r":0.46639999999999987,"startAngle":3.141592653589793,"endAngle":4.712388980384689,"counterClockwise":true,"name":"arc"},{"ps":{"x":-2.6975000000000002,"y":-1.0635000000000001,"name":"point"},"pe":{"x":-0.6621000000000001,"y":-1.0635000000000001,"name":"point"},"name":"segment"},{"pc":{"x":-0.6621000000000001,"y":-0.5971000000000002,"name":"point"},"r":0.4664,"startAngle":4.71238898038469,"endAngle":6.283185307179586,"counterClockwise":true,"name":"arc"},{"ps":{"x":-0.1957000000000002,"y":-0.5971000000000001,"name":"point"},"pe":{"x":-0.1957000000000002,"y":0.5971000000000001,"name":"point"},"name":"segment"},{"pc":{"x":-0.6621000000000001,"y":0.5971000000000002,"name":"point"},"r":0.4664,"startAngle":6.283185307179586,"endAngle":7.853981633974483,"counterClockwise":true,"name":"arc"},{"ps":{"x":-0.6621000000000001,"y":1.0635000000000001,"name":"point"},"pe":{"x":-2.6975000000000002,"y":1.0635000000000001,"name":"point"},"name":"segment"},{"pc":{"x":-2.6975,"y":0.5971000000000002,"name":"point"},"r":0.46639999999999987,"startAngle":1.5707963267948977,"endAngle":3.141592653589793,"counterClockwise":true,"name":"arc"},{"ps":{"x":-3.1639,"y":0.5971000000000001,"name":"point"},"pe":{"x":-3.1639,"y":-0.5971000000000001,"name":"point"},"name":"segment"}]],
+      "note": "#229 pair 2, shape B"
+    },
+    {
+      "id": "i241-s1",
+      "type": "segment",
+      "json": {"ps":{"x":0,"y":0,"name":"point"},"pe":{"x":10,"y":10,"name":"point"},"name":"segment"},
+      "note": "#241: Relations on segments"
+    },
+    {
+      "id": "i241-s2",
+      "type": "segment",
+      "json": {"ps":{"x":0,"y":10,"name":"point"},"pe":{"x":10,"y":0,"name":"point"},"name":"segment"},
+      "note": "#241: crosses i241-s1"
+    },
+    {
+      "id": "i241-s3",
+      "type": "segment",
+      "json": {"ps":{"x":10,"y":10,"name":"point"},"pe":{"x":20,"y":10,"name":"point"},"name":"segment"},
+      "note": "#241: touches i241-s1 at its end"
+    },
+    {
+      "id": "i241-s4",
+      "type": "segment",
+      "json": {"ps":{"x":11,"y":11,"name":"point"},"pe":{"x":20,"y":20,"name":"point"},"name":"segment"},
+      "note": "#241: collinear with i241-s1, apart"
+    },
+    {
+      "id": "i241-box",
+      "type": "box",
+      "json": {"xmin":0,"ymin":0,"xmax":10,"ymax":10,"name":"box"},
+      "note": "#241: box before segment (reversed order)"
+    },
+    {
+      "id": "i241-circle",
+      "type": "circle",
+      "json": {"pc":{"x":0,"y":0,"name":"point"},"r":10,"name":"circle"},
+      "note": "#241: circle before segment"
+    },
+    {
+      "id": "i241-line",
+      "type": "line",
+      "json": {"pt":{"x":5,"y":5,"name":"point"},"norm":{"x":0,"y":1,"name":"vector"},"name":"line"},
+      "note": "#241: line y = 5"
+    },
+    {
+      "id": "i241-ray",
+      "type": "ray",
+      "json": {"pt":{"x":0,"y":0,"name":"point"},"norm":{"x":0,"y":1,"name":"vector"},"name":"ray"},
+      "note": "#241: unsupported relation (ray)"
+    },
+    {
+      "id": "i241-point",
+      "type": "point",
+      "json": {"x":1,"y":0,"name":"point"},
+      "note": "#241: unsupported relation (point)"
+    }
+  ],
+  "groups": [
+    ["i207-a","i207-b"],
+    ["i211-a","i211-touch-noise","i211-gap-tol","i211-gap"],
+    ["i229-p1-a","i229-p1-b"],
+    ["i229-p2-a","i229-p2-b"],
+    ["i241-s1","i241-s2","i241-s3","i241-s4","i241-box","i241-circle","i241-line","i241-ray","i241-point"]
+  ],
+  "probes": [[-918,-334.18],[-918,-300],[1,0.5],[5,5],[10,10],[0,0],[1.035,-0.4445]]
+}
