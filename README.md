@@ -2,6 +2,9 @@
 [![Coverage Status](https://coveralls.io/repos/github/alexbol99/flatten-js/badge.svg?branch=master)](https://coveralls.io/github/alexbol99/flatten-js?branch=master)
 [![](https://data.jsdelivr.com/v1/package/npm/@flatten-js/core/badge)](https://www.jsdelivr.com/package/npm/@flatten-js/core)
 
+> [!NOTE]
+> **flatten-js v2.0 is being planned:** TypeScript, extendable classes and real tree-shaking, with no new features. The main entry will switch to named exports only (the default `Flatten` object moves to `@flatten-js/core/compat`). Please read the [v2.0 RFC](https://github.com/alexbol99/flatten-js/discussions/277) and share feedback by December 21, 2026. Projects pinned to `^1.x` are not affected until they upgrade.
+
 # Javascript library for 2d geometry
 
 **flatten-js** is a javascript library for manipulating abstract geometrical shapes like point, vector, line, ray, segment,
