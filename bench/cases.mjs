@@ -30,31 +30,44 @@ function readWkt(lib, name) {
 /** Build the small shapes of test/golden/fixtures/classes.json with explicit constructors. */
 function classShapes(lib) {
     const {Point, Vector, Segment, Arc, Circle, Line, Ray, Box, Multiline, Polygon} = lib;
-    const pt = (j) => new Point(j.x, j.y);
-    const vec = (j) => new Vector(j.x, j.y);
-    const edge = (j) => {
+    const pt = j => new Point(j.x, j.y);
+    const vec = j => new Vector(j.x, j.y);
+    const edge = j => {
         switch (j.name) {
-            case 'segment': return new Segment(pt(j.ps), pt(j.pe));
-            case 'arc': return new Arc(pt(j.pc), j.r, j.startAngle, j.endAngle, j.counterClockwise);
-            default: throw new Error(`bench: unsupported edge "${j.name}"`);
+            case 'segment':
+                return new Segment(pt(j.ps), pt(j.pe));
+            case 'arc':
+                return new Arc(pt(j.pc), j.r, j.startAngle, j.endAngle, j.counterClockwise);
+            default:
+                throw new Error(`bench: unsupported edge "${j.name}"`);
         }
     };
     const build = (type, j) => {
         switch (type) {
-            case 'point': return pt(j);
-            case 'vector': return vec(j);
-            case 'segment': case 'arc': return edge(Object.assign({name: type}, j));
-            case 'circle': return new Circle(pt(j.pc), j.r);
-            case 'line': return new Line(pt(j.pt), vec(j.norm));
-            case 'ray': return new Ray(pt(j.pt), vec(j.norm));
-            case 'box': return new Box(j.xmin, j.ymin, j.xmax, j.ymax);
-            case 'multiline': return new Multiline(j.map(edge));
+            case 'point':
+                return pt(j);
+            case 'vector':
+                return vec(j);
+            case 'segment':
+            case 'arc':
+                return edge(Object.assign({name: type}, j));
+            case 'circle':
+                return new Circle(pt(j.pc), j.r);
+            case 'line':
+                return new Line(pt(j.pt), vec(j.norm));
+            case 'ray':
+                return new Ray(pt(j.pt), vec(j.norm));
+            case 'box':
+                return new Box(j.xmin, j.ymin, j.xmax, j.ymax);
+            case 'multiline':
+                return new Multiline(j.map(edge));
             case 'polygon': {
                 const polygon = new Polygon();
                 for (const face of j) polygon.addFace(face.map(edge));
                 return polygon;
             }
-            default: throw new Error(`bench: unsupported type "${type}"`);
+            default:
+                throw new Error(`bench: unsupported type "${type}"`);
         }
     };
     const fixture = JSON.parse(fs.readFileSync(path.join(FIXTURES, 'classes.json'), 'utf8'));
@@ -76,7 +89,8 @@ function ring(lib, n, r = 1000) {
 /** Deterministic pseudo-random numbers (mulberry32), so every run builds the same set. */
 function rng(seed) {
     return () => {
-        seed |= 0; seed = (seed + 0x6D2B79F5) | 0;
+        seed |= 0;
+        seed = (seed + 0x6d2b79f5) | 0;
         let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
         t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
         return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
@@ -85,15 +99,31 @@ function rng(seed) {
 
 // Mixed pairs for distanceTo and relate. Every pair is supported by 1.7.1 in this order.
 const DISTANCE_PAIRS = [
-    ['point', 'segment'], ['point', 'arc'], ['point', 'circle'], ['point', 'polygon'],
-    ['segment', 'arc'], ['segment', 'circle'], ['segment', 'polygon'],
-    ['arc', 'circle'], ['arc', 'polygon-arc'], ['circle', 'polygon'],
-    ['line', 'circle'], ['line', 'polygon'], ['polygon', 'polygon-arc']
+    ['point', 'segment'],
+    ['point', 'arc'],
+    ['point', 'circle'],
+    ['point', 'polygon'],
+    ['segment', 'arc'],
+    ['segment', 'circle'],
+    ['segment', 'polygon'],
+    ['arc', 'circle'],
+    ['arc', 'polygon-arc'],
+    ['circle', 'polygon'],
+    ['line', 'circle'],
+    ['line', 'polygon'],
+    ['polygon', 'polygon-arc']
 ];
 const RELATE_PAIRS = [
-    ['line', 'circle'], ['line', 'box'], ['line', 'polygon'],
-    ['segment', 'arc'], ['segment', 'polygon'], ['arc', 'polygon-arc'],
-    ['circle', 'box'], ['circle', 'polygon'], ['box', 'polygon'], ['polygon', 'polygon-arc']
+    ['line', 'circle'],
+    ['line', 'box'],
+    ['line', 'polygon'],
+    ['segment', 'arc'],
+    ['segment', 'polygon'],
+    ['arc', 'polygon-arc'],
+    ['circle', 'box'],
+    ['circle', 'polygon'],
+    ['box', 'polygon'],
+    ['polygon', 'polygon-arc']
 ];
 
 /**
@@ -157,12 +187,14 @@ export function buildCases(lib) {
     const rand = rng(42);
     const set = new PlanarSet();
     for (let i = 0; i < 10000; i++) {
-        const x = rand() * 1000, y = rand() * 1000;
+        const x = rand() * 1000,
+            y = rand() * 1000;
         set.add(new Segment(new Point(x, y), new Point(x + rand() * 10, y + rand() * 10)));
     }
     const boxes = [];
     for (let i = 0; i < 100; i++) {
-        const x = rand() * 950, y = rand() * 950;
+        const x = rand() * 950,
+            y = rand() * 950;
         boxes.push(new Box(x, y, x + 50, y + 50));
     }
     add('PlanarSet.search 10k x100 boxes', 'fast', () => {

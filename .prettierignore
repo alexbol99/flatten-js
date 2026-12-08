@@ -1,0 +1,16 @@
+dist/
+docs/
+coverage/
+examples/
+node_modules/
+package-lock.json
+# Generated data: golden snapshots and fixtures, API surface, size and bench baselines
+test/golden/fixtures/
+test/golden/snapshots/
+api/*.json
+bench/*.json
+scripts/size/baseline.json
+# Hand-written 1.x typings, replaced by generated declarations in P3.14
+index.d.ts
+# Markdown keeps its hand formatting
+*.md

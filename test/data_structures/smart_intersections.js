@@ -1,26 +1,44 @@
 import {expect} from 'chai';
 import {Polygon, Utils, BOUNDARY, OVERLAP_SAME, OVERLAP_OPPOSITE} from '../../index';
-import {addToIntPoints, sortIntersections, splitByIntersections, setOverlappingFlags}
-    from '../../src/data_structures/smart_intersections';
+import {
+    addToIntPoints,
+    sortIntersections,
+    splitByIntersections,
+    setOverlappingFlags
+} from '../../src/data_structures/smart_intersections';
 
-describe('Smart intersections: overlap tolerance', function() {
+describe('Smart intersections: overlap tolerance', function () {
     let tolerance;
-    beforeEach(function() {
+    beforeEach(function () {
         tolerance = Utils.getTolerance();
         Utils.setTolerance(1e-6);
     });
-    afterEach(function() {
+    afterEach(function () {
         Utils.setTolerance(tolerance);
     });
 
     for (const offset of [0.0000009, 0.000002]) {
         for (const opposite of [false, true]) {
             for (const swap of [false, true]) {
-                it(`Compares endpoint tolerance before length: offset=${offset}, opposite=${opposite}, swapped=${swap}`, function() {
-                    let a = new Polygon([[0, 0], [2, 2], [0, 2]]);
-                    let b = new Polygon(opposite ?
-                        [[2 + offset, 2 + offset], [0, 0], [0, 2]] :
-                        [[0, 0], [2 + offset, 2 + offset], [0, 2]]);
+                it(`Compares endpoint tolerance before length: offset=${offset}, opposite=${opposite}, swapped=${swap}`, function () {
+                    let a = new Polygon([
+                        [0, 0],
+                        [2, 2],
+                        [0, 2]
+                    ]);
+                    let b = new Polygon(
+                        opposite
+                            ? [
+                                  [2 + offset, 2 + offset],
+                                  [0, 0],
+                                  [0, 2]
+                              ]
+                            : [
+                                  [0, 0],
+                                  [2 + offset, 2 + offset],
+                                  [0, 2]
+                              ]
+                    );
                     if (swap) [a, b] = [b, a];
                     const edge1 = [...a.faces][0].first;
                     const edge2 = [...b.faces][0].first;
@@ -38,8 +56,8 @@ describe('Smart intersections: overlap tolerance', function() {
                     // although their combined effect on diagonal length does not.
                     expect(Utils.EQ(edge1.length, edge2.length)).to.be.false;
                     setOverlappingFlags(intersections);
-                    const expected = offset < Utils.getTolerance() ?
-                        (opposite ? OVERLAP_OPPOSITE : OVERLAP_SAME) : undefined;
+                    const expected =
+                        offset < Utils.getTolerance() ? (opposite ? OVERLAP_OPPOSITE : OVERLAP_SAME) : undefined;
                     expect(edge1.overlap).to.equal(expected);
                     expect(edge2.overlap).to.equal(expected);
                 });

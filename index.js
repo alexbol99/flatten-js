@@ -3,12 +3,12 @@
  */
 
 import Flatten from './src/flatten';
-import * as Utils from "./src/utils/utils";
+import * as Utils from './src/utils/utils';
 import * as BooleanOperations from './src/algorithms/boolean_op';
 import * as Relations from './src/algorithms/relation';
 import * as SmartIntersections from './src/data_structures/smart_intersections';
 
-export {Utils}
+export {Utils};
 export {Errors} from './src/utils/errors';
 export {Matrix, matrix} from './src/classes/matrix';
 export {PlanarSet} from './src/data_structures/planar_set';
@@ -30,7 +30,7 @@ export {Distance} from './src/algorithms/distance';
 export {BooleanOperations};
 export {Relations};
 export {SmartIntersections};
-export { parseWKT, isWktString } from './src/utils/parseWKT'
+export {parseWKT, isWktString} from './src/utils/parseWKT';
 
 Flatten.BooleanOperations = BooleanOperations;
 Flatten.Relations = Relations;
@@ -39,10 +39,20 @@ Flatten.Relations = Relations;
 // index.d.ts: with `export = Flatten`, require-style consumers get this module
 // object, not the default export (#262).
 export {
-    CCW, CW, ORIENTATION, PIx2,
-    INSIDE, OUTSIDE, BOUNDARY, CONTAINS, INTERLACE,
-    OVERLAP_SAME, OVERLAP_OPPOSITE,
-    NOT_VERTEX, START_VERTEX, END_VERTEX
+    CCW,
+    CW,
+    ORIENTATION,
+    PIx2,
+    INSIDE,
+    OUTSIDE,
+    BOUNDARY,
+    CONTAINS,
+    INTERLACE,
+    OVERLAP_SAME,
+    OVERLAP_OPPOSITE,
+    NOT_VERTEX,
+    START_VERTEX,
+    END_VERTEX
 } from './src/utils/constants';
 
 export default Flatten;

@@ -1,5 +1,5 @@
-import Flatten from "../flatten";
-const {Multiline, Point, Segment, Polygon} = Flatten
+import Flatten from '../flatten';
+const {Multiline, Point, Segment, Polygon} = Flatten;
 
 // POINT (30 10)
 // MULTIPOINT (10 40, 40 30, 20 20, 30 10)
@@ -13,90 +13,90 @@ const {Multiline, Point, Segment, Polygon} = Flatten
 
 // Split only at the current nesting level, preserving rings and collection members.
 function splitComponents(str) {
-    const components = []
-    let depth = 0
-    let start = 0
+    const components = [];
+    let depth = 0;
+    let start = 0;
     for (let i = 0; i < str.length; i++) {
-        if (str[i] === '(') depth++
-        if (str[i] === ')') depth--
-        if (depth < 0) throw Flatten.Errors.ILLEGAL_PARAMETERS
+        if (str[i] === '(') depth++;
+        if (str[i] === ')') depth--;
+        if (depth < 0) throw Flatten.Errors.ILLEGAL_PARAMETERS;
         if (str[i] === ',' && depth === 0) {
-            components.push(str.slice(start, i).trim())
-            start = i + 1
+            components.push(str.slice(start, i).trim());
+            start = i + 1;
         }
     }
-    if (depth !== 0) throw Flatten.Errors.ILLEGAL_PARAMETERS
-    components.push(str.slice(start).trim())
-    return components
+    if (depth !== 0) throw Flatten.Errors.ILLEGAL_PARAMETERS;
+    components.push(str.slice(start).trim());
+    return components;
 }
 
 function unwrap(str) {
-    str = str.trim()
-    if (str === 'EMPTY') throw new Error('Empty geometry not supported')
+    str = str.trim();
+    if (str === 'EMPTY') throw new Error('Empty geometry not supported');
     if (!str.startsWith('(') || !str.endsWith(')')) {
-        throw Flatten.Errors.ILLEGAL_PARAMETERS
+        throw Flatten.Errors.ILLEGAL_PARAMETERS;
     }
-    return str.slice(1, -1).trim()
+    return str.slice(1, -1).trim();
 }
 
 function parseSinglePoint(pointStr) {
-    pointStr = pointStr.trim()
-    if (pointStr === 'EMPTY') throw new Error('Empty geometry not supported')
-    return new Point(pointStr.split(/\s+/).map(Number))
+    pointStr = pointStr.trim();
+    if (pointStr === 'EMPTY') throw new Error('Empty geometry not supported');
+    return new Point(pointStr.split(/\s+/).map(Number));
 }
 
 function parseMultiPoint(multipointStr) {
-    return splitComponents(multipointStr).map(str =>
-        parseSinglePoint(str.startsWith('(') ? unwrap(str) : str))
+    return splitComponents(multipointStr).map(str => parseSinglePoint(str.startsWith('(') ? unwrap(str) : str));
 }
 
 function parseLineString(lineStr) {
-    const points = splitComponents(lineStr).map(parseSinglePoint)
-    let segments = []
-    for (let i = 0; i < points.length-1;  i++) {
-        segments.push(new Segment(points[i], points[i+1]))
+    const points = splitComponents(lineStr).map(parseSinglePoint);
+    let segments = [];
+    for (let i = 0; i < points.length - 1; i++) {
+        segments.push(new Segment(points[i], points[i + 1]));
     }
-    return new Multiline(segments)
+    return new Multiline(segments);
 }
 
 function parseMultiLineString(multilineStr) {
-    return splitComponents(multilineStr).map(str => parseLineString(unwrap(str)))
+    return splitComponents(multilineStr).map(str => parseLineString(unwrap(str)));
 }
 
 function parseSinglePolygon(polygonStr) {
-    const polygon = new Polygon()
-    if (polygonStr.trim() === 'EMPTY') return polygon
-    const facesStr = splitComponents(unwrap(polygonStr))
-    let orientation
+    const polygon = new Polygon();
+    if (polygonStr.trim() === 'EMPTY') return polygon;
+    const facesStr = splitComponents(unwrap(polygonStr));
+    let orientation;
     facesStr.forEach((faceStr, idx) => {
-        const points = splitComponents(unwrap(faceStr)).map(parseSinglePoint)
-        const face = polygon.addFace(points)
+        const points = splitComponents(unwrap(faceStr)).map(parseSinglePoint);
+        const face = polygon.addFace(points);
         if (idx === 0) {
-            orientation = face.orientation()
+            orientation = face.orientation();
+        } else if (face.orientation() === orientation) {
+            face.reverse();
         }
-        else if (face.orientation() === orientation) {
-            face.reverse()
-        }
-    })
-    return polygon
+    });
+    return polygon;
 }
 
 function parseMultiPolygon(multiPolygonStr) {
-    const polygon = new Polygon()
-    splitComponents(multiPolygonStr).map(parseSinglePolygon).forEach(part => {
-        part.faces.forEach(face => polygon.addFace([...face.shapes]))
-    })
-    return polygon
+    const polygon = new Polygon();
+    splitComponents(multiPolygonStr)
+        .map(parseSinglePolygon)
+        .forEach(part => {
+            part.faces.forEach(face => polygon.addFace([...face.shapes]));
+        });
+    return polygon;
 }
 
 function parseArrayOfPoints(str) {
-    const arr = str.split('\n').map(x => x.match(/\(([^)]+)\)/)[1])
-    return arr.map(parseSinglePoint)
+    const arr = str.split('\n').map(x => x.match(/\(([^)]+)\)/)[1]);
+    return arr.map(parseSinglePoint);
 }
 
 function parseArrayOfLineStrings(str) {
-    const arr = str.split('\n').map(x => x.match(/\(([^)]+)\)/)[1])
-    return arr.map(parseLineString).reduce((acc, x) => [...acc, ...x], [])
+    const arr = str.split('\n').map(x => x.match(/\(([^)]+)\)/)[1]);
+    return arr.map(parseLineString).reduce((acc, x) => [...acc, ...x], []);
 }
 
 /**
@@ -108,49 +108,59 @@ function parseArrayOfLineStrings(str) {
  */
 export function parseWKT(str) {
     // Only complete records on separate lines form a list; a geometry may itself span lines.
-    const records = str.trim().split('\n')
+    const records = str.trim().split('\n');
     if (records.length > 1) {
         if (records.every(record => /^\s*POINT\s*\([^()]*\)\s*$/.test(record))) {
-            return parseArrayOfPoints(str.trim())
+            return parseArrayOfPoints(str.trim());
         }
         if (records.every(record => /^\s*LINESTRING\s*\([^()]*\)\s*$/.test(record))) {
-            return parseArrayOfLineStrings(str.trim())
+            return parseArrayOfLineStrings(str.trim());
         }
     }
-    const geometry = str.trim().match(/^(POINT|MULTIPOINT|LINESTRING|MULTILINESTRING|POLYGON|MULTIPOLYGON|GEOMETRYCOLLECTION)\s*(EMPTY|\([\s\S]*\))$/)
+    const geometry = str
+        .trim()
+        .match(
+            /^(POINT|MULTIPOINT|LINESTRING|MULTILINESTRING|POLYGON|MULTIPOLYGON|GEOMETRYCOLLECTION)\s*(EMPTY|\([\s\S]*\))$/
+        );
     if (geometry) {
-        const [, type, body] = geometry
+        const [, type, body] = geometry;
         if (body === 'EMPTY') {
-            if (type === 'POLYGON') return new Polygon()
-            throw new Error('Empty geometry not supported')
+            if (type === 'POLYGON') return new Polygon();
+            throw new Error('Empty geometry not supported');
         }
-        const content = unwrap(body)
+        const content = unwrap(body);
         switch (type) {
-            case 'POINT': return parseSinglePoint(content)
-            case 'MULTIPOINT': return parseMultiPoint(content)
-            case 'LINESTRING': return parseLineString(content)
-            case 'MULTILINESTRING': return parseMultiLineString(content)
-            case 'POLYGON': return parseSinglePolygon(body)
-            case 'MULTIPOLYGON': return parseMultiPolygon(content)
+            case 'POINT':
+                return parseSinglePoint(content);
+            case 'MULTIPOINT':
+                return parseMultiPoint(content);
+            case 'LINESTRING':
+                return parseLineString(content);
+            case 'MULTILINESTRING':
+                return parseMultiLineString(content);
+            case 'POLYGON':
+                return parseSinglePolygon(body);
+            case 'MULTIPOLYGON':
+                return parseMultiPolygon(content);
             case 'GEOMETRYCOLLECTION':
-                return splitComponents(content).map(parseWKT).reduce((acc, shapes) => acc.concat(shapes), [])
+                return splitComponents(content)
+                    .map(parseWKT)
+                    .reduce((acc, shapes) => acc.concat(shapes), []);
         }
+    } else if (isArrayOfPoints(str)) {
+        return parseArrayOfPoints(str);
+    } else if (isArrayOfLines(str)) {
+        return parseArrayOfLineStrings(str);
     }
-    else if (isArrayOfPoints(str)) {
-        return parseArrayOfPoints(str)
-    }
-    else if (isArrayOfLines(str)) {
-        return parseArrayOfLineStrings(str)
-    }
-    return []
+    return [];
 }
 
 function isArrayOfPoints(str) {
-    return str.split('\n')?.every(str => str.includes('POINT'))
+    return str.split('\n')?.every(str => str.includes('POINT'));
 }
 
 function isArrayOfLines(str) {
-    return str.split('\n')?.every(str => str.includes('LINESTRING'))
+    return str.split('\n')?.every(str => str.includes('LINESTRING'));
 }
 
 /**
@@ -160,15 +170,17 @@ function isArrayOfLines(str) {
  */
 export function isWktString(str) {
     return (
-        str.startsWith("POINT") || isArrayOfPoints(str) ||
-        str.startsWith("LINESTRING") || isArrayOfLines(str) ||
-        str.startsWith("MULTILINESTRING") ||
-        str.startsWith("POLYGON") ||
-        str.startsWith("MULTIPOINT") ||
-        str.startsWith("MULTIPOLYGON") ||
-        str.startsWith("GEOMETRYCOLLECTION")
-    )
+        str.startsWith('POINT') ||
+        isArrayOfPoints(str) ||
+        str.startsWith('LINESTRING') ||
+        isArrayOfLines(str) ||
+        str.startsWith('MULTILINESTRING') ||
+        str.startsWith('POLYGON') ||
+        str.startsWith('MULTIPOINT') ||
+        str.startsWith('MULTIPOLYGON') ||
+        str.startsWith('GEOMETRYCOLLECTION')
+    );
 }
 
-Flatten.isWktString = isWktString
-Flatten.parseWKT = parseWKT
+Flatten.isWktString = isWktString;
+Flatten.parseWKT = parseWKT;

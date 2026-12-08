@@ -1,6 +1,6 @@
 'use strict';
 
-import { expect } from 'chai';
+import {expect} from 'chai';
 import Flatten from '../../index';
 import {uniquePoints} from '../../src/algorithms/intersection';
 
@@ -35,7 +35,9 @@ describe('#Algorithms.Intersection', function () {
             expect(result.length).to.equal(1);
         });
         it('Keeps the first occurrence and preserves the order', function () {
-            const p1 = point(3, 0), p2 = point(1, 0), p3 = point(2, 0);
+            const p1 = point(3, 0),
+                p2 = point(1, 0),
+                p3 = point(2, 0);
             const result = uniquePoints([p1, p2, point(3, 0), p3, point(1, 0)]);
             expect(result.length).to.equal(3);
             expect(result[0]).to.equal(p1);
@@ -95,7 +97,7 @@ describe('#Algorithms.Intersection', function () {
             expect(ip.length).to.equal(2);
         });
         it('Ray through box corners', function () {
-            const ip = ray(point(-5, -5), vector(-1, 1)).intersect(b);   // ray towards (1,1)
+            const ip = ray(point(-5, -5), vector(-1, 1)).intersect(b); // ray towards (1,1)
             expect(ip.length).to.equal(2);
             expect(allDistinct(ip)).to.be.true;
         });
@@ -160,20 +162,14 @@ describe('#Algorithms.Intersection', function () {
             expect(ip[0].equalTo(point(5, 0))).to.be.true;
         });
         it('Multiline crossing multiline at vertices', function () {
-            const other = new Multiline([
-                segment(point(0, -5), point(5, 0)),
-                segment(point(5, 0), point(10, 5))
-            ]);
+            const other = new Multiline([segment(point(0, -5), point(5, 0)), segment(point(5, 0), point(10, 5))]);
             const ip = polyline.intersect(other);
             expect(allDistinct(ip)).to.be.true;
             expect(containsAll(ip, [point(5, 0), point(10, 5)])).to.be.true;
             expect(ip.length).to.equal(2);
         });
         it('Multiline through polygon vertices, both argument orders', function () {
-            const ml = new Multiline([
-                segment(point(-5, -5), point(5, 5)),
-                segment(point(5, 5), point(15, 15))
-            ]);
+            const ml = new Multiline([segment(point(-5, -5), point(5, 5)), segment(point(5, 5), point(15, 15))]);
             for (let ip of [ml.intersect(square), square.intersect(ml)]) {
                 expect(ip.length).to.equal(2);
                 expect(containsAll(ip, [point(0, 0), point(10, 10)])).to.be.true;
@@ -208,8 +204,18 @@ describe('#Algorithms.Intersection', function () {
         // Horizontal edges have flat bounding boxes, so a rounding-noise offset
         // in y made the exact box search miss them
         const y = -334.17999999999995;
-        const p1 = new Polygon([[-268, -334.18], [-1768, -334.18], [-1768, -686.18], [-268, -686.18]]);
-        const p2 = new Polygon([[-968, y], [-868, y], [-868, y + 100], [-968, y + 100]]);
+        const p1 = new Polygon([
+            [-268, -334.18],
+            [-1768, -334.18],
+            [-1768, -686.18],
+            [-268, -686.18]
+        ]);
+        const p2 = new Polygon([
+            [-968, y],
+            [-868, y],
+            [-868, y + 100],
+            [-968, y + 100]
+        ]);
         const expected = [point(-968, -334.18), point(-868, -334.18)];
 
         it('Polygon to polygon', function () {

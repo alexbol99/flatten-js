@@ -2,23 +2,26 @@
  * Created by Alex Bol on 3/15/2017.
  */
 
-
-"use strict";
+'use strict';
 
 import Flatten from '../flatten';
-import {ray_shoot} from "../algorithms/ray_shooting";
-import * as Intersection from "../algorithms/intersection";
-import * as Relations from "../algorithms/relation";
+import {ray_shoot} from '../algorithms/ray_shooting';
+import * as Intersection from '../algorithms/intersection';
+import * as Relations from '../algorithms/relation';
 import {
-    addToIntPoints, calculateInclusionFlags, filterDuplicatedIntersections,
-    getSortedArray, initializeInclusionFlags, insertBetweenIntPoints,
+    addToIntPoints,
+    calculateInclusionFlags,
+    filterDuplicatedIntersections,
+    getSortedArray,
+    initializeInclusionFlags,
+    insertBetweenIntPoints,
     splitByIntersections
-} from "../data_structures/smart_intersections";
-import {Multiline} from "./multiline";
-import {intersectEdge2Edge} from "../algorithms/intersection";
-import {INSIDE, BOUNDARY, ORIENTATION} from "../utils/constants";
-import {convertToString} from "../utils/attributes";
-import {Matrix} from "./matrix";
+} from '../data_structures/smart_intersections';
+import {Multiline} from './multiline';
+import {intersectEdge2Edge} from '../algorithms/intersection';
+import {INSIDE, BOUNDARY, ORIENTATION} from '../utils/constants';
+import {convertToString} from '../utils/attributes';
+import {Matrix} from './matrix';
 
 /**
  * Class representing a polygon.<br/>
@@ -55,24 +58,46 @@ export class Polygon {
          array of arrays that represent multiple loops
          */
         let args = [...arguments];
-        if (args.length === 1 &&
+        if (
+            args.length === 1 &&
             ((args[0] instanceof Array && args[0].length > 0) ||
-                args[0] instanceof Flatten.Circle || args[0] instanceof Flatten.Box)) {
+                args[0] instanceof Flatten.Circle ||
+                args[0] instanceof Flatten.Box)
+        ) {
             let argsArray = args[0];
-            if (args[0] instanceof Array && args[0].every((loop) => {
-                return loop instanceof Array
-            })) {
-                if (argsArray.every(el => {
-                    return el instanceof Array && el.length === 2 && typeof (el[0]) === "number" && typeof (el[1]) === "number"
-                })) {
-                    this.faces.add(new Flatten.Face(this, argsArray));    // one-loop polygon as array of pairs of numbers
+            if (
+                args[0] instanceof Array &&
+                args[0].every(loop => {
+                    return loop instanceof Array;
+                })
+            ) {
+                if (
+                    argsArray.every(el => {
+                        return (
+                            el instanceof Array &&
+                            el.length === 2 &&
+                            typeof el[0] === 'number' &&
+                            typeof el[1] === 'number'
+                        );
+                    })
+                ) {
+                    this.faces.add(new Flatten.Face(this, argsArray)); // one-loop polygon as array of pairs of numbers
                 } else {
-                    for (let loop of argsArray) {   // multi-loop polygon
+                    for (let loop of argsArray) {
+                        // multi-loop polygon
                         /* Check extra level of nesting for GeoJSON-style multi polygons */
-                        if (loop instanceof Array && loop[0] instanceof Array &&
+                        if (
+                            loop instanceof Array &&
+                            loop[0] instanceof Array &&
                             loop[0].every(el => {
-                                return el instanceof Array && el.length === 2 && typeof (el[0]) === "number" && typeof (el[1]) === "number"
-                            })) {
+                                return (
+                                    el instanceof Array &&
+                                    el.length === 2 &&
+                                    typeof el[0] === 'number' &&
+                                    typeof el[1] === 'number'
+                                );
+                            })
+                        ) {
                             for (let loop1 of loop) {
                                 this.faces.add(new Flatten.Face(this, loop1));
                             }
@@ -82,7 +107,7 @@ export class Polygon {
                     }
                 }
             } else {
-                this.faces.add(new Flatten.Face(this, argsArray));    // one-loop polygon
+                this.faces.add(new Flatten.Face(this, argsArray)); // one-loop polygon
             }
         }
     }
@@ -221,7 +246,7 @@ export class Polygon {
                 let last = first;
                 do {
                     last = last.next;
-                } while (last.next !== first)
+                } while (last.next !== first);
 
                 this.addFace(first, last);
             }
@@ -242,9 +267,9 @@ export class Polygon {
         }
         for (let edge = edgeFrom; edge !== edgeTo.next; edge = edge.next) {
             face.remove(edge);
-            this.edges.delete(edge);      // delete from PlanarSet of edges and update index
+            this.edges.delete(edge); // delete from PlanarSet of edges and update index
             if (face.isEmpty()) {
-                this.deleteFace(face);    // delete from PlanarSet of faces and update index
+                this.deleteFace(face); // delete from PlanarSet of faces and update index
                 break;
             }
         }
@@ -264,10 +289,12 @@ export class Polygon {
         let shapes = edge.shape.split(pt);
         // if (shapes.length < 2) return;
 
-        if (shapes[0] === null)   // point incident to edge start vertex, return previous edge
+        if (shapes[0] === null)
+            // point incident to edge start vertex, return previous edge
             return edge.prev;
 
-        if (shapes[1] === null)   // point incident to edge end vertex, return edge itself
+        if (shapes[1] === null)
+            // point incident to edge end vertex, return edge itself
             return edge;
 
         let newEdge = new Flatten.Edge(shapes[0]);
@@ -296,10 +323,10 @@ export class Polygon {
      * @param {Edge} edge
      */
     removeEndVertex(edge) {
-        const edge_next = edge.next
-        if (edge_next === edge) return
-        edge.face.merge_with_next_edge(edge)
-        this.edges.delete(edge_next)
+        const edge_next = edge.next;
+        if (edge_next === edge) return;
+        edge.face.merge_with_next_edge(edge);
+        this.edges.delete(edge_next);
     }
 
     /**
@@ -310,7 +337,8 @@ export class Polygon {
      */
     cut(multiline) {
         const polygons = this.splitToIslands();
-        const result = polygons.flatMap(polygon => polygon._cutSingleIsland(multiline))
+        const result = polygons
+            .flatMap(polygon => polygon._cutSingleIsland(multiline))
             .filter(polygon => polygon.isValid() && polygon.isEmpty() === false);
         return this.createFromArray(result);
     }
@@ -321,7 +349,7 @@ export class Polygon {
      * @returns {Polygon}
      */
     _cutSingleIsland(inputMultiline) {
-        let newPoly = this.clone()
+        let newPoly = this.clone();
         const multiline = inputMultiline.clone();
 
         // smart intersections
@@ -346,8 +374,7 @@ export class Polygon {
         }
 
         // No intersections - return a copy of the original polygon
-        if (intersections.int_points1.length === 0)
-            return newPoly;
+        if (intersections.int_points1.length === 0) return newPoly;
 
         // sort smart intersections
         intersections.int_points1_sorted = getSortedArray(intersections.int_points1);
@@ -372,54 +399,66 @@ export class Polygon {
 
         // filter intersections between two edges that got same inclusion flag
         for (let int_point1 of intersections.int_points1_sorted) {
-            if (int_point1.edge_before && int_point1.edge_after &&
-                int_point1.edge_before.bv === int_point1.edge_after.bv) {
-                intersections.int_points2[int_point1.id] = -1;   // to be filtered out
-                int_point1.id = -1;                              // to be filtered out
+            if (
+                int_point1.edge_before &&
+                int_point1.edge_after &&
+                int_point1.edge_before.bv === int_point1.edge_after.bv
+            ) {
+                intersections.int_points2[int_point1.id] = -1; // to be filtered out
+                int_point1.id = -1; // to be filtered out
             }
         }
-        intersections.int_points1 = intersections.int_points1.filter( int_point => int_point.id >= 0);
-        intersections.int_points2 = intersections.int_points2.filter( int_point => int_point.id >= 0);
-        intersections.int_points1.forEach((int_point, index) => { int_point.id = index });
-        intersections.int_points2.forEach((int_point, index) => { int_point.id = index });
-
+        intersections.int_points1 = intersections.int_points1.filter(int_point => int_point.id >= 0);
+        intersections.int_points2 = intersections.int_points2.filter(int_point => int_point.id >= 0);
+        intersections.int_points1.forEach((int_point, index) => {
+            int_point.id = index;
+        });
+        intersections.int_points2.forEach((int_point, index) => {
+            int_point.id = index;
+        });
 
         // No intersections left after filtering - return a copy of the original polygon
-        if (intersections.int_points1.length === 0)
-            return newPoly;
+        if (intersections.int_points1.length === 0) return newPoly;
 
         // sort intersection points 3d time after filtering
         intersections.int_points1_sorted = getSortedArray(intersections.int_points1);
         intersections.int_points2_sorted = getSortedArray(intersections.int_points2);
 
         // Add new inner edges between intersection points
-        let int_point1_prev
+        let int_point1_prev;
         let int_point1_curr;
-        for (let i = 1; i <  intersections.int_points1_sorted.length; i++) {
-            int_point1_curr = intersections.int_points1_sorted[i]
-            int_point1_prev = intersections.int_points1_sorted[i-1];
+        for (let i = 1; i < intersections.int_points1_sorted.length; i++) {
+            int_point1_curr = intersections.int_points1_sorted[i];
+            int_point1_prev = intersections.int_points1_sorted[i - 1];
             if (int_point1_curr.edge_before && int_point1_curr.edge_before.bv === INSIDE) {
-                let edgeFrom = int_point1_prev.edge_after
-                let edgeTo = int_point1_curr.edge_before
-                let newEdges = multiline.getChain(edgeFrom, edgeTo)
-                insertBetweenIntPoints(intersections.int_points2[int_point1_prev.id], intersections.int_points2[int_point1_curr.id], newEdges);
-                newEdges.forEach(edge => newPoly.edges.add(edge))
+                let edgeFrom = int_point1_prev.edge_after;
+                let edgeTo = int_point1_curr.edge_before;
+                let newEdges = multiline.getChain(edgeFrom, edgeTo);
+                insertBetweenIntPoints(
+                    intersections.int_points2[int_point1_prev.id],
+                    intersections.int_points2[int_point1_curr.id],
+                    newEdges
+                );
+                newEdges.forEach(edge => newPoly.edges.add(edge));
 
-                newEdges = newEdges.reverse().map(edge => new Flatten.Edge(edge.shape.reverse()))
-                for (let k=0; k < newEdges.length-1; k++) {
-                    newEdges[k].next = newEdges[k+1]
-                    newEdges[k+1].prev = newEdges[k]
+                newEdges = newEdges.reverse().map(edge => new Flatten.Edge(edge.shape.reverse()));
+                for (let k = 0; k < newEdges.length - 1; k++) {
+                    newEdges[k].next = newEdges[k + 1];
+                    newEdges[k + 1].prev = newEdges[k];
                 }
-                insertBetweenIntPoints(intersections.int_points2[int_point1_curr.id], intersections.int_points2[int_point1_prev.id], newEdges);
+                insertBetweenIntPoints(
+                    intersections.int_points2[int_point1_curr.id],
+                    intersections.int_points2[int_point1_prev.id],
+                    newEdges
+                );
                 newEdges.forEach(edge => newPoly.edges.add(edge));
             }
-
         }
 
         // Recreate faces
         newPoly.recreateFaces();
 
-        return newPoly
+        return newPoly;
     }
 
     /**
@@ -443,8 +482,7 @@ export class Polygon {
         let edge;
         for (let face of this.faces) {
             edge = face.findEdgeByPoint(pt);
-            if (edge !== undefined)
-                break;
+            if (edge !== undefined) break;
         }
         return edge;
     }
@@ -457,8 +495,8 @@ export class Polygon {
      * @returns {Flatten.Polygon[]}
      */
     splitToIslands() {
-        if (this.isEmpty()) return [];      // return empty array if polygon is empty
-        let polygons = this.toArray();      // split into array of one-loop polygons
+        if (this.isEmpty()) return []; // return empty array if polygon is empty
+        let polygons = this.toArray(); // split into array of one-loop polygons
         /* Sort polygons by area in descending order */
         polygons.sort((polygon1, polygon2) => polygon2.area() - polygon1.area());
         /* define orientation of the island by orientation of the first polygon in array */
@@ -467,12 +505,12 @@ export class Polygon {
         let newPolygons = polygons.filter(polygon => [...polygon.faces][0].orientation() === orientation);
         for (let polygon of polygons) {
             let face = [...polygon.faces][0];
-            if (face.orientation() === orientation) continue;  // skip same orientation
+            if (face.orientation() === orientation) continue; // skip same orientation
             /* Proceed with opposite orientation */
             /* Look if any of island polygons contains tested polygon as a hole */
             for (let islandPolygon of newPolygons) {
                 if (face.shapes.every(shape => islandPolygon.contains(shape))) {
-                    islandPolygon.addFace(face.shapes);      // add polygon as a hole in islandPolygon
+                    islandPolygon.addFace(face.shapes); // add polygon as a hole in islandPolygon
                     break;
                 }
             }
@@ -486,13 +524,13 @@ export class Polygon {
      * @returns {Polygon}
      */
     rearrange() {
-        if (this.faces.size <=1 ) return this.clone()
-        const islands = this.splitToIslands()
-        const newPolygon = new Polygon()
+        if (this.faces.size <= 1) return this.clone();
+        const islands = this.splitToIslands();
+        const newPolygon = new Polygon();
         islands.forEach(island => {
-            island.faces.forEach((face) => newPolygon.addFace(face.shapes))
-        })
-        return newPolygon
+            island.faces.forEach(face => newPolygon.addFace(face.shapes));
+        });
+        return newPolygon;
     }
 
     /**
@@ -501,7 +539,7 @@ export class Polygon {
      * @returns {Flatten.ORIENTATION.PolygonOrientationType}
      */
     orientation() {
-        if (this.isEmpty()) return ORIENTATION.NOT_ORIENTABLE
+        if (this.isEmpty()) return ORIENTATION.NOT_ORIENTABLE;
         return [...this.faces][0].orientation();
     }
 
@@ -519,11 +557,11 @@ export class Polygon {
      * @returns {boolean}
      */
     isMultiPolygon() {
-        let outerCounter = 0
+        let outerCounter = 0;
         this.faces.forEach(face => {
-            if (this.isOuter(face)) outerCounter++
-        })
-        return outerCounter > 1
+            if (this.isOuter(face)) outerCounter++;
+        });
+        return outerCounter > 1;
     }
 
     /**
@@ -566,10 +604,12 @@ export class Polygon {
             return [dist, shortest_segment];
         }
 
-        if (shape instanceof Flatten.Circle ||
+        if (
+            shape instanceof Flatten.Circle ||
             shape instanceof Flatten.Line ||
             shape instanceof Flatten.Segment ||
-            shape instanceof Flatten.Arc) {
+            shape instanceof Flatten.Arc
+        ) {
             let [dist, shortest_segment] = Flatten.Distance.shape2polygon(shape, this);
             shortest_segment = shortest_segment.reverse();
             return [dist, shortest_segment];
@@ -713,7 +753,7 @@ export class Polygon {
      * @returns {string}
      */
     dpath() {
-        return [...this.faces].reduce((acc, face) => acc + face.svg(), "")
+        return [...this.faces].reduce((acc, face) => acc + face.svg(), '');
     }
 
     /**
@@ -722,9 +762,9 @@ export class Polygon {
      * @returns {string}
      */
     svg(attrs = {}) {
-        let svgStr = `\n<path ${convertToString({fillRule: "evenodd", fill: "lightcyan", ...attrs})} d="`;
+        let svgStr = `\n<path ${convertToString({fillRule: 'evenodd', fill: 'lightcyan', ...attrs})} d="`;
         for (let face of this.faces) {
-            svgStr += `\n${face.svg()}` ;
+            svgStr += `\n${face.svg()}`;
         }
         svgStr += `" >\n</path>`;
         return svgStr;

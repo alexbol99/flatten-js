@@ -6,9 +6,9 @@ name: Golden corpus (full)
 
 on:
   push:
-    branches: [ next ]
+    branches: [next]
   pull_request:
-    branches: [ next ]
+    branches: [next]
   workflow_dispatch:
 
 concurrency:

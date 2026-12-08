@@ -2,12 +2,12 @@
  * Created by Alex Bol on 2/19/2017.
  */
 
-"use strict";
+'use strict';
 
 import Flatten from '../flatten';
-import {Shape} from "./shape";
-import {Matrix} from "./matrix";
-import {Errors} from "../utils/errors";
+import {Shape} from './shape';
+import {Matrix} from './matrix';
+import {Errors} from '../utils/errors';
 
 /**
  * Class representing a vector
@@ -21,7 +21,7 @@ export class Vector extends Shape {
      * @param {Point} pe - end point
      */
     constructor(...args) {
-        super()
+        super();
         /**
          * x-coordinate of a vector (float number)
          * @type {number}
@@ -40,21 +40,21 @@ export class Vector extends Shape {
 
         if (args.length === 1 && args[0] instanceof Array && args[0].length === 2) {
             let arr = args[0];
-            if (typeof (arr[0]) == "number" && typeof (arr[1]) == "number") {
+            if (typeof arr[0] == 'number' && typeof arr[1] == 'number') {
                 this.x = arr[0];
                 this.y = arr[1];
                 return;
             }
         }
 
-        if (args.length === 1 && args[0] instanceof Object && args[0].name === "vector") {
+        if (args.length === 1 && args[0] instanceof Object && args[0].name === 'vector') {
             let {x, y} = args[0];
             this.x = x;
             this.y = y;
             return;
         }
 
-        if (args.length === 1 && args[0] instanceof Object && args[0].name === "segment") {
+        if (args.length === 1 && args[0] instanceof Object && args[0].name === 'segment') {
             let {start, end} = args[0];
             this.x = end.x - start.x;
             this.y = end.y - start.y;
@@ -65,7 +65,7 @@ export class Vector extends Shape {
             let a1 = args[0];
             let a2 = args[1];
 
-            if (typeof (a1) == "number" && typeof (a2) == "number") {
+            if (typeof a1 == 'number' && typeof a2 == 'number') {
                 this.x = a1;
                 this.y = a2;
                 return;
@@ -76,7 +76,6 @@ export class Vector extends Shape {
                 this.y = a2.y - a1.y;
                 return;
             }
-
         }
 
         throw Errors.ILLEGAL_PARAMETERS;
@@ -132,7 +131,7 @@ export class Vector extends Shape {
      * @returns {Vector}
      */
     multiply(scalar) {
-        return (new Flatten.Vector(scalar * this.x, scalar * this.y));
+        return new Flatten.Vector(scalar * this.x, scalar * this.y);
     }
 
     /**
@@ -142,7 +141,7 @@ export class Vector extends Shape {
      * @returns {number}
      */
     dot(v) {
-        return (this.x * v.x + this.y * v.y);
+        return this.x * v.x + this.y * v.y;
     }
 
     /**
@@ -152,7 +151,7 @@ export class Vector extends Shape {
      * @returns {number}
      */
     cross(v) {
-        return (this.x * v.y - this.y * v.x);
+        return this.x * v.y - this.y * v.x;
     }
 
     /**
@@ -164,7 +163,7 @@ export class Vector extends Shape {
         if (this.isZeroLength()) {
             throw Errors.ZERO_DIVISION;
         }
-        return (new Flatten.Vector(this.x / this.length, this.y / this.length));
+        return new Flatten.Vector(this.x / this.length, this.y / this.length);
     }
 
     /**
@@ -180,7 +179,7 @@ export class Vector extends Shape {
         if (center.x === 0 && center.y === 0) {
             return this.transform(new Matrix().rotate(angle));
         }
-        throw(Errors.OPERATION_IS_NOT_SUPPORTED);
+        throw Errors.OPERATION_IS_NOT_SUPPORTED;
     }
 
     /**
@@ -189,7 +188,7 @@ export class Vector extends Shape {
      * @returns {Vector}
      */
     transform(m) {
-        return new Flatten.Vector(m.transform([this.x, this.y]))
+        return new Flatten.Vector(m.transform([this.x, this.y]));
     }
 
     /**
@@ -198,7 +197,7 @@ export class Vector extends Shape {
      */
     rotate90CCW() {
         return new Flatten.Vector(-this.y, this.x);
-    };
+    }
 
     /**
      * Returns vector rotated 90 degrees clockwise
@@ -206,7 +205,7 @@ export class Vector extends Shape {
      */
     rotate90CW() {
         return new Flatten.Vector(this.y, -this.x);
-    };
+    }
 
     /**
      * Return inverted vector
@@ -261,7 +260,7 @@ export class Vector extends Shape {
     }
 
     get name() {
-        return "vector"
+        return 'vector';
     }
 }
 
@@ -273,4 +272,3 @@ Flatten.Vector = Vector;
  */
 export const vector = (...args) => new Flatten.Vector(...args);
 Flatten.vector = vector;
-

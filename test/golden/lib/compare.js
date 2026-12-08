@@ -12,8 +12,8 @@ export function normalize(value) {
     return value === undefined ? value : JSON.parse(JSON.stringify(value));
 }
 
-const isObject = (v) => v !== null && typeof v === 'object';
-const isCrash = (v) => isObject(v) && '$error' in v && v.type !== 'Error';
+const isObject = v => v !== null && typeof v === 'object';
+const isCrash = v => isObject(v) && '$error' in v && v.type !== 'Error';
 
 function show(v) {
     const s = v === undefined ? 'missing' : JSON.stringify(v);
@@ -44,9 +44,17 @@ export function compare(expected, actual, path = '') {
                 const missing = keys.filter(k => !(k in a));
                 const extra = actualKeys.filter(k => !(k in e));
                 if (missing.length || extra.length) {
-                    diffs.push({path: p || '(root)', expected: `keys ${show(keys)}`, actual: `keys ${show(actualKeys)}`});
+                    diffs.push({
+                        path: p || '(root)',
+                        expected: `keys ${show(keys)}`,
+                        actual: `keys ${show(actualKeys)}`
+                    });
                 } else {
-                    diffs.push({path: p || '(root)', expected: `key order ${show(keys)}`, actual: `key order ${show(actualKeys)}`});
+                    diffs.push({
+                        path: p || '(root)',
+                        expected: `key order ${show(keys)}`,
+                        actual: `key order ${show(actualKeys)}`
+                    });
                 }
             }
             for (const k of keys) if (k in a) walk(e[k], a[k], `${p}.${k}`);

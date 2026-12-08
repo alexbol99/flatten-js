@@ -1,7 +1,7 @@
-"use strict";
+'use strict';
 
 import Flatten from '../flatten';
-import {Errors} from "../utils/errors";
+import {Errors} from '../utils/errors';
 
 /**
  * Class representing an affine transformation 3x3 matrix:
@@ -38,9 +38,9 @@ export class Matrix {
      * @returns {Matrix}
      */
     fromMatrix3x3(matrix3x3) {
-        const [a, c, tx] = matrix3x3[0]
-        const [b, d, ty] = matrix3x3[1]
-        return new Matrix(a, b, c, d, tx, ty)
+        const [a, c, tx] = matrix3x3[0];
+        const [b, d, ty] = matrix3x3[1];
+        return new Matrix(a, b, c, d, tx, ty);
     }
 
     /**
@@ -52,7 +52,7 @@ export class Matrix {
             [this.a, this.c, this.tx],
             [this.b, this.d, this.ty],
             [0, 0, 1]
-        ]
+        ];
     }
 
     /**
@@ -61,7 +61,7 @@ export class Matrix {
      **/
     clone() {
         return new Matrix(this.a, this.b, this.c, this.d, this.tx, this.ty);
-    };
+    }
 
     /**
      * Transform vector [x,y] using transformation matrix. <br/>
@@ -76,11 +76,8 @@ export class Matrix {
      * @returns {number[]} transformation result - array[2] of numbers
      */
     transform(vector) {
-        return [
-            vector[0] * this.a + vector[1] * this.c + this.tx,
-            vector[0] * this.b + vector[1] * this.d + this.ty
-        ]
-    };
+        return [vector[0] * this.a + vector[1] * this.c + this.tx, vector[0] * this.b + vector[1] * this.d + this.ty];
+    }
 
     /**
      * Returns result of multiplication of this matrix by other matrix
@@ -95,8 +92,8 @@ export class Matrix {
             this.b * other_matrix.c + this.d * other_matrix.d,
             this.a * other_matrix.tx + this.c * other_matrix.ty + this.tx,
             this.b * other_matrix.tx + this.d * other_matrix.ty + this.ty
-        )
-    };
+        );
+    }
 
     /**
      * Return new matrix as a result of multiplication of the current matrix
@@ -108,17 +105,17 @@ export class Matrix {
      */
     translate(...args) {
         let tx, ty;
-        if (args.length == 1 &&  !isNaN(args[0].x) && !isNaN(args[0].y)) {
+        if (args.length == 1 && !isNaN(args[0].x) && !isNaN(args[0].y)) {
             tx = args[0].x;
             ty = args[0].y;
-        } else if (args.length === 2 && typeof (args[0]) == "number" && typeof (args[1]) == "number") {
+        } else if (args.length === 2 && typeof args[0] == 'number' && typeof args[1] == 'number') {
             tx = args[0];
             ty = args[1];
         } else {
             throw Errors.ILLEGAL_PARAMETERS;
         }
-        return this.multiply(new Matrix(1, 0, 0, 1, tx, ty))
-    };
+        return this.multiply(new Matrix(1, 0, 0, 1, tx, ty));
+    }
 
     /**
      * Return new matrix as a result of multiplication of the current matrix
@@ -132,11 +129,10 @@ export class Matrix {
     rotate(angle, centerX = 0.0, centerY = 0.0) {
         let cos = Math.cos(angle);
         let sin = Math.sin(angle);
-        return this
-            .translate(centerX, centerY)
+        return this.translate(centerX, centerY)
             .multiply(new Matrix(cos, sin, -sin, cos, 0, 0))
             .translate(-centerX, -centerY);
-    };
+    }
 
     /**
      * Return new matrix as a result of multiplication of the current matrix
@@ -147,7 +143,7 @@ export class Matrix {
      */
     scale(sx, sy) {
         return this.multiply(new Matrix(sx, 0, 0, sy, 0, 0));
-    };
+    }
 
     /**
      * Returns the cofactor matrix of the 2x2 linear part [a c; b d] of this matrix: [d -b; -c a].
@@ -159,7 +155,7 @@ export class Matrix {
      */
     cofactor() {
         return new Matrix(this.d, -this.c, -this.b, this.a, 0, 0);
-    };
+    }
 
     /**
      * Returns true if two matrix are equal parameter by parameter
@@ -174,8 +170,8 @@ export class Matrix {
         if (!Flatten.Utils.EQ(this.c, matrix.c)) return false;
         if (!Flatten.Utils.EQ(this.d, matrix.d)) return false;
         return true;
-    };
-};
+    }
+}
 
 Flatten.Matrix = Matrix;
 /**

@@ -3,10 +3,10 @@
  */
 
 import Flatten from '../flatten';
-import {convertToString} from "../utils/attributes";
-import {Matrix} from "./matrix";
-import {Shape} from "./shape";
-import {Errors} from "../utils/errors";
+import {convertToString} from '../utils/attributes';
+import {Matrix} from './matrix';
+import {Shape} from './shape';
+import {Errors} from '../utils/errors';
 
 /**
  *
@@ -20,7 +20,7 @@ export class Point extends Shape {
      * @param {number} y - y-coordinate (float number)
      */
     constructor(...args) {
-        super()
+        super();
         /**
          * x-coordinate (float number)
          * @type {number}
@@ -38,14 +38,14 @@ export class Point extends Shape {
 
         if (args.length === 1 && args[0] instanceof Array && args[0].length === 2) {
             let arr = args[0];
-            if (typeof (arr[0]) == "number" && typeof (arr[1]) == "number") {
+            if (typeof arr[0] == 'number' && typeof arr[1] == 'number') {
                 this.x = arr[0];
                 this.y = arr[1];
                 return;
             }
         }
 
-        if (args.length === 1 && args[0] instanceof Object && args[0].name === "point") {
+        if (args.length === 1 && args[0] instanceof Object && args[0].name === 'point') {
             let {x, y} = args[0];
             this.x = x;
             this.y = y;
@@ -53,7 +53,7 @@ export class Point extends Shape {
         }
 
         if (args.length === 2) {
-            if (typeof (args[0]) == "number" && typeof (args[1]) == "number") {
+            if (typeof args[0] == 'number' && typeof args[1] == 'number') {
                 this.x = args[0];
                 this.y = args[1];
                 return;
@@ -99,10 +99,8 @@ export class Point extends Shape {
      * @returns {boolean}
      */
     lessThan(pt) {
-        if (Flatten.Utils.LT(this.y, pt.y))
-            return true;
-        if (Flatten.Utils.EQ(this.y, pt.y) && Flatten.Utils.LT(this.x, pt.x))
-            return true;
+        if (Flatten.Utils.LT(this.y, pt.y)) return true;
+        if (Flatten.Utils.EQ(this.y, pt.y) && Flatten.Utils.LT(this.x, pt.x)) return true;
         return false;
     }
 
@@ -112,7 +110,7 @@ export class Point extends Shape {
      * @returns {Point}
      */
     transform(m) {
-        return new Flatten.Point(m.transform([this.x, this.y]))
+        return new Flatten.Point(m.transform([this.x, this.y]));
     }
 
     /**
@@ -121,14 +119,16 @@ export class Point extends Shape {
      * @returns {Point}
      */
     projectionOn(line) {
-        if (this.equalTo(line.pt))                   // this point equal to line anchor point
+        if (this.equalTo(line.pt))
+            // this point equal to line anchor point
             return this.clone();
 
         let vec = new Flatten.Vector(this, line.pt);
-        if (Flatten.Utils.EQ_0(vec.cross(line.norm)))    // vector to point from anchor point collinear to normal vector
+        if (Flatten.Utils.EQ_0(vec.cross(line.norm)))
+            // vector to point from anchor point collinear to normal vector
             return line.pt.clone();
 
-        let dist = vec.dot(line.norm);             // signed distance
+        let dist = vec.dot(line.norm); // signed distance
         let proj_vec = line.norm.multiply(dist);
         return this.translate(proj_vec);
     }
@@ -209,7 +209,7 @@ export class Point extends Shape {
     }
 
     get name() {
-        return "point"
+        return 'point';
     }
 
     /**
@@ -226,9 +226,9 @@ export class Point extends Shape {
      * @returns {String}
      */
     svg(attrs = {}) {
-        const r = attrs.r ?? 3            // default radius - 3
+        const r = attrs.r ?? 3; // default radius - 3
         return `\n<circle cx="${this.x}" cy="${this.y}" r="${r}"
-            ${convertToString({fill: "red", ...attrs})} />`;
+            ${convertToString({fill: 'red', ...attrs})} />`;
     }
 }
 

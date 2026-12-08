@@ -2,7 +2,7 @@
  * Created by Alex Bol on 3/17/2017.
  */
 
-"use strict";
+'use strict';
 
 import Flatten from '../flatten';
 import CircularLinkedList from '../data_structures/circular_linked_list';
@@ -32,7 +32,7 @@ import {CCW, ORIENTATION} from '../utils/constants';
  */
 export class Face extends CircularLinkedList {
     constructor(polygon, ...args) {
-        super();            // construct empty list of edges
+        super(); // construct empty list of edges
         /**
          * Reference to the first edge in face
          */
@@ -42,7 +42,7 @@ export class Face extends CircularLinkedList {
          */
         // this.last;
 
-        this._box = undefined;  // new Box();
+        this._box = undefined; // new Box();
         this._orientation = undefined;
 
         if (args.length === 0) {
@@ -56,35 +56,46 @@ export class Face extends CircularLinkedList {
         if (args.length === 1) {
             if (args[0] instanceof Array) {
                 // let argsArray = args[0];
-                let shapes = args[0];  // argsArray[0];
-                if (shapes.length === 0)
-                    return;
+                let shapes = args[0]; // argsArray[0];
+                if (shapes.length === 0) return;
 
                 /* array of Flatten.Points */
-                if (shapes.every((shape) => {return shape instanceof Flatten.Point})) {
+                if (
+                    shapes.every(shape => {
+                        return shape instanceof Flatten.Point;
+                    })
+                ) {
                     let segments = Face.points2segments(shapes);
                     this.shapes2face(polygon.edges, segments);
                 }
                 /* array of points as pairs of numbers */
-                else if (shapes.every((shape) => {return shape instanceof Array && shape.length === 2})) {
-                    let points = shapes.map((shape) => new Flatten.Point(shape[0],shape[1]));
+                else if (
+                    shapes.every(shape => {
+                        return shape instanceof Array && shape.length === 2;
+                    })
+                ) {
+                    let points = shapes.map(shape => new Flatten.Point(shape[0], shape[1]));
                     let segments = Face.points2segments(points);
                     this.shapes2face(polygon.edges, segments);
                 }
                 /* array of segments ot arcs */
-                else if (shapes.every((shape) => {
-                    return (shape instanceof Flatten.Segment || shape instanceof Flatten.Arc)
-                })) {
+                else if (
+                    shapes.every(shape => {
+                        return shape instanceof Flatten.Segment || shape instanceof Flatten.Arc;
+                    })
+                ) {
                     this.shapes2face(polygon.edges, shapes);
                 }
                 // this is from JSON.parse object
-                else if (shapes.every((shape) => {
-                    return (shape.name === "segment" || shape.name === "arc")
-                })) {
+                else if (
+                    shapes.every(shape => {
+                        return shape.name === 'segment' || shape.name === 'arc';
+                    })
+                ) {
                     let flattenShapes = [];
                     for (let shape of shapes) {
                         let flattenShape;
-                        if (shape.name === "segment") {
+                        if (shape.name === 'segment') {
                             flattenShape = new Flatten.Segment(shape);
                         } else {
                             flattenShape = new Flatten.Arc(shape);
@@ -122,8 +133,8 @@ export class Face extends CircularLinkedList {
         /* THIS METHOD WILL BE USED BY BOOLEAN OPERATIONS */
         /* Assume that edges already copied to polygon.edges set in the clip algorithm !!! */
         if (args.length === 2 && args[0] instanceof Flatten.Edge && args[1] instanceof Flatten.Edge) {
-            this.first = args[0];                          // first edge in face or undefined
-            this.last = args[1];                           // last edge in face or undefined
+            this.first = args[0]; // first edge in face or undefined
+            this.last = args[1]; // last edge in face or undefined
             this.last.next = this.first;
             this.first.prev = this.last;
 
@@ -179,7 +190,7 @@ export class Face extends CircularLinkedList {
      * @returns {number}
      */
     get perimeter() {
-        return this.last.arc_length + this.last.length
+        return this.last.arc_length + this.last.length;
     }
 
     /**
@@ -191,8 +202,7 @@ export class Face extends CircularLinkedList {
         if (length > this.perimeter || length < 0) return null;
         let point = null;
         for (let edge of this) {
-            if (length >= edge.arc_length &&
-                (edge === this.last || length < edge.next.arc_length)) {
+            if (length >= edge.arc_length && (edge === this.last || length < edge.next.arc_length)) {
                 point = edge.pointAtLength(length - edge.arc_length);
                 break;
             }
@@ -204,8 +214,7 @@ export class Face extends CircularLinkedList {
         let segments = [];
         for (let i = 0; i < points.length; i++) {
             // skip zero length segment
-            if (points[i].equalTo(points[(i + 1) % points.length]))
-                continue;
+            if (points[i].equalTo(points[(i + 1) % points.length])) continue;
             segments.push(new Flatten.Segment(points[i], points[(i + 1) % points.length]));
         }
         return segments;
@@ -269,9 +278,9 @@ export class Face extends CircularLinkedList {
      * @returns {Face}
      */
     merge_with_next_edge(edge) {
-        edge.shape.end.x = edge.next.shape.end.x
-        edge.shape.end.y = edge.next.shape.end.y
-        this.remove(edge.next)
+        edge.shape.end.x = edge.next.shape.end.x;
+        edge.shape.end.y = edge.next.shape.end.y;
+        this.remove(edge.next);
         return this;
     }
 
@@ -311,7 +320,6 @@ export class Face extends CircularLinkedList {
                 // restore circular links
                 this.last.next = this.first;
                 this.first.prev = this.last;
-
             }
             // set arc length
             this.setOneEdgeArcLength(edge);
@@ -323,7 +331,6 @@ export class Face extends CircularLinkedList {
             this._orientation = this.orientation();
         }
     }
-
 
     /**
      * Set arc_length property for each of the edges in the face.
@@ -409,25 +416,24 @@ export class Face extends CircularLinkedList {
 
         // calculate intersections
         for (let edge1 of face) {
-
             // Request edges of polygon in the box of edge1, extended by the tolerance,
             // so that edges touching within DP_TOL are compared too (issue #207)
             let resp = edges.search(edge1.box.extend(Flatten.DP_TOL));
 
             // for each edge2 in response
             for (let edge2 of resp) {
-
                 // Skip itself
-                if (edge1 === edge2)
-                    continue;
+                if (edge1 === edge2) continue;
 
                 // Skip is edge2 belongs to another face
-                if (edge2.face !== face)
-                    continue;
+                if (edge2.face !== face) continue;
 
                 // Skip next and previous edge if both are segment (if one of them arc - calc intersection)
-                if (edge1.shape instanceof Flatten.Segment && edge2.shape instanceof Flatten.Segment &&
-                    (edge1.next === edge2 || edge1.prev === edge2))
+                if (
+                    edge1.shape instanceof Flatten.Segment &&
+                    edge2.shape instanceof Flatten.Segment &&
+                    (edge1.next === edge2 || edge1.prev === edge2)
+                )
                     continue;
 
                 // calculate intersections between edge1 and edge2
@@ -435,26 +441,19 @@ export class Face extends CircularLinkedList {
 
                 // for each intersection point
                 for (let pt of ip) {
-
                     // skip start-end connections
-                    if (pt.equalTo(edge1.start) && pt.equalTo(edge2.end) && edge2 === edge1.prev)
-                        continue;
-                    if (pt.equalTo(edge1.end) && pt.equalTo(edge2.start) && edge2 === edge1.next)
-                        continue;
+                    if (pt.equalTo(edge1.start) && pt.equalTo(edge2.end) && edge2 === edge1.prev) continue;
+                    if (pt.equalTo(edge1.end) && pt.equalTo(edge2.start) && edge2 === edge1.next) continue;
 
                     int_points.push(pt);
 
-                    if (exitOnFirst)
-                        break;
+                    if (exitOnFirst) break;
                 }
 
-                if (int_points.length > 0 && exitOnFirst)
-                    break;
+                if (int_points.length > 0 && exitOnFirst) break;
             }
 
-            if (int_points.length > 0 && exitOnFirst)
-                break;
-
+            if (int_points.length > 0 && exitOnFirst) break;
         }
         return int_points;
     }
@@ -467,7 +466,7 @@ export class Face extends CircularLinkedList {
     findEdgeByPoint(pt) {
         let edgeFound;
         for (let edge of this) {
-            if (pt.equalTo(edge.shape.start)) continue
+            if (pt.equalTo(edge.shape.start)) continue;
             if (pt.equalTo(edge.shape.end) || edge.shape.contains(pt)) {
                 edgeFound = edge;
                 break;
@@ -500,7 +499,6 @@ export class Face extends CircularLinkedList {
         svgStr += ` z`;
         return svgStr;
     }
-
 }
 
 Flatten.Face = Face;

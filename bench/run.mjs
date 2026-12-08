@@ -63,10 +63,18 @@ for (const [profile, options] of Object.entries(PROFILES)) {
         if (!r || !r.latency) throw new Error(`bench: "${task.name}" has no result (${r && r.state})`);
         const l = r.latency;
         results[task.name] = {
-            median: l.p50, mean: l.mean, p75: l.p75, p99: l.p99, min: l.min, max: l.max,
-            rme: l.rme, samples: l.samplesCount
+            median: l.p50,
+            mean: l.mean,
+            p75: l.p75,
+            p99: l.p99,
+            min: l.min,
+            max: l.max,
+            rme: l.rme,
+            samples: l.samplesCount
         };
-        console.log(`${task.name.padEnd(36)} median ${fmt(l.p50).padStart(10)}  ±${l.rme.toFixed(1)}%  (${l.samplesCount} samples)`);
+        console.log(
+            `${task.name.padEnd(36)} median ${fmt(l.p50).padStart(10)}  ±${l.rme.toFixed(1)}%  (${l.samplesCount} samples)`
+        );
     }
 }
 
@@ -85,5 +93,7 @@ const report = {
     unit: 'ms',
     cases: results
 };
-console.log(`${Object.keys(results).length} cases in ${report.seconds} s, ${report.lib}, Node ${report.node}, ${report.cpu}`);
+console.log(
+    `${Object.keys(results).length} cases in ${report.seconds} s, ${report.lib}, Node ${report.node}, ${report.cpu}`
+);
 if (out) fs.writeFileSync(out, JSON.stringify(report, null, 2) + '\n');

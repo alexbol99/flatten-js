@@ -1,6 +1,6 @@
-"use strict";
+'use strict';
 
-import Flatten  from '../flatten';
+import Flatten from '../flatten';
 const {Circle, Line, Point, Vector, Utils} = Flatten;
 /**
  * Class Inversion represent operator of inversion in circle
@@ -19,7 +19,6 @@ export class Inversion {
         this.circle = inversion_circle;
     }
 
-
     get inversion_circle() {
         return this.circle;
     }
@@ -28,25 +27,27 @@ export class Inversion {
         const v = new Vector(inversion_circle.pc, point);
         const k2 = inversion_circle.r * inversion_circle.r;
         const len2 = v.dot(v);
-        const reflected_point = Utils.EQ_0(len2) ?
-            new Point(Number.POSITIVE_INFINITY, Number.POSITIVE_INFINITY) :
-            inversion_circle.pc.translate(v.multiply(k2 / len2));
+        const reflected_point = Utils.EQ_0(len2)
+            ? new Point(Number.POSITIVE_INFINITY, Number.POSITIVE_INFINITY)
+            : inversion_circle.pc.translate(v.multiply(k2 / len2));
         return reflected_point;
     }
 
     static inverseCircle(inversion_circle, circle) {
         const dist = inversion_circle.pc.distanceTo(circle.pc)[0];
-        if (Utils.EQ(dist, circle.r)) {     // Circle passing through inversion center mapped into line
+        if (Utils.EQ(dist, circle.r)) {
+            // Circle passing through inversion center mapped into line
             let d = (inversion_circle.r * inversion_circle.r) / (2 * circle.r);
             let v = new Vector(inversion_circle.pc, circle.pc);
             v = v.normalize();
             let pt = inversion_circle.pc.translate(v.multiply(d));
 
             return new Line(pt, v);
-        } else {                           // Circle not passing through inversion center - map into another circle */
+        } else {
+            // Circle not passing through inversion center - map into another circle */
             /* Taken from http://mathworld.wolfram.com */
             let v = new Vector(inversion_circle.pc, circle.pc);
-            let s = inversion_circle.r * inversion_circle.r / (v.dot(v) - circle.r * circle.r);
+            let s = (inversion_circle.r * inversion_circle.r) / (v.dot(v) - circle.r * circle.r);
             let pc = inversion_circle.pc.translate(v.multiply(s));
             let r = Math.abs(s) * circle.r;
 
@@ -56,10 +57,12 @@ export class Inversion {
 
     static inverseLine(inversion_circle, line) {
         const [dist, shortest_segment] = inversion_circle.pc.distanceTo(line);
-        if (Utils.EQ_0(dist)) {            // Line passing through inversion center, is mapping to itself
+        if (Utils.EQ_0(dist)) {
+            // Line passing through inversion center, is mapping to itself
             return line.clone();
-        } else {                           // Line not passing through inversion center is mapping into circle
-            let r = inversion_circle.r * inversion_circle.r / (2 * dist);
+        } else {
+            // Line not passing through inversion center is mapping into circle
+            let r = (inversion_circle.r * inversion_circle.r) / (2 * dist);
             let v = new Vector(inversion_circle.pc, shortest_segment.end);
             v = v.multiply(r / dist);
             return new Circle(inversion_circle.pc.translate(v), r);
@@ -69,15 +72,13 @@ export class Inversion {
     inverse(shape) {
         if (shape instanceof Point) {
             return Inversion.inversePoint(this.circle, shape);
-        }
-        else if (shape instanceof Circle) {
+        } else if (shape instanceof Circle) {
             return Inversion.inverseCircle(this.circle, shape);
-        }
-        else if (shape instanceof Line) {
+        } else if (shape instanceof Line) {
             return Inversion.inverseLine(this.circle, shape);
         }
     }
-};
+}
 
 Flatten.Inversion = Inversion;
 
@@ -86,5 +87,5 @@ Flatten.Inversion = Inversion;
  * @param circle
  * @returns {Inversion}
  */
-export const inversion = (circle) => new Flatten.Inversion(circle);
+export const inversion = circle => new Flatten.Inversion(circle);
 Flatten.inversion = inversion;

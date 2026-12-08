@@ -2,7 +2,7 @@
  * Created by Alex Bol on 3/12/2017.
  */
 
-"use strict";
+'use strict';
 
 import Flatten from '../flatten';
 import IntervalTree from '@flatten-js/interval-tree';
@@ -21,7 +21,7 @@ export class PlanarSet extends Set {
     constructor(shapes) {
         super(shapes);
         this.index = new IntervalTree();
-        this.forEach(shape => this.index.insert(shape))
+        this.forEach(shape => this.index.insert(shape));
     }
 
     /**
@@ -36,15 +36,15 @@ export class PlanarSet extends Set {
      */
     add(entry) {
         let size = this.size;
-        const {key, value} = entry
-        const box = key || entry.box
-        const shape = value || entry
+        const {key, value} = entry;
+        const box = key || entry.box;
+        const shape = value || entry;
         super.add(shape);
         // size not changed - item not added, probably trying to add same item twice
         if (this.size > size) {
             let node = this.index.insert(box, shape);
         }
-        return this;         // in accordance to Set.add interface
+        return this; // in accordance to Set.add interface
     }
 
     /**
@@ -53,9 +53,9 @@ export class PlanarSet extends Set {
      * @returns {boolean}
      */
     delete(entry) {
-        const {key, value} = entry
-        const box = key || entry.box
-        const shape = value || entry
+        const {key, value} = entry;
+        const box = key || entry.box;
+        const shape = value || entry;
         let deleted = super.delete(shape);
         if (deleted) {
             this.index.remove(box, shape);
@@ -90,7 +90,7 @@ export class PlanarSet extends Set {
     hit(point) {
         let box = new Flatten.Box(point.x - 1, point.y - 1, point.x + 1, point.y + 1);
         let resp = this.index.search(box);
-        return resp.filter((shape) => point.on(shape));
+        return resp.filter(shape => point.on(shape));
     }
 
     /**
@@ -98,7 +98,7 @@ export class PlanarSet extends Set {
      * @returns {String}
      */
     svg() {
-        let svgcontent = [...this].reduce((acc, shape) => acc + shape.svg(), "");
+        let svgcontent = [...this].reduce((acc, shape) => acc + shape.svg(), '');
         return svgcontent;
     }
 }

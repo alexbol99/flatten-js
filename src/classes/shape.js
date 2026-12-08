@@ -1,6 +1,6 @@
 import Flatten from '../flatten';
-import {Matrix} from "./matrix";
-import {Errors} from "../utils/errors";
+import {Matrix} from './matrix';
+import {Errors} from '../utils/errors';
 
 /**
  * Base class representing shape
@@ -8,15 +8,15 @@ import {Errors} from "../utils/errors";
  */
 export class Shape {
     get name() {
-        throw(Errors.CANNOT_INVOKE_ABSTRACT_METHOD);
+        throw Errors.CANNOT_INVOKE_ABSTRACT_METHOD;
     }
 
     get box() {
-        throw(Errors.CANNOT_INVOKE_ABSTRACT_METHOD);
+        throw Errors.CANNOT_INVOKE_ABSTRACT_METHOD;
     }
 
     clone() {
-        throw(Errors.CANNOT_INVOKE_ABSTRACT_METHOD);
+        throw Errors.CANNOT_INVOKE_ABSTRACT_METHOD;
     }
 
     /**
@@ -27,7 +27,7 @@ export class Shape {
      * @returns {Shape}
      */
     translate(...args) {
-        return this.transform(new Matrix().translate(...args))
+        return this.transform(new Matrix().translate(...args));
     }
 
     /**
@@ -54,7 +54,7 @@ export class Shape {
     }
 
     transform(...args) {
-        throw(Errors.CANNOT_INVOKE_ABSTRACT_METHOD);
+        throw Errors.CANNOT_INVOKE_ABSTRACT_METHOD;
     }
 
     /**
@@ -67,6 +67,6 @@ export class Shape {
     }
 
     svg(attrs = {}) {
-        throw(Errors.CANNOT_INVOKE_ABSTRACT_METHOD);
+        throw Errors.CANNOT_INVOKE_ABSTRACT_METHOD;
     }
 }

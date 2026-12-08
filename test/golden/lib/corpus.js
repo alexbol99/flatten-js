@@ -9,7 +9,18 @@
 import fs from 'fs';
 import path from 'path';
 import {
-    Point, Vector, Segment, Arc, Circle, Line, Ray, Box, Multiline, Polygon, Matrix, parseWKT
+    Point,
+    Vector,
+    Segment,
+    Arc,
+    Circle,
+    Line,
+    Ray,
+    Box,
+    Multiline,
+    Polygon,
+    Matrix,
+    parseWKT
 } from '../../../index';
 
 export const GOLDEN_DIR = path.resolve(__dirname, '..');
@@ -18,44 +29,56 @@ export const SNAPSHOTS_DIR = path.join(GOLDEN_DIR, 'snapshots');
 
 /** Names of fixture files (without extension) that hold shape sets, in recording order. */
 export function listFixtures() {
-    return fs.readdirSync(FIXTURES_DIR)
+    return fs
+        .readdirSync(FIXTURES_DIR)
         .filter(f => f.endsWith('.json') && !f.startsWith('_'))
         .map(f => f.slice(0, -'.json'.length))
         .sort();
 }
 
-const pt = (j) => new Point(j.x, j.y);
-const vec = (j) => new Vector(j.x, j.y);
+const pt = j => new Point(j.x, j.y);
+const vec = j => new Vector(j.x, j.y);
 
 function edgeShapeFromJSON(j) {
     switch (j.name) {
-        case 'segment': return new Segment(pt(j.ps), pt(j.pe));
-        case 'arc': return new Arc(pt(j.pc), j.r, j.startAngle, j.endAngle, j.counterClockwise);
-        case 'ray': return new Ray(pt(j.pt), vec(j.norm));
-        case 'line': return new Line(pt(j.pt), vec(j.norm));
-        default: throw new Error(`golden: unsupported edge shape "${j.name}"`);
+        case 'segment':
+            return new Segment(pt(j.ps), pt(j.pe));
+        case 'arc':
+            return new Arc(pt(j.pc), j.r, j.startAngle, j.endAngle, j.counterClockwise);
+        case 'ray':
+            return new Ray(pt(j.pt), vec(j.norm));
+        case 'line':
+            return new Line(pt(j.pt), vec(j.norm));
+        default:
+            throw new Error(`golden: unsupported edge shape "${j.name}"`);
     }
 }
 
 /** Build a shape from its 1.7.1 toJSON() form. `type` is needed because arrays carry no name. */
 export function shapeFromJSON(type, j) {
     switch (type) {
-        case 'point': return pt(j);
-        case 'vector': return vec(j);
+        case 'point':
+            return pt(j);
+        case 'vector':
+            return vec(j);
         case 'segment':
         case 'arc':
         case 'ray':
         case 'line':
             return edgeShapeFromJSON(Object.assign({name: type}, j));
-        case 'circle': return new Circle(pt(j.pc), j.r);
-        case 'box': return new Box(j.xmin, j.ymin, j.xmax, j.ymax);
-        case 'multiline': return new Multiline(j.map(edgeShapeFromJSON));
+        case 'circle':
+            return new Circle(pt(j.pc), j.r);
+        case 'box':
+            return new Box(j.xmin, j.ymin, j.xmax, j.ymax);
+        case 'multiline':
+            return new Multiline(j.map(edgeShapeFromJSON));
         case 'polygon': {
             const polygon = new Polygon();
             for (const face of j) polygon.addFace(face.map(edgeShapeFromJSON));
             return polygon;
         }
-        default: throw new Error(`golden: unsupported shape type "${type}"`);
+        default:
+            throw new Error(`golden: unsupported shape type "${type}"`);
     }
 }
 
@@ -95,8 +118,9 @@ export function loadFixture(name) {
         if (shapes.has(spec.id)) throw new Error(`golden: duplicate shape id "${spec.id}" in ${name}`);
         shapes.set(spec.id, spec);
     }
-    const groups = (data.groups || [{ids: data.shapes.filter(s => s.pairs !== false).map(s => s.id)}])
-        .map(g => Array.isArray(g) ? {ids: g} : g);
+    const groups = (data.groups || [{ids: data.shapes.filter(s => s.pairs !== false).map(s => s.id)}]).map(g =>
+        Array.isArray(g) ? {ids: g} : g
+    );
     for (const g of groups) {
         for (const id of g.ids) {
             if (!shapes.has(id)) throw new Error(`golden: group refers to unknown shape "${id}" in ${name}`);

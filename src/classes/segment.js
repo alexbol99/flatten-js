@@ -2,13 +2,12 @@
  * Created by Alex Bol on 3/10/2017.
  */
 
-
-"use strict";
+'use strict';
 import Flatten from '../flatten';
 import * as Intersection from '../algorithms/intersection';
-import {convertToString} from "../utils/attributes";
-import {Shape} from "./shape";
-import {Errors} from "../utils/errors";
+import {convertToString} from '../utils/attributes';
+import {Shape} from './shape';
+import {Errors} from '../utils/errors';
 
 /**
  * Class representing a segment
@@ -21,7 +20,7 @@ export class Segment extends Shape {
      * @param {Point} pe - end point
      */
     constructor(...args) {
-        super()
+        super();
         /**
          * Start point
          * @type {Point}
@@ -44,7 +43,7 @@ export class Segment extends Shape {
             return;
         }
 
-        if (args.length === 1 && args[0] instanceof Object && args[0].name === "segment") {
+        if (args.length === 1 && args[0] instanceof Object && args[0].name === 'segment') {
             let {ps, pe} = args[0];
             this.ps = new Flatten.Point(ps.x, ps.y);
             this.pe = new Flatten.Point(pe.x, pe.y);
@@ -96,7 +95,6 @@ export class Segment extends Shape {
         return this.pe;
     }
 
-
     /**
      * Returns array of start and end point
      * @returns [Point,Point]
@@ -132,7 +130,7 @@ export class Segment extends Shape {
             Math.min(this.start.y, this.end.y),
             Math.max(this.start.x, this.end.x),
             Math.max(this.start.y, this.end.y)
-        )
+        );
     }
 
     /**
@@ -172,7 +170,7 @@ export class Segment extends Shape {
         }
 
         if (shape instanceof Flatten.Segment) {
-            return  Intersection.intersectSegment2Segment(this, shape);
+            return Intersection.intersectSegment2Segment(this, shape);
         }
 
         if (shape instanceof Flatten.Circle) {
@@ -188,7 +186,7 @@ export class Segment extends Shape {
         }
 
         if (shape instanceof Flatten.Polygon) {
-            return  Intersection.intersectSegment2Polygon(this, shape);
+            return Intersection.intersectSegment2Polygon(this, shape);
         }
 
         if (shape instanceof Flatten.Multiline) {
@@ -282,16 +280,11 @@ export class Segment extends Shape {
      * @returns {Segment[]}
      */
     split(pt) {
-        if (this.start.equalTo(pt))
-            return [null, this.clone()];
+        if (this.start.equalTo(pt)) return [null, this.clone()];
 
-        if (this.end.equalTo(pt))
-            return [this.clone(), null];
+        if (this.end.equalTo(pt)) return [this.clone(), null];
 
-        return [
-            new Flatten.Segment(this.start, pt),
-            new Flatten.Segment(pt, this.end)
-        ]
+        return [new Flatten.Segment(this.start, pt), new Flatten.Segment(pt, this.end)];
     }
 
     /**
@@ -321,13 +314,13 @@ export class Segment extends Shape {
     distanceToPoint(pt) {
         let [dist, ...rest] = Flatten.Distance.point2segment(pt, this);
         return dist;
-    };
+    }
 
     definiteIntegral(ymin = 0.0) {
         let dx = this.end.x - this.start.x;
         let dy1 = this.start.y - ymin;
         let dy2 = this.end.y - ymin;
-        return (dx * (dy1 + dy2) / 2);
+        return (dx * (dy1 + dy2)) / 2;
     }
 
     /**
@@ -336,7 +329,7 @@ export class Segment extends Shape {
      * @returns {Segment} - transformed segment
      */
     transform(matrix = new Flatten.Matrix()) {
-        return new Segment(this.ps.transform(matrix), this.pe.transform(matrix))
+        return new Segment(this.ps.transform(matrix), this.pe.transform(matrix));
     }
 
     /**
@@ -344,7 +337,7 @@ export class Segment extends Shape {
      * @returns {boolean}
      */
     isZeroLength() {
-        return this.ps.equalTo(this.pe)
+        return this.ps.equalTo(this.pe);
     }
 
     /**
@@ -358,7 +351,7 @@ export class Segment extends Shape {
     }
 
     get name() {
-        return "segment"
+        return 'segment';
     }
 
     /**
@@ -378,4 +371,4 @@ Flatten.Segment = Segment;
  * Shortcut method to create new segment
  */
 export const segment = (...args) => new Flatten.Segment(...args);
-Flatten.segment = segment
+Flatten.segment = segment;
