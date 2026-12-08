@@ -28,6 +28,8 @@
     "coverage": "nyc report --reporter=text-lcov | coveralls",
     "build": "rollup -c  --bundleConfigAsCjs",
     "golden:record": "node scripts/golden/record.js",
+    "golden": "mocha --require @babel/register test/golden/golden.js",
+    "golden:full": "cross-env GOLDEN=full mocha --require @babel/register test/golden/golden.js",
     "api:surface": "node scripts/api-surface/surface.js",
     "api:check": "node scripts/api-surface/surface.js --check",
     "size": "size-limit",

@@ -1,0 +1,37 @@
+name: Golden corpus (full)
+
+# Replays the whole golden corpus, including the 10k and 50k-edge polygons that `npm test`
+# skips because 1.7.1 boolean operations on them take minutes (see test/golden/README.md).
+# Not a required check: it is slow, and the fast tier already runs in CI.
+
+on:
+  push:
+    branches: [ next ]
+  pull_request:
+    branches: [ next ]
+  workflow_dispatch:
+
+concurrency:
+  group: golden-full-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  golden-full:
+    name: Golden corpus (full)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Replay the full golden corpus
+        run: npm run golden:full
