@@ -112,6 +112,9 @@ jobs:
   aggregate:
     needs: run
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write # comment the comparison on the pull request
     steps:
       - uses: actions/checkout@v4
 
@@ -142,7 +145,32 @@ jobs:
       - name: Compare with baseline
         run: |
           if [ -f bench/baseline-1.7.1.json ]; then
-            node bench/compare.mjs bench/baseline-1.7.1.json bench-result.json --summary "$GITHUB_STEP_SUMMARY"
+            node bench/compare.mjs bench/baseline-1.7.1.json bench-result.json --summary bench-comment.md
           else
-            echo "No bench/baseline-1.7.1.json yet; nothing to compare." | tee -a "$GITHUB_STEP_SUMMARY"
+            echo "No bench/baseline-1.7.1.json yet; nothing to compare." | tee bench-comment.md
+          fi
+
+      - name: Job summary
+        if: always()
+        run: '[ -f bench-comment.md ] && cat bench-comment.md >> "$GITHUB_STEP_SUMMARY" || true'
+
+      # Report only: one comment per pull request, updated on each run. Never fails the job
+      # (pull requests from forks get a read-only token).
+      - name: Comment on the pull request
+        if: always() && github.event_name == 'pull_request'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          [ -f bench-comment.md ] || exit 0
+          marker='<!-- flatten-js-bench -->'
+          { echo "$marker"; echo "## Benchmarks vs 1.7.1 (report only)"; echo; cat bench-comment.md; echo; echo "[Workflow run]($RUN_URL) · commit ${GITHUB_SHA::7}"; } > body.md
+          id=$(gh api "repos/$REPO/issues/$PR/comments?per_page=100" --jq "[.[] | select(.body | startswith(\"$marker\"))][0].id // empty")
+          if [ -n "$id" ]; then
+            gh api -X PATCH "repos/$REPO/issues/comments/$id" -F body=@body.md > /dev/null
+          else
+            gh api -X POST "repos/$REPO/issues/$PR/comments" -F body=@body.md > /dev/null
           fi
