@@ -64,6 +64,49 @@ Method in [the last section](#method).
     `core` pins `1.7.0`. Nobody imports a deep path (`@flatten-js/core/src/...`)
     or `@flatten-js/core/dist/...`.
 
+## What tscircuit uses it for
+
+Every tscircuit use is algorithmic geometry on PCB shapes. None of it is
+interactive (no hit-testing, dragging or picking in a UI), and rendering is a
+side use. Grouped by the job the code does (source files, tests excluded):
+
+| Job | Repos | What flatten-js does there |
+|---|---|---|
+| Circuit evaluation (runs in the browser editor on every edit and in the CLI) | core | board outline polygons, "route outside board" check, autorouting bounds, copper pours (board minus obstacles, then B-rep with arc bulges from `sweep`), floating copper detection, panelization (tabs, mouse bites, routing slots), solder paste contours (offset with `Line` miter intersections) |
+| Design rule checks | checks, circuit-json-util, tscircuitboy-advance | pour shorts, copper-to-cutout and hole clearance, board support, components over cutouts or off board; its own even/odd point-in-polygon over `polygon.edges.search(box)` instead of `polygon.contains` |
+| Circuit JSON to polygons (feeds DRC and exports) | circuit-json-to-flattenjs, circuit-json-to-geometry | pads, traces, holes, cutouts per layer, unified with boolean ops |
+| Fabrication export | circuit-json-to-lbrn | LightBurn laser-cut files: trace outlines, clearance areas, copper cut-fill, soldermask; shapes made by parsing `polygon.svg()` |
+| Autorouting | find-convex-regions, pcb-poly-hyper-graph, tscircuit-autorouter | union of obstacle outlines, offsets, point near polygon, trace-to-obstacle clearance |
+| Footprint and layout generation | footprinter, calculate-packing | pad and silkscreen shapes by boolean difference; packed component outlines |
+| Importers | kicad-to-circuit-json, dsn-to-circuit-json | courtyard contours, custom pad outlines, pad-to-trace stitching |
+| Analysis and debug drawing | signal-integrity-pipeline, image-utils, debug SVG writers | copper contacts and plan views for signal-integrity reports; SVG paths to polygons |
+| Build time | alphabet | font outlines unified once in a build script |
+
+What this means for 2.0:
+
+- **Boolean ops are the core dependency.** `subtract`, `unify`, `intersect`
+  appear in 30 source files. Several callers wrap them in try/catch and fall
+  back (footprinter has 9 catch blocks, calculate-packing 5, the obstacle
+  union in 2 autorouting repos keeps the unmerged rings if flatten-js throws).
+  Which inputs throw is behavior they depend on, so the golden suite should
+  cover the failure cases too, not only the results.
+- **Error text is matched.** circuit-json-to-flattenjs compares
+  `error.message === "Unresolved boundary conflict in boolean operation"`
+  and, on that error, retries the subtract scaled to micrometers, because
+  flatten-js's tolerance is absolute. Keep the message exactly, or give
+  errors a stable `code` and keep the message too. This workaround is the use
+  case for the per-call `{ tolerance }` option (P4.5); the migration guide can
+  show it.
+- **Output orientation is assumed.** core's copper pour reads outer faces as
+  CCW and holes as CW after boolean ops ("Flatten-js provides outer face as CCW
+  and inner faces as CW"). Golden snapshots must record face orientation.
+- **Speed matters on interactive paths.** core runs on every edit in the
+  browser editor, so pour and panel generation sit on the user's latency path;
+  the P1.4 benchmarks on boolean ops are the right guard.
+- **Internal structures are used.** `polygon.edges.search(box)` (the
+  PlanarSet / interval-tree index), `face.first`, `edge.prev`, `edge.shape`.
+  These must stay public or get a documented replacement.
+
 ## Compat paths that get extra tests
 
 These go into P4.3 and P4.4 (and test/migration/) on top of the 1.x suite run
@@ -84,6 +127,9 @@ against compat. Each one is a pattern found above, written as a small test.
 | 11 | `new Polygon(x)` for `x` = point array, shape array, `Box`, `Circle`, `toJSON()` output | main | all |
 | 12 | `const { Arc, Segment } = await import("@flatten-js/core")` | main | circuit-json-to-flattenjs |
 | 13 | type-only imports: `import type { Polygon, PolygonEdge, Box, Segment, Line, Face } from` | main | checks, signal-integrity-pipeline, circuit-json-to-geometry |
+| 14 | `BooleanOperations.subtract` that throws keeps the same `Error` message text, and the same inputs still throw | main | circuit-json-to-flattenjs, footprinter |
+| 15 | boolean op results: outer faces CCW, holes CW | main | tscircuit/core |
+| 16 | `polygon.edges.search(box)` returns `Edge` objects | main | tscircuit/checks |
 
 `PolygonEdge` is a type that 2 repos import; it must survive the move from
 hand-written `index.d.ts` to generated types (P3/P4 api-extractor diff).
