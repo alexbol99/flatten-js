@@ -1,0 +1,1902 @@
+{
+  "package": "@flatten-js/core@1.7.1",
+  "entry": "dist/main.cjs",
+  "exports": {
+    "Arc": {
+      "kind": "class",
+      "length": 0,
+      "extends": "Shape",
+      "static": {
+        "arcSE": {
+          "kind": "method",
+          "length": 4
+        }
+      },
+      "methods": {
+        "box": {
+          "kind": "getter"
+        },
+        "breakToFunctional": {
+          "kind": "method",
+          "length": 0
+        },
+        "center": {
+          "kind": "getter"
+        },
+        "chordHeight": {
+          "kind": "method",
+          "length": 0
+        },
+        "circularSegmentArea": {
+          "kind": "method",
+          "length": 0
+        },
+        "circularSegmentDefiniteIntegral": {
+          "kind": "method",
+          "length": 1
+        },
+        "clone": {
+          "kind": "method",
+          "length": 0
+        },
+        "contains": {
+          "kind": "method",
+          "length": 1
+        },
+        "definiteIntegral": {
+          "kind": "method",
+          "length": 0
+        },
+        "distanceTo": {
+          "kind": "method",
+          "length": 1
+        },
+        "end": {
+          "kind": "getter"
+        },
+        "intersect": {
+          "kind": "method",
+          "length": 1
+        },
+        "length": {
+          "kind": "getter"
+        },
+        "middle": {
+          "kind": "method",
+          "length": 0
+        },
+        "name": {
+          "kind": "getter"
+        },
+        "pointAtLength": {
+          "kind": "method",
+          "length": 1
+        },
+        "reverse": {
+          "kind": "method",
+          "length": 0
+        },
+        "sortPoints": {
+          "kind": "method",
+          "length": 1
+        },
+        "split": {
+          "kind": "method",
+          "length": 1
+        },
+        "start": {
+          "kind": "getter"
+        },
+        "svg": {
+          "kind": "method",
+          "length": 0
+        },
+        "sweep": {
+          "kind": "getter"
+        },
+        "tangentInEnd": {
+          "kind": "method",
+          "length": 0
+        },
+        "tangentInStart": {
+          "kind": "method",
+          "length": 0
+        },
+        "transform": {
+          "kind": "method",
+          "length": 0
+        },
+        "vertices": {
+          "kind": "getter"
+        }
+      },
+      "fields": {
+        "counterClockwise": "boolean",
+        "endAngle": "number",
+        "pc": "Point",
+        "r": "number",
+        "startAngle": "number"
+      }
+    },
+    "BOUNDARY": {
+      "kind": "constant",
+      "type": "number",
+      "value": 2
+    },
+    "BooleanOperations": {
+      "kind": "object",
+      "members": {
+        "BOOLEAN_INTERSECT": {
+          "kind": "constant",
+          "type": "number",
+          "value": 2
+        },
+        "BOOLEAN_SUBTRACT": {
+          "kind": "constant",
+          "type": "number",
+          "value": 3
+        },
+        "BOOLEAN_UNION": {
+          "kind": "constant",
+          "type": "number",
+          "value": 1
+        },
+        "calculateIntersections": {
+          "kind": "function",
+          "length": 2
+        },
+        "innerClip": {
+          "kind": "function",
+          "length": 2
+        },
+        "intersect": {
+          "kind": "function",
+          "length": 2
+        },
+        "outerClip": {
+          "kind": "function",
+          "length": 2
+        },
+        "removeNotRelevantChains": {
+          "kind": "function",
+          "length": 4
+        },
+        "removeOldFaces": {
+          "kind": "function",
+          "length": 2
+        },
+        "restoreFaces": {
+          "kind": "function",
+          "length": 3
+        },
+        "subtract": {
+          "kind": "function",
+          "length": 2
+        },
+        "unify": {
+          "kind": "function",
+          "length": 2
+        }
+      }
+    },
+    "Box": {
+      "kind": "class",
+      "length": 0,
+      "extends": "Shape",
+      "static": {},
+      "methods": {
+        "box": {
+          "kind": "getter"
+        },
+        "center": {
+          "kind": "getter"
+        },
+        "clone": {
+          "kind": "method",
+          "length": 0
+        },
+        "comparable_less_than": {
+          "kind": "method",
+          "length": 2
+        },
+        "contains": {
+          "kind": "method",
+          "length": 1
+        },
+        "distanceTo": {
+          "kind": "method",
+          "length": 1
+        },
+        "equal_to": {
+          "kind": "method",
+          "length": 1
+        },
+        "extend": {
+          "kind": "method",
+          "length": 1
+        },
+        "height": {
+          "kind": "getter"
+        },
+        "high": {
+          "kind": "getter"
+        },
+        "intersect": {
+          "kind": "method",
+          "length": 1
+        },
+        "less_than": {
+          "kind": "method",
+          "length": 1
+        },
+        "low": {
+          "kind": "getter"
+        },
+        "max": {
+          "kind": "getter"
+        },
+        "merge": {
+          "kind": "method",
+          "length": 1
+        },
+        "name": {
+          "kind": "getter"
+        },
+        "not_intersect": {
+          "kind": "method",
+          "length": 1
+        },
+        "output": {
+          "kind": "method",
+          "length": 0
+        },
+        "rotate": {
+          "kind": "method",
+          "length": 1
+        },
+        "set": {
+          "kind": "method",
+          "length": 4
+        },
+        "svg": {
+          "kind": "method",
+          "length": 0
+        },
+        "toPoints": {
+          "kind": "method",
+          "length": 0
+        },
+        "toSegments": {
+          "kind": "method",
+          "length": 0
+        },
+        "transform": {
+          "kind": "method",
+          "length": 0
+        },
+        "width": {
+          "kind": "getter"
+        }
+      },
+      "fields": {
+        "xmax": "undefined",
+        "xmin": "undefined",
+        "ymax": "undefined",
+        "ymin": "undefined"
+      }
+    },
+    "CCW": {
+      "kind": "constant",
+      "type": "boolean",
+      "value": true
+    },
+    "CONTAINS": {
+      "kind": "constant",
+      "type": "number",
+      "value": 3
+    },
+    "CW": {
+      "kind": "constant",
+      "type": "boolean",
+      "value": false
+    },
+    "Circle": {
+      "kind": "class",
+      "length": 0,
+      "extends": "Shape",
+      "static": {},
+      "methods": {
+        "box": {
+          "kind": "getter"
+        },
+        "center": {
+          "kind": "getter"
+        },
+        "clone": {
+          "kind": "method",
+          "length": 0
+        },
+        "contains": {
+          "kind": "method",
+          "length": 1
+        },
+        "distanceTo": {
+          "kind": "method",
+          "length": 1
+        },
+        "intersect": {
+          "kind": "method",
+          "length": 1
+        },
+        "name": {
+          "kind": "getter"
+        },
+        "scale": {
+          "kind": "method",
+          "length": 2
+        },
+        "svg": {
+          "kind": "method",
+          "length": 0
+        },
+        "toArc": {
+          "kind": "method",
+          "length": 0
+        },
+        "transform": {
+          "kind": "method",
+          "length": 0
+        }
+      },
+      "fields": {
+        "pc": "Point",
+        "r": "number"
+      }
+    },
+    "Distance": {
+      "kind": "class",
+      "length": 0,
+      "static": {
+        "arc2arc": {
+          "kind": "method",
+          "length": 2
+        },
+        "arc2circle": {
+          "kind": "method",
+          "length": 2
+        },
+        "arc2line": {
+          "kind": "method",
+          "length": 2
+        },
+        "box2box_minmax": {
+          "kind": "method",
+          "length": 2
+        },
+        "circle2circle": {
+          "kind": "method",
+          "length": 2
+        },
+        "circle2line": {
+          "kind": "method",
+          "length": 2
+        },
+        "distance": {
+          "kind": "method",
+          "length": 2
+        },
+        "distanceToArray": {
+          "kind": "method",
+          "length": 2
+        },
+        "minmax_tree": {
+          "kind": "method",
+          "length": 3
+        },
+        "minmax_tree_calc_distance": {
+          "kind": "method",
+          "length": 3
+        },
+        "minmax_tree_process_level": {
+          "kind": "method",
+          "length": 4
+        },
+        "multiline2multiline": {
+          "kind": "method",
+          "length": 2
+        },
+        "point2arc": {
+          "kind": "method",
+          "length": 2
+        },
+        "point2circle": {
+          "kind": "method",
+          "length": 2
+        },
+        "point2edge": {
+          "kind": "method",
+          "length": 2
+        },
+        "point2line": {
+          "kind": "method",
+          "length": 2
+        },
+        "point2point": {
+          "kind": "method",
+          "length": 2
+        },
+        "point2polygon": {
+          "kind": "method",
+          "length": 2
+        },
+        "point2segment": {
+          "kind": "method",
+          "length": 2
+        },
+        "polygon2polygon": {
+          "kind": "method",
+          "length": 2
+        },
+        "segment2arc": {
+          "kind": "method",
+          "length": 2
+        },
+        "segment2circle": {
+          "kind": "method",
+          "length": 2
+        },
+        "segment2line": {
+          "kind": "method",
+          "length": 2
+        },
+        "segment2segment": {
+          "kind": "method",
+          "length": 2
+        },
+        "shape2multiline": {
+          "kind": "method",
+          "length": 2
+        },
+        "shape2planarSet": {
+          "kind": "method",
+          "length": 2
+        },
+        "shape2polygon": {
+          "kind": "method",
+          "length": 2
+        },
+        "sort": {
+          "kind": "method",
+          "length": 1
+        }
+      },
+      "methods": {},
+      "fields": {}
+    },
+    "END_VERTEX": {
+      "kind": "constant",
+      "type": "number",
+      "value": 2
+    },
+    "Edge": {
+      "kind": "class",
+      "length": 1,
+      "static": {
+        "getOverlap": {
+          "kind": "method",
+          "length": 2
+        }
+      },
+      "methods": {
+        "box": {
+          "kind": "getter"
+        },
+        "contains": {
+          "kind": "method",
+          "length": 1
+        },
+        "end": {
+          "kind": "getter"
+        },
+        "isArc": {
+          "kind": "getter"
+        },
+        "isLine": {
+          "kind": "getter"
+        },
+        "isRay": {
+          "kind": "getter"
+        },
+        "isSegment": {
+          "kind": "getter"
+        },
+        "length": {
+          "kind": "getter"
+        },
+        "middle": {
+          "kind": "method",
+          "length": 0
+        },
+        "pointAtLength": {
+          "kind": "method",
+          "length": 1
+        },
+        "setInclusion": {
+          "kind": "method",
+          "length": 1
+        },
+        "setOverlap": {
+          "kind": "method",
+          "length": 1
+        },
+        "start": {
+          "kind": "getter"
+        },
+        "svg": {
+          "kind": "method",
+          "length": 0
+        },
+        "toJSON": {
+          "kind": "method",
+          "length": 0
+        }
+      },
+      "fields": {
+        "arc_length": "number",
+        "bv": "undefined",
+        "bvEnd": "undefined",
+        "bvStart": "undefined",
+        "face": "undefined",
+        "next": "undefined",
+        "overlap": "undefined",
+        "prev": "undefined",
+        "shape": "undefined"
+      }
+    },
+    "Errors": {
+      "kind": "class",
+      "length": 0,
+      "static": {
+        "CANNOT_COMPLETE_BOOLEAN_OPERATION": {
+          "kind": "getter"
+        },
+        "CANNOT_INVOKE_ABSTRACT_METHOD": {
+          "kind": "getter"
+        },
+        "ILLEGAL_PARAMETERS": {
+          "kind": "getter"
+        },
+        "INFINITE_LOOP": {
+          "kind": "getter"
+        },
+        "OPERATION_IS_NOT_SUPPORTED": {
+          "kind": "getter"
+        },
+        "UNRESOLVED_BOUNDARY_CONFLICT": {
+          "kind": "getter"
+        },
+        "UNSUPPORTED_SHAPE_TYPE": {
+          "kind": "getter"
+        },
+        "ZERO_DIVISION": {
+          "kind": "getter"
+        }
+      },
+      "methods": {},
+      "fields": {}
+    },
+    "Face": {
+      "kind": "class",
+      "length": 1,
+      "extends": "CircularLinkedList",
+      "static": {
+        "getSelfIntersections": {
+          "kind": "method",
+          "length": 2
+        },
+        "points2segments": {
+          "kind": "method",
+          "length": 1
+        }
+      },
+      "methods": {
+        "append": {
+          "kind": "method",
+          "length": 1
+        },
+        "area": {
+          "kind": "method",
+          "length": 0
+        },
+        "box": {
+          "kind": "getter"
+        },
+        "edges": {
+          "kind": "getter"
+        },
+        "findEdgeByPoint": {
+          "kind": "method",
+          "length": 1
+        },
+        "insert": {
+          "kind": "method",
+          "length": 2
+        },
+        "isSimple": {
+          "kind": "method",
+          "length": 1
+        },
+        "merge_with_next_edge": {
+          "kind": "method",
+          "length": 1
+        },
+        "orientation": {
+          "kind": "method",
+          "length": 0
+        },
+        "perimeter": {
+          "kind": "getter"
+        },
+        "pointAtLength": {
+          "kind": "method",
+          "length": 1
+        },
+        "remove": {
+          "kind": "method",
+          "length": 1
+        },
+        "reverse": {
+          "kind": "method",
+          "length": 0
+        },
+        "setArcLength": {
+          "kind": "method",
+          "length": 0
+        },
+        "setOneEdgeArcLength": {
+          "kind": "method",
+          "length": 1
+        },
+        "shapes": {
+          "kind": "getter"
+        },
+        "shapes2face": {
+          "kind": "method",
+          "length": 2
+        },
+        "signedArea": {
+          "kind": "method",
+          "length": 0
+        },
+        "svg": {
+          "kind": "method",
+          "length": 0
+        },
+        "toJSON": {
+          "kind": "method",
+          "length": 0
+        },
+        "toPolygon": {
+          "kind": "method",
+          "length": 0
+        },
+        "vertices": {
+          "kind": "getter"
+        }
+      },
+      "fields": {
+        "first": "undefined",
+        "last": "undefined"
+      },
+      "internal": {
+        "static": [],
+        "methods": [],
+        "fields": [
+          "_box",
+          "_orientation"
+        ]
+      }
+    },
+    "INSIDE": {
+      "kind": "constant",
+      "type": "number",
+      "value": 1
+    },
+    "INTERLACE": {
+      "kind": "constant",
+      "type": "number",
+      "value": 4
+    },
+    "Inversion": {
+      "kind": "class",
+      "length": 1,
+      "static": {
+        "inverseCircle": {
+          "kind": "method",
+          "length": 2
+        },
+        "inverseLine": {
+          "kind": "method",
+          "length": 2
+        },
+        "inversePoint": {
+          "kind": "method",
+          "length": 2
+        }
+      },
+      "methods": {
+        "inverse": {
+          "kind": "method",
+          "length": 1
+        },
+        "inversion_circle": {
+          "kind": "getter"
+        }
+      },
+      "fields": {
+        "circle": "undefined"
+      }
+    },
+    "Line": {
+      "kind": "class",
+      "length": 0,
+      "extends": "Shape",
+      "static": {
+        "points2norm": {
+          "kind": "method",
+          "length": 2
+        }
+      },
+      "methods": {
+        "box": {
+          "kind": "getter"
+        },
+        "clone": {
+          "kind": "method",
+          "length": 0
+        },
+        "contains": {
+          "kind": "method",
+          "length": 1
+        },
+        "coord": {
+          "kind": "method",
+          "length": 1
+        },
+        "distanceTo": {
+          "kind": "method",
+          "length": 1
+        },
+        "end": {
+          "kind": "getter"
+        },
+        "incidentTo": {
+          "kind": "method",
+          "length": 1
+        },
+        "intersect": {
+          "kind": "method",
+          "length": 1
+        },
+        "length": {
+          "kind": "getter"
+        },
+        "middle": {
+          "kind": "getter"
+        },
+        "name": {
+          "kind": "getter"
+        },
+        "parallelTo": {
+          "kind": "method",
+          "length": 1
+        },
+        "rotate": {
+          "kind": "method",
+          "length": 1
+        },
+        "slope": {
+          "kind": "getter"
+        },
+        "sortPoints": {
+          "kind": "method",
+          "length": 1
+        },
+        "split": {
+          "kind": "method",
+          "length": 1
+        },
+        "standard": {
+          "kind": "getter"
+        },
+        "start": {
+          "kind": "getter"
+        },
+        "svg": {
+          "kind": "method",
+          "length": 1
+        },
+        "transform": {
+          "kind": "method",
+          "length": 1
+        }
+      },
+      "fields": {
+        "norm": "Vector",
+        "pt": "Point"
+      }
+    },
+    "Matrix": {
+      "kind": "class",
+      "length": 0,
+      "static": {},
+      "methods": {
+        "clone": {
+          "kind": "method",
+          "length": 0
+        },
+        "cofactor": {
+          "kind": "method",
+          "length": 0
+        },
+        "equalTo": {
+          "kind": "method",
+          "length": 1
+        },
+        "fromMatrix3x3": {
+          "kind": "method",
+          "length": 1
+        },
+        "multiply": {
+          "kind": "method",
+          "length": 1
+        },
+        "rotate": {
+          "kind": "method",
+          "length": 1
+        },
+        "scale": {
+          "kind": "method",
+          "length": 2
+        },
+        "toMatrix3x3": {
+          "kind": "method",
+          "length": 0
+        },
+        "transform": {
+          "kind": "method",
+          "length": 1
+        },
+        "translate": {
+          "kind": "method",
+          "length": 0
+        }
+      },
+      "fields": {
+        "a": "number",
+        "b": "number",
+        "c": "number",
+        "d": "number",
+        "tx": "number",
+        "ty": "number"
+      }
+    },
+    "Multiline": {
+      "kind": "class",
+      "length": 0,
+      "extends": "LinkedList",
+      "static": {},
+      "methods": {
+        "addVertex": {
+          "kind": "method",
+          "length": 2
+        },
+        "box": {
+          "kind": "getter"
+        },
+        "clip": {
+          "kind": "method",
+          "length": 1
+        },
+        "clone": {
+          "kind": "method",
+          "length": 0
+        },
+        "contains": {
+          "kind": "method",
+          "length": 1
+        },
+        "distanceTo": {
+          "kind": "method",
+          "length": 1
+        },
+        "dpath": {
+          "kind": "method",
+          "length": 1
+        },
+        "edges": {
+          "kind": "getter"
+        },
+        "findEdgeByPoint": {
+          "kind": "method",
+          "length": 1
+        },
+        "getChain": {
+          "kind": "method",
+          "length": 2
+        },
+        "intersect": {
+          "kind": "method",
+          "length": 1
+        },
+        "length": {
+          "kind": "getter"
+        },
+        "pointAtLength": {
+          "kind": "method",
+          "length": 1
+        },
+        "rotate": {
+          "kind": "method",
+          "length": 0
+        },
+        "setArcLength": {
+          "kind": "method",
+          "length": 0
+        },
+        "setOneEdgeArcLength": {
+          "kind": "method",
+          "length": 1
+        },
+        "split": {
+          "kind": "method",
+          "length": 1
+        },
+        "splitByPoint": {
+          "kind": "method",
+          "length": 1
+        },
+        "splitEdgeShape": {
+          "kind": "method",
+          "length": 2
+        },
+        "svg": {
+          "kind": "method",
+          "length": 0
+        },
+        "svgPoints": {
+          "kind": "method",
+          "length": 0
+        },
+        "toJSON": {
+          "kind": "method",
+          "length": 0
+        },
+        "toShapes": {
+          "kind": "method",
+          "length": 0
+        },
+        "transform": {
+          "kind": "method",
+          "length": 0
+        },
+        "translate": {
+          "kind": "method",
+          "length": 1
+        },
+        "vertices": {
+          "kind": "getter"
+        }
+      },
+      "fields": {
+        "first": "undefined",
+        "isInfinite": "boolean",
+        "last": "undefined"
+      }
+    },
+    "NOT_VERTEX": {
+      "kind": "constant",
+      "type": "number",
+      "value": 0
+    },
+    "ORIENTATION": {
+      "kind": "object",
+      "members": {
+        "CCW": {
+          "kind": "constant",
+          "type": "number",
+          "value": -1
+        },
+        "CW": {
+          "kind": "constant",
+          "type": "number",
+          "value": 1
+        },
+        "NOT_ORIENTABLE": {
+          "kind": "constant",
+          "type": "number",
+          "value": 0
+        }
+      }
+    },
+    "OUTSIDE": {
+      "kind": "constant",
+      "type": "number",
+      "value": 0
+    },
+    "OVERLAP_OPPOSITE": {
+      "kind": "constant",
+      "type": "number",
+      "value": 2
+    },
+    "OVERLAP_SAME": {
+      "kind": "constant",
+      "type": "number",
+      "value": 1
+    },
+    "PIx2": {
+      "kind": "constant",
+      "type": "number",
+      "value": 6.283185307179586
+    },
+    "PlanarSet": {
+      "kind": "class",
+      "length": 1,
+      "extends": "Set",
+      "static": {},
+      "methods": {
+        "add": {
+          "kind": "method",
+          "length": 1
+        },
+        "clear": {
+          "kind": "method",
+          "length": 0
+        },
+        "delete": {
+          "kind": "method",
+          "length": 1
+        },
+        "hit": {
+          "kind": "method",
+          "length": 1
+        },
+        "search": {
+          "kind": "method",
+          "length": 1
+        },
+        "svg": {
+          "kind": "method",
+          "length": 0
+        }
+      },
+      "fields": {
+        "index": "IntervalTree"
+      }
+    },
+    "Point": {
+      "kind": "class",
+      "length": 0,
+      "extends": "Shape",
+      "static": {},
+      "methods": {
+        "box": {
+          "kind": "getter"
+        },
+        "clone": {
+          "kind": "method",
+          "length": 0
+        },
+        "distanceTo": {
+          "kind": "method",
+          "length": 1
+        },
+        "equalTo": {
+          "kind": "method",
+          "length": 1
+        },
+        "leftTo": {
+          "kind": "method",
+          "length": 1
+        },
+        "lessThan": {
+          "kind": "method",
+          "length": 1
+        },
+        "name": {
+          "kind": "getter"
+        },
+        "on": {
+          "kind": "method",
+          "length": 1
+        },
+        "projectionOn": {
+          "kind": "method",
+          "length": 1
+        },
+        "svg": {
+          "kind": "method",
+          "length": 0
+        },
+        "transform": {
+          "kind": "method",
+          "length": 1
+        },
+        "vertices": {
+          "kind": "getter"
+        }
+      },
+      "fields": {
+        "x": "number",
+        "y": "number"
+      }
+    },
+    "Polygon": {
+      "kind": "class",
+      "length": 0,
+      "static": {},
+      "methods": {
+        "addFace": {
+          "kind": "method",
+          "length": 0
+        },
+        "addVertex": {
+          "kind": "method",
+          "length": 2
+        },
+        "area": {
+          "kind": "method",
+          "length": 0
+        },
+        "box": {
+          "kind": "getter"
+        },
+        "clone": {
+          "kind": "method",
+          "length": 0
+        },
+        "contains": {
+          "kind": "method",
+          "length": 1
+        },
+        "createFromArray": {
+          "kind": "method",
+          "length": 1
+        },
+        "cut": {
+          "kind": "method",
+          "length": 1
+        },
+        "cutWithLine": {
+          "kind": "method",
+          "length": 1
+        },
+        "deleteFace": {
+          "kind": "method",
+          "length": 1
+        },
+        "distanceTo": {
+          "kind": "method",
+          "length": 1
+        },
+        "dpath": {
+          "kind": "method",
+          "length": 0
+        },
+        "findEdgeByPoint": {
+          "kind": "method",
+          "length": 1
+        },
+        "intersect": {
+          "kind": "method",
+          "length": 1
+        },
+        "isEmpty": {
+          "kind": "method",
+          "length": 0
+        },
+        "isMultiPolygon": {
+          "kind": "method",
+          "length": 0
+        },
+        "isOuter": {
+          "kind": "method",
+          "length": 1
+        },
+        "isValid": {
+          "kind": "method",
+          "length": 0
+        },
+        "orientation": {
+          "kind": "method",
+          "length": 0
+        },
+        "rearrange": {
+          "kind": "method",
+          "length": 0
+        },
+        "recreateFaces": {
+          "kind": "method",
+          "length": 0
+        },
+        "removeChain": {
+          "kind": "method",
+          "length": 3
+        },
+        "removeEndVertex": {
+          "kind": "method",
+          "length": 1
+        },
+        "reverse": {
+          "kind": "method",
+          "length": 0
+        },
+        "rotate": {
+          "kind": "method",
+          "length": 0
+        },
+        "scale": {
+          "kind": "method",
+          "length": 2
+        },
+        "splitToIslands": {
+          "kind": "method",
+          "length": 0
+        },
+        "svg": {
+          "kind": "method",
+          "length": 0
+        },
+        "toArray": {
+          "kind": "method",
+          "length": 0
+        },
+        "toJSON": {
+          "kind": "method",
+          "length": 0
+        },
+        "transform": {
+          "kind": "method",
+          "length": 0
+        },
+        "translate": {
+          "kind": "method",
+          "length": 1
+        },
+        "vertices": {
+          "kind": "getter"
+        }
+      },
+      "fields": {
+        "edges": "PlanarSet",
+        "faces": "PlanarSet"
+      },
+      "internal": {
+        "static": [],
+        "methods": [
+          "_cutSingleIsland"
+        ],
+        "fields": []
+      }
+    },
+    "Ray": {
+      "kind": "class",
+      "length": 0,
+      "extends": "Shape",
+      "static": {},
+      "methods": {
+        "box": {
+          "kind": "getter"
+        },
+        "clone": {
+          "kind": "method",
+          "length": 0
+        },
+        "contains": {
+          "kind": "method",
+          "length": 1
+        },
+        "coord": {
+          "kind": "method",
+          "length": 1
+        },
+        "end": {
+          "kind": "getter"
+        },
+        "intersect": {
+          "kind": "method",
+          "length": 1
+        },
+        "length": {
+          "kind": "getter"
+        },
+        "name": {
+          "kind": "getter"
+        },
+        "rotate": {
+          "kind": "method",
+          "length": 1
+        },
+        "slope": {
+          "kind": "getter"
+        },
+        "split": {
+          "kind": "method",
+          "length": 1
+        },
+        "start": {
+          "kind": "getter"
+        },
+        "svg": {
+          "kind": "method",
+          "length": 1
+        },
+        "transform": {
+          "kind": "method",
+          "length": 1
+        }
+      },
+      "fields": {
+        "norm": "Vector",
+        "pt": "Point"
+      }
+    },
+    "Relations": {
+      "kind": "object",
+      "members": {
+        "contain": {
+          "kind": "function",
+          "length": 2
+        },
+        "cover": {
+          "kind": "function",
+          "length": 2
+        },
+        "covered": {
+          "kind": "function",
+          "length": 2
+        },
+        "disjoint": {
+          "kind": "function",
+          "length": 2
+        },
+        "equal": {
+          "kind": "function",
+          "length": 2
+        },
+        "inside": {
+          "kind": "function",
+          "length": 2
+        },
+        "intersect": {
+          "kind": "function",
+          "length": 2
+        },
+        "relate": {
+          "kind": "function",
+          "length": 2
+        },
+        "touch": {
+          "kind": "function",
+          "length": 2
+        }
+      }
+    },
+    "START_VERTEX": {
+      "kind": "constant",
+      "type": "number",
+      "value": 1
+    },
+    "Segment": {
+      "kind": "class",
+      "length": 0,
+      "extends": "Shape",
+      "static": {},
+      "methods": {
+        "box": {
+          "kind": "getter"
+        },
+        "clone": {
+          "kind": "method",
+          "length": 0
+        },
+        "contains": {
+          "kind": "method",
+          "length": 1
+        },
+        "definiteIntegral": {
+          "kind": "method",
+          "length": 0
+        },
+        "distanceTo": {
+          "kind": "method",
+          "length": 1
+        },
+        "distanceToPoint": {
+          "kind": "method",
+          "length": 1
+        },
+        "end": {
+          "kind": "getter"
+        },
+        "equalTo": {
+          "kind": "method",
+          "length": 1
+        },
+        "intersect": {
+          "kind": "method",
+          "length": 1
+        },
+        "isZeroLength": {
+          "kind": "method",
+          "length": 0
+        },
+        "length": {
+          "kind": "getter"
+        },
+        "middle": {
+          "kind": "method",
+          "length": 0
+        },
+        "name": {
+          "kind": "getter"
+        },
+        "pointAtLength": {
+          "kind": "method",
+          "length": 1
+        },
+        "reverse": {
+          "kind": "method",
+          "length": 0
+        },
+        "slope": {
+          "kind": "getter"
+        },
+        "sortPoints": {
+          "kind": "method",
+          "length": 1
+        },
+        "split": {
+          "kind": "method",
+          "length": 1
+        },
+        "start": {
+          "kind": "getter"
+        },
+        "svg": {
+          "kind": "method",
+          "length": 0
+        },
+        "tangentInEnd": {
+          "kind": "method",
+          "length": 0
+        },
+        "tangentInStart": {
+          "kind": "method",
+          "length": 0
+        },
+        "transform": {
+          "kind": "method",
+          "length": 0
+        },
+        "vertices": {
+          "kind": "getter"
+        }
+      },
+      "fields": {
+        "pe": "Point",
+        "ps": "Point"
+      }
+    },
+    "SmartIntersections": {
+      "kind": "object",
+      "members": {
+        "addToIntPoints": {
+          "kind": "function",
+          "length": 3
+        },
+        "calculateInclusionFlags": {
+          "kind": "function",
+          "length": 2
+        },
+        "filterDuplicatedIntersections": {
+          "kind": "function",
+          "length": 1
+        },
+        "getSortedArray": {
+          "kind": "function",
+          "length": 1
+        },
+        "initializeInclusionFlags": {
+          "kind": "function",
+          "length": 1
+        },
+        "insertBetweenIntPoints": {
+          "kind": "function",
+          "length": 3
+        },
+        "intPointsPoolCount": {
+          "kind": "function",
+          "length": 3
+        },
+        "setOverlappingFlags": {
+          "kind": "function",
+          "length": 1
+        },
+        "sortIntersections": {
+          "kind": "function",
+          "length": 1
+        },
+        "splitByIntersections": {
+          "kind": "function",
+          "length": 2
+        }
+      }
+    },
+    "Utils": {
+      "kind": "object",
+      "members": {
+        "DECIMALS": {
+          "kind": "constant",
+          "type": "number",
+          "value": 3
+        },
+        "EQ": {
+          "kind": "function",
+          "length": 2
+        },
+        "EQ_0": {
+          "kind": "function",
+          "length": 1
+        },
+        "GE": {
+          "kind": "function",
+          "length": 2
+        },
+        "GT": {
+          "kind": "function",
+          "length": 2
+        },
+        "LE": {
+          "kind": "function",
+          "length": 2
+        },
+        "LT": {
+          "kind": "function",
+          "length": 2
+        },
+        "getTolerance": {
+          "kind": "function",
+          "length": 0
+        },
+        "setTolerance": {
+          "kind": "function",
+          "length": 1
+        }
+      }
+    },
+    "Vector": {
+      "kind": "class",
+      "length": 0,
+      "extends": "Shape",
+      "static": {},
+      "methods": {
+        "add": {
+          "kind": "method",
+          "length": 1
+        },
+        "angleTo": {
+          "kind": "method",
+          "length": 1
+        },
+        "clone": {
+          "kind": "method",
+          "length": 0
+        },
+        "cross": {
+          "kind": "method",
+          "length": 1
+        },
+        "dot": {
+          "kind": "method",
+          "length": 1
+        },
+        "equalTo": {
+          "kind": "method",
+          "length": 1
+        },
+        "invert": {
+          "kind": "method",
+          "length": 0
+        },
+        "isZeroLength": {
+          "kind": "method",
+          "length": 0
+        },
+        "length": {
+          "kind": "getter"
+        },
+        "multiply": {
+          "kind": "method",
+          "length": 1
+        },
+        "name": {
+          "kind": "getter"
+        },
+        "normalize": {
+          "kind": "method",
+          "length": 0
+        },
+        "projectionOn": {
+          "kind": "method",
+          "length": 1
+        },
+        "rotate": {
+          "kind": "method",
+          "length": 1
+        },
+        "rotate90CCW": {
+          "kind": "method",
+          "length": 0
+        },
+        "rotate90CW": {
+          "kind": "method",
+          "length": 0
+        },
+        "slope": {
+          "kind": "getter"
+        },
+        "subtract": {
+          "kind": "method",
+          "length": 1
+        },
+        "transform": {
+          "kind": "method",
+          "length": 1
+        }
+      },
+      "fields": {
+        "x": "number",
+        "y": "number"
+      }
+    },
+    "arc": {
+      "kind": "function",
+      "length": 0
+    },
+    "box": {
+      "kind": "function",
+      "length": 0
+    },
+    "circle": {
+      "kind": "function",
+      "length": 0
+    },
+    "inversion": {
+      "kind": "function",
+      "length": 1
+    },
+    "isWktString": {
+      "kind": "function",
+      "length": 1
+    },
+    "line": {
+      "kind": "function",
+      "length": 0
+    },
+    "matrix": {
+      "kind": "function",
+      "length": 0
+    },
+    "multiline": {
+      "kind": "function",
+      "length": 0
+    },
+    "parseWKT": {
+      "kind": "function",
+      "length": 1
+    },
+    "point": {
+      "kind": "function",
+      "length": 0
+    },
+    "polygon": {
+      "kind": "function",
+      "length": 0
+    },
+    "ray": {
+      "kind": "function",
+      "length": 0
+    },
+    "ray_shoot": {
+      "kind": "function",
+      "length": 2
+    },
+    "segment": {
+      "kind": "function",
+      "length": 0
+    },
+    "vector": {
+      "kind": "function",
+      "length": 0
+    }
+  },
+  "default": {
+    "Arc": "named export",
+    "BOUNDARY": "named export",
+    "BooleanOperations": "named export",
+    "Box": "named export",
+    "CCW": "named export",
+    "CONTAINS": "named export",
+    "CW": "named export",
+    "Circle": "named export",
+    "Distance": "named export",
+    "END_VERTEX": "named export",
+    "Edge": "named export",
+    "Errors": "named export",
+    "Face": "named export",
+    "INSIDE": "named export",
+    "INTERLACE": "named export",
+    "Inversion": "named export",
+    "Line": "named export",
+    "Matrix": "named export",
+    "Multiline": "named export",
+    "NOT_VERTEX": "named export",
+    "ORIENTATION": "named export",
+    "OUTSIDE": "named export",
+    "OVERLAP_OPPOSITE": "named export",
+    "OVERLAP_SAME": "named export",
+    "PIx2": "named export",
+    "PlanarSet": "named export",
+    "Planar_set": {
+      "kind": "constant",
+      "type": "undefined"
+    },
+    "Point": "named export",
+    "Polygon": "named export",
+    "Ray": "named export",
+    "Ray_shooting": {
+      "kind": "constant",
+      "type": "undefined"
+    },
+    "Relations": "named export",
+    "START_VERTEX": "named export",
+    "Segment": "named export",
+    "Utils": "named export",
+    "Vector": "named export",
+    "arc": "named export",
+    "box": "named export",
+    "circle": "named export",
+    "inversion": "named export",
+    "isWktString": "named export",
+    "line": "named export",
+    "matrix": "named export",
+    "multiline": "named export",
+    "parseWKT": "named export",
+    "point": "named export",
+    "polygon": "named export",
+    "ray": "named export",
+    "segment": "named export",
+    "vector": "named export"
+  },
+  "baseClasses": {
+    "CircularLinkedList": {
+      "kind": "class",
+      "length": 2,
+      "extends": "LinkedList",
+      "static": {},
+      "methods": {
+        "Symbol(Symbol.iterator)": {
+          "kind": "method",
+          "length": 0
+        },
+        "append": {
+          "kind": "method",
+          "length": 1
+        },
+        "insert": {
+          "kind": "method",
+          "length": 2
+        },
+        "remove": {
+          "kind": "method",
+          "length": 1
+        },
+        "setCircularLinks": {
+          "kind": "method",
+          "length": 0
+        }
+      },
+      "fields": {
+        "first": "undefined",
+        "last": "undefined"
+      }
+    },
+    "LinkedList": {
+      "kind": "class",
+      "length": 2,
+      "static": {
+        "testInfiniteLoop": {
+          "kind": "method",
+          "length": 1
+        }
+      },
+      "methods": {
+        "Symbol(Symbol.iterator)": {
+          "kind": "method",
+          "length": 0
+        },
+        "append": {
+          "kind": "method",
+          "length": 1
+        },
+        "insert": {
+          "kind": "method",
+          "length": 2
+        },
+        "isEmpty": {
+          "kind": "method",
+          "length": 0
+        },
+        "remove": {
+          "kind": "method",
+          "length": 1
+        },
+        "size": {
+          "kind": "getter"
+        },
+        "toArray": {
+          "kind": "method",
+          "length": 0
+        }
+      },
+      "fields": {
+        "first": "undefined",
+        "last": "undefined"
+      }
+    },
+    "Shape": {
+      "kind": "class",
+      "length": 0,
+      "static": {},
+      "methods": {
+        "box": {
+          "kind": "getter"
+        },
+        "clone": {
+          "kind": "method",
+          "length": 0
+        },
+        "name": {
+          "kind": "getter"
+        },
+        "rotate": {
+          "kind": "method",
+          "length": 1
+        },
+        "scale": {
+          "kind": "method",
+          "length": 2
+        },
+        "svg": {
+          "kind": "method",
+          "length": 0
+        },
+        "toJSON": {
+          "kind": "method",
+          "length": 0
+        },
+        "transform": {
+          "kind": "method",
+          "length": 0
+        },
+        "translate": {
+          "kind": "method",
+          "length": 0
+        }
+      },
+      "fields": {}
+    }
+  },
+  "esmMatchesCjs": true
+}

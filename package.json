@@ -28,6 +28,8 @@
     "coverage": "nyc report --reporter=text-lcov | coveralls",
     "build": "rollup -c  --bundleConfigAsCjs",
     "golden:record": "node scripts/golden/record.js",
+    "api:surface": "node scripts/api-surface/surface.js",
+    "api:check": "node scripts/api-surface/surface.js --check",
     "size": "size-limit",
     "size:record": "size-limit --json > scripts/size/baseline.json",
     "bench": "node bench/run.mjs",
