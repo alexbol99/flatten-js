@@ -22,8 +22,7 @@ function itemShapeIds(item) {
     return item.section === 'unary' ? [item.key] : item.key.split('|');
 }
 
-describe('#Golden corpus (1.7.1 snapshots)', function () {
-    this.timeout(0);
+describe('#Golden corpus (1.7.1 snapshots)', {timeout: 60 * 60 * 1000}, function () {
     const matrices = loadMatrices();
 
     describe('compare()', function () {

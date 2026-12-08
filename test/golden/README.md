@@ -15,7 +15,7 @@ operations. The 2.0 TypeScript port must reproduce these results. The corpus is 
 | `lib/corpus.js` | Loads fixtures and builds shapes through explicit constructors |
 | `lib/record.js` | Runs the operations and serializes the results |
 | `lib/compare.js` | Compares a recorded result with a recomputed one |
-| `golden.js` | The runner: a mocha suite that replays every snapshot item |
+| `golden.js` | The runner: a Vitest suite that replays every snapshot item |
 
 ## Fixtures
 
