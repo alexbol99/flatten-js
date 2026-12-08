@@ -1,0 +1,22 @@
+[
+  {
+    "name": "import { Point }",
+    "path": "dist/main.mjs",
+    "import": "{ Point }"
+  },
+  {
+    "name": "import { Polygon }",
+    "path": "dist/main.mjs",
+    "import": "{ Polygon }"
+  },
+  {
+    "name": "import { BooleanOperations }",
+    "path": "dist/main.mjs",
+    "import": "{ BooleanOperations }"
+  },
+  {
+    "name": "full bundle (import *)",
+    "path": "dist/main.mjs",
+    "import": "*"
+  }
+]

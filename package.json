@@ -29,7 +29,9 @@
     "build": "rollup -c  --bundleConfigAsCjs",
     "golden:record": "node scripts/golden/record.js",
     "golden": "mocha --require @babel/register test/golden/golden.js",
-    "golden:full": "cross-env GOLDEN=full mocha --require @babel/register test/golden/golden.js"
+    "golden:full": "cross-env GOLDEN=full mocha --require @babel/register test/golden/golden.js",
+    "size": "size-limit",
+    "size:record": "size-limit --json > scripts/size/baseline.json"
   },
   "repository": {
     "type": "git",
@@ -71,6 +73,7 @@
     "@babel/preset-env": "^7.3.1",
     "@babel/register": "^7.18.9",
     "@rollup/plugin-node-resolve": "^15.1.0",
+    "@size-limit/preset-small-lib": "^14.3.0",
     "babel-plugin-istanbul": "^5.1.1",
     "chai": "^4.2.0",
     "coveralls": "^3.0.3",
@@ -79,7 +82,8 @@
     "minami": "^1.2.3",
     "mocha": "^11.7.2",
     "nyc": "^15.1.0",
-    "rollup": "^3.25.1"
+    "rollup": "^3.25.1",
+    "size-limit": "^14.3.0"
   },
   "dependencies": {
     "@flatten-js/interval-tree": "^2.0.0"
