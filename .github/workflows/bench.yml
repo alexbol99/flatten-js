@@ -1,0 +1,148 @@
+name: Benchmarks
+
+# Runs the tinybench suite in bench/ 10 times, each run in its own job. GitHub-hosted runners
+# come with different CPU models (timings differ by up to 2x between them), so every run
+# measures the library against @flatten-js/core 1.7.1 on the same runner, and the comparison
+# uses the per-run ratio. The runs are aggregated and checked against
+# bench/baseline-1.7.1.json (regression rule: median slower by more than
+# max(5%, 2 x baseline spread)). See bench/README.md.
+#
+# Pull requests into next and pushes to next that touch the library or the suite are
+# measured against the baseline automatically. The check is informational, not required.
+#
+# To re-record the baseline: run with lib = 1.7.1 (an A/A run), then commit the aggregate as
+# bench/baseline-1.7.1.json (from the "bench-result" artifact, or from the Aggregate step log).
+
+on:
+  pull_request:
+    branches: [ next ]
+    paths: [ 'src/**', 'index.js', 'bench/**', 'package-lock.json', '.github/workflows/bench.yml' ]
+  push:
+    branches: [ next ]
+    paths: [ 'src/**', 'index.js', 'bench/**', 'package-lock.json', '.github/workflows/bench.yml' ]
+  workflow_dispatch:
+    inputs:
+      lib:
+        description: 'What to measure: "dist" (build this commit) or an npm version of @flatten-js/core, e.g. 1.7.1'
+        default: dist
+        required: true
+      runs:
+        description: Number of runs (one job each)
+        default: '10'
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bench-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # Pushes and pull requests have no inputs: measure this commit, 10 runs.
+  LIB: ${{ inputs.lib || 'dist' }}
+  RUNS: ${{ inputs.runs || '10' }}
+  # Reference library, measured on the same runner in every run.
+  REF: '1.7.1'
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      runs: ${{ steps.plan.outputs.runs }}
+    steps:
+      - id: plan
+        run: |
+          if [ "$LIB" != dist ] && ! [[ "$LIB" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$ ]]; then
+            echo "::error::lib must be \"dist\" or a version like 1.7.1"; exit 1
+          fi
+          if ! [[ "$RUNS" =~ ^[0-9]+$ ]] || [ "$RUNS" -lt 1 ] || [ "$RUNS" -gt 20 ]; then
+            echo "::error::runs must be between 1 and 20"; exit 1
+          fi
+          echo "runs=$(seq -s, 1 "$RUNS" | sed 's/^/[/; s/$/]/')" >> "$GITHUB_OUTPUT"
+
+  run:
+    needs: plan
+    name: Run ${{ matrix.run }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: true
+      matrix:
+        run: ${{ fromJSON(needs.plan.outputs.runs) }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - run: npm ci
+
+      - name: Prepare libraries
+        run: |
+          mkdir -p "$RUNNER_TEMP/ref" && (cd "$RUNNER_TEMP/ref" && npm pack "@flatten-js/core@$REF" && tar xzf flatten-js-core-*.tgz)
+          echo "REF_PATH=$RUNNER_TEMP/ref/package" >> "$GITHUB_ENV"
+          if [ "$LIB" = dist ]; then
+            npm run build
+            echo "LIB_PATH=dist/main.mjs" >> "$GITHUB_ENV"
+          else
+            mkdir -p "$RUNNER_TEMP/lib" && (cd "$RUNNER_TEMP/lib" && npm pack "@flatten-js/core@$LIB" && tar xzf flatten-js-core-*.tgz)
+            echo "LIB_PATH=$RUNNER_TEMP/lib/package" >> "$GITHUB_ENV"
+          fi
+
+      # Both libraries run on this runner, twice each in ABBA order, so that a drift within the
+      # job (warm-up, throttling, a noisy neighbour) weighs on both sides alike. A starts with
+      # the reference in odd runs and with the measured library in even runs.
+      - name: Benchmark
+        env:
+          RUN: ${{ matrix.run }}
+        run: |
+          mkdir -p out/ref out/cur
+          ref() { node bench/run.mjs --lib "$REF_PATH" --out "out/ref/run-$RUN.$1.json"; }
+          cur() { node bench/run.mjs --lib "$LIB_PATH" --out "out/cur/run-$RUN.$1.json"; }
+          if [ $((RUN % 2)) -eq 1 ]; then ref 1 && cur 1 && cur 2 && ref 2; else cur 1 && ref 1 && ref 2 && cur 2; fi
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bench-run-${{ matrix.run }}
+          path: out/
+
+  aggregate:
+    needs: run
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: bench-run-*
+          path: runs
+          merge-multiple: true
+
+      - name: Aggregate
+        run: |
+          node bench/aggregate.mjs --ref runs/ref --cur runs/cur --out bench-result.json
+          echo "::group::bench-result.json"
+          cat bench-result.json
+          echo "::endgroup::"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bench-result
+          path: |
+            bench-result.json
+            runs/
+
+      - name: Compare with baseline
+        run: |
+          if [ -f bench/baseline-1.7.1.json ]; then
+            node bench/compare.mjs bench/baseline-1.7.1.json bench-result.json --summary "$GITHUB_STEP_SUMMARY"
+          else
+            echo "No bench/baseline-1.7.1.json yet; nothing to compare." | tee -a "$GITHUB_STEP_SUMMARY"
+          fi
