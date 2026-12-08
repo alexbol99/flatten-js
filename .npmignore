@@ -25,3 +25,6 @@ packages/
 
 # Maintainer scripts (golden corpus, benchmarks)
 scripts/
+
+# Bundle size check config
+.size-limit.json
