@@ -8,7 +8,6 @@
  * The snapshots are the 1.7.1 baseline for the 2.0 port. Re-recording them changes the
  * baseline, so do it only on purpose and explain the diff in the pull request.
  */
-require('@babel/register');
 const fs = require('fs');
 const path = require('path');
 const {listFixtures, loadFixture, SNAPSHOTS_DIR} = require('../../test/golden/lib/corpus');
