@@ -28,3 +28,6 @@ scripts/
 
 # Bundle size check config
 .size-limit.json
+
+# Benchmarks
+bench/
