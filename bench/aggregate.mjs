@@ -4,9 +4,10 @@
  *
  *   node bench/aggregate.mjs --ref runs/ref --cur runs/cur --out result.json
  *
- * Each directory holds one bench/run.mjs result per run; files with the same name are the
- * same run: the reference library and the measured library on the same machine, one after
- * the other. GitHub-hosted runners differ in CPU model by up to 2x, so absolute timings from
+ * Each directory holds bench/run.mjs results named run-<i>.json or run-<i>.<k>.json; the
+ * files of run <i> in both directories come from the same machine, where the reference and
+ * the measured library ran one after the other (several times each, if there are several <k>).
+ * A library's median in a run is the mean of its medians over the <k> repeats. GitHub-hosted runners differ in CPU model by up to 2x, so absolute timings from
  * different runs are not comparable; the ratio measured/reference within one run is.
  *
  * Per case:
@@ -29,8 +30,24 @@ if (!refDir || !curDir) {
     process.exit(2);
 }
 
-const load = (dir) => Object.fromEntries(fs.readdirSync(dir).filter(f => f.endsWith('.json')).sort()
-    .map(f => [f, JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8'))]));
+/** Load a directory as {run: [result, ...]}, grouping repeats of the same run. */
+function load(dir) {
+    const runs = {};
+    for (const f of fs.readdirSync(dir).filter(f => f.endsWith('.json')).sort()) {
+        const run = f.split('.')[0];
+        (runs[run] ??= []).push(JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')));
+    }
+    // Collapse repeats: mean of the per-repeat medians.
+    return Object.fromEntries(Object.entries(runs).map(([run, reps]) => {
+        const cases = {};
+        for (const name of Object.keys(reps[0].cases)) {
+            const ms = reps.map(r => r.cases[name]?.median);
+            if (ms.some(m => m === undefined)) throw new Error(`Case "${name}" is missing from a repeat of ${run}`);
+            cases[name] = {median: ms.reduce((a, b) => a + b, 0) / ms.length};
+        }
+        return [run, {...reps[0], repeats: reps.length, cases}];
+    }));
+}
 const ref = load(refDir), cur = load(curDir);
 const names = Object.keys(cur);
 if (!names.length || names.length !== Object.keys(ref).length || names.some(n => !ref[n])) {
@@ -73,6 +90,7 @@ const result = {
     ref: one(names.map(n => ref[n]), 'lib'),
     recorded: new Date().toISOString(),
     runs: names.length,
+    repeats: runs[0].repeats,
     node: [...new Set(runs.map(r => r.node))],
     cpu: [...new Set(runs.map(r => `${r.cpu} x${r.cpus}`))],
     unit: 'ms',

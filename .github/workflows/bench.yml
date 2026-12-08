@@ -89,16 +89,17 @@ jobs:
             echo "LIB_PATH=$RUNNER_TEMP/lib/package" >> "$GITHUB_ENV"
           fi
 
-      # Both libraries run on this runner, one after the other. The order alternates between
-      # runs so that a drift within a job (warm-up, throttling) does not favour either side.
+      # Both libraries run on this runner, twice each in ABBA order, so that a drift within the
+      # job (warm-up, throttling, a noisy neighbour) weighs on both sides alike. A starts with
+      # the reference in odd runs and with the measured library in even runs.
       - name: Benchmark
         env:
           RUN: ${{ matrix.run }}
         run: |
           mkdir -p out/ref out/cur
-          ref() { node bench/run.mjs --lib "$REF_PATH" --out "out/ref/run-$RUN.json"; }
-          cur() { node bench/run.mjs --lib "$LIB_PATH" --out "out/cur/run-$RUN.json"; }
-          if [ $((RUN % 2)) -eq 1 ]; then ref && cur; else cur && ref; fi
+          ref() { node bench/run.mjs --lib "$REF_PATH" --out "out/ref/run-$RUN.$1.json"; }
+          cur() { node bench/run.mjs --lib "$LIB_PATH" --out "out/cur/run-$RUN.$1.json"; }
+          if [ $((RUN % 2)) -eq 1 ]; then ref 1 && cur 1 && cur 2 && ref 2; else cur 1 && ref 1 && ref 2 && cur 2; fi
 
       - uses: actions/upload-artifact@v4
         with:
