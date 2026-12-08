@@ -62,7 +62,7 @@ Benchmarks workflow, each on its own runner, Node 20. Per case:
 A case **regresses** when its median is slower than the baseline by more than
 `max(5%, 2 × spread)`: `result.ratio / baseline.ratio - 1 > max(0.05, 2 × spread)`.
 `bench/compare.mjs` applies the rule and exits with code 1 on a regression. With the recorded
-spreads the allowed slowdown is 13% to 50% per case (most cases 20% to 35%).
+spreads the allowed slowdown is 13% to 50% per case, 25% for the median case.
 
 ## CI
 
