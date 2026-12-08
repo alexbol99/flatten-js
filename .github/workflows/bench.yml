@@ -39,6 +39,8 @@ env:
   # Pushes and pull requests have no inputs: measure this commit, 10 runs.
   LIB: ${{ inputs.lib || '1.7.1' }}
   RUNS: ${{ inputs.runs || '10' }}
+  # Reference library, measured on the same runner in every run.
+  REF: '1.7.1'
 
 jobs:
   plan:
@@ -75,26 +77,33 @@ jobs:
 
       - run: npm ci
 
-      - name: Prepare library
-        id: lib
+      - name: Prepare libraries
         run: |
+          mkdir -p "$RUNNER_TEMP/ref" && (cd "$RUNNER_TEMP/ref" && npm pack "@flatten-js/core@$REF" && tar xzf flatten-js-core-*.tgz)
+          echo "REF_PATH=$RUNNER_TEMP/ref/package" >> "$GITHUB_ENV"
           if [ "$LIB" = dist ]; then
             npm run build
-            echo "path=dist/main.mjs" >> "$GITHUB_OUTPUT"
+            echo "LIB_PATH=dist/main.mjs" >> "$GITHUB_ENV"
           else
-            mkdir -p "$RUNNER_TEMP/lib" && cd "$RUNNER_TEMP/lib"
-            npm pack "@flatten-js/core@$LIB"
-            tar xzf flatten-js-core-*.tgz
-            echo "path=$RUNNER_TEMP/lib/package" >> "$GITHUB_OUTPUT"
+            mkdir -p "$RUNNER_TEMP/lib" && (cd "$RUNNER_TEMP/lib" && npm pack "@flatten-js/core@$LIB" && tar xzf flatten-js-core-*.tgz)
+            echo "LIB_PATH=$RUNNER_TEMP/lib/package" >> "$GITHUB_ENV"
           fi
 
+      # Both libraries run on this runner, one after the other. The order alternates between
+      # runs so that a drift within a job (warm-up, throttling) does not favour either side.
       - name: Benchmark
-        run: node bench/run.mjs --lib "${{ steps.lib.outputs.path }}" --out "bench-run-${{ matrix.run }}.json"
+        env:
+          RUN: ${{ matrix.run }}
+        run: |
+          mkdir -p out/ref out/cur
+          ref() { node bench/run.mjs --lib "$REF_PATH" --out "out/ref/run-$RUN.json"; }
+          cur() { node bench/run.mjs --lib "$LIB_PATH" --out "out/cur/run-$RUN.json"; }
+          if [ $((RUN % 2)) -eq 1 ]; then ref && cur; else cur && ref; fi
 
       - uses: actions/upload-artifact@v4
         with:
           name: bench-run-${{ matrix.run }}
-          path: bench-run-${{ matrix.run }}.json
+          path: out/
 
   aggregate:
     needs: run
@@ -114,7 +123,7 @@ jobs:
 
       - name: Aggregate
         run: |
-          node bench/aggregate.mjs --out bench-result.json runs/*.json
+          node bench/aggregate.mjs --ref runs/ref --cur runs/cur --out bench-result.json
           echo "::group::bench-result.json"
           cat bench-result.json
           echo "::endgroup::"
