@@ -1,20 +1,23 @@
 name: Benchmarks
 
-# Runs the tinybench suite in bench/ several times, each run in its own job so that runs
-# land on different GitHub-hosted machines, then aggregates the runs and compares them
-# with bench/baseline-1.7.1.json (regression rule: median slower by more than
-# max(5%, 2 x baseline spread)).
+# Runs the tinybench suite in bench/ 10 times, each run in its own job. GitHub-hosted runners
+# come with different CPU models (timings differ by up to 2x between them), so every run
+# measures the library against @flatten-js/core 1.7.1 on the same runner, and the comparison
+# uses the per-run ratio. The runs are aggregated and checked against
+# bench/baseline-1.7.1.json (regression rule: median slower by more than
+# max(5%, 2 x baseline spread)). See bench/README.md.
 #
 # Pull requests into next and pushes to next that touch the library or the suite are
 # measured against the baseline automatically. The check is informational, not required.
 #
-# To re-record the baseline: run with lib = 1.7.1, download the "bench-result" artifact
-# and commit its bench-result.json as bench/baseline-1.7.1.json.
+# To re-record the baseline: run with lib = 1.7.1 (an A/A run), then commit the aggregate as
+# bench/baseline-1.7.1.json (from the "bench-result" artifact, or from the Aggregate step log).
 
 on:
-  push:
-    branches: [ claude/project-thread-1w4m59 ]
   pull_request:
+    branches: [ next ]
+    paths: [ 'src/**', 'index.js', 'bench/**', 'package-lock.json', '.github/workflows/bench.yml' ]
+  push:
     branches: [ next ]
     paths: [ 'src/**', 'index.js', 'bench/**', 'package-lock.json', '.github/workflows/bench.yml' ]
   workflow_dispatch:
@@ -37,7 +40,7 @@ concurrency:
 
 env:
   # Pushes and pull requests have no inputs: measure this commit, 10 runs.
-  LIB: ${{ inputs.lib || '1.7.1' }}
+  LIB: ${{ inputs.lib || 'dist' }}
   RUNS: ${{ inputs.runs || '10' }}
   # Reference library, measured on the same runner in every run.
   REF: '1.7.1'
