@@ -1,0 +1,23 @@
+# API surface snapshots
+
+`surface-<version>.json` lists the public runtime API of a build: every export of the
+entry point, and for each class its base class, static members, prototype methods,
+getters and setters, and the fields of a default-constructed instance. Members starting
+with `_` are listed under `internal`; they are not public API.
+
+`surface-1.7.1.json` is the 1.7.1 baseline. Phase 4 of the 2.0 plan diffs the 2.0
+surface against it, and every difference must be either intended (and documented in the
+migration guide) or fixed.
+
+    npm run build
+    npm run api:surface            # write api/surface-<package version>.json
+    npm run api:check              # fail if the build differs from that snapshot
+    node scripts/api-surface/surface.js --entry dist/main.cjs --out /tmp/now.json
+    node scripts/api-surface/surface.js --check api/surface-1.7.1.json
+
+Notes on the 1.7.1 baseline:
+- The default export carries two keys whose value is `undefined`: `Planar_set` and
+  `Ray_shooting`. They are leftovers of the global `Flatten` registry.
+- `Shape`, `LinkedList` and `CircularLinkedList` are not exported, but exported classes
+  inherit from them, so their members are listed under `baseClasses`.
+- `esmMatchesCjs` records that `dist/main.mjs` exports the same names as `dist/main.cjs`.
