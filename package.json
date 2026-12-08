@@ -27,7 +27,9 @@
     "publish-npm": "npm publish --access public",
     "coverage": "nyc report --reporter=text-lcov | coveralls",
     "build": "rollup -c  --bundleConfigAsCjs",
-    "golden:record": "node scripts/golden/record.js"
+    "golden:record": "node scripts/golden/record.js",
+    "bench": "node bench/run.mjs",
+    "bench:compare": "node bench/compare.mjs"
   },
   "repository": {
     "type": "git",
@@ -77,7 +79,8 @@
     "minami": "^1.2.3",
     "mocha": "^11.7.2",
     "nyc": "^15.1.0",
-    "rollup": "^3.25.1"
+    "rollup": "^3.25.1",
+    "tinybench": "^6.2.5"
   },
   "dependencies": {
     "@flatten-js/interval-tree": "^2.0.0"
