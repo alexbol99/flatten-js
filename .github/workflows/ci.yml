@@ -62,6 +62,36 @@ jobs:
       - name: Prettier
         run: npm run format:check
 
+  package:
+    name: Package checks
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build
+        run: npm run build
+
+      - name: publint
+        run: npx publint
+
+      # Report only until the exports map is reworked (P4.1) and the format matrix requires
+      # a clean result (P4.4). 1.x types are CJS-only, so "node16 (from ESM)" shows
+      # "Masquerading as CJS".
+      - name: arethetypeswrong (report only)
+        continue-on-error: true
+        run: npx attw --pack . --format table
+
   bundle-size:
     name: Bundle size (report only)
     runs-on: ubuntu-latest
