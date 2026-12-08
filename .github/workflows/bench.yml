@@ -113,7 +113,11 @@ jobs:
           merge-multiple: true
 
       - name: Aggregate
-        run: node bench/aggregate.mjs --out bench-result.json runs/*.json
+        run: |
+          node bench/aggregate.mjs --out bench-result.json runs/*.json
+          echo "::group::bench-result.json"
+          cat bench-result.json
+          echo "::endgroup::"
 
       - uses: actions/upload-artifact@v4
         with:
