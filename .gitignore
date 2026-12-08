@@ -36,6 +36,7 @@ jspm_packages
 # Optional REPL history
 .node_repl_history
 
-.idea/*
+.idea/
 
-.idea/workspace.xml
+# Build output (built in CI and by npm publish, not committed)
+dist/
