@@ -7,7 +7,7 @@ import {expect} from 'chai';
 
 import {Point, Vector, Circle, Line, Segment, Arc, Box, Polygon, Edge, Face, Ray} from '../../index';
 import {point, vector, circle, line, segment, arc, ray, matrix} from '../../index';
-import {Errors} from "../../src/utils/errors";
+import {Errors} from '../../src/utils/errors';
 
 describe('#Flatten.Point', function () {
     it('May create new Point', function () {
@@ -26,7 +26,7 @@ describe('#Flatten.Point', function () {
     });
     it('Constructor with illegal parameters throw error', function () {
         let fn = function () {
-            return new Point(1, "1");
+            return new Point(1, '1');
         };
         expect(fn).to.throw(Errors.ILLEGAL_PARAMETERS.message);
     });
@@ -78,13 +78,13 @@ describe('#Flatten.Point', function () {
     it('Can scale point with scale factor', function () {
         const point = new Point(2, 3);
         const scaled_point = point.scale(2, 2);
-        expect(scaled_point).to.deep.equal({x: 4, y: 6})
+        expect(scaled_point).to.deep.equal({x: 4, y: 6});
     });
     it('Method translate with illegal parameters throws error', function () {
         let point = new Point(1, 1);
         let v = new Vector(2, 0);
         let fn = function () {
-            return point.translate(v, 1)
+            return point.translate(v, 1);
         };
         expect(fn).to.throw(Errors.ILLEGAL_PARAMETERS.message);
     });
@@ -100,7 +100,10 @@ describe('#Flatten.Point', function () {
         let pt = point(4, 1);
         let pc = point(1, 1);
         // Transform coordinate origin into point x,y, then rotate, then transform origin back
-        let m = matrix().translate(pc.x, pc.y).rotate(3 * Math.PI / 2).translate(-pc.x, -pc.y);
+        let m = matrix()
+            .translate(pc.x, pc.y)
+            .rotate((3 * Math.PI) / 2)
+            .translate(-pc.x, -pc.y);
         let transformed_pt = pt.transform(m);
         let expected_pt = point(1, -2);
         expect(transformed_pt.equalTo(expected_pt)).to.be.true;
@@ -124,9 +127,9 @@ describe('#Flatten.Point', function () {
             let ps = new Point(-2, 2);
             let pe = new Point(2, 2);
             let segment = new Segment(ps, pe);
-            let pt1 = new Point(2, 4);            /* point in segment scope */
-            let pt2 = new Point(-5, 2);           /* point is out of segment scope */
-            let pt3 = new Point(6, 2);            /* point is out of segment scope */
+            let pt1 = new Point(2, 4); /* point in segment scope */
+            let pt2 = new Point(-5, 2); /* point is out of segment scope */
+            let pt3 = new Point(6, 2); /* point is out of segment scope */
 
             expect(pt1.distanceTo(segment)[0]).to.equal(2);
             expect(pt2.distanceTo(segment)[0]).to.equal(3);
@@ -163,7 +166,7 @@ describe('#Flatten.Point', function () {
 
             let pt = point(300, 50);
             expect(pt.distanceTo(poly)[0]).to.equal(25);
-        })
+        });
     });
     describe('#Flatten.Point.On inclusion queries', function () {
         it('Method "on" returns true if point checked with same points', function () {
@@ -218,7 +221,7 @@ describe('#Flatten.Point', function () {
             expect(pt2.on(poly)).to.equal(false);
             expect(pt3.on(poly)).to.equal(false);
             expect(pt4.on(poly)).to.equal(true);
-        })
+        });
     });
     it('Method leftTo returns true if point is on the "left" semi plane, which is the side of the normal vector', function () {
         let line = new Line(new Point(-1, -1), new Point(1, 1));
@@ -236,14 +239,14 @@ describe('#Flatten.Point', function () {
     it('Method svg() without parameters creates svg string with default attributes', function () {
         let pt = new Point(-2, 2);
         let svg = pt.svg();
-        expect(svg.search("stroke")).to.not.equal(-1);
+        expect(svg.search('stroke')).to.not.equal(-1);
     });
     it('Method svg() with extra parameters may add additional attributes', function () {
         let pt = new Point(-2, 2);
-        let svg = pt.svg({id: "123", className: "name", r: 5, fill: "green"});
-        expect(svg.search("stroke")).to.not.equal(-1);
-        expect(svg.search("id")).to.not.equal(-1);
-        expect(svg.search("class")).to.not.equal(-1);
+        let svg = pt.svg({id: '123', className: 'name', r: 5, fill: 'green'});
+        expect(svg.search('stroke')).to.not.equal(-1);
+        expect(svg.search('id')).to.not.equal(-1);
+        expect(svg.search('class')).to.not.equal(-1);
     });
     it('May stringify and parse point', function () {
         let pt = new Point(-20, 30);

@@ -15,11 +15,11 @@ name: Benchmarks
 
 on:
   pull_request:
-    branches: [ next ]
-    paths: [ 'src/**', 'index.js', 'bench/**', 'package-lock.json', '.github/workflows/bench.yml' ]
+    branches: [next]
+    paths: ['src/**', 'index.js', 'bench/**', 'package-lock.json', '.github/workflows/bench.yml']
   push:
-    branches: [ next ]
-    paths: [ 'src/**', 'index.js', 'bench/**', 'package-lock.json', '.github/workflows/bench.yml' ]
+    branches: [next]
+    paths: ['src/**', 'index.js', 'bench/**', 'package-lock.json', '.github/workflows/bench.yml']
   workflow_dispatch:
     inputs:
       lib:

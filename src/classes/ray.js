@@ -1,10 +1,10 @@
-"use strict";
+'use strict';
 
 import Flatten from '../flatten';
-import * as Intersection from "../algorithms/intersection";
-import {Shape} from "./shape";
-import {Errors} from "../utils/errors";
-import {vector} from './vector'
+import * as Intersection from '../algorithms/intersection';
+import {Shape} from './shape';
+import {Errors} from '../utils/errors';
+import {vector} from './vector';
 
 /**
  * Class representing a ray (a half-infinite line).
@@ -22,9 +22,9 @@ export class Ray extends Shape {
      * @param {Vector} norm - normal vector
      */
     constructor(...args) {
-        super()
+        super();
         this.pt = new Flatten.Point();
-        this.norm = new Flatten.Vector(0,1);
+        this.norm = new Flatten.Vector(0, 1);
 
         if (args.length === 0) {
             return;
@@ -70,11 +70,11 @@ export class Ray extends Shape {
     get box() {
         let slope = this.slope;
         return new Flatten.Box(
-            slope > Math.PI/2 && slope < 3*Math.PI/2 ? Number.NEGATIVE_INFINITY : this.pt.x,
+            slope > Math.PI / 2 && slope < (3 * Math.PI) / 2 ? Number.NEGATIVE_INFINITY : this.pt.x,
             slope >= 0 && slope <= Math.PI ? this.pt.y : Number.NEGATIVE_INFINITY,
-            slope >= Math.PI/2 && slope <= 3*Math.PI/2 ? this.pt.x : Number.POSITIVE_INFINITY,
-            slope >= Math.PI && slope <= 2*Math.PI || slope === 0 ? this.pt.y : Number.POSITIVE_INFINITY
-        )
+            slope >= Math.PI / 2 && slope <= (3 * Math.PI) / 2 ? this.pt.x : Number.POSITIVE_INFINITY,
+            (slope >= Math.PI && slope <= 2 * Math.PI) || slope === 0 ? this.pt.y : Number.POSITIVE_INFINITY
+        );
     }
 
     /**
@@ -89,13 +89,17 @@ export class Ray extends Shape {
      * Ray has no end point?
      * @returns {undefined}
      */
-    get end() {return undefined;}
+    get end() {
+        return undefined;
+    }
 
     /**
      * Return positive infinity number as length
      * @returns {number}
      */
-    get length() {return Number.POSITIVE_INFINITY;}
+    get length() {
+        return Number.POSITIVE_INFINITY;
+    }
 
     /**
      * Returns true if point belongs to ray
@@ -109,7 +113,7 @@ export class Ray extends Shape {
         /* Ray contains point if vector to point is orthogonal to the ray normal vector
             and cross product from vector to point is positive */
         let vec = new Flatten.Vector(this.pt, pt);
-        return Flatten.Utils.EQ_0(this.norm.dot(vec)) && Flatten.Utils.GE(vec.cross(this.norm),0);
+        return Flatten.Utils.EQ_0(this.norm.dot(vec)) && Flatten.Utils.GE(vec.cross(this.norm), 0);
     }
 
     /**
@@ -130,17 +134,13 @@ export class Ray extends Shape {
      * @returns [Segment,Ray]
      */
     split(pt) {
-        if (!this.contains(pt))
-            return [];
+        if (!this.contains(pt)) return [];
 
         if (this.pt.equalTo(pt)) {
-            return [this]
+            return [this];
         }
 
-        return [
-            new Flatten.Segment(this.pt, pt),
-            new Flatten.Ray(pt, this.norm)
-        ]
+        return [new Flatten.Segment(this.pt, pt), new Flatten.Ray(pt, this.norm)];
     }
 
     /**
@@ -166,7 +166,7 @@ export class Ray extends Shape {
         }
 
         if (shape instanceof Flatten.Ray) {
-            return Intersection.intersectRay2Ray(this, shape)
+            return Intersection.intersectRay2Ray(this, shape);
         }
 
         if (shape instanceof Flatten.Circle) {
@@ -178,7 +178,7 @@ export class Ray extends Shape {
         }
 
         if (shape instanceof Flatten.Polygon) {
-            return  Intersection.intersectRay2Polygon(this, shape);
+            return Intersection.intersectRay2Polygon(this, shape);
         }
 
         if (shape instanceof Flatten.Multiline) {
@@ -192,10 +192,7 @@ export class Ray extends Shape {
      * @param {Point} center - center of rotation
      */
     rotate(angle, center = new Flatten.Point()) {
-        return new Flatten.Ray(
-            this.pt.rotate(angle, center),
-            this.norm.rotate(angle)
-        )
+        return new Flatten.Ray(this.pt.rotate(angle, center), this.norm.rotate(angle));
     }
 
     /**
@@ -214,14 +211,11 @@ export class Ray extends Shape {
         }
         // Ray keeps the length of its original normal (it is not required to be a unit vector).
         // Rescaling by length ratio leaves the normal unchanged for identity and translation
-        return new Flatten.Ray(
-            this.pt.transform(m),
-            norm.multiply(this.norm.length / norm.length)
-        )
+        return new Flatten.Ray(this.pt.transform(m), norm.multiply(this.norm.length / norm.length));
     }
 
     get name() {
-        return "ray"
+        return 'ray';
     }
 
     /**
@@ -232,13 +226,11 @@ export class Ray extends Shape {
     svg(box, attrs = {}) {
         let line = new Flatten.Line(this.pt, this.norm);
         let ip = Intersection.intersectLine2Box(line, box);
-        ip = ip.filter( pt => this.contains(pt) );
-        if (ip.length === 0 || ip.length === 2)
-            return "";
+        ip = ip.filter(pt => this.contains(pt));
+        if (ip.length === 0 || ip.length === 2) return '';
         let segment = new Flatten.Segment(this.pt, ip[0]);
         return segment.svg(attrs);
     }
-
 }
 
 Flatten.Ray = Ray;

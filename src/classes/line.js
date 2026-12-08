@@ -1,13 +1,13 @@
 /**
  * Created by Alex Bol on 2/20/2017.
  */
-"use strict";
+'use strict';
 
 import Flatten from '../flatten';
 import * as Intersection from '../algorithms/intersection';
-import {Shape} from "./shape";
-import {Matrix} from "./matrix";
-import {Errors} from "../utils/errors";
+import {Shape} from './shape';
+import {Matrix} from './matrix';
+import {Errors} from '../utils/errors';
 
 let {vector} = Flatten;
 
@@ -22,7 +22,7 @@ export class Line extends Shape {
      * @param {Vector|Point} norm - normal vector to a line or second point a line passes through
      */
     constructor(...args) {
-        super()
+        super();
         /**
          * Point a line passes through
          * @type {Point}
@@ -40,7 +40,7 @@ export class Line extends Shape {
             return;
         }
 
-        if (args.length === 1 && args[0] instanceof Object && args[0].name === "line") {
+        if (args.length === 1 && args[0] instanceof Object && args[0].name === 'line') {
             let {pt, norm} = args[0];
             this.pt = new Flatten.Point(pt);
             this.norm = new Flatten.Vector(norm);
@@ -54,7 +54,7 @@ export class Line extends Shape {
             if (a1 instanceof Flatten.Point && a2 instanceof Flatten.Point) {
                 this.pt = a1;
                 this.norm = Line.points2norm(a1, a2);
-                if (this.norm.dot(vector(this.pt.x,this.pt.y)) >= 0) {
+                if (this.norm.dot(vector(this.pt.x, this.pt.y)) >= 0) {
                     this.norm.invert();
                 }
                 return;
@@ -67,7 +67,7 @@ export class Line extends Shape {
                 this.pt = a1.clone();
                 this.norm = a2.clone();
                 this.norm = this.norm.normalize();
-                if (this.norm.dot(vector(this.pt.x,this.pt.y)) >= 0) {
+                if (this.norm.dot(vector(this.pt.x, this.pt.y)) >= 0) {
                     this.norm.invert();
                 }
                 return;
@@ -80,7 +80,7 @@ export class Line extends Shape {
                 this.pt = a2.clone();
                 this.norm = a1.clone();
                 this.norm = this.norm.normalize();
-                if (this.norm.dot(vector(this.pt.x,this.pt.y)) >= 0) {
+                if (this.norm.dot(vector(this.pt.x, this.pt.y)) >= 0) {
                     this.norm.invert();
                 }
                 return;
@@ -103,18 +103,24 @@ export class Line extends Shape {
      * Line has no start point
      * @returns {undefined}
      */
-    get start() {return undefined;}
+    get start() {
+        return undefined;
+    }
 
     /**
      * Line has no end point
      */
-    get end() {return undefined;}
+    get end() {
+        return undefined;
+    }
 
     /**
      * Return positive infinity number as length
      * @returns {number}
      */
-    get length() {return Number.POSITIVE_INFINITY;}
+    get length() {
+        return Number.POSITIVE_INFINITY;
+    }
 
     /**
      * Returns infinite box
@@ -126,14 +132,16 @@ export class Line extends Shape {
             Number.NEGATIVE_INFINITY,
             Number.POSITIVE_INFINITY,
             Number.POSITIVE_INFINITY
-        )
+        );
     }
 
     /**
      * Middle point is undefined
      * @returns {undefined}
      */
-    get middle() {return undefined}
+    get middle() {
+        return undefined;
+    }
 
     /**
      * Slope of the line - angle in radians between line and axe x from 0 to 2PI
@@ -236,13 +244,12 @@ export class Line extends Shape {
         }
 
         if (shape instanceof Flatten.Polygon) {
-            return  Intersection.intersectLine2Polygon(this, shape);
+            return Intersection.intersectLine2Polygon(this, shape);
         }
 
         if (shape instanceof Flatten.Multiline) {
             return Intersection.intersectShape2Multiline(this, shape);
         }
-
     }
 
     /**
@@ -297,9 +304,8 @@ export class Line extends Shape {
     split(pt) {
         if (pt instanceof Flatten.Point) {
             // Issue #267: the leading ray must have the opposite normal, otherwise both rays coincide
-            return [new Flatten.Ray(pt, this.norm.invert()), new Flatten.Ray(pt, this.norm)]
-        }
-        else {
+            return [new Flatten.Ray(pt, this.norm.invert()), new Flatten.Ray(pt, this.norm)];
+        } else {
             let multiline = new Flatten.Multiline([this]);
             let sorted_points = this.sortPoints(pt);
             multiline.split(sorted_points);
@@ -313,10 +319,7 @@ export class Line extends Shape {
      * @param {Point} center - center of rotation
      */
     rotate(angle, center = new Flatten.Point()) {
-        return new Flatten.Line(
-            this.pt.rotate(angle, center),
-            this.norm.rotate(angle)
-        )
+        return new Flatten.Line(this.pt.rotate(angle, center), this.norm.rotate(angle));
     }
 
     /**
@@ -335,10 +338,7 @@ export class Line extends Shape {
             throw Errors.ILLEGAL_PARAMETERS;
         }
         // Line normal must be a unit vector
-        return new Flatten.Line(
-            this.pt.transform(m),
-            norm.normalize()
-        )
+        return new Flatten.Line(this.pt.transform(m), norm.normalize());
     }
 
     /**
@@ -348,7 +348,7 @@ export class Line extends Shape {
      * @returns {Point[]} new array sorted
      */
     sortPoints(pts) {
-        return pts.slice().sort( (pt1, pt2) => {
+        return pts.slice().sort((pt1, pt2) => {
             if (this.coord(pt1) < this.coord(pt2)) {
                 return -1;
             }
@@ -356,11 +356,11 @@ export class Line extends Shape {
                 return 1;
             }
             return 0;
-        })
+        });
     }
 
     get name() {
-        return "line"
+        return 'line';
     }
 
     /**
@@ -370,8 +370,7 @@ export class Line extends Shape {
      */
     svg(box, attrs = {}) {
         let ip = Intersection.intersectLine2Box(this, box);
-        if (ip.length === 0)
-            return "";
+        if (ip.length === 0) return '';
         let ps = ip[0];
         let pe = ip.length === 2 ? ip[1] : ip.find(pt => !pt.equalTo(ps));
         if (pe === undefined) pe = ps;

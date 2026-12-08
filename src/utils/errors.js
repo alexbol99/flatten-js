@@ -2,7 +2,7 @@
  * Created by Alex Bol on 2/19/2017.
  */
 
-import Flatten from "../flatten";
+import Flatten from '../flatten';
 
 /**
  * Class of system errors
@@ -42,7 +42,7 @@ export class Errors {
     }
 
     static get CANNOT_COMPLETE_BOOLEAN_OPERATION() {
-        return new Error('Cannot complete boolean operation')
+        return new Error('Cannot complete boolean operation');
     }
 
     static get CANNOT_INVOKE_ABSTRACT_METHOD() {
@@ -50,11 +50,11 @@ export class Errors {
     }
 
     static get OPERATION_IS_NOT_SUPPORTED() {
-        return new Error('Operation is not supported')
+        return new Error('Operation is not supported');
     }
 
     static get UNSUPPORTED_SHAPE_TYPE() {
-        return new Error('Unsupported shape type')
+        return new Error('Unsupported shape type');
     }
 }
 

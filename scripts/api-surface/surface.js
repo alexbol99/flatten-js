@@ -42,7 +42,7 @@ function parseArgs(argv) {
 
 const BUILTIN_BASES = new Set([Object, Function, Set, Map, Array, Error]);
 
-const sortObject = obj => Object.fromEntries(Object.entries(obj).sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0));
+const sortObject = obj => Object.fromEntries(Object.entries(obj).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)));
 
 function isClass(fn) {
     return typeof fn === 'function' && /^class\b/.test(Function.prototype.toString.call(fn));
@@ -172,7 +172,9 @@ async function snapshot(entry) {
     const mjsPath = entry.replace(/\.cjs$/, '.mjs');
     if (mjsPath !== entry && fs.existsSync(mjsPath)) {
         const esm = await import(require('url').pathToFileURL(mjsPath).href);
-        const cjsNames = Object.keys(cjs).filter(k => k !== '__esModule').sort();
+        const cjsNames = Object.keys(cjs)
+            .filter(k => k !== '__esModule')
+            .sort();
         const esmNames = Object.keys(esm).sort();
         result.esmMatchesCjs = JSON.stringify(cjsNames) === JSON.stringify(esmNames);
         if (!result.esmMatchesCjs) {
@@ -209,7 +211,9 @@ async function main() {
     fs.mkdirSync(path.dirname(out), {recursive: true});
     fs.writeFileSync(out, text);
     const classes = Object.values(surface.exports).filter(e => e.kind === 'class').length;
-    console.log(`Wrote ${path.relative(ROOT, out)}: ${Object.keys(surface.exports).length} exports, ${classes} classes`);
+    console.log(
+        `Wrote ${path.relative(ROOT, out)}: ${Object.keys(surface.exports).length} exports, ${classes} classes`
+    );
 }
 
 main().catch(e => {

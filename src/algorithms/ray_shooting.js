@@ -1,7 +1,7 @@
 /**
  * @module RayShoot
  */
-"use strict";
+'use strict';
 import Flatten from '../flatten';
 import * as Utils from '../utils/utils';
 import * as Constants from '../utils/constants';
@@ -24,8 +24,10 @@ export function ray_shoot(polygon, point) {
 
     // 2. Locate relevant edges of the polygon
     const searchBox = new Flatten.Box(
-        ray.box.xmin-Flatten.DP_TOL, ray.box.ymin-Flatten.DP_TOL,
-        ray.box.xmax+Flatten.DP_TOL, ray.box.ymax+Flatten.DP_TOL
+        ray.box.xmin - Flatten.DP_TOL,
+        ray.box.ymin - Flatten.DP_TOL,
+        ray.box.xmax + Flatten.DP_TOL,
+        ray.box.ymax + Flatten.DP_TOL
     );
 
     if (polygon.box.not_intersect(searchBox)) {
@@ -60,7 +62,7 @@ export function ray_shoot(polygon, point) {
         if (!segmentFaces.has(edge.face)) continue;
         const start = edge.start;
         const end = edge.end;
-        if ((start.y > point.y) !== (end.y > point.y)) {
+        if (start.y > point.y !== end.y > point.y) {
             const t = (point.y - start.y) / (end.y - start.y);
             if (start.x + t * (end.x - start.x) > point.x) segmentCounter++;
         }
@@ -76,7 +78,6 @@ export function ray_shoot(polygon, point) {
         // A tolerance-zero edge has no tangent and contributes no crossing.
         if (Utils.EQ_0(edge.length)) continue;
         for (let ip of ray.intersect(edge.shape)) {
-
             // If intersection is equal to query point then point lays on boundary
             if (ip.equalTo(point)) {
                 return Constants.BOUNDARY;
@@ -99,16 +100,16 @@ export function ray_shoot(polygon, point) {
             return 1;
         }
         if (i1.face_index < i2.face_index) {
-            return -1
+            return -1;
         }
         if (i1.face_index > i2.face_index) {
-            return 1
+            return 1;
         }
         if (i1.edge.arc_length < i2.edge.arc_length) {
-            return -1
+            return -1;
         }
         if (i1.edge.arc_length > i2.edge.arc_length) {
-            return 1
+            return 1;
         }
         return 0;
     });
@@ -136,14 +137,14 @@ export function ray_shoot(polygon, point) {
         } else if (pt.equalTo(shape.end)) {
             edge_before = edge;
             edge_after = edge.next;
-        } else {        /* intersection point is not a vertex */
+        } else {
+            /* intersection point is not a vertex */
             if (shape instanceof Flatten.Segment) {
                 if (!isOnRayLine(edge, line)) counter++;
             } else {
                 /* Check if ray does not touch the curve in the extremal (top or bottom) point */
                 let box = shape.box;
-                if (!(Utils.EQ(pt.y, box.ymin) ||
-                    Utils.EQ(pt.y, box.ymax))) {
+                if (!(Utils.EQ(pt.y, box.ymin) || Utils.EQ(pt.y, box.ymax))) {
                     counter++;
                 }
             }
@@ -153,9 +154,9 @@ export function ray_shoot(polygon, point) {
         // Step over zero-length edges and edges lying on the ray on both sides of the vertex
         const edge_in = skipEdgesOnRayLine(edge_before, line, false, offLineBackward);
         const edge_out = skipEdgesOnRayLine(edge_after, line, true, offLineForward);
-        if (edge_in === undefined || edge_out === undefined) continue;  // whole face lies on the ray
+        if (edge_in === undefined || edge_out === undefined) continue; // whole face lies on the ray
 
-        if (countedContacts.has(edge_out)) continue;     // same contact already reached from another edge
+        if (countedContacts.has(edge_out)) continue; // same contact already reached from another edge
         countedContacts.add(edge_out);
 
         if (sideOfRayLine(edge_in, line, false) !== sideOfRayLine(edge_out, line, true)) {
@@ -166,7 +167,7 @@ export function ray_shoot(polygon, point) {
     // 6. Odd or even?
     contains = counter % 2 === 1 ? Constants.INSIDE : Constants.OUTSIDE;
     return contains;
-};
+}
 
 /**
  * True if the edge has no extent off the ray line: zero length, or a segment with both ends on the line.
@@ -176,8 +177,7 @@ export function ray_shoot(polygon, point) {
  */
 function isOnRayLine(edge, line) {
     if (Utils.EQ_0(edge.length)) return true;
-    return edge.shape instanceof Flatten.Segment &&
-        edge.shape.start.on(line) && edge.shape.end.on(line);
+    return edge.shape instanceof Flatten.Segment && edge.shape.start.on(line) && edge.shape.end.on(line);
 }
 
 /**

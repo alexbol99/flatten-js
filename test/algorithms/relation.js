@@ -1,6 +1,6 @@
 'use strict';
 
-import { expect } from 'chai';
+import {expect} from 'chai';
 import Flatten from '../../index';
 import {issue229Pair1, issue229Pair2} from './fixtures/issue_229_shapes';
 
@@ -20,7 +20,7 @@ function transposedString(de9im) {
     return res;
 }
 
-describe('#Algorithms.Relation', function() {
+describe('#Algorithms.Relation', function () {
     it('Function relate defined', () => {
         expect(relate).to.exist;
         expect(relate).to.be.a('function');
@@ -37,7 +37,7 @@ describe('#Algorithms.Relation', function() {
         expect(Flatten.Relations.contain).to.exist;
         expect(Flatten.Relations.covered).to.exist;
         expect(Flatten.Relations.cover).to.exist;
-    })
+    });
     it('Functions disjoint,equals,intersects,touches exist', () => {
         expect(disjoint).to.be.a('function');
         expect(equal).to.be.a('function');
@@ -49,61 +49,61 @@ describe('#Algorithms.Relation', function() {
         const box = new Flatten.Box(1, 1, 10, 10);
         const bIntersect = Flatten.Relations.intersect(polygon, box);
         expect(bIntersect).to.be.true;
-    })
-    describe('#Algorithms.Relation.Line2Line', function() {
-        it ('Parallel case (disjoint)', () => {
-            let l1 = line( point(10,10), vector(1,1) );
-            let l2 = line( l1.pt.translate(vector(10,10)), l1.norm );
+    });
+    describe('#Algorithms.Relation.Line2Line', function () {
+        it('Parallel case (disjoint)', () => {
+            let l1 = line(point(10, 10), vector(1, 1));
+            let l2 = line(l1.pt.translate(vector(10, 10)), l1.norm);
             let de9im = relate(l1, l2);
 
             expect(de9im.I2E[0]).to.be.deep.equal(l1);
             expect(de9im.E2I[0]).to.be.deep.equal(l2);
-            expect(disjoint(l1,l2)).to.be.true;
-            expect(equal(l1,l2)).to.be.false;
-            expect(intersect(l1,l2)).to.be.false;
-            expect(touch(l1,l2)).to.be.false;
+            expect(disjoint(l1, l2)).to.be.true;
+            expect(equal(l1, l2)).to.be.false;
+            expect(intersect(l1, l2)).to.be.false;
+            expect(touch(l1, l2)).to.be.false;
         });
-        it ('Equal case', () => {
-            let l1 = line( point(10,10), vector(1,1) );
-            let l2 = line( point(10,10), vector(-1,-1) );
+        it('Equal case', () => {
+            let l1 = line(point(10, 10), vector(1, 1));
+            let l2 = line(point(10, 10), vector(-1, -1));
 
-            expect(equal(l1,l2)).to.be.true;
-            expect(intersect(l1,l2)).to.be.true;
-            expect(disjoint(l1,l2)).to.be.false;
-            expect(touch(l1,l2)).to.be.false;
+            expect(equal(l1, l2)).to.be.true;
+            expect(intersect(l1, l2)).to.be.true;
+            expect(disjoint(l1, l2)).to.be.false;
+            expect(touch(l1, l2)).to.be.false;
         });
-        it ('Intersection case', () => {
-            let l1 = line( point(10,10), vector(1,1) );
-            let l2 = line( point(20,20), vector(1,-1) );
+        it('Intersection case', () => {
+            let l1 = line(point(10, 10), vector(1, 1));
+            let l2 = line(point(20, 20), vector(1, -1));
 
-            expect(equal(l1,l2)).to.be.false;
-            expect(intersect(l1,l2)).to.be.true;
-            expect(disjoint(l1,l2)).to.be.false;
-            expect(touch(l1,l2)).to.be.false;
+            expect(equal(l1, l2)).to.be.false;
+            expect(intersect(l1, l2)).to.be.true;
+            expect(disjoint(l1, l2)).to.be.false;
+            expect(touch(l1, l2)).to.be.false;
         });
     });
-    describe('#Algorithms.Relation.Line2Circle', function() {
-        it ('Disjoint case', () => {
-            let l = line( point(10,10), vector(1,0) );
-            let c = circle( point(0,0), 5 );
+    describe('#Algorithms.Relation.Line2Circle', function () {
+        it('Disjoint case', () => {
+            let l = line(point(10, 10), vector(1, 0));
+            let c = circle(point(0, 0), 5);
 
             expect(disjoint(l, c)).to.be.true;
             expect(equal(l, c)).to.be.false;
             expect(intersect(l, c)).to.be.false;
             expect(touch(l, c)).to.be.false;
         });
-        it ('Touching case', () => {
-            let l = line( point(10,10), vector(1,0) );
-            let c = circle( point(0,0), 10 );
+        it('Touching case', () => {
+            let l = line(point(10, 10), vector(1, 0));
+            let c = circle(point(0, 0), 10);
 
             expect(equal(l, c)).to.be.false;
             expect(intersect(l, c)).to.be.true;
             expect(disjoint(l, c)).to.be.false;
             expect(touch(l, c)).to.be.true;
         });
-        it ('Intersection case', () => {
-            let l = line( point(5,5), vector(1,0) );
-            let c = circle( point(0,0), 10 );
+        it('Intersection case', () => {
+            let l = line(point(5, 5), vector(1, 0));
+            let c = circle(point(0, 0), 10);
 
             expect(equal(l, c)).to.be.false;
             expect(intersect(l, c)).to.be.true;
@@ -111,10 +111,10 @@ describe('#Algorithms.Relation', function() {
             expect(touch(l, c)).to.be.false;
         });
     });
-    describe('#Algorithms.Relation.Line2Box', function() {
-        it ('Intersection case', () => {
-            let l = line( point(400,120), vector(0.5,1) );
-            let b = circle(point(300,150), 100).box;
+    describe('#Algorithms.Relation.Line2Box', function () {
+        it('Intersection case', () => {
+            let l = line(point(400, 120), vector(0.5, 1));
+            let b = circle(point(300, 150), 100).box;
 
             expect(equal(l, b)).to.be.false;
             expect(intersect(l, b)).to.be.true;
@@ -123,10 +123,18 @@ describe('#Algorithms.Relation', function() {
         });
     });
 
-    describe('#Algorithms.Relation.Line2Polygon', function() {
-        it ('Disjoint case', () => {
-            let l = line( point(400,0), vector(1,0) );
-            let points = [point(100, 20), point(250, 75), point(350, 75), point(300, 200), point(170, 200), point(120, 350), point(70, 120) ];
+    describe('#Algorithms.Relation.Line2Polygon', function () {
+        it('Disjoint case', () => {
+            let l = line(point(400, 0), vector(1, 0));
+            let points = [
+                point(100, 20),
+                point(250, 75),
+                point(350, 75),
+                point(300, 200),
+                point(170, 200),
+                point(120, 350),
+                point(70, 120)
+            ];
             let p = new Polygon(points);
 
             expect(disjoint(l, p)).to.be.true;
@@ -134,9 +142,17 @@ describe('#Algorithms.Relation', function() {
             expect(intersect(l, p)).to.be.false;
             expect(touch(l, p)).to.be.false;
         });
-        it ('Touching case - touch in one point', () => {
-            let l = line( point(100,350), vector(0,1) );
-            let points = [point(100, 20), point(250, 75), point(350, 75), point(300, 200), point(170, 200), point(120, 350), point(70, 120) ];
+        it('Touching case - touch in one point', () => {
+            let l = line(point(100, 350), vector(0, 1));
+            let points = [
+                point(100, 20),
+                point(250, 75),
+                point(350, 75),
+                point(300, 200),
+                point(170, 200),
+                point(120, 350),
+                point(70, 120)
+            ];
             let p = new Polygon(points);
 
             expect(equal(l, p)).to.be.false;
@@ -144,9 +160,17 @@ describe('#Algorithms.Relation', function() {
             expect(disjoint(l, p)).to.be.false;
             expect(touch(l, p)).to.be.true;
         });
-        it ('Intersection case - 2 intersection point', () => {
-            let l = line( point(100,175), vector(0,1) );
-            let points = [point(100, 20), point(250, 75), point(350, 75), point(300, 200), point(170, 200), point(120, 350), point(70, 120) ];
+        it('Intersection case - 2 intersection point', () => {
+            let l = line(point(100, 175), vector(0, 1));
+            let points = [
+                point(100, 20),
+                point(250, 75),
+                point(350, 75),
+                point(300, 200),
+                point(170, 200),
+                point(120, 350),
+                point(70, 120)
+            ];
             let p = new Polygon(points);
 
             let de9im = relate(l, p);
@@ -167,30 +191,17 @@ describe('#Algorithms.Relation', function() {
             const width = 200;
             const buffer = 60;
             const height = 20;
-            let poly1 = rectangle(
-                -width / 2 - buffer,
-                -buffer,
-                width / 2 + buffer,
-                height + buffer
-            )
+            let poly1 = rectangle(-width / 2 - buffer, -buffer, width / 2 + buffer, height + buffer)
                 .rotate(Math.PI)
                 .translate(Flatten.vector(180, 150));
 
-            let poly2 = rectangle(
-                -width / 2 - buffer,
-                -buffer,
-                width / 2 + buffer,
-                height + buffer
-            )
+            let poly2 = rectangle(-width / 2 - buffer, -buffer, width / 2 + buffer, height + buffer)
                 .rotate(Math.PI)
                 .translate(Flatten.vector(420, 145));
 
             let poly3 = rectangle(0, 0, 800, 500);
 
-            const combo = Flatten.BooleanOperations.subtract(
-                poly3,
-                Flatten.BooleanOperations.unify(poly1, poly2)
-            );
+            const combo = Flatten.BooleanOperations.subtract(poly3, Flatten.BooleanOperations.unify(poly1, poly2));
 
             const seg = Flatten.segment(Flatten.point(255, 65), Flatten.point(390, 215));
 
@@ -200,8 +211,8 @@ describe('#Algorithms.Relation', function() {
             // hole.
             //
 
-            const bContains = combo.contains(seg) // Should be false, but is true
-            const bCovered = Flatten.Relations.covered(seg, combo) // Should be false, but is true
+            const bContains = combo.contains(seg); // Should be false, but is true
+            const bCovered = Flatten.Relations.covered(seg, combo); // Should be false, but is true
 
             expect(bContains).to.be.false;
             expect(bCovered).to.be.false;
@@ -224,35 +235,35 @@ describe('#Algorithms.Relation', function() {
             const bTouch = Flatten.Relations.touch(seg, poly); // Should be false, but is true
 
             expect(bTouch).to.be.false;
-        })
+        });
     });
-    describe('#Algorithms.Relation.Circle2Circle', function() {
-        it ('Intersection case', () => {
+    describe('#Algorithms.Relation.Circle2Circle', function () {
+        it('Intersection case', () => {
             const c1 = circle(point(250, 150), 100);
             const c2 = circle(point(350, 150), 50);
             expect(intersect(c1, c2)).to.be.true;
         });
-        it ('Disjoint case', () => {
+        it('Disjoint case', () => {
             const c1 = circle(point(250, 150), 100);
             const c2 = circle(point(450, 150), 50);
             expect(disjoint(c1, c2)).to.be.true;
             expect(intersect(c1, c2)).to.be.false;
         });
-        it ('Touching case', () => {
+        it('Touching case', () => {
             const c1 = circle(point(250, 150), 100);
             const c2 = circle(point(400, 150), 50);
             expect(disjoint(c1, c2)).to.be.false;
             expect(intersect(c1, c2)).to.be.true;
             expect(touch(c1, c2)).to.be.true;
         });
-        it ('Contain case', () => {
+        it('Contain case', () => {
             const c1 = circle(point(250, 150), 100);
             const c2 = circle(point(275, 150), 50);
             expect(disjoint(c1, c2)).to.be.false;
             expect(intersect(c1, c2)).to.be.true;
             expect(contain(c1, c2)).to.be.true;
         });
-        it ('Inside case', () => {
+        it('Inside case', () => {
             const c1 = circle(point(250, 150), 100);
             const c2 = circle(point(275, 150), 50);
             expect(disjoint(c1, c2)).to.be.false;
@@ -260,10 +271,10 @@ describe('#Algorithms.Relation', function() {
             expect(inside(c2, c1)).to.be.true;
         });
     });
-    describe('#Algorithms.Relation.Polygon2Polygon', function() {
+    describe('#Algorithms.Relation.Polygon2Polygon', function () {
         it('May calculate relations. Disjoint case', () => {
-            let p1 = new Polygon(box(0,0,50,100).toSegments());
-            let p2 = new Polygon(box(100,50,150,150).toSegments());
+            let p1 = new Polygon(box(0, 0, 50, 100).toSegments());
+            let p2 = new Polygon(box(100, 50, 150, 150).toSegments());
 
             let de9im = relate(p1, p2);
 
@@ -277,8 +288,8 @@ describe('#Algorithms.Relation', function() {
             expect(contain(p1, p2)).to.be.false;
         });
         it('May calculate relations. Touching from outside case', () => {
-            let p1 = new Polygon(box(0,0,50,100).toSegments());
-            let p2 = new Polygon(box(50,50,100,150).toSegments());
+            let p1 = new Polygon(box(0, 0, 50, 100).toSegments());
+            let p2 = new Polygon(box(50, 50, 100, 150).toSegments());
 
             expect(disjoint(p1, p2)).to.be.false;
             expect(equal(p1, p2)).to.be.false;
@@ -286,14 +297,24 @@ describe('#Algorithms.Relation', function() {
             expect(touch(p1, p2)).to.be.true;
             expect(inside(p1, p2)).to.be.false;
             expect(contain(p1, p2)).to.be.false;
-            expect(covered(p1,p2)).to.be.false;
-            expect(cover(p1,p2)).to.be.false;
+            expect(covered(p1, p2)).to.be.false;
+            expect(cover(p1, p2)).to.be.false;
         });
         it('Touching from outside when edges coincide within tolerance (issue #207)', () => {
             // p2 y values differ from -334.18 by float rounding noise only
             const y = -334.17999999999995;
-            const p1 = new Polygon([[-268, -334.18], [-1768, -334.18], [-1768, -686.18], [-268, -686.18]]);
-            const p2 = new Polygon([[-968, y], [-868, y], [-868, y + 100], [-968, y + 100]]);
+            const p1 = new Polygon([
+                [-268, -334.18],
+                [-1768, -334.18],
+                [-1768, -686.18],
+                [-268, -686.18]
+            ]);
+            const p2 = new Polygon([
+                [-968, y],
+                [-868, y],
+                [-868, y + 100],
+                [-968, y + 100]
+            ]);
 
             expect(relate(p1, p2).I2I.length).to.equal(0);
             expect(disjoint(p1, p2)).to.be.false;
@@ -302,8 +323,8 @@ describe('#Algorithms.Relation', function() {
             expect(contain(p1, p2)).to.be.false;
         });
         it('May calculate relations. Case of inclusion', () => {
-            let p1 = new Polygon(box(0,0,50,100).toSegments());
-            let p2 = new Polygon(box(20,20,30,30).toSegments());
+            let p1 = new Polygon(box(0, 0, 50, 100).toSegments());
+            let p2 = new Polygon(box(20, 20, 30, 30).toSegments());
 
             expect(disjoint(p1, p2)).to.be.false;
             expect(equal(p1, p2)).to.be.false;
@@ -311,12 +332,12 @@ describe('#Algorithms.Relation', function() {
             expect(touch(p1, p2)).to.be.false;
             expect(inside(p1, p2)).to.be.false;
             expect(contain(p1, p2)).to.be.true;
-            expect(covered(p1,p2)).to.be.false;
-            expect(cover(p1,p2)).to.be.true;
+            expect(covered(p1, p2)).to.be.false;
+            expect(cover(p1, p2)).to.be.true;
         });
         it('May calculate relations. Case of covered', () => {
-            let p1 = new Polygon(box(0,0,50,100).toSegments());
-            let p2 = new Polygon(box(20,0,50,30).toSegments());
+            let p1 = new Polygon(box(0, 0, 50, 100).toSegments());
+            let p2 = new Polygon(box(20, 0, 50, 30).toSegments());
 
             expect(disjoint(p1, p2)).to.be.false;
             expect(equal(p1, p2)).to.be.false;
@@ -324,12 +345,12 @@ describe('#Algorithms.Relation', function() {
             expect(touch(p1, p2)).to.be.false;
             expect(inside(p1, p2)).to.be.false;
             expect(contain(p1, p2)).to.be.true;
-            expect(covered(p1,p2)).to.be.false;
-            expect(cover(p1,p2)).to.be.true;
+            expect(covered(p1, p2)).to.be.false;
+            expect(cover(p1, p2)).to.be.true;
         });
         it('May calculate relations. Case of intersected polygons', () => {
-            let p1 = new Polygon(box(0,0,50,100).toSegments());
-            let p2 = new Polygon(box(20,20,150,200).toSegments());
+            let p1 = new Polygon(box(0, 0, 50, 100).toSegments());
+            let p2 = new Polygon(box(20, 20, 150, 200).toSegments());
 
             let de9im = relate(p1, p2);
 
@@ -339,18 +360,26 @@ describe('#Algorithms.Relation', function() {
             expect(touch(p1, p2)).to.be.false;
             expect(inside(p1, p2)).to.be.false;
             expect(contain(p1, p2)).to.be.false;
-            expect(covered(p1,p2)).to.be.false;
-            expect(cover(p1,p2)).to.be.false;
+            expect(covered(p1, p2)).to.be.false;
+            expect(cover(p1, p2)).to.be.false;
         });
         it('Infinite loop error in Relations.relate()  issue #63', () => {
-            let polygonA = new Polygon(JSON.parse('[[{"pc":{"x":361.86046511627904,"y":358.1395348837209,"name":"point"},"r":3.7013112186046513,"startAngle":0.8060492302297078,"endAngle":4.549840858948246,"counterClockwise":false,"name":"arc"},{"ps":{"x":361.26146984929693,"y":354.4870139177165,"name":"point"},"pe":{"x":355.3805768669687,"y":355.45145110913296,"name":"point"},"name":"segment"},{"pc":{"x":356.27906976744185,"y":360.93023255813955,"name":"point"},"r":5.551966827906977,"startAngle":4.549840858948247,"endAngle":0.8060492302297152,"counterClockwise":false,"name":"arc"},{"ps":{"x":360.12299918636324,"y":364.936295747922,"name":"point"},"pe":{"x":364.42308472889334,"y":360.8102436769092,"name":"point"},"name":"segment"}]]'));
-            let polygonB = new Polygon(JSON.parse('[[{"pc":{"x":356.27906976744185,"y":360.93023255813955,"name":"point"},"r":5.551966827906977,"startAngle":4.569083935001064,"endAngle":1.9978954813868353,"counterClockwise":false,"name":"arc"},{"ps":{"x":353.979265872936,"y":365.9834728754998,"name":"point"},"pe":{"x":359.7242924817441,"y":368.59811887275936,"name":"point"},"name":"segment"},{"pc":{"x":362.7906976744186,"y":361.86046511627904,"name":"point"},"r":7.402622437209303,"startAngle":1.9978954813868424,"endAngle":4.56908393500106,"counterClockwise":false,"name":"arc"},{"ps":{"x":361.7334917412655,"y":354.5337240561091,"name":"point"},"pe":{"x":355.48616531757705,"y":355.4351767630121,"name":"point"},"name":"segment"}]]'));
+            let polygonA = new Polygon(
+                JSON.parse(
+                    '[[{"pc":{"x":361.86046511627904,"y":358.1395348837209,"name":"point"},"r":3.7013112186046513,"startAngle":0.8060492302297078,"endAngle":4.549840858948246,"counterClockwise":false,"name":"arc"},{"ps":{"x":361.26146984929693,"y":354.4870139177165,"name":"point"},"pe":{"x":355.3805768669687,"y":355.45145110913296,"name":"point"},"name":"segment"},{"pc":{"x":356.27906976744185,"y":360.93023255813955,"name":"point"},"r":5.551966827906977,"startAngle":4.549840858948247,"endAngle":0.8060492302297152,"counterClockwise":false,"name":"arc"},{"ps":{"x":360.12299918636324,"y":364.936295747922,"name":"point"},"pe":{"x":364.42308472889334,"y":360.8102436769092,"name":"point"},"name":"segment"}]]'
+                )
+            );
+            let polygonB = new Polygon(
+                JSON.parse(
+                    '[[{"pc":{"x":356.27906976744185,"y":360.93023255813955,"name":"point"},"r":5.551966827906977,"startAngle":4.569083935001064,"endAngle":1.9978954813868353,"counterClockwise":false,"name":"arc"},{"ps":{"x":353.979265872936,"y":365.9834728754998,"name":"point"},"pe":{"x":359.7242924817441,"y":368.59811887275936,"name":"point"},"name":"segment"},{"pc":{"x":362.7906976744186,"y":361.86046511627904,"name":"point"},"r":7.402622437209303,"startAngle":1.9978954813868424,"endAngle":4.56908393500106,"counterClockwise":false,"name":"arc"},{"ps":{"x":361.7334917412655,"y":354.5337240561091,"name":"point"},"pe":{"x":355.48616531757705,"y":355.4351767630121,"name":"point"},"name":"segment"}]]'
+                )
+            );
 
             let de9im = relate(polygonA, polygonB);
 
             expect(de9im.intersect()).to.be.true;
         });
-        it('Calculate contains relation for multipolygon. Issue #81', function() {
+        it('Calculate contains relation for multipolygon. Issue #81', function () {
             const pA = new Flatten.Polygon([
                 [50, 100],
                 [100, 100],
@@ -384,7 +413,7 @@ describe('#Algorithms.Relation', function() {
             expect(p0.contains(pB)).to.be.false;
             expect(p0.contains(pC)).to.be.true;
         });
-        it('covered/intersect/relate do not throw for shapes of issue #229', function() {
+        it('covered/intersect/relate do not throw for shapes of issue #229', function () {
             for (const pair of [issue229Pair1, issue229Pair2]) {
                 const pA = new Polygon(pair.A);
                 const pB = new Polygon(pair.B);
@@ -397,7 +426,7 @@ describe('#Algorithms.Relation', function() {
             }
         });
     });
-    describe('#Algorithms.Relation.Curve2Curve (issue #241)', function() {
+    describe('#Algorithms.Relation.Curve2Curve (issue #241)', function () {
         it('Segments cross each other', () => {
             const s1 = segment(point(0, 0), point(10, 10));
             const s2 = segment(point(0, 10), point(10, 0));
@@ -442,7 +471,7 @@ describe('#Algorithms.Relation', function() {
             expect(equal(s1, segment(point(0, 0), point(8, 0)))).to.be.false;
         });
         it('Arc and segment', () => {
-            const a = arc(point(0, 0), 5, 0, Math.PI, true);   // upper half of the circle
+            const a = arc(point(0, 0), 5, 0, Math.PI, true); // upper half of the circle
             expect(intersect(a, segment(point(0, -1), point(0, 10)))).to.be.true;
             expect(intersect(segment(point(0, -1), point(0, 10)), a)).to.be.true;
             expect(disjoint(a, segment(point(-5, -1), point(5, -1)))).to.be.true;
@@ -452,32 +481,45 @@ describe('#Algorithms.Relation', function() {
         it('Arcs of the same circle', () => {
             const a1 = arc(point(0, 0), 5, 0, Math.PI, true);
             const a2 = arc(point(0, 0), 5, Math.PI / 4, Math.PI / 2, true);
-            const a3 = arc(point(0, 0), 5, Math.PI, 3 * Math.PI / 2, true);
+            const a3 = arc(point(0, 0), 5, Math.PI, (3 * Math.PI) / 2, true);
             expect(inside(a2, a1)).to.be.true;
             expect(touch(a1, a3)).to.be.true;
-            expect(intersect(a1, arc(point(0, 0), 5, Math.PI / 2, 3 * Math.PI / 2, true))).to.be.true;
+            expect(intersect(a1, arc(point(0, 0), 5, Math.PI / 2, (3 * Math.PI) / 2, true))).to.be.true;
         });
         it('Zero-length segment is a point, result does not depend on the order (PR #276 review)', () => {
             const s = segment(point(0, 0), point(10, 0));
             const onInterior = segment(point(5, 0), point(5, 0));
             const onEnd = segment(point(0, 0), point(0, 0));
             const outside = segment(point(5, 5), point(5, 5));
-            const l = line(point(0, 0), vector(0, 1));        // horizontal line y = 0
+            const l = line(point(0, 0), vector(0, 1)); // horizontal line y = 0
 
-            for (const [a, b] of [[onInterior, s], [s, onInterior], [onInterior, l], [l, onInterior]]) {
+            for (const [a, b] of [
+                [onInterior, s],
+                [s, onInterior],
+                [onInterior, l],
+                [l, onInterior]
+            ]) {
                 expect(intersect(a, b)).to.be.true;
                 expect(touch(a, b)).to.be.false;
             }
             expect(inside(onInterior, s)).to.be.true;
             expect(contain(s, onInterior)).to.be.true;
 
-            for (const [a, b] of [[onEnd, s], [s, onEnd]]) {
+            for (const [a, b] of [
+                [onEnd, s],
+                [s, onEnd]
+            ]) {
                 expect(intersect(a, b)).to.be.true;
                 expect(touch(a, b)).to.be.true;
             }
             expect(inside(onEnd, s)).to.be.false;
 
-            for (const [a, b] of [[outside, s], [s, outside], [outside, l], [l, outside]]) {
+            for (const [a, b] of [
+                [outside, s],
+                [s, outside],
+                [outside, l],
+                [l, outside]
+            ]) {
                 expect(disjoint(a, b)).to.be.true;
             }
 
@@ -489,12 +531,17 @@ describe('#Algorithms.Relation', function() {
         });
         it('Zero-radius arc is a point (PR #276 review)', () => {
             const full = circle(point(0, 0), 5).toArc();
-            const half = arc(point(0, 0), 5, 0, Math.PI, true);   // upper half of the circle
+            const half = arc(point(0, 0), 5, 0, Math.PI, true); // upper half of the circle
             const onCircle = arc(point(0, 5), 0, 0, Math.PI, true);
             const atHalfEnd = arc(point(5, 0), 0, 0, Math.PI, true);
             const offCircle = arc(point(0, 6), 0, 0, Math.PI, true);
 
-            for (const [a, b] of [[full, onCircle], [onCircle, full], [half, onCircle], [onCircle, half]]) {
+            for (const [a, b] of [
+                [full, onCircle],
+                [onCircle, full],
+                [half, onCircle],
+                [onCircle, half]
+            ]) {
                 expect(intersect(a, b)).to.be.true;
                 expect(touch(a, b)).to.be.false;
             }
@@ -506,7 +553,7 @@ describe('#Algorithms.Relation', function() {
             expect(equal(onCircle, segment(point(0, 5), point(0, 5)))).to.be.true;
         });
         it('Line and segment, in both orders', () => {
-            const l = line(point(0, 0), vector(0, 1));        // horizontal line y = 0
+            const l = line(point(0, 0), vector(0, 1)); // horizontal line y = 0
             expect(intersect(l, segment(point(0, -5), point(0, 5)))).to.be.true;
             expect(intersect(segment(point(0, -5), point(0, 5)), l)).to.be.true;
             expect(touch(l, segment(point(0, 0), point(5, 5)))).to.be.true;
@@ -514,7 +561,7 @@ describe('#Algorithms.Relation', function() {
             expect(inside(segment(point(-5, 0), point(5, 0)), l)).to.be.true;
         });
     });
-    describe('#Algorithms.Relation.ReversedOrder (issue #241)', function() {
+    describe('#Algorithms.Relation.ReversedOrder (issue #241)', function () {
         it('Polygon, box and circle may come before segment, arc or line', () => {
             const s = segment(point(5, 5), point(20, 5));
             const b = box(0, 0, 10, 10);
@@ -535,7 +582,7 @@ describe('#Algorithms.Relation', function() {
             expect(reversed.E2I).to.deep.equal(direct.I2E);
         });
     });
-    describe('#Algorithms.Relation.Unsupported (issue #241)', function() {
+    describe('#Algorithms.Relation.Unsupported (issue #241)', function () {
         it('Throws explicit error for unsupported shapes', () => {
             const s = segment(point(0, 0), point(10, 0));
             expect(() => relate(point(1, 0), s)).to.throw(Error, 'Operation is not supported');

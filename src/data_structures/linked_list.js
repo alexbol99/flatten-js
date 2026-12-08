@@ -1,4 +1,4 @@
-import {Errors} from "../utils/errors";
+import {Errors} from '../utils/errors';
 
 /**
  * Class implements bidirectional non-circular linked list. <br/>
@@ -18,7 +18,7 @@ class LinkedList {
                 return {value: value, done: value === undefined};
             }
         };
-    };
+    }
 
     /**
      * Return number of elements in the list
@@ -37,7 +37,7 @@ class LinkedList {
      * If start or end not defined, take first as start, last as end
      * @returns {Array}
      */
-    toArray(start=undefined, end=undefined) {
+    toArray(start = undefined, end = undefined) {
         let elements = [];
         let from = start || this.first;
         let to = end || this.last;
@@ -49,7 +49,6 @@ class LinkedList {
         } while (element !== to.next);
         return elements;
     }
-
 
     /**
      * Append new element to the end of the list
@@ -83,13 +82,11 @@ class LinkedList {
         if (this.isEmpty()) {
             this.first = newElement;
             this.last = newElement;
-        }
-        else if (elementBefore === null || elementBefore === undefined) {
+        } else if (elementBefore === null || elementBefore === undefined) {
             newElement.next = this.first;
             this.first.prev = newElement;
             this.first = newElement;
-        }
-        else {
+        } else {
             /* set links to new element */
             let elementAfter = elementBefore.next;
             elementBefore.next = newElement;
@@ -100,8 +97,7 @@ class LinkedList {
             newElement.next = elementAfter;
 
             /* extend list if new element added after the last element */
-            if (this.last === elementBefore)
-                this.last = newElement;
+            if (this.last === elementBefore) this.last = newElement;
         }
         // nullify non-circular links
         this.last.next = undefined;
@@ -153,11 +149,11 @@ class LinkedList {
         let controlEdge = first;
         do {
             if (edge != first && edge === controlEdge) {
-                throw Errors.INFINITE_LOOP;  // new Error("Infinite loop")
+                throw Errors.INFINITE_LOOP; // new Error("Infinite loop")
             }
             edge = edge.next;
             controlEdge = controlEdge.next.next;
-        } while (edge != first)
+        } while (edge != first);
     }
 }
 

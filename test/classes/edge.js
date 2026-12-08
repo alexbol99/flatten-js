@@ -1,13 +1,13 @@
 import {expect} from 'chai';
 import {Edge, Utils, point, segment, arc, circle, OVERLAP_SAME, OVERLAP_OPPOSITE} from '../../index';
 
-describe('Edge overlap classification', function() {
+describe('Edge overlap classification', function () {
     let tolerance;
-    beforeEach(function() {
+    beforeEach(function () {
         tolerance = Utils.getTolerance();
         Utils.setTolerance(1e-6);
     });
-    afterEach(function() {
+    afterEach(function () {
         Utils.setTolerance(tolerance);
     });
 
@@ -31,8 +31,9 @@ describe('Edge overlap classification', function() {
     ];
 
     for (const [name, first, second, expected] of cases) {
-        it(`Classifies ${name} consistently without changing the shapes`, function() {
-            const a = new Edge(first()), b = new Edge(second());
+        it(`Classifies ${name} consistently without changing the shapes`, function () {
+            const a = new Edge(first()),
+                b = new Edge(second());
             const shapes = [JSON.stringify(a.shape), JSON.stringify(b.shape)];
             expect(Edge.getOverlap(a.shape, b.shape)).to.equal(expected);
             expect(Edge.getOverlap(b.shape, a.shape)).to.equal(expected);
@@ -45,8 +46,9 @@ describe('Edge overlap classification', function() {
         });
     }
 
-    it('Preserves flags assigned by an earlier overlapping chain', function() {
-        const a = new Edge(diagonal()), b = new Edge(diagonal());
+    it('Preserves flags assigned by an earlier overlapping chain', function () {
+        const a = new Edge(diagonal()),
+            b = new Edge(diagonal());
         a.overlap = OVERLAP_OPPOSITE;
         a.setOverlap(b);
         expect(a.overlap).to.equal(OVERLAP_OPPOSITE);

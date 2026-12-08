@@ -16,7 +16,7 @@ describe('#LinkedList', function () {
     });
     it('May append element to empty linked list', function () {
         let list = new LinkedList();
-        let element = {val: "one", next: undefined, prev: undefined};
+        let element = {val: 'one', next: undefined, prev: undefined};
         list.append(element);
         expect(list.size).to.be.equal(1);
         expect(list.first).to.be.equal(element);
@@ -24,11 +24,11 @@ describe('#LinkedList', function () {
     });
     it('May append 5 elements to linked list', function () {
         let list = new LinkedList();
-        let element1 = {val: "one", next: undefined, prev: undefined};
-        let element2 = {val: "two", next: undefined, prev: undefined};
-        let element3 = {val: "three", next: undefined, prev: undefined};
-        let element4 = {val: "four", next: undefined, prev: undefined};
-        let element5 = {val: "five", next: undefined, prev: undefined};
+        let element1 = {val: 'one', next: undefined, prev: undefined};
+        let element2 = {val: 'two', next: undefined, prev: undefined};
+        let element3 = {val: 'three', next: undefined, prev: undefined};
+        let element4 = {val: 'four', next: undefined, prev: undefined};
+        let element5 = {val: 'five', next: undefined, prev: undefined};
         list.append(element1);
         list.append(element2);
         list.append(element3);
@@ -40,12 +40,12 @@ describe('#LinkedList', function () {
     });
     it('May insert element to the middle of linked list', function () {
         let list = new LinkedList();
-        let element1 = {val: "one", next: undefined, prev: undefined};
-        let element2 = {val: "two", next: undefined, prev: undefined};
-        let element3 = {val: "three", next: undefined, prev: undefined};
-        let element4 = {val: "four", next: undefined, prev: undefined};
-        let element5 = {val: "five", next: undefined, prev: undefined};
-        let element10 = {val: "ten", next: undefined, prev: undefined};
+        let element1 = {val: 'one', next: undefined, prev: undefined};
+        let element2 = {val: 'two', next: undefined, prev: undefined};
+        let element3 = {val: 'three', next: undefined, prev: undefined};
+        let element4 = {val: 'four', next: undefined, prev: undefined};
+        let element5 = {val: 'five', next: undefined, prev: undefined};
+        let element10 = {val: 'ten', next: undefined, prev: undefined};
         list.append(element1);
         list.append(element2);
         list.append(element3);
@@ -60,12 +60,12 @@ describe('#LinkedList', function () {
     });
     it('May insert element to the end of linked list', function () {
         let list = new LinkedList();
-        let element1 = {val: "one", next: undefined, prev: undefined};
-        let element2 = {val: "two", next: undefined, prev: undefined};
-        let element3 = {val: "three", next: undefined, prev: undefined};
-        let element4 = {val: "four", next: undefined, prev: undefined};
-        let element5 = {val: "five", next: undefined, prev: undefined};
-        let element10 = {val: "ten", next: undefined, prev: undefined};
+        let element1 = {val: 'one', next: undefined, prev: undefined};
+        let element2 = {val: 'two', next: undefined, prev: undefined};
+        let element3 = {val: 'three', next: undefined, prev: undefined};
+        let element4 = {val: 'four', next: undefined, prev: undefined};
+        let element5 = {val: 'five', next: undefined, prev: undefined};
+        let element10 = {val: 'ten', next: undefined, prev: undefined};
         list.append(element1);
         list.append(element2);
         list.append(element3);
@@ -79,12 +79,12 @@ describe('#LinkedList', function () {
     });
     it('May insert element to the beginning of linked list if elementBefore is null', function () {
         let list = new LinkedList();
-        let element1 = {val: "one", next: undefined, prev: undefined};
-        let element2 = {val: "two", next: undefined, prev: undefined};
-        let element3 = {val: "three", next: undefined, prev: undefined};
-        let element4 = {val: "four", next: undefined, prev: undefined};
-        let element5 = {val: "five", next: undefined, prev: undefined};
-        let element10 = {val: "ten", next: undefined, prev: undefined};
+        let element1 = {val: 'one', next: undefined, prev: undefined};
+        let element2 = {val: 'two', next: undefined, prev: undefined};
+        let element3 = {val: 'three', next: undefined, prev: undefined};
+        let element4 = {val: 'four', next: undefined, prev: undefined};
+        let element5 = {val: 'five', next: undefined, prev: undefined};
+        let element10 = {val: 'ten', next: undefined, prev: undefined};
         list.append(element1);
         list.append(element2);
         list.append(element3);
@@ -98,7 +98,7 @@ describe('#LinkedList', function () {
     });
     it('May insert element to the empty list', function () {
         let list = new LinkedList();
-        let element1 = {val: "one", next: undefined, prev: undefined};
+        let element1 = {val: 'one', next: undefined, prev: undefined};
         list.insert(element1);
         expect(list.size).to.be.equal(1);
         expect(list.first).to.be.equal(element1);
@@ -106,11 +106,11 @@ describe('#LinkedList', function () {
     });
     it('May remove element from the linked list', function () {
         let list = new LinkedList();
-        let element1 = {val: "one", next: undefined, prev: undefined};
-        let element2 = {val: "two", next: undefined, prev: undefined};
-        let element3 = {val: "three", next: undefined, prev: undefined};
-        let element4 = {val: "four", next: undefined, prev: undefined};
-        let element5 = {val: "five", next: undefined, prev: undefined};
+        let element1 = {val: 'one', next: undefined, prev: undefined};
+        let element2 = {val: 'two', next: undefined, prev: undefined};
+        let element3 = {val: 'three', next: undefined, prev: undefined};
+        let element4 = {val: 'four', next: undefined, prev: undefined};
+        let element5 = {val: 'five', next: undefined, prev: undefined};
         list.append(element1);
         list.append(element2);
         list.append(element3);
@@ -124,11 +124,11 @@ describe('#LinkedList', function () {
     });
     it('May remove all elements', function () {
         let list = new LinkedList();
-        let element1 = {val: "one", next: undefined, prev: undefined};
-        let element2 = {val: "two", next: undefined, prev: undefined};
-        let element3 = {val: "three", next: undefined, prev: undefined};
-        let element4 = {val: "four", next: undefined, prev: undefined};
-        let element5 = {val: "five", next: undefined, prev: undefined};
+        let element1 = {val: 'one', next: undefined, prev: undefined};
+        let element2 = {val: 'two', next: undefined, prev: undefined};
+        let element3 = {val: 'three', next: undefined, prev: undefined};
+        let element4 = {val: 'four', next: undefined, prev: undefined};
+        let element5 = {val: 'five', next: undefined, prev: undefined};
         list.append(element1);
         list.append(element2);
         list.append(element3);
@@ -147,55 +147,61 @@ describe('#LinkedList', function () {
     });
     it('May return array of all elements', function () {
         let list = new LinkedList();
-        let element1 = {val: "one", next: undefined, prev: undefined};
-        let element2 = {val: "two", next: undefined, prev: undefined};
-        let element3 = {val: "three", next: undefined, prev: undefined};
-        let element4 = {val: "four", next: undefined, prev: undefined};
-        let element5 = {val: "five", next: undefined, prev: undefined};
+        let element1 = {val: 'one', next: undefined, prev: undefined};
+        let element2 = {val: 'two', next: undefined, prev: undefined};
+        let element3 = {val: 'three', next: undefined, prev: undefined};
+        let element4 = {val: 'four', next: undefined, prev: undefined};
+        let element5 = {val: 'five', next: undefined, prev: undefined};
         list.append(element1);
         list.append(element2);
         list.append(element3);
         list.append(element4);
         list.append(element5);
 
-        let arr = list.toArray().map( elm => elm.val);
-        expect(arr).to.be.deep.equal(["one","two","three","four","five"])
+        let arr = list.toArray().map(elm => elm.val);
+        expect(arr).to.be.deep.equal(['one', 'two', 'three', 'four', 'five']);
     });
     it('May construct linked list by first and last', function () {
-        let element1 = {val: "one", next: undefined, prev: undefined};
-        let element2 = {val: "two", next: undefined, prev: undefined};
-        let element3 = {val: "three", next: undefined, prev: undefined};
-        let element4 = {val: "four", next: undefined, prev: undefined};
-        let element5 = {val: "five", next: undefined, prev: undefined};
+        let element1 = {val: 'one', next: undefined, prev: undefined};
+        let element2 = {val: 'two', next: undefined, prev: undefined};
+        let element3 = {val: 'three', next: undefined, prev: undefined};
+        let element4 = {val: 'four', next: undefined, prev: undefined};
+        let element5 = {val: 'five', next: undefined, prev: undefined};
 
         element1.next = element2;
-        element2.next = element3; element2.prev = element1;
-        element3.next = element4; element3.prev = element2;
-        element4.next = element5; element4.prev = element3;
-                                  element5.prev = element4;
+        element2.next = element3;
+        element2.prev = element1;
+        element3.next = element4;
+        element3.prev = element2;
+        element4.next = element5;
+        element4.prev = element3;
+        element5.prev = element4;
 
         let list = new LinkedList(element1, element5);
         expect(list.size).to.be.equal(5);
         expect(list.first).to.be.equal(element1);
         expect(list.last).to.be.equal(element5);
-        let arr = list.toArray().map( elm => elm.val);
-        expect(arr).to.be.deep.equal(["one","two","three","four","five"])
+        let arr = list.toArray().map(elm => elm.val);
+        expect(arr).to.be.deep.equal(['one', 'two', 'three', 'four', 'five']);
     });
     it('May throw error when infinite loop detected', function () {
-        let element1 = {val: "one", next: undefined, prev: undefined};
-        let element2 = {val: "two", next: undefined, prev: undefined};
-        let element3 = {val: "three", next: undefined, prev: undefined};
-        let element4 = {val: "four", next: undefined, prev: undefined};
-        let element5 = {val: "five", next: undefined, prev: undefined};
+        let element1 = {val: 'one', next: undefined, prev: undefined};
+        let element2 = {val: 'two', next: undefined, prev: undefined};
+        let element3 = {val: 'three', next: undefined, prev: undefined};
+        let element4 = {val: 'four', next: undefined, prev: undefined};
+        let element5 = {val: 'five', next: undefined, prev: undefined};
 
         element1.next = element2;
-        element2.next = element3; element2.prev = element1;
-        element3.next = element4; element3.prev = element2;
-        element4.next = element5; element4.prev = element3;
+        element2.next = element3;
+        element2.prev = element1;
+        element3.next = element4;
+        element3.prev = element2;
+        element4.next = element5;
+        element4.prev = element3;
         element5.prev = element4;
-        element5.next = element3;       // create circular link
+        element5.next = element3; // create circular link
 
         let list = new LinkedList(element1, element5);
-        expect( () => LinkedList.testInfiniteLoop(element1)).to.throw(Flatten.Errors.INFINITE_LOOP.message)
+        expect(() => LinkedList.testInfiniteLoop(element1)).to.throw(Flatten.Errors.INFINITE_LOOP.message);
     });
 });

@@ -1,13 +1,13 @@
 /**
  * Created by Alex Bol on 3/7/2017.
  */
-"use strict";
+'use strict';
 
 import Flatten from '../flatten';
-import {convertToString} from "../utils/attributes";
-import {Shape} from "./shape";
-import {Errors} from "../utils/errors";
-import {intersectSegment2Arc} from "../algorithms/intersection";
+import {convertToString} from '../utils/attributes';
+import {Shape} from './shape';
+import {Errors} from '../utils/errors';
+import {intersectSegment2Arc} from '../algorithms/intersection';
 
 /**
  * Class Box represents bounding box of the shape.
@@ -23,7 +23,7 @@ export class Box extends Shape {
      * @param {number} ymax - maximal y coordinate
      */
     constructor(xmin = undefined, ymin = undefined, xmax = undefined, ymax = undefined) {
-        super()
+        super();
         /**
          * Minimal x coordinate
          * @type {number}
@@ -77,7 +77,7 @@ export class Box extends Shape {
     get max() {
         return this.clone();
     }
-    
+
     /**
      * Return center of the box
      * @returns {Point}
@@ -101,7 +101,7 @@ export class Box extends Shape {
     get height() {
         return Math.abs(this.ymax - this.ymin);
     }
-    
+
     /**
      * Return property box like all other shapes
      * @returns {Box}
@@ -153,10 +153,8 @@ export class Box extends Shape {
      * @returns {boolean} - true if this box less than other box, false otherwise
      */
     less_than(other_box) {
-        if (this.low.lessThan(other_box.low))
-            return true;
-        if (this.low.equalTo(other_box.low) && this.high.lessThan(other_box.high))
-            return true;
+        if (this.low.lessThan(other_box.low)) return true;
+        if (this.low.equalTo(other_box.low) && this.high.lessThan(other_box.high)) return true;
         return false;
     }
 
@@ -166,7 +164,7 @@ export class Box extends Shape {
      * @returns {boolean}
      */
     equal_to(other_box) {
-        return (this.low.equalTo(other_box.low) && this.high.equalTo(other_box.high));
+        return this.low.equalTo(other_box.low) && this.high.equalTo(other_box.high);
     }
 
     output() {
@@ -198,12 +196,7 @@ export class Box extends Shape {
      */
     extend(extension) {
         if (extension <= 0) return this.clone();
-        return new Box(
-            this.xmin - extension,
-            this.ymin - extension,
-            this.xmax + extension,
-            this.ymax + extension
-        )
+        return new Box(this.xmin - extension, this.ymin - extension, this.xmax + extension, this.ymax + extension);
     }
 
     /**
@@ -240,7 +233,7 @@ export class Box extends Shape {
      * @param {Point} [center=(0,0)] center
      */
     rotate(angle, center = new Flatten.Point()) {
-            throw Errors.OPERATION_IS_NOT_SUPPORTED
+        throw Errors.OPERATION_IS_NOT_SUPPORTED;
     }
 
     /**
@@ -250,9 +243,8 @@ export class Box extends Shape {
      * @returns {Box}
      */
     transform(m = new Flatten.Matrix()) {
-        const transformed_points = this.toPoints().map(pt => pt.transform(m))
-        return transformed_points.reduce(
-            (new_box, pt) => new_box.merge(pt.box), new Box())
+        const transformed_points = this.toPoints().map(pt => pt.transform(m));
+        return transformed_points.reduce((new_box, pt) => new_box.merge(pt.box), new Box());
     }
 
     /**
@@ -262,36 +254,38 @@ export class Box extends Shape {
      */
     contains(shape) {
         if (shape instanceof Flatten.Point) {
-            return (shape.x >= this.xmin) && (shape.x <= this.xmax) && (shape.y >= this.ymin) && (shape.y <= this.ymax);
+            return shape.x >= this.xmin && shape.x <= this.xmax && shape.y >= this.ymin && shape.y <= this.ymax;
         }
 
         if (shape instanceof Flatten.Segment) {
-            return shape.vertices.every(vertex => this.contains(vertex))
+            return shape.vertices.every(vertex => this.contains(vertex));
         }
 
         if (shape instanceof Flatten.Box) {
-            return shape.toSegments().every(segment => this.contains(segment))
+            return shape.toSegments().every(segment => this.contains(segment));
         }
 
         if (shape instanceof Flatten.Circle) {
-            return this.contains(shape.box)
+            return this.contains(shape.box);
         }
 
         if (shape instanceof Flatten.Arc) {
-            return shape.vertices.every(vertex => this.contains(vertex)) &&
+            return (
+                shape.vertices.every(vertex => this.contains(vertex)) &&
                 this.toSegments().every(segment => intersectSegment2Arc(segment, shape).length === 0)
+            );
         }
 
         if (shape instanceof Flatten.Line || shape instanceof Flatten.Ray) {
-            return false
+            return false;
         }
 
         if (shape instanceof Flatten.Multiline) {
-            return shape.toShapes().every(shape => this.contains(shape))
+            return shape.toShapes().every(shape => this.contains(shape));
         }
 
         if (shape instanceof Flatten.Polygon) {
-            return this.contains(shape.box)
+            return this.contains(shape.box);
         }
     }
 
@@ -302,22 +296,18 @@ export class Box extends Shape {
      * @returns {Segment} shortest segment between box and shape (started at box, ended at shape)
      */
     distanceTo(shape) {
-        const distanceInfos = this.toSegments()
-          .map(segment => segment.distanceTo(shape));
-        let shortestDistanceInfo = [
-          Number.MAX_SAFE_INTEGER,
-          null,
-        ];
+        const distanceInfos = this.toSegments().map(segment => segment.distanceTo(shape));
+        let shortestDistanceInfo = [Number.MAX_SAFE_INTEGER, null];
         distanceInfos.forEach(distanceInfo => {
-          if (distanceInfo[0] < shortestDistanceInfo[0]) {
-            shortestDistanceInfo = distanceInfo;
-          }
+            if (distanceInfo[0] < shortestDistanceInfo[0]) {
+                shortestDistanceInfo = distanceInfo;
+            }
         });
         return shortestDistanceInfo;
     }
 
     get name() {
-        return "box"
+        return 'box';
     }
 
     /**
@@ -329,8 +319,8 @@ export class Box extends Shape {
         const width = this.xmax - this.xmin;
         const height = this.ymax - this.ymin;
         return `\n<rect x="${this.xmin}" y="${this.ymin}" width="${width}" height="${height}"
-                ${convertToString({fill: "none", ...attrs})} />`;
-    };
+                ${convertToString({fill: 'none', ...attrs})} />`;
+    }
 }
 
 Flatten.Box = Box;

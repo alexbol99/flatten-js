@@ -17,8 +17,22 @@
  */
 import crypto from 'crypto';
 import {
-    Point, Vector, Segment, Arc, Circle, Line, Ray, Box, Multiline, Polygon, Face, Edge, Matrix,
-    BooleanOperations, Relations, ray_shoot
+    Point,
+    Vector,
+    Segment,
+    Arc,
+    Circle,
+    Line,
+    Ray,
+    Box,
+    Multiline,
+    Polygon,
+    Face,
+    Edge,
+    Matrix,
+    BooleanOperations,
+    Relations,
+    ray_shoot
 } from '../../../index';
 import {buildShape, loadMatrices} from './corpus';
 
@@ -98,11 +112,11 @@ function attempt(fn) {
 /** Point sets from intersect(): order carries no meaning in 1.x, store a sorted copy. */
 function sortedPoints(points) {
     if (!Array.isArray(points)) return record(points);
-    const sorted = [...points].sort((p1, p2) => (p1.x - p2.x) || (p1.y - p2.y));
+    const sorted = [...points].sort((p1, p2) => p1.x - p2.x || p1.y - p2.y);
     return {order: 'sorted', value: record(sorted)};
 }
 
-export const probeKey = (p) => `${p.x},${p.y}`;
+export const probeKey = p => `${p.x},${p.y}`;
 
 function splitPoints(shape, probes) {
     const candidates = [];
@@ -152,13 +166,15 @@ export function recordUnary(spec, probes, matrices) {
             case 'contains':
                 if (typeof base.contains === 'function' && probes.length > 0) {
                     out.contains = {};
-                    for (const p of probes) out.contains[probeKey(p)] = attempt(() => record(buildShape(spec).contains(p.clone())));
+                    for (const p of probes)
+                        out.contains[probeKey(p)] = attempt(() => record(buildShape(spec).contains(p.clone())));
                 }
                 break;
             case 'ray_shoot':
                 if (base instanceof Polygon && probes.length > 0) {
                     out.ray_shoot = {};
-                    for (const p of probes) out.ray_shoot[probeKey(p)] = attempt(() => record(ray_shoot(buildShape(spec), p.clone())));
+                    for (const p of probes)
+                        out.ray_shoot[probeKey(p)] = attempt(() => record(ray_shoot(buildShape(spec), p.clone())));
                 }
                 break;
             case 'split':
@@ -183,7 +199,8 @@ export function recordBinary(specA, specB, ops) {
     for (const op of ops) {
         switch (op) {
             case 'intersect':
-                if (typeof a().intersect === 'function') out.intersect = attempt(() => sortedPoints(a().intersect(b())));
+                if (typeof a().intersect === 'function')
+                    out.intersect = attempt(() => sortedPoints(a().intersect(b())));
                 break;
             case 'distanceTo':
                 if (typeof a().distanceTo === 'function') out.distanceTo = attempt(() => record(a().distanceTo(b())));
@@ -216,7 +233,7 @@ export function recordBinary(specA, specB, ops) {
 export function listItems(fixture) {
     const items = [];
     for (const [id, spec] of fixture.shapes) {
-        items.push({section: 'unary', key: id, run: (matrices) => recordUnary(spec, fixture.probes, matrices)});
+        items.push({section: 'unary', key: id, run: matrices => recordUnary(spec, fixture.probes, matrices)});
     }
     for (const group of fixture.groups) {
         const ops = group.ops || BINARY_OPS;
@@ -224,9 +241,12 @@ export function listItems(fixture) {
             for (let j = 0; j < group.ids.length; j++) {
                 if (i === j && group.self !== true) continue;
                 if (group.ordered === false && j < i) continue;
-                const idA = group.ids[i], idB = group.ids[j];
+                const idA = group.ids[i],
+                    idB = group.ids[j];
                 items.push({
-                    section: 'binary', key: `${idA}|${idB}`, group,
+                    section: 'binary',
+                    key: `${idA}|${idB}`,
+                    group,
                     run: () => recordBinary(fixture.shapes.get(idA), fixture.shapes.get(idB), ops)
                 });
             }
@@ -269,10 +289,19 @@ export function formatSnapshot(obj, depth = 4) {
         }
         const pad = ' '.repeat(indent + 1);
         if (Array.isArray(v)) {
-            return '[\n' + v.map(x => pad + fmt(x, level + 1, indent + 1)).join(',\n') + '\n' + ' '.repeat(indent) + ']';
+            return (
+                '[\n' + v.map(x => pad + fmt(x, level + 1, indent + 1)).join(',\n') + '\n' + ' '.repeat(indent) + ']'
+            );
         }
-        return '{\n' + Object.keys(v).map(k => pad + JSON.stringify(k) + ': ' + fmt(v[k], level + 1, indent + 1)).join(',\n') +
-            '\n' + ' '.repeat(indent) + '}';
+        return (
+            '{\n' +
+            Object.keys(v)
+                .map(k => pad + JSON.stringify(k) + ': ' + fmt(v[k], level + 1, indent + 1))
+                .join(',\n') +
+            '\n' +
+            ' '.repeat(indent) +
+            '}'
+        );
     };
     return fmt(obj, 0, 0) + '\n';
 }

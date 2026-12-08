@@ -2,17 +2,17 @@
  * Created by Alex Bol on 3/25/2017.
  */
 
-import { expect } from 'chai';
+import {expect} from 'chai';
 import Flatten, {arc, matrix} from '../../index';
 
 import {Point, Circle, Line, Segment, Arc, Box, Polygon, Edge, PlanarSet, Multiline} from '../../index';
 import {point, vector, circle, line, segment, box, multiline} from '../../index';
-import {intersectPolygon2Polygon, intersectMultiline2Polygon} from "../../src/algorithms/intersection";
-import * as BooleanOperations from "../../src/algorithms/boolean_op";
-import {addToIntPoints} from "../../src/data_structures/smart_intersections";
+import {intersectPolygon2Polygon, intersectMultiline2Polygon} from '../../src/algorithms/intersection';
+import * as BooleanOperations from '../../src/algorithms/boolean_op';
+import {addToIntPoints} from '../../src/data_structures/smart_intersections';
 let {unify} = BooleanOperations;
 
-describe('#Flatten.Polygon', function() {
+describe('#Flatten.Polygon', function () {
     it('May create new instance of Polygon', function () {
         let polygon = new Polygon();
         expect(polygon).to.be.an.instanceof(Polygon);
@@ -29,18 +29,14 @@ describe('#Flatten.Polygon', function() {
     });
     it('Can construct Polygon from array of 3 points', function () {
         let polygon = new Polygon();
-        let points = [
-            new Point(1,1), new Point(5,1), new Point(3, 5)
-        ];
+        let points = [new Point(1, 1), new Point(5, 1), new Point(3, 5)];
         polygon.addFace(points);
         expect(polygon.edges.size).to.equal(3);
         expect(polygon.faces.size).to.equal(1);
     });
     it('Can construct Polygon from array of 3 segments', function () {
         let polygon = new Polygon();
-        let points = [
-            new Point(1,1), new Point(5,1), new Point(3, 5)
-        ];
+        let points = [new Point(1, 1), new Point(5, 1), new Point(3, 5)];
         let segments = [
             new Segment(points[0], points[1]),
             new Segment(points[1], points[2]),
@@ -53,8 +49,12 @@ describe('#Flatten.Polygon', function() {
     it('Can construct Polygon with multiple faces', function () {
         let polygon = new Polygon();
         let points = [
-            new Point(1,1), new Point(5,1), new Point(3, 5),
-            new Point(-1,-1), new Point(-5,-1), new Point(-3, -5),
+            new Point(1, 1),
+            new Point(5, 1),
+            new Point(3, 5),
+            new Point(-1, -1),
+            new Point(-5, -1),
+            new Point(-3, -5)
         ];
         let segments1 = [
             new Segment(points[0], points[1]),
@@ -71,24 +71,24 @@ describe('#Flatten.Polygon', function() {
         expect(polygon.edges.size).to.equal(6);
         expect(polygon.faces.size).to.equal(2);
     });
-    it('Can construct polygon from Circle in CCW orientation', function() {
-        let polygon = new Polygon(circle(point(3,3),50));
+    it('Can construct polygon from Circle in CCW orientation', function () {
+        let polygon = new Polygon(circle(point(3, 3), 50));
         // polygon.addFace(circle(point(3,3),50));
         expect(polygon.faces.size).to.equal(1);
         expect(polygon.edges.size).to.equal(1);
         expect([...polygon.faces][0].orientation()).to.equal(Flatten.ORIENTATION.CCW);
     });
-    it('Can construct polygon from a box in CCW orientation', function() {
-        let polygon = new Polygon(box(30,40,100,200));
+    it('Can construct polygon from a box in CCW orientation', function () {
+        let polygon = new Polygon(box(30, 40, 100, 200));
         // polygon.addFace(box(30,40,100,200));
         expect(polygon.faces.size).to.equal(1);
         expect(polygon.edges.size).to.equal(4);
         expect([...polygon.faces][0].orientation()).to.equal(Flatten.ORIENTATION.CCW);
     });
-    it('Can construct polygon from a box and circle as a hole', function() {
+    it('Can construct polygon from a box and circle as a hole', function () {
         let polygon = new Polygon();
-        polygon.addFace(box(0,0,100,100));
-        polygon.addFace(circle(point(40,40),20)).reverse();    // change orientation to CW
+        polygon.addFace(box(0, 0, 100, 100));
+        polygon.addFace(circle(point(40, 40), 20)).reverse(); // change orientation to CW
         expect(polygon.faces.size).to.equal(2);
         expect(polygon.edges.size).to.equal(5);
         expect([...polygon.faces][0].size).to.equal(4);
@@ -110,58 +110,52 @@ describe('#Flatten.Polygon', function() {
         expect(poly.edges.size).to.equal(7);
     });
     it('Can construct polygon using array of pairs of numbers', function () {
-        let poly = new Polygon( [[1,1], [1,2], [2,2], [2,1]]);
+        let poly = new Polygon([
+            [1, 1],
+            [1, 2],
+            [2, 2],
+            [2, 1]
+        ]);
         expect(poly.faces.size).to.equal(1);
         expect(poly.edges.size).to.equal(4);
     });
     it('Allow creation of Polygon from a Nested Array of Points #23', function () {
-        let poly = new Polygon([[[1,1],[1,3],[2,3],[2,1]], [[2,2], [2,3], [4,3], [4,2]]]);
+        let poly = new Polygon([
+            [
+                [1, 1],
+                [1, 3],
+                [2, 3],
+                [2, 1]
+            ],
+            [
+                [2, 2],
+                [2, 3],
+                [4, 3],
+                [4, 2]
+            ]
+        ]);
         expect(poly.faces.size).to.equal(2);
         expect(poly.edges.size).to.equal(8);
     });
-    it( 'Uncaught ReferenceError: Illegal Parameters for Nested Multipolygon #79', () => {
+    it('Uncaught ReferenceError: Illegal Parameters for Nested Multipolygon #79', () => {
         const smallPoly = [
             [
                 [
-                    [
-                        1,
-                        1
-                    ],
-                    [
-                        1,
-                        2
-                    ],
-                    [
-                        2,
-                        2
-                    ],
-                    [
-                        2,
-                        1
-                    ]
+                    [1, 1],
+                    [1, 2],
+                    [2, 2],
+                    [2, 1]
                 ]
             ],
             [
                 [
-                    [
-                        4,
-                        4
-                    ],
-                    [
-                        4,
-                        5
-                    ],
-                    [
-                        5,
-                        5
-                    ],
-                    [
-                        5,
-                        4
-                    ]
+                    [4, 4],
+                    [4, 5],
+                    [5, 5],
+                    [5, 4]
                 ]
             ]
-        ]
+        ];
 
         const poly = new Polygon(smallPoly);
         expect(poly.faces.size).to.equal(2);
@@ -169,8 +163,8 @@ describe('#Flatten.Polygon', function() {
     });
     it('Can parse GeoJSON one-loop polygon', () => {
         let geoJSON = {
-            "type": "Polygon",
-            "coordinates": [
+            type: 'Polygon',
+            coordinates: [
                 [
                     [100.0, 0.0],
                     [101.0, 0.0],
@@ -179,15 +173,15 @@ describe('#Flatten.Polygon', function() {
                     [100.0, 0.0]
                 ]
             ]
-        }
+        };
         const poly = new Polygon(geoJSON.coordinates);
         expect(poly.faces.size).to.equal(1);
-        expect(poly.edges.size).to.equal(4);  // zero-length segment should be skipped
+        expect(poly.edges.size).to.equal(4); // zero-length segment should be skipped
     });
     it('Can parse GeoJSON polygon with hole', () => {
-        let geoJSON =    {
-            "type": "Polygon",
-            "coordinates": [
+        let geoJSON = {
+            type: 'Polygon',
+            coordinates: [
                 [
                     [100.0, 0.0],
                     [101.0, 0.0],
@@ -203,18 +197,18 @@ describe('#Flatten.Polygon', function() {
                     [100.8, 0.8]
                 ]
             ]
-        }
+        };
         const poly = new Polygon(geoJSON.coordinates);
         expect(poly.faces.size).to.equal(2);
-        expect(poly.edges.size).to.equal(8);  // zero-length segment should be skipped
+        expect(poly.edges.size).to.equal(8); // zero-length segment should be skipped
 
-        const [o1, o2] = [...poly.faces].map( face => face.orientation());
+        const [o1, o2] = [...poly.faces].map(face => face.orientation());
         expect(o1).to.not.equal(o2);
     });
     it('Can parse GeoJSON multi-polygon', () => {
-        let geoJSON =    {
-            "type": "MultiPolygon",
-            "coordinates": [
+        let geoJSON = {
+            type: 'MultiPolygon',
+            coordinates: [
                 [
                     [
                         [102.0, 2.0],
@@ -241,20 +235,24 @@ describe('#Flatten.Polygon', function() {
                     ]
                 ]
             ]
-        }
+        };
         const poly = new Polygon(geoJSON.coordinates);
         expect(poly.faces.size).to.equal(3);
         expect(poly.edges.size).to.equal(12);
 
-        const [o1, o2, o3] = [...poly.faces].map( face => face.orientation());
+        const [o1, o2, o3] = [...poly.faces].map(face => face.orientation());
         expect(o1).to.equal(o2);
         expect(o2).to.not.equal(o3);
     });
     it('Can remove faces from polygon', function () {
         let polygon = new Polygon();
         let points = [
-            new Point(1,1), new Point(5,1), new Point(3, 5),
-            new Point(-1,-1), new Point(-5,-1), new Point(-3, -5),
+            new Point(1, 1),
+            new Point(5, 1),
+            new Point(3, 5),
+            new Point(-1, -1),
+            new Point(-5, -1),
+            new Point(-3, -5)
         ];
         let segments1 = [
             new Segment(points[0], points[1]),
@@ -278,10 +276,9 @@ describe('#Flatten.Polygon', function() {
         expect(polygon.faces.has(face2)).to.be.false;
         expect(polygon.edges.size).to.equal(0);
         expect(polygon.faces.size).to.equal(0);
-
     });
     it('Can construct multi polygon using constructor', function () {
-        let points = [point(1,1), point(5,1), point(3, 5), point(-1,-1), point(-5,-1), point(-3, -5),];
+        let points = [point(1, 1), point(5, 1), point(3, 5), point(-1, -1), point(-5, -1), point(-3, -5)];
         let segments1 = [segment(points[0], points[1]), segment(points[1], points[2]), segment(points[2], points[0])];
         let segments2 = [segment(points[3], points[4]), segment(points[4], points[5]), segment(points[5], points[3])];
         let polygon = new Polygon([segments1, segments2]);
@@ -291,35 +288,33 @@ describe('#Flatten.Polygon', function() {
         expect([...polygon.faces][0].size).to.equal(3);
         expect([...polygon.faces][1].size).to.equal(3);
     });
-    it('Can create new instance of the polygon', function() {
+    it('Can create new instance of the polygon', function () {
         let polygon = new Polygon();
-        polygon.addFace([point(1,1), point(3,1), point(3,2), point(1,2)]);
-        polygon.addFace([point(-1,1), point(-3,1), point(-3, 2), point(-1,2)]);
+        polygon.addFace([point(1, 1), point(3, 1), point(3, 2), point(1, 2)]);
+        polygon.addFace([point(-1, 1), point(-3, 1), point(-3, 2), point(-1, 2)]);
         let polygon2 = polygon.clone();
         expect(polygon2 === polygon).to.be.false;
         expect(polygon2).to.deep.equal(polygon);
     });
-    it('Can return bounding box of the polygon', function() {
+    it('Can return bounding box of the polygon', function () {
         let polygon = new Polygon();
-        polygon.addFace([point(1,1), point(3,1), point(3,2), point(1,2)]);
-        polygon.addFace([point(-1,1), point(-3,1), point(-3, 2), point(-1,2)]);
+        polygon.addFace([point(1, 1), point(3, 1), point(3, 2), point(1, 2)]);
+        polygon.addFace([point(-1, 1), point(-3, 1), point(-3, 2), point(-1, 2)]);
         let box = polygon.box;
         expect(box.xmin).to.equal(-3);
         expect(box.ymin).to.equal(1);
         expect(box.xmax).to.equal(3);
         expect(box.ymax).to.equal(2);
     });
-    it('Can return array of vertices', function() {
+    it('Can return array of vertices', function () {
         let polygon = new Polygon();
-        let points = [point(1,1), point(3,1), point(3,2), point(1,2)];
+        let points = [point(1, 1), point(3, 1), point(3, 2), point(1, 2)];
         polygon.addFace(points);
         expect(polygon.vertices).to.deep.equal(points);
     });
-    it('Can calculate area of the one-face polygon', function() {
+    it('Can calculate area of the one-face polygon', function () {
         let polygon = new Polygon();
-        polygon.addFace([
-            point(1,1), point(3,1), point(3,2), point(1,2)
-        ]);
+        polygon.addFace([point(1, 1), point(3, 1), point(3, 2), point(1, 2)]);
         expect(polygon.area()).to.equal(2);
     });
     it('"Illegal parameters" when computing area of a valid polygon #220 case 3', function () {
@@ -334,12 +329,12 @@ describe('#Flatten.Polygon', function() {
         const c3 = new Polygon([
             arc(point(0, 0), 1, 2 * Math.PI * 1.4999998, 0.000001, true),
             segment(point(1, 0).rotate(0.000001), point(0, 0)),
-            segment(point(0, 0), point(1, 0).rotate(2 * Math.PI * 1.4999998)),
+            segment(point(0, 0), point(1, 0).rotate(2 * Math.PI * 1.4999998))
         ]);
 
         const area = c3.area();
-        expect(area).to.be.approximately(((2 * Math.PI * 1.4999998 - 2 * Math.PI) + 0.000001) / 2, 0.001);
-    })
+        expect(area).to.be.approximately((2 * Math.PI * 1.4999998 - 2 * Math.PI + 0.000001) / 2, 0.001);
+    });
     it('"Illegal parameters" when computing area of a valid polygon #220 case #1', function () {
         const a1 = arc(point(0, 0), 1, 2 * Math.PI * 0.9999999, 0.000001, true);
         const c1 = new Polygon([
@@ -349,9 +344,9 @@ describe('#Flatten.Polygon', function() {
         ]);
         const area1 = c1.area();
         expect(area1).to.be.lessThan(Flatten.DP_TOL);
-    })
+    });
     it('"Illegal parameters" when computing area of a valid polygon #220 case #2', function () {
-        const a2 = arc(point(0, 0), 1, 2 * Math.PI * 0.9999999, (Math.PI / 2) * 0.9999993, true)
+        const a2 = arc(point(0, 0), 1, 2 * Math.PI * 0.9999999, (Math.PI / 2) * 0.9999993, true);
         const c2 = new Polygon([
             a2,
             segment(a2.end, point(Math.SQRT1_2, Math.SQRT1_2)),
@@ -359,45 +354,45 @@ describe('#Flatten.Polygon', function() {
         ]);
 
         const area2 = c2.area();
-        expect(area2).to.be.approximately(Math.PI/4 - Math.SQRT1_2, 0.001);
-    })
-    it('Can check point in contour. Donut Case 1 Boundary top',function() {
+        expect(area2).to.be.approximately(Math.PI / 4 - Math.SQRT1_2, 0.001);
+    });
+    it('Can check point in contour. Donut Case 1 Boundary top', function () {
         let polygon = new Polygon();
-        let a = circle(point(200,200), 100).toArc(true);
-        let b = circle(point(200,200), 75).toArc(false);
+        let a = circle(point(200, 200), 100).toArc(true);
+        let b = circle(point(200, 200), 75).toArc(false);
         polygon.addFace([a]);
         polygon.addFace([b]);
-        let pt = point(200,100);
+        let pt = point(200, 100);
         expect(polygon.contains(pt)).to.be.true;
     });
-    it('Can check point in contour. Donut Case 2 Center',function() {
+    it('Can check point in contour. Donut Case 2 Center', function () {
         let polygon = new Polygon();
-        let a = circle(point(200,200), 100).toArc(true);
-        let b = circle(point(200,200), 75).toArc(false);
+        let a = circle(point(200, 200), 100).toArc(true);
+        let b = circle(point(200, 200), 75).toArc(false);
         polygon.addFace([a]);
         polygon.addFace([b]);
-        let pt = point(200,200);
+        let pt = point(200, 200);
         expect(pt.on(polygon)).to.be.false;
     });
-    it('Can check point in contour. Donut Case 3 Inside',function() {
+    it('Can check point in contour. Donut Case 3 Inside', function () {
         let polygon = new Polygon();
-        let a = circle(point(200,200), 100).toArc(true);
-        let b = circle(point(200,200), 75).toArc(false);
+        let a = circle(point(200, 200), 100).toArc(true);
+        let b = circle(point(200, 200), 75).toArc(false);
         polygon.addFace([a]);
         polygon.addFace([b]);
-        let pt = point(200,290);
+        let pt = point(200, 290);
         expect(polygon.contains(pt)).to.be.true;
     });
-    it('Can check point in contour. Donut Case 4 Boundary inner circle start',function() {
+    it('Can check point in contour. Donut Case 4 Boundary inner circle start', function () {
         let polygon = new Polygon();
-        let a = circle(point(200,200), 100).toArc(true);
-        let b = circle(point(200,200), 75).toArc(false);
+        let a = circle(point(200, 200), 100).toArc(true);
+        let b = circle(point(200, 200), 75).toArc(false);
         polygon.addFace([a]);
         polygon.addFace([b]);
         let pt = point(125, 200);
         expect(polygon.contains(pt)).to.be.true;
     });
-    it('Can check if contour contains segment (issue #31)', function() {
+    it('Can check if contour contains segment (issue #31)', function () {
         const points = [
             point(306, 306),
             point(647, 211),
@@ -406,7 +401,7 @@ describe('#Flatten.Polygon', function() {
             point(147, 491),
             point(600, 491),
             point(600, 401),
-            point(379, 401),
+            point(379, 401)
         ];
         const poly = new Polygon(points);
         const lineA = line(point(550, 491), point(500, 401));
@@ -442,18 +437,18 @@ describe('#Flatten.Polygon', function() {
 
         let poly = new Polygon();
         poly.addFace(points);
-        poly.addFace([circle(point(175,150), 30).toArc()]);
+        poly.addFace([circle(point(175, 150), 30).toArc()]);
 
-        let c = circle(point(300,25), 25);
+        let c = circle(point(300, 25), 25);
 
         let [dist, shortest_segment] = poly.distanceTo(c);
 
         expect(dist).to.equal(25);
-        expect(shortest_segment.pe).to.deep.equal({"x": 300, "y": 50});
-        expect(shortest_segment.ps).to.deep.equal({"x": 300, "y": 75});
+        expect(shortest_segment.pe).to.deep.equal({x: 300, y: 50});
+        expect(shortest_segment.ps).to.deep.equal({x: 300, y: 75});
     });
     it('Can measure distance between two polygons', function () {
-        "use strict";
+        'use strict';
 
         let points = [
             point(100, 20),
@@ -467,20 +462,18 @@ describe('#Flatten.Polygon', function() {
 
         let poly1 = new Polygon();
         poly1.addFace(points);
-        poly1.addFace([circle(point(175,150), 30).toArc()]);
+        poly1.addFace([circle(point(175, 150), 30).toArc()]);
 
         let poly2 = new Polygon();
-        poly2.addFace( [circle(point(250, 300), 50).toArc()]);
-
+        poly2.addFace([circle(point(250, 300), 50).toArc()]);
 
         let [dist, shortest_segment] = Flatten.Distance.distance(poly1, poly2);
         expect(dist).to.equal(50);
-        expect(shortest_segment.pe).to.deep.equal({"x": 250, "y": 250});
-        expect(shortest_segment.ps).to.deep.equal({"x": 250, "y": 200});
-
+        expect(shortest_segment.pe).to.deep.equal({x: 250, y: 250});
+        expect(shortest_segment.ps).to.deep.equal({x: 250, y: 200});
     });
     it('distanceTo between Polygons: First point of segment is not always on the this polygon #57', function () {
-        "use strict";
+        'use strict';
 
         let rec1 = new Box(0, 0, 200, 50);
         let rec2 = new Box(0, 500, 200, 550);
@@ -490,41 +483,36 @@ describe('#Flatten.Polygon', function() {
         let [dist, shortest_segment] = p1.distanceTo(p2);
 
         expect(dist).to.equal(450);
-        expect(shortest_segment.ps).to.deep.equal({"x": 200, "y": 50});
-        expect(shortest_segment.pe).to.deep.equal({"x": 200, "y": 500});
+        expect(shortest_segment.ps).to.deep.equal({x: 200, y: 50});
+        expect(shortest_segment.pe).to.deep.equal({x: 200, y: 500});
     });
     it('Can add new vertex to face and split edge of polygon (segment)', function () {
-        "use strict";
-        let points = [
-            point(100, 20),
-            point(200, 20),
-            point(200, 40),
-            point(100, 40)
-        ];
+        'use strict';
+        let points = [point(100, 20), point(200, 20), point(200, 40), point(100, 40)];
 
         let poly = new Polygon();
         poly.addFace(points);
 
         expect(poly.edges.size).to.equal(4);
 
-        let pt = point(150,20);
-        let edge = [...poly.edges].find((e) => e.shape.contains(pt));
+        let pt = point(150, 20);
+        let edge = [...poly.edges].find(e => e.shape.contains(pt));
         let newEdge = poly.addVertex(pt, edge);
 
         expect(poly.edges.size).to.equal(5);
         expect(edge.start).to.deep.equal(pt);
-        expect(edge.end).to.deep.equal({x:200,y:20});
-        expect(newEdge.start).to.deep.equal({x:100,y:20});
+        expect(edge.end).to.deep.equal({x: 200, y: 20});
+        expect(newEdge.start).to.deep.equal({x: 100, y: 20});
         expect(newEdge.end).to.deep.equal(pt);
         expect(newEdge.next).to.equal(edge);
         expect(edge.prev).to.equal(newEdge);
     });
-    it('Can add new vertex to face and split edge of polygon (arc)',function() {
+    it('Can add new vertex to face and split edge of polygon (arc)', function () {
         let polygon = new Polygon();
-        polygon.addFace([circle(point(200,200), 100).toArc(true)]);
-        let pt = point(300,200);
+        polygon.addFace([circle(point(200, 200), 100).toArc(true)]);
+        let pt = point(300, 200);
         expect(pt.on(polygon)).to.be.true;
-        let edge = [...polygon.edges].find((e) => e.shape.contains(pt));
+        let edge = [...polygon.edges].find(e => e.shape.contains(pt));
         let newEdge = polygon.addVertex(pt, edge);
         expect(polygon.edges.size).to.equal(2);
         expect(newEdge.end.equalTo(edge.start)).to.be.true;
@@ -536,7 +524,7 @@ describe('#Flatten.Polygon', function() {
         expect(edge.prev).to.equal(newEdge);
         expect(edge.next).to.equal(newEdge);
     });
-    it ('Can remove vertex and merge edges', function() {
+    it('Can remove vertex and merge edges', function () {
         const a = new Polygon(box(0, 0, 100, 50));
         const b = new Polygon(box(0, 50, 100, 100));
 
@@ -548,23 +536,18 @@ describe('#Flatten.Polygon', function() {
         }
         expect(union.faces.size).to.equal(1);
         expect(union.edges.size).to.equal(4);
-    })
+    });
     it('Can calculate inclusion flag of the edge', function () {
-        "use strict";
-        let points = [
-            point(100, 20),
-            point(200, 20),
-            point(200, 40),
-            point(100, 40)
-        ];
+        'use strict';
+        let points = [point(100, 20), point(200, 20), point(200, 40), point(100, 40)];
         let poly = new Polygon();
         poly.addFace(points);
 
-        let bv1 = new Edge(segment(point(120,30), point(130, 35))).setInclusion(poly);  // fully inside
-        let bv2 = new Edge(segment(point(120,50), point(130, 55))).setInclusion(poly);  // fully outside
-        let bv3 = new Edge(segment(point(100,30), point(200, 30))).setInclusion(poly);  // middle inside
-        let bv4 = new Edge(segment(point(150,30), point(200, 40))).setInclusion(poly);  // start inside
-        let bv5 = new Edge(segment(point(120,20), point(130, 20))).setInclusion(poly);  // boundary
+        let bv1 = new Edge(segment(point(120, 30), point(130, 35))).setInclusion(poly); // fully inside
+        let bv2 = new Edge(segment(point(120, 50), point(130, 55))).setInclusion(poly); // fully outside
+        let bv3 = new Edge(segment(point(100, 30), point(200, 30))).setInclusion(poly); // middle inside
+        let bv4 = new Edge(segment(point(150, 30), point(200, 40))).setInclusion(poly); // start inside
+        let bv5 = new Edge(segment(point(120, 20), point(130, 20))).setInclusion(poly); // boundary
 
         expect(bv1).to.equal(Flatten.INSIDE);
         expect(bv2).to.equal(Flatten.OUTSIDE);
@@ -573,21 +556,16 @@ describe('#Flatten.Polygon', function() {
         expect(bv5).to.equal(Flatten.BOUNDARY);
     });
     it('Can remove chain of edges from face', function () {
-        "use strict";
-        let points = [
-            point(100, 20),
-            point(200, 20),
-            point(200, 40),
-            point(100, 40)
-        ];
+        'use strict';
+        let points = [point(100, 20), point(200, 20), point(200, 40), point(100, 40)];
 
         let poly = new Polygon();
         let face = poly.addFace(points);
         expect(face.size).to.equal(4);
 
         // remove chain from #1 to #2, leave #0 #3
-        let edgeFrom = face.first;    // #1
-        let edgeTo = edgeFrom.next;   // #2
+        let edgeFrom = face.first; // #1
+        let edgeTo = edgeFrom.next; // #2
         poly.removeChain(face, edgeFrom, edgeTo);
 
         expect(face.size).to.equal(2);
@@ -596,8 +574,12 @@ describe('#Flatten.Polygon', function() {
     it('Can stringify and parse polygon with segments', function () {
         let polygon = new Polygon();
         let points = [
-            new Point(1,1), new Point(5,1), new Point(3, 5),
-            new Point(-1,-1), new Point(-5,-1), new Point(-3, -5),
+            new Point(1, 1),
+            new Point(5, 1),
+            new Point(3, 5),
+            new Point(-1, -1),
+            new Point(-5, -1),
+            new Point(-3, -5)
         ];
         let segments1 = [
             new Segment(points[0], points[1]),
@@ -624,7 +606,7 @@ describe('#Flatten.Polygon', function() {
         expect(newPolygon.faces.size).to.equal(polygon.faces.size);
     });
     it('Can stringify and parse polygon with segments and arcs', function () {
-        "use strict";
+        'use strict';
 
         let points = [
             point(100, 20),
@@ -638,9 +620,9 @@ describe('#Flatten.Polygon', function() {
 
         let polygon = new Polygon();
         polygon.addFace(points);
-        polygon.addFace([circle(point(175,150), 30).toArc()]);
+        polygon.addFace([circle(point(175, 150), 30).toArc()]);
 
-        let string = JSON.stringify(polygon,null," ");
+        let string = JSON.stringify(polygon, null, ' ');
 
         let jsonPolygon = JSON.parse(string);
         let newPolygon = new Polygon();
@@ -652,7 +634,7 @@ describe('#Flatten.Polygon', function() {
         expect(newPolygon.faces.size).to.equal(polygon.faces.size);
     });
     it('Can check if polygon is valid', function () {
-        "use strict";
+        'use strict';
 
         let points = [
             point(100, 20),
@@ -669,7 +651,7 @@ describe('#Flatten.Polygon', function() {
         expect(polygon.isValid()).to.be.true;
     });
     it('Can check if polygon is invalid if one of faces is not simple', function () {
-        "use strict";
+        'use strict';
 
         let points = [
             point(100, 20),
@@ -685,15 +667,23 @@ describe('#Flatten.Polygon', function() {
         polygon.addFace(points);
         expect(polygon.isValid()).to.be.false;
     });
-    it('Can check not valid polygon: face touches itself within tolerance (issue #207)', function() {
+    it('Can check not valid polygon: face touches itself within tolerance (issue #207)', function () {
         // The notch bottom (y) touches the bottom edge (-334.18) up to rounding noise only
         const y = -334.17999999999995;
-        const polygon = new Polygon([[0, -334.18], [10, -334.18], [10, -329.18], [6, -329.18],
-            [6, y], [4, y], [4, -329.18], [0, -329.18]]);
+        const polygon = new Polygon([
+            [0, -334.18],
+            [10, -334.18],
+            [10, -329.18],
+            [6, -329.18],
+            [6, y],
+            [4, y],
+            [4, -329.18],
+            [0, -329.18]
+        ]);
         expect(polygon.isValid()).to.be.false;
     });
-    describe('#Flatten.Polygon.intersect(shape) methods', function() {
-        it('Intersect arc with polygon', function() {
+    describe('#Flatten.Polygon.intersect(shape) methods', function () {
+        it('Intersect arc with polygon', function () {
             let points = [
                 point(100, 20),
                 point(250, 75),
@@ -705,10 +695,10 @@ describe('#Flatten.Polygon', function() {
             ];
             let polygon = new Polygon();
             polygon.addFace(points);
-            let arc = new Arc(point(150,50), 50, Math.PI/3, 5*Math.PI/3, Flatten.CCW);
+            let arc = new Arc(point(150, 50), 50, Math.PI / 3, (5 * Math.PI) / 3, Flatten.CCW);
             expect(polygon.intersect(arc).length).to.equal(1);
         });
-        it('Intersect circle with polygon', function() {
+        it('Intersect circle with polygon', function () {
             let points = [
                 point(100, 20),
                 point(250, 75),
@@ -720,11 +710,11 @@ describe('#Flatten.Polygon', function() {
             ];
             let polygon = new Polygon();
             polygon.addFace(points);
-            let circle = new Circle(point(150,50), 50);
+            let circle = new Circle(point(150, 50), 50);
             expect(circle.intersect(polygon).length).to.equal(2);
         });
-        it('Line to polygon intersection', function() {
-            "use strict";
+        it('Line to polygon intersection', function () {
+            'use strict';
 
             let points = [
                 point(100, 20),
@@ -742,25 +732,20 @@ describe('#Flatten.Polygon', function() {
             expect(polygon.intersect(line).length).to.equal(2);
         });
         it('Intersection with Polygon', function () {
-            let segment = new Segment(150,-20,150,60);
+            let segment = new Segment(150, -20, 150, 60);
 
-            let points = [
-                point(100, 20),
-                point(200, 20),
-                point(200, 40),
-                point(100, 40)
-            ];
+            let points = [point(100, 20), point(200, 20), point(200, 40), point(100, 40)];
 
             let poly = new Polygon();
             poly.addFace(points);
 
             let ip = poly.intersect(segment);
             expect(ip.length).to.equal(2);
-            expect(ip[0]).to.deep.equal(point(150,20));
-            expect(ip[1]).to.deep.equal(point(150,40));
+            expect(ip[0]).to.deep.equal(point(150, 20));
+            expect(ip[1]).to.deep.equal(point(150, 40));
         });
     });
-    it('Can translate polygon', function() {
+    it('Can translate polygon', function () {
         let points = [
             point(100, 20),
             point(250, 75),
@@ -773,11 +758,11 @@ describe('#Flatten.Polygon', function() {
         let polygon = new Polygon();
         polygon.addFace(points);
 
-        let newPolygon = polygon.translate(vector(100,50));
+        let newPolygon = polygon.translate(vector(100, 50));
         expect(newPolygon.faces.size).to.equal(1);
         expect(newPolygon.edges.size).to.equal(7);
     });
-    it('Can rotate polygon', function() {
+    it('Can rotate polygon', function () {
         let points = [
             point(100, 20),
             point(250, 75),
@@ -790,11 +775,11 @@ describe('#Flatten.Polygon', function() {
         let polygon = new Polygon();
         polygon.addFace(points);
 
-        let newPolygon = polygon.rotate(Math.PI/2, polygon.box.center);
+        let newPolygon = polygon.rotate(Math.PI / 2, polygon.box.center);
         expect(newPolygon.faces.size).to.equal(1);
         expect(newPolygon.edges.size).to.equal(7);
     });
-    it('Can transform polygon', function() {
+    it('Can transform polygon', function () {
         let points = [
             point(100, 20),
             point(250, 75),
@@ -808,12 +793,15 @@ describe('#Flatten.Polygon', function() {
         polygon.addFace(points);
 
         let pc = polygon.box.center;
-        let m = matrix().translate(pc.x,pc.y).rotate(Math.PI/2).translate(-pc.x,-pc.y);
+        let m = matrix()
+            .translate(pc.x, pc.y)
+            .rotate(Math.PI / 2)
+            .translate(-pc.x, -pc.y);
         let newPolygon = polygon.transform(m);
         expect(newPolygon.faces.size).to.equal(1);
         expect(newPolygon.edges.size).to.equal(7);
     });
-    it('Issue #18 Division by zero error when checking if polygon contains a point',function() {
+    it('Issue #18 Division by zero error when checking if polygon contains a point', function () {
         const points = [
             new Point(-0.0774582, 51.4791865),
             new Point(-0.0784252, 51.4792941),
@@ -825,21 +813,25 @@ describe('#Flatten.Polygon', function() {
         const contains = poly.contains(pp);
         expect(contains).to.be.equal(false);
     });
-    it('Can split polygon into islands (issue #9 in @flatten-js/boolean-op)', function() {
+    it('Can split polygon into islands (issue #9 in @flatten-js/boolean-op)', function () {
         let p1 = point(20, 20);
         let p2 = point(20, -20);
-        let p3 = point(-20, -20) ;
+        let p3 = point(-20, -20);
         let p4 = point(-20, 20);
         let p5 = point(10, 10);
         let p6 = point(10, -10);
-        let p7 = point(-10, -10) ;
+        let p7 = point(-10, -10);
         let p8 = point(-10, 10);
         let p9 = point(30, 5);
         let p10 = point(40, 5);
-        let p11 = point(40, -5) ;
+        let p11 = point(40, -5);
         let p12 = point(30, -5);
 
-        let polygon = new Polygon([[p9, p10, p11, p12],[p1, p2, p3, p4 ],[p5, p8, p7, p6 ]]);
+        let polygon = new Polygon([
+            [p9, p10, p11, p12],
+            [p1, p2, p3, p4],
+            [p5, p8, p7, p6]
+        ]);
         let islandsArray = polygon.splitToIslands();
 
         expect(islandsArray.length).to.equal(2);
@@ -848,7 +840,7 @@ describe('#Flatten.Polygon', function() {
         expect(islandsArray[1].faces.size).to.equal(1);
         expect(islandsArray[1].edges.size).to.equal(4);
     });
-    it('splitToIslands omits an uncontained hole without changing the input', function() {
+    it('splitToIslands omits an uncontained hole without changing the input', function () {
         const polygon = new Polygon();
         polygon.addFace([point(0, 0), point(100, 0), point(100, 100), point(0, 100)]);
         polygon.addFace([point(220, 20), point(220, 40), point(240, 40), point(240, 20)]);
@@ -863,25 +855,41 @@ describe('#Flatten.Polygon', function() {
         expect(polygon.faces.size).to.equal(2);
         expect(JSON.stringify(polygon)).to.equal(input);
     });
-    it('splitToIslands should not fail if the polygon is empty', function() {
+    it('splitToIslands should not fail if the polygon is empty', function () {
         const polygon = new Polygon();
         const islandsArray = polygon.splitToIslands();
 
         expect(islandsArray.length).to.equal(0);
     });
-    describe('#Flatten.Polygon.cut(multiline) methods', function() {
-        it('Can cut polygon with line. Case of non-intersection', function() {
-            let l = line( point(100,400), vector(0,1) );
-            let points = [point(100, 20), point(250, 75), point(350, 75), point(300, 200), point(170, 200), point(120, 350), point(70, 120) ];
+    describe('#Flatten.Polygon.cut(multiline) methods', function () {
+        it('Can cut polygon with line. Case of non-intersection', function () {
+            let l = line(point(100, 400), vector(0, 1));
+            let points = [
+                point(100, 20),
+                point(250, 75),
+                point(350, 75),
+                point(300, 200),
+                point(170, 200),
+                point(120, 350),
+                point(70, 120)
+            ];
             let p = new Polygon(points);
             let cut_polygon = p.cutWithLine(l);
 
             expect(cut_polygon.faces.size).to.equal(p.faces.size);
             expect(cut_polygon.edges.size).to.equal(p.edges.size);
         });
-        it('Can cut polygon with multiline line. Case of touching in one point', function() {
-            let l = line( point(100,350), vector(0,1) );
-            let points = [point(100, 20), point(250, 75), point(350, 75), point(300, 200), point(170, 200), point(120, 350), point(70, 120) ];
+        it('Can cut polygon with multiline line. Case of touching in one point', function () {
+            let l = line(point(100, 350), vector(0, 1));
+            let points = [
+                point(100, 20),
+                point(250, 75),
+                point(350, 75),
+                point(300, 200),
+                point(170, 200),
+                point(120, 350),
+                point(70, 120)
+            ];
             let p = new Polygon(points);
             let mline = multiline([l]);
             let cut_polygon = p.cut(mline);
@@ -889,9 +897,17 @@ describe('#Flatten.Polygon', function() {
             expect(cut_polygon.faces.size).to.equal(p.faces.size);
             expect(cut_polygon.edges.size).to.equal(p.edges.size);
         });
-        it('Can cut polygon with line into 2 polygons', function() {
-            let l = line( point(100,175), vector(0,1) );
-            let points = [point(100, 20), point(250, 75), point(350, 75), point(300, 200), point(170, 200), point(120, 350), point(70, 120) ];
+        it('Can cut polygon with line into 2 polygons', function () {
+            let l = line(point(100, 175), vector(0, 1));
+            let points = [
+                point(100, 20),
+                point(250, 75),
+                point(350, 75),
+                point(300, 200),
+                point(170, 200),
+                point(120, 350),
+                point(70, 120)
+            ];
             let p = new Polygon(points);
             let mline = multiline([l]);
             let cut_polygon = p.cut(mline);
@@ -900,15 +916,23 @@ describe('#Flatten.Polygon', function() {
             expect([...cut_polygon.faces][0].edges.length).to.equal(6);
             expect([...cut_polygon.faces][1].edges.length).to.equal(5);
         });
-        it('Can cut polygon with line into 3 polygons', function() {
-            let l = line( point(100,250), vector(0,1) );
-            let points = [point(100, 20), point(250, 75), point(350, 75), point(300, 350), point(170, 200), point(120, 350), point(70, 120) ];
+        it('Can cut polygon with line into 3 polygons', function () {
+            let l = line(point(100, 250), vector(0, 1));
+            let points = [
+                point(100, 20),
+                point(250, 75),
+                point(350, 75),
+                point(300, 350),
+                point(170, 200),
+                point(120, 350),
+                point(70, 120)
+            ];
             let p = new Polygon(points);
             let mline = multiline([l]);
             let cut_polygon = p.cut(mline);
 
             expect(cut_polygon.faces.size).to.equal(3);
-            const faces = [...cut_polygon.faces]
+            const faces = [...cut_polygon.faces];
             expect(faces[0].edges.length).to.equal(9);
             expect(faces[1].edges.length).to.equal(3);
             expect(faces[2].edges.length).to.equal(3);
@@ -979,45 +1003,36 @@ describe('#Flatten.Polygon', function() {
         expect(res_poly.edges.size).to.equal(14);
     });
     it('Can cut polygon with MultiLine #159', () => {
-        const poly = new Polygon([
-            point(20, 20),
-            point(60, 20),
-            point(60, 60),
-            point(20, 60)
-        ]);
-        const multiLine = new Multiline([
-            segment(20, 20, 40, 40),
-            segment(40, 40, 50, 40),
-            segment(50, 40, 60, 60)
-        ]);
+        const poly = new Polygon([point(20, 20), point(60, 20), point(60, 60), point(20, 60)]);
+        const multiLine = new Multiline([segment(20, 20, 40, 40), segment(40, 40, 50, 40), segment(50, 40, 60, 60)]);
         const newPoly = poly.cut(multiLine);
 
         expect(newPoly.faces.size).to.equal(2);
-        expect(newPoly.edges.size).to.equal(10)
-    })
+        expect(newPoly.edges.size).to.equal(10);
+    });
     it('Polygon.cut error #175', () => {
         // Create polygon from json
         let json = [
             [
                 {
-                    ps: {x: 641.64, y: 118.32, name: "point"},
-                    pe: {x: 641.64, y: 151.74, name: "point"},
-                    name: "segment"
+                    ps: {x: 641.64, y: 118.32, name: 'point'},
+                    pe: {x: 641.64, y: 151.74, name: 'point'},
+                    name: 'segment'
                 },
                 {
-                    ps: {x: 641.64, y: 151.74, name: "point"},
-                    pe: {x: 504.66, y: 151.74, name: "point"},
-                    name: "segment"
+                    ps: {x: 641.64, y: 151.74, name: 'point'},
+                    pe: {x: 504.66, y: 151.74, name: 'point'},
+                    name: 'segment'
                 },
                 {
-                    ps: {x: 504.66, y: 151.74, name: "point"},
-                    pe: {x: 504.66, y: 118.32, name: "point"},
-                    name: "segment"
+                    ps: {x: 504.66, y: 151.74, name: 'point'},
+                    pe: {x: 504.66, y: 118.32, name: 'point'},
+                    name: 'segment'
                 },
                 {
-                    ps: {x: 504.66, y: 118.32, name: "point"},
-                    pe: {x: 641.64, y: 118.32, name: "point"},
-                    name: "segment"
+                    ps: {x: 504.66, y: 118.32, name: 'point'},
+                    pe: {x: 641.64, y: 118.32, name: 'point'},
+                    name: 'segment'
                 }
             ]
         ];
@@ -1027,196 +1042,210 @@ describe('#Flatten.Polygon', function() {
         // Create Multiline
         let mlj = [
             {
-                ps: {x: 576.48, y: 118.32, name: "point"},
-                pe: {x: 576.48, y: 274.14, name: "point"},
-                name: "segment"
+                ps: {x: 576.48, y: 118.32, name: 'point'},
+                pe: {x: 576.48, y: 274.14, name: 'point'},
+                name: 'segment'
             },
             {
-                ps: {x: 576.48, y: 274.14, name: "point"},
-                pe: {x: 641.64, y: 274.14, name: "point"},
-                name: "segment"
+                ps: {x: 576.48, y: 274.14, name: 'point'},
+                pe: {x: 641.64, y: 274.14, name: 'point'},
+                name: 'segment'
             }
         ];
-        let ml = multiline(mlj.map((s) => segment(s)));
-        const newPoly = polygon.cut(ml)
-        const a = newPoly.toArray()
+        let ml = multiline(mlj.map(s => segment(s)));
+        const newPoly = polygon.cut(ml);
+        const a = newPoly.toArray();
         expect(newPoly.faces.size).to.equal(2);
-        expect(newPoly.edges.size).to.equal(8)
-    })
-    it("Polygon cut error #176", () => {
+        expect(newPoly.edges.size).to.equal(8);
+    });
+    it('Polygon cut error #176', () => {
         let polygon = new Polygon([
             [
                 {
-                    ps: {x: 310.1, y: 423.82, name: "point",},
-                    pe: {x: 310.1, y: 460.66, name: "point",},
-                    name: "segment",
+                    ps: {x: 310.1, y: 423.82, name: 'point'},
+                    pe: {x: 310.1, y: 460.66, name: 'point'},
+                    name: 'segment'
                 },
                 {
-                    ps: {x: 310.1, y: 460.66, name: "point",},
-                    pe: {x: 189.98, y: 460.66, name: "point",},
-                    name: "segment",
+                    ps: {x: 310.1, y: 460.66, name: 'point'},
+                    pe: {x: 189.98, y: 460.66, name: 'point'},
+                    name: 'segment'
                 },
                 {
-                    ps: {x: 189.98, y: 460.66, name: "point",},
-                    pe: {x: 189.98, y: 423.94, name: "point",},
-                    name: "segment",
+                    ps: {x: 189.98, y: 460.66, name: 'point'},
+                    pe: {x: 189.98, y: 423.94, name: 'point'},
+                    name: 'segment'
                 },
                 {
-                    ps: {x: 189.98, y: 423.94, name: "point",},
-                    pe: {x: 210.5, y: 423.94, name: "point",},
-                    name: "segment",
+                    ps: {x: 189.98, y: 423.94, name: 'point'},
+                    pe: {x: 210.5, y: 423.94, name: 'point'},
+                    name: 'segment'
                 },
                 {
-                    ps: {x: 210.5, y: 423.94, name: "point",},
-                    pe: {x: 210.5, y: 313.75, name: "point",},
-                    name: "segment",
+                    ps: {x: 210.5, y: 423.94, name: 'point'},
+                    pe: {x: 210.5, y: 313.75, name: 'point'},
+                    name: 'segment'
                 },
                 {
-                    ps: {x: 210.5, y: 313.75, name: "point",},
-                    pe: {x: 272.66, y: 313.75, name: "point",},
-                    name: "segment",
+                    ps: {x: 210.5, y: 313.75, name: 'point'},
+                    pe: {x: 272.66, y: 313.75, name: 'point'},
+                    name: 'segment'
                 },
                 {
-                    ps: {x: 272.66, y: 313.75, name: "point",},
-                    pe: {x: 272.66, y: 325.99, name: "point",},
-                    name: "segment",
+                    ps: {x: 272.66, y: 313.75, name: 'point'},
+                    pe: {x: 272.66, y: 325.99, name: 'point'},
+                    name: 'segment'
                 },
                 {
-                    ps: {x: 272.66, y: 325.99, name: "point",},
-                    pe: {x: 291.38, y: 325.99, name: "point",},
-                    name: "segment",
+                    ps: {x: 272.66, y: 325.99, name: 'point'},
+                    pe: {x: 291.38, y: 325.99, name: 'point'},
+                    name: 'segment'
                 },
                 {
-                    ps: {x: 291.38, y: 325.99, name: "point",},
-                    pe: {x: 291.38, y: 423.94, name: "point",},
-                    name: "segment",
+                    ps: {x: 291.38, y: 325.99, name: 'point'},
+                    pe: {x: 291.38, y: 423.94, name: 'point'},
+                    name: 'segment'
                 },
                 {
-                    ps: {x: 291.38, y: 423.94, name: "point",},
-                    pe: {x: 310.1, y: 423.82, name: "point",},
-                    name: "segment",
-                },
-            ]])
+                    ps: {x: 291.38, y: 423.94, name: 'point'},
+                    pe: {x: 310.1, y: 423.82, name: 'point'},
+                    name: 'segment'
+                }
+            ]
+        ]);
 
-        let ml = new Multiline([
-            {
-                ps: {x: 210.5, y: 460.66, name: "point"},
-                pe: {x: 210.5, y: 423.94, name: "point"},
-                name: "segment",
-            }, {
-                ps: {x: 210.5, y: 423.94, name: "point",},
-                pe: {x: 253.94, y: 423.94, name: "point",},
-                name: "segment",
-            },
-            {
-                ps: {x: 253.94, y: 423.94, name: "point",},
-                pe: {x: 253.94, y: 442.3, name: "point",},
-                name: "segment",
-            },
-            {
-                ps: {x: 253.94, y: 442.3, name: "point",},
-                pe: {x: 272.66, y: 442.3, name: "point",},
-                name: "segment",
-            },
-            {
-                ps: {x: 272.66, y: 442.3, name: "point",},
-                pe: {x: 272.66, y: 460.66, name: "point",},
-                name: "segment",
-            },
-        ].map(l => segment(l)))
+        let ml = new Multiline(
+            [
+                {
+                    ps: {x: 210.5, y: 460.66, name: 'point'},
+                    pe: {x: 210.5, y: 423.94, name: 'point'},
+                    name: 'segment'
+                },
+                {
+                    ps: {x: 210.5, y: 423.94, name: 'point'},
+                    pe: {x: 253.94, y: 423.94, name: 'point'},
+                    name: 'segment'
+                },
+                {
+                    ps: {x: 253.94, y: 423.94, name: 'point'},
+                    pe: {x: 253.94, y: 442.3, name: 'point'},
+                    name: 'segment'
+                },
+                {
+                    ps: {x: 253.94, y: 442.3, name: 'point'},
+                    pe: {x: 272.66, y: 442.3, name: 'point'},
+                    name: 'segment'
+                },
+                {
+                    ps: {x: 272.66, y: 442.3, name: 'point'},
+                    pe: {x: 272.66, y: 460.66, name: 'point'},
+                    name: 'segment'
+                }
+            ].map(l => segment(l))
+        );
 
-        let slices = polygon.cut(ml)
+        let slices = polygon.cut(ml);
 
         if (slices.toArray().length !== 3) {
-            console.error('Cut fail.')
+            console.error('Cut fail.');
         }
-    })
+    });
     it('Self-intersecting output when cutting a multipolygon with a multiline #205', () => {
-        const input = new Polygon([[
-            {"ps":{"x":0,"y":0,"name":"point"},"pe":{"x":0,"y":50,"name":"point"},"name":"segment"},
-            {"ps":{"x":0,"y":50,"name":"point"},"pe":{"x":100,"y":50,"name":"point"},"name":"segment"},
-            {"ps":{"x":100,"y":50,"name":"point"},"pe":{"x":100,"y":0,"name":"point"},"name":"segment"},
-            {"ps":{"x":100,"y":0,"name":"point"},"pe":{"x":0,"y":0,"name":"point"},"name":"segment"}
-        ],[
-            {"ps":{"x":0,"y":50,"name":"point"},"pe":{"x":0,"y":100,"name":"point"},"name":"segment"},
-            {"ps":{"x":0,"y":100,"name":"point"},"pe":{"x":100,"y":100,"name":"point"},"name":"segment"},
-            {"ps":{"x":100,"y":100,"name":"point"},"pe":{"x":100,"y":50,"name":"point"},"name":"segment"},
-            {"ps":{"x":100,"y":50,"name":"point"},"pe":{"x":0,"y":50,"name":"point"},"name":"segment"}
-        ]])
-        const cutline = new Multiline([
-            new Segment(point(50,110), point(50, -10))
-        ])
-        const result = input.cut(cutline)
-        expect(result.faces.size).to.equal(4)
-        expect(result.edges.size).to.equal(16)
-    })
-    describe('#Polygon.cut with infinite multilines (issues #196, #267)', function() {
+        const input = new Polygon([
+            [
+                {ps: {x: 0, y: 0, name: 'point'}, pe: {x: 0, y: 50, name: 'point'}, name: 'segment'},
+                {ps: {x: 0, y: 50, name: 'point'}, pe: {x: 100, y: 50, name: 'point'}, name: 'segment'},
+                {ps: {x: 100, y: 50, name: 'point'}, pe: {x: 100, y: 0, name: 'point'}, name: 'segment'},
+                {ps: {x: 100, y: 0, name: 'point'}, pe: {x: 0, y: 0, name: 'point'}, name: 'segment'}
+            ],
+            [
+                {ps: {x: 0, y: 50, name: 'point'}, pe: {x: 0, y: 100, name: 'point'}, name: 'segment'},
+                {ps: {x: 0, y: 100, name: 'point'}, pe: {x: 100, y: 100, name: 'point'}, name: 'segment'},
+                {ps: {x: 100, y: 100, name: 'point'}, pe: {x: 100, y: 50, name: 'point'}, name: 'segment'},
+                {ps: {x: 100, y: 50, name: 'point'}, pe: {x: 0, y: 50, name: 'point'}, name: 'segment'}
+            ]
+        ]);
+        const cutline = new Multiline([new Segment(point(50, 110), point(50, -10))]);
+        const result = input.cut(cutline);
+        expect(result.faces.size).to.equal(4);
+        expect(result.edges.size).to.equal(16);
+    });
+    describe('#Polygon.cut with infinite multilines (issues #196, #267)', function () {
         const ray = Flatten.ray;
         // signature of a polygon to compare results: number of faces and sorted face areas
-        const faceAreas = (polygon) => [...polygon.faces].map(face => Math.abs(face.area())).sort((a, b) => a - b);
+        const faceAreas = polygon => [...polygon.faces].map(face => Math.abs(face.area())).sort((a, b) => a - b);
         const expectSameCut = (result, expected) => {
             const areas = faceAreas(result);
             const expectedAreas = faceAreas(expected);
             expect(areas.length).to.equal(expectedAreas.length);
             areas.forEach((area, i) => expect(Flatten.Utils.EQ(area, expectedAreas[i])).to.be.true);
         };
-        it('Cuts polygon by multiline whose leading ray crosses it several times', function() {
+        it('Cuts polygon by multiline whose leading ray crosses it several times', function () {
             // the leading ray comes from +x infinity (normal (0,1) => ray goes along +x from its origin)
             // to the origin (-21.75, 28.5), then the multiline goes down
-            const poly = new Polygon([[90,0],[47,59],[-6,26],[-82,40],[-68,-33],[-7,-32],[24,-30]]);
+            const poly = new Polygon([
+                [90, 0],
+                [47, 59],
+                [-6, 26],
+                [-82, 40],
+                [-68, -33],
+                [-7, -32],
+                [24, -30]
+            ]);
             const withRay = new Multiline([
-                ray(point(-21.75,28.5), vector(0,1)),
-                segment(point(-21.75,28.5), point(-21.75,-200))
+                ray(point(-21.75, 28.5), vector(0, 1)),
+                segment(point(-21.75, 28.5), point(-21.75, -200))
             ]);
             // same cut with the ray replaced by a long segment
             const withSegment = new Multiline([
-                segment(point(1000,28.5), point(-21.75,28.5)),
-                segment(point(-21.75,28.5), point(-21.75,-200))
+                segment(point(1000, 28.5), point(-21.75, 28.5)),
+                segment(point(-21.75, 28.5), point(-21.75, -200))
             ]);
             const result = poly.cut(withRay);
             expect(result.faces.size).to.equal(3);
             expectSameCut(result, poly.cut(withSegment));
         });
-        it('Cuts polygon by multiline whose leading ray origin lies on the polygon boundary', function() {
-            const poly = new Polygon([[0,0],[100,0],[100,100],[0,100]]);
+        it('Cuts polygon by multiline whose leading ray origin lies on the polygon boundary', function () {
+            const poly = new Polygon([
+                [0, 0],
+                [100, 0],
+                [100, 100],
+                [0, 100]
+            ]);
             // leading ray comes from -x infinity to (100,50) on the right side, then goes down
             const withRay = new Multiline([
-                ray(point(100,50), vector(0,-1)),
-                segment(point(100,50), point(100,-50))
+                ray(point(100, 50), vector(0, -1)),
+                segment(point(100, 50), point(100, -50))
             ]);
             const result = poly.cut(withRay);
             expect(result.faces.size).to.equal(2);
             faceAreas(result).forEach(area => expect(Flatten.Utils.EQ(area, 5000)).to.be.true);
         });
-        it('Sorts intersections with a line by the coordinate along the line', function() {
+        it('Sorts intersections with a line by the coordinate along the line', function () {
             // Line.split() returns the leading ray with the opposite normal (#267),
             // sorting must still follow the direction of the line itself
-            const l = line(point(0,50), vector(0,1));
+            const l = line(point(0, 50), vector(0, 1));
             const edge = new Multiline([l]).first;
             const int_points = [];
-            for (const pt of [point(10,50), point(20,50)]) {
+            for (const pt of [point(10, 50), point(20, 50)]) {
                 addToIntPoints(edge, pt, int_points);
             }
-            expect(Flatten.Utils.EQ(int_points[0].arc_length, l.coord(point(10,50)))).to.be.true;
-            expect(Flatten.Utils.EQ(int_points[1].arc_length, l.coord(point(20,50)))).to.be.true;
+            expect(Flatten.Utils.EQ(int_points[0].arc_length, l.coord(point(10, 50)))).to.be.true;
+            expect(Flatten.Utils.EQ(int_points[1].arc_length, l.coord(point(20, 50)))).to.be.true;
             expect(int_points[0].arc_length < int_points[1].arc_length).to.be.true;
         });
     });
     describe('#Intersections', function () {
         it('Can perform intersection between polygons', function () {
-            const poly1 = new Polygon(
-                [point(0, 0), point(150, 0), point(150, 30), point(0, 30)]
-            );
-            const poly2 = new Polygon(
-                [point(100, 20), point(200, 20), point(200, 40), point(100, 40)]
-            );
-            const ip = intersectPolygon2Polygon(poly1, poly2)
+            const poly1 = new Polygon([point(0, 0), point(150, 0), point(150, 30), point(0, 30)]);
+            const poly2 = new Polygon([point(100, 20), point(200, 20), point(200, 40), point(100, 40)]);
+            const ip = intersectPolygon2Polygon(poly1, poly2);
 
-            expect(ip.length).to.equal(2)
-            expect(ip[0]).to.deep.equal({x:150, y:20})
-            expect(ip[1]).to.deep.equal({x:100, y:30})
+            expect(ip.length).to.equal(2);
+            expect(ip[0]).to.deep.equal({x: 150, y: 20});
+            expect(ip[1]).to.deep.equal({x: 100, y: 30});
         });
-        it('Can perform intersection between multiline and polygon', function() {
+        it('Can perform intersection between multiline and polygon', function () {
             let poly = new Polygon([
                 point(100, 20),
                 point(250, 75),
@@ -1226,9 +1255,9 @@ describe('#Flatten.Polygon', function() {
                 point(120, 350),
                 point(70, 120)
             ]);
-            let l = line( point(100,175), vector(0,1) );
+            let l = line(point(100, 175), vector(0, 1));
             let mline = new Multiline([l]);
-            let ip = intersectMultiline2Polygon(mline, poly)
+            let ip = intersectMultiline2Polygon(mline, poly);
 
             expect(ip.length).to.equal(2);
         });
@@ -1242,22 +1271,18 @@ describe('#Flatten.Polygon', function() {
     });
     describe('#SVG output', function () {
         it('Can create path element', function () {
-            const poly = new Polygon(
-                [point(0, 0), point(150, 0), point(150, 30), point(0, 30)]
-            );
+            const poly = new Polygon([point(0, 0), point(150, 0), point(150, 30), point(0, 30)]);
 
             const svg = poly.svg();
-            expect(typeof svg).to.be.equal("string")
-            expect(svg).to.not.equal("");
+            expect(typeof svg).to.be.equal('string');
+            expect(svg).to.not.equal('');
         });
         it('Can create dpath string', function () {
-            const poly = new Polygon(
-                [point(0, 0), point(150, 0), point(150, 30), point(0, 30)]
-            );
+            const poly = new Polygon([point(0, 0), point(150, 0), point(150, 30), point(0, 30)]);
 
             const svg = poly.dpath();
-            expect(typeof svg).to.be.equal("string")
-            expect(svg).to.not.equal("");
+            expect(typeof svg).to.be.equal('string');
+            expect(svg).to.not.equal('');
         });
     });
 });

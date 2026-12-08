@@ -26,7 +26,7 @@ class CircularLinkedList extends LinkedList {
                 return {value: value, done: done};
             }
         };
-    };
+    }
 
     /**
      * Append new element to the end of the list

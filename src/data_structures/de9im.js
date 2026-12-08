@@ -174,17 +174,17 @@ class DE9IM {
      * @returns {string}
      */
     toString() {
-        return this.m.map( e => {
-            if (e instanceof Array && e.length > 0) {
-                return 'T'
-            }
-            else if (e instanceof Array && e.length === 0) {
-                return 'F'
-            }
-            else {
-                return '*'
-            }
-        }).join("")
+        return this.m
+            .map(e => {
+                if (e instanceof Array && e.length > 0) {
+                    return 'T';
+                } else if (e instanceof Array && e.length === 0) {
+                    return 'F';
+                } else {
+                    return '*';
+                }
+            })
+            .join('');
     }
 
     equal() {

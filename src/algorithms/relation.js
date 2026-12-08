@@ -6,10 +6,10 @@
 /**
  * @module Relation
  */
-"use strict";
+'use strict';
 
-import Flatten from "../flatten";
-import DE9IM from "../data_structures/de9im";
+import Flatten from '../flatten';
+import DE9IM from '../data_structures/de9im';
 import {
     intersectLine2Arc,
     intersectLine2Box,
@@ -20,13 +20,13 @@ import {
     intersectPolygon2Polygon,
     intersectShape2Polygon,
     intersectCircle2Circle
-} from "./intersection";
-import {Multiline} from "../classes/multiline";
-import {ray_shoot} from "./ray_shooting";
-import * as BooleanOperations from "./boolean_op";
-import {INSIDE, OUTSIDE, BOUNDARY} from "../utils/constants";
+} from './intersection';
+import {Multiline} from '../classes/multiline';
+import {ray_shoot} from './ray_shooting';
+import * as BooleanOperations from './boolean_op';
+import {INSIDE, OUTSIDE, BOUNDARY} from '../utils/constants';
 
-let {vector,ray,segment,arc,polygon,multiline} = Flatten;
+let {vector, ray, segment, arc, polygon, multiline} = Flatten;
 
 /**
  * Returns true if shapes are topologically equal:  their interiors intersect and
@@ -86,7 +86,7 @@ export function inside(shape1, shape2) {
  * @returns {boolean}
  */
 export function covered(shape1, shape2) {
-    return  relate(shape1, shape2).covered();
+    return relate(shape1, shape2).covered();
 }
 
 /**
@@ -147,40 +147,45 @@ export function relate(shape1, shape2) {
  */
 function relateOrdered(shape1, shape2) {
     if (shape1 instanceof Flatten.Line && shape2 instanceof Flatten.Line) {
-        return relateLine2Line(shape1,  shape2);
-    }
-    else if (shape1 instanceof Flatten.Line && shape2 instanceof Flatten.Circle) {
+        return relateLine2Line(shape1, shape2);
+    } else if (shape1 instanceof Flatten.Line && shape2 instanceof Flatten.Circle) {
         return relateLine2Circle(shape1, shape2);
-    }
-    else if (shape1 instanceof Flatten.Line && shape2 instanceof Flatten.Box) {
+    } else if (shape1 instanceof Flatten.Line && shape2 instanceof Flatten.Box) {
         return relateLine2Box(shape1, shape2);
-    }
-    else if ( shape1 instanceof Flatten.Line  && shape2 instanceof Flatten.Polygon) {
+    } else if (shape1 instanceof Flatten.Line && shape2 instanceof Flatten.Polygon) {
         return relateLine2Polygon(shape1, shape2);
-    }
-    else if ( (shape1 instanceof Flatten.Segment || shape1 instanceof Flatten.Arc)  && shape2 instanceof Flatten.Polygon) {
+    } else if (
+        (shape1 instanceof Flatten.Segment || shape1 instanceof Flatten.Arc) &&
+        shape2 instanceof Flatten.Polygon
+    ) {
         return relateShape2Polygon(shape1, shape2);
-    }
-    else if ( (shape1 instanceof Flatten.Segment || shape1 instanceof Flatten.Arc)  &&
-        (shape2 instanceof Flatten.Circle || shape2 instanceof Flatten.Box) ) {
+    } else if (
+        (shape1 instanceof Flatten.Segment || shape1 instanceof Flatten.Arc) &&
+        (shape2 instanceof Flatten.Circle || shape2 instanceof Flatten.Box)
+    ) {
         return relateShape2Polygon(shape1, new Flatten.Polygon(shape2));
-    }
-    else if ( (shape1 instanceof Flatten.Segment || shape1 instanceof Flatten.Arc) &&
-        (shape2 instanceof Flatten.Segment || shape2 instanceof Flatten.Arc || shape2 instanceof Flatten.Line) ) {
+    } else if (
+        (shape1 instanceof Flatten.Segment || shape1 instanceof Flatten.Arc) &&
+        (shape2 instanceof Flatten.Segment || shape2 instanceof Flatten.Arc || shape2 instanceof Flatten.Line)
+    ) {
         // Issue #241: one-dimensional shapes, e.g. segment with segment
         return relateCurve2Curve(shape1, shape2);
-    }
-    else if (shape1 instanceof Flatten.Polygon && shape2 instanceof Flatten.Polygon) {
+    } else if (shape1 instanceof Flatten.Polygon && shape2 instanceof Flatten.Polygon) {
         return relatePolygon2Polygon(shape1, shape2);
-    }
-    else if ((shape1 instanceof Flatten.Circle || shape1 instanceof Flatten.Box) &&
-        (shape2 instanceof  Flatten.Circle || shape2 instanceof Flatten.Box)) {
+    } else if (
+        (shape1 instanceof Flatten.Circle || shape1 instanceof Flatten.Box) &&
+        (shape2 instanceof Flatten.Circle || shape2 instanceof Flatten.Box)
+    ) {
         return relatePolygon2Polygon(new Flatten.Polygon(shape1), new Flatten.Polygon(shape2));
-    }
-    else if ((shape1 instanceof Flatten.Circle || shape1 instanceof Flatten.Box) && shape2 instanceof Flatten.Polygon) {
+    } else if (
+        (shape1 instanceof Flatten.Circle || shape1 instanceof Flatten.Box) &&
+        shape2 instanceof Flatten.Polygon
+    ) {
         return relatePolygon2Polygon(new Flatten.Polygon(shape1), shape2);
-    }
-    else if (shape1 instanceof Flatten.Polygon && (shape2 instanceof Flatten.Circle || shape2 instanceof Flatten.Box)) {
+    } else if (
+        shape1 instanceof Flatten.Polygon &&
+        (shape2 instanceof Flatten.Circle || shape2 instanceof Flatten.Box)
+    ) {
         return relatePolygon2Polygon(shape1, new Flatten.Polygon(shape2));
     }
     return undefined;
@@ -311,9 +316,8 @@ function relateCurve2Curve(shape1, shape2) {
 
     // Interior to interior: overlapping parts, and points where interiors cross or touch
     let overlap = parts1.filter(part => partLiesOn(part, shape2));
-    let crossPoints = ip.filter(pt =>
-        !onBoundary(pt, boundary1) && !onBoundary(pt, boundary2) &&
-        !overlap.some(part => pt.on(part))
+    let crossPoints = ip.filter(
+        pt => !onBoundary(pt, boundary1) && !onBoundary(pt, boundary2) && !overlap.some(part => pt.on(part))
     );
     denim.I2I = [...overlap, ...crossPoints];
     denim.I2B = boundary2.filter(pt => pt.on(shape1) && !onBoundary(pt, boundary1));
@@ -333,19 +337,20 @@ function relateCurve2Curve(shape1, shape2) {
 function relateLine2Line(line1, line2) {
     let denim = new DE9IM();
     let ip = intersectLine2Line(line1, line2);
-    if (ip.length === 0) {       // parallel or equal ?
+    if (ip.length === 0) {
+        // parallel or equal ?
         if (line1.contains(line2.pt) && line2.contains(line1.pt)) {
-            denim.I2I = [line1];   // equal  'T.F...F..'  - no boundary
+            denim.I2I = [line1]; // equal  'T.F...F..'  - no boundary
             denim.I2E = [];
             denim.E2I = [];
-        }
-        else {                     // parallel - disjoint 'FFTFF*T**'
+        } else {
+            // parallel - disjoint 'FFTFF*T**'
             denim.I2I = [];
             denim.I2E = [line1];
             denim.E2I = [line2];
         }
-    }
-    else {                       // intersect   'T********'
+    } else {
+        // intersect   'T********'
         denim.I2I = ip;
         denim.I2E = line1.split(ip);
         denim.E2I = line2.split(ip);
@@ -353,7 +358,7 @@ function relateLine2Line(line1, line2) {
     return denim;
 }
 
-function relateLine2Circle(line,circle) {
+function relateLine2Circle(line, circle) {
     let denim = new DE9IM();
     let ip = intersectLine2Circle(line, circle);
     if (ip.length === 0) {
@@ -361,15 +366,14 @@ function relateLine2Circle(line,circle) {
         denim.I2B = [];
         denim.I2E = [line];
         denim.E2I = [circle];
-    }
-    else if (ip.length === 1) {
+    } else if (ip.length === 1) {
         denim.I2I = [];
         denim.I2B = ip;
         denim.I2E = line.split(ip);
 
         denim.E2I = [circle];
-    }
-    else {       // ip.length == 2
+    } else {
+        // ip.length == 2
         let multiline = new Multiline([line]);
         let ip_sorted = line.sortPoints(ip);
         multiline.split(ip_sorted);
@@ -394,30 +398,29 @@ function relateLine2Box(line, box) {
         denim.I2E = [line];
 
         denim.E2I = [box];
-    }
-    else if (ip.length === 1) {
+    } else if (ip.length === 1) {
         denim.I2I = [];
         denim.I2B = ip;
         denim.I2E = line.split(ip);
 
         denim.E2I = [box];
-    }
-    else {                     // ip.length == 2
+    } else {
+        // ip.length == 2
         let multiline = new Multiline([line]);
         let ip_sorted = line.sortPoints(ip);
         multiline.split(ip_sorted);
         let splitShapes = multiline.toShapes();
 
         /* Are two intersection points on the same segment of the box boundary ? */
-        if (box.toSegments().some( segment => segment.contains(ip[0]) && segment.contains(ip[1]) )) {
-            denim.I2I = [];                         // case of touching
+        if (box.toSegments().some(segment => segment.contains(ip[0]) && segment.contains(ip[1]))) {
+            denim.I2I = []; // case of touching
             denim.I2B = [splitShapes[1]];
             denim.I2E = [splitShapes[0], splitShapes[2]];
 
             denim.E2I = [box];
-        }
-        else {                                       // case of intersection
-            denim.I2I = [splitShapes[1]];            // [segment(ip[0], ip[1])];
+        } else {
+            // case of intersection
+            denim.I2I = [splitShapes[1]]; // [segment(ip[0], ip[1])];
             denim.I2B = ip_sorted;
             denim.I2E = [splitShapes[0], splitShapes[2]];
 
@@ -438,7 +441,7 @@ function relateLine2Polygon(line, polygon) {
     [...multiline].forEach(edge => edge.setInclusion(polygon));
 
     denim.I2I = [...multiline].filter(edge => edge.bv === INSIDE).map(edge => edge.shape);
-    denim.I2B = [...multiline].slice(1).map( (edge) => edge.bv === BOUNDARY ? edge.shape : edge.shape.start );
+    denim.I2B = [...multiline].slice(1).map(edge => (edge.bv === BOUNDARY ? edge.shape : edge.shape.start));
     denim.I2E = [...multiline].filter(edge => edge.bv === OUTSIDE).map(edge => edge.shape);
 
     denim.E2I = polygon.cutWithLine(line);
@@ -457,9 +460,8 @@ function relateShape2Polygon(shape, polygon) {
     [...multiline].forEach(edge => edge.setInclusion(polygon));
 
     denim.I2I = [...multiline].filter(edge => edge.bv === INSIDE).map(edge => edge.shape);
-    denim.I2B = [...multiline].slice(1).map( (edge) => edge.bv === BOUNDARY ? edge.shape : edge.shape.start );
+    denim.I2B = [...multiline].slice(1).map(edge => (edge.bv === BOUNDARY ? edge.shape : edge.shape.start));
     denim.I2E = [...multiline].filter(edge => edge.bv === OUTSIDE).map(edge => edge.shape);
-
 
     denim.B2I = [];
     denim.B2B = [];

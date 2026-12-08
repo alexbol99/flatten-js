@@ -29,10 +29,12 @@ for (const name of names.length ? names : all) {
     const t0 = Date.now();
     const snapshot = computeSnapshot(loadFixture(name), {
         version: `${pkg.name}@${pkg.version}`,
-        log: verbose ? (m) => console.log(`  ${m}`) : undefined
+        log: verbose ? m => console.log(`  ${m}`) : undefined
     });
     const file = path.join(SNAPSHOTS_DIR, `${name}.json`);
     fs.writeFileSync(file, formatSnapshot(snapshot));
     const kb = (fs.statSync(file).size / 1024).toFixed(0);
-    console.log(`${name}: ${Object.keys(snapshot.unary).length} shapes, ${Object.keys(snapshot.binary).length} pairs, ${kb} KB, ${((Date.now() - t0) / 1000).toFixed(1)} s`);
+    console.log(
+        `${name}: ${Object.keys(snapshot.unary).length} shapes, ${Object.keys(snapshot.binary).length} pairs, ${kb} KB, ${((Date.now() - t0) / 1000).toFixed(1)} s`
+    );
 }

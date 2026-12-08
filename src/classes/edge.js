@@ -3,8 +3,8 @@
  */
 
 import Flatten from '../flatten';
-import {ray_shoot} from "../algorithms/ray_shooting";
-import {PIx2, INSIDE, OUTSIDE, OVERLAP_SAME, OVERLAP_OPPOSITE} from "../utils/constants";
+import {ray_shoot} from '../algorithms/ray_shooting';
+import {PIx2, INSIDE, OUTSIDE, OVERLAP_SAME, OVERLAP_OPPOSITE} from '../utils/constants';
 
 /**
  * Class representing an edge of polygon. Edge shape may be Segment or Arc.
@@ -107,7 +107,7 @@ export class Edge {
     }
 
     get isRay() {
-        return this.shape instanceof Flatten.Ray
+        return this.shape instanceof Flatten.Ray;
     }
 
     /**
@@ -190,9 +190,13 @@ export class Edge {
 
         if (shape1.start.equalTo(shape2.start) && shape1.end.equalTo(shape2.end)) {
             // Full circles have identical endpoints and midpoints in either direction.
-            if (arc1 && arc2 && Flatten.Utils.EQ(shape1.sweep, PIx2) &&
+            if (
+                arc1 &&
+                arc2 &&
+                Flatten.Utils.EQ(shape1.sweep, PIx2) &&
                 Flatten.Utils.EQ(shape2.sweep, PIx2) &&
-                shape1.counterClockwise !== shape2.counterClockwise) {
+                shape1.counterClockwise !== shape2.counterClockwise
+            ) {
                 return OVERLAP_OPPOSITE;
             }
             return OVERLAP_SAME;
@@ -222,20 +226,32 @@ export class Edge {
         } else if (this.shape instanceof Flatten.Arc) {
             let arc = this.shape;
             let largeArcFlag;
-            let sweepFlag = arc.counterClockwise ? "1" : "0";
+            let sweepFlag = arc.counterClockwise ? '1' : '0';
 
             // Draw full circe arc as special case: split it into two half-circles
             if (Flatten.Utils.EQ(arc.sweep, 2 * Math.PI)) {
                 let sign = arc.counterClockwise ? 1 : -1;
-                let halfArc1 = new Flatten.Arc(arc.pc, arc.r, arc.startAngle, arc.startAngle + sign * Math.PI, arc.counterClockwise);
-                let halfArc2 = new Flatten.Arc(arc.pc, arc.r, arc.startAngle + sign * Math.PI, arc.endAngle, arc.counterClockwise);
+                let halfArc1 = new Flatten.Arc(
+                    arc.pc,
+                    arc.r,
+                    arc.startAngle,
+                    arc.startAngle + sign * Math.PI,
+                    arc.counterClockwise
+                );
+                let halfArc2 = new Flatten.Arc(
+                    arc.pc,
+                    arc.r,
+                    arc.startAngle + sign * Math.PI,
+                    arc.endAngle,
+                    arc.counterClockwise
+                );
 
-                largeArcFlag = "0";
+                largeArcFlag = '0';
 
                 return ` A${halfArc1.r},${halfArc1.r} 0 ${largeArcFlag},${sweepFlag} ${halfArc1.end.x},${halfArc1.end.y}
-                    A${halfArc2.r},${halfArc2.r} 0 ${largeArcFlag},${sweepFlag} ${halfArc2.end.x},${halfArc2.end.y}`
+                    A${halfArc2.r},${halfArc2.r} 0 ${largeArcFlag},${sweepFlag} ${halfArc2.end.x},${halfArc2.end.y}`;
             } else {
-                largeArcFlag = arc.sweep <= Math.PI ? "0" : "1";
+                largeArcFlag = arc.sweep <= Math.PI ? '0' : '1';
 
                 return ` A${arc.r},${arc.r} 0 ${largeArcFlag},${sweepFlag} ${arc.end.x},${arc.end.y}`;
             }
@@ -245,6 +261,6 @@ export class Edge {
     toJSON() {
         return this.shape.toJSON();
     }
-};
+}
 
 Flatten.Edge = Edge;

@@ -2,14 +2,14 @@
  * Created by Alex Bol on 3/6/2017.
  */
 
-"use strict";
+'use strict';
 
 import Flatten from '../flatten';
 import * as Intersection from '../algorithms/intersection';
-import {convertToString} from "../utils/attributes";
-import {Shape} from "./shape";
-import {Matrix} from "./matrix";
-import {Errors} from "../utils/errors";
+import {convertToString} from '../utils/attributes';
+import {Shape} from './shape';
+import {Matrix} from './matrix';
+import {Errors} from '../utils/errors';
 
 /**
  * Class representing a circle
@@ -27,7 +27,7 @@ export class Circle extends Shape {
      * @param {number} r - circle radius
      */
     constructor(...args) {
-        super()
+        super();
         /**
          * Circle center
          * @type {Point}
@@ -39,7 +39,7 @@ export class Circle extends Shape {
          */
         this.r = 1;
 
-        if (args.length === 1 && args[0] instanceof Object && args[0].name === "circle") {
+        if (args.length === 1 && args[0] instanceof Object && args[0].name === 'circle') {
             let {pc, r} = args[0];
             this.pc = new Flatten.Point(pc);
             this.r = r;
@@ -72,12 +72,7 @@ export class Circle extends Shape {
      * @returns {Box}
      */
     get box() {
-        return new Flatten.Box(
-            this.pc.x - this.r,
-            this.pc.y - this.r,
-            this.pc.x + this.r,
-            this.pc.y + this.r
-        );
+        return new Flatten.Box(this.pc.x - this.r, this.pc.y - this.r, this.pc.x + this.r, this.pc.y + this.r);
     }
 
     /**
@@ -91,20 +86,26 @@ export class Circle extends Shape {
         }
 
         if (shape instanceof Flatten.Segment) {
-            return Flatten.Utils.LE(shape.start.distanceTo(this.center)[0], this.r) &&
-                Flatten.Utils.LE(shape.end.distanceTo(this.center)[0], this.r);
+            return (
+                Flatten.Utils.LE(shape.start.distanceTo(this.center)[0], this.r) &&
+                Flatten.Utils.LE(shape.end.distanceTo(this.center)[0], this.r)
+            );
         }
 
         if (shape instanceof Flatten.Arc) {
-            return this.intersect(shape).length === 0 &&
+            return (
+                this.intersect(shape).length === 0 &&
                 Flatten.Utils.LE(shape.start.distanceTo(this.center)[0], this.r) &&
-                Flatten.Utils.LE(shape.end.distanceTo(this.center)[0], this.r);
+                Flatten.Utils.LE(shape.end.distanceTo(this.center)[0], this.r)
+            );
         }
 
         if (shape instanceof Flatten.Circle) {
-            return this.intersect(shape).length === 0 &&
+            return (
+                this.intersect(shape).length === 0 &&
                 Flatten.Utils.LE(shape.r, this.r) &&
-                Flatten.Utils.LE(shape.center.distanceTo(this.center)[0], this.r);
+                Flatten.Utils.LE(shape.center.distanceTo(this.center)[0], this.r)
+            );
         }
 
         /* TODO: box, polygon */
@@ -126,11 +127,9 @@ export class Circle extends Shape {
      * @returns {Circle}
      */
     scale(sx, sy) {
-        if (sx !== sy)
-            throw Errors.OPERATION_IS_NOT_SUPPORTED
-        if (!(this.pc.x === 0.0 && this.pc.y === 0.0))
-            throw Errors.OPERATION_IS_NOT_SUPPORTED
-        return new Flatten.Circle(this.pc, this.r*sx)
+        if (sx !== sy) throw Errors.OPERATION_IS_NOT_SUPPORTED;
+        if (!(this.pc.x === 0.0 && this.pc.y === 0.0)) throw Errors.OPERATION_IS_NOT_SUPPORTED;
+        return new Flatten.Circle(this.pc, this.r * sx);
     }
 
     /**
@@ -139,7 +138,7 @@ export class Circle extends Shape {
      * @returns {Circle}
      */
     transform(matrix = new Flatten.Matrix()) {
-        return new Flatten.Circle(this.pc.transform(matrix), this.r)
+        return new Flatten.Circle(this.pc.transform(matrix), this.r);
     }
 
     /**
@@ -238,7 +237,7 @@ export class Circle extends Shape {
     }
 
     get name() {
-        return "circle"
+        return 'circle';
     }
 
     /**
@@ -248,9 +247,8 @@ export class Circle extends Shape {
      */
     svg(attrs = {}) {
         return `\n<circle cx="${this.pc.x}" cy="${this.pc.y}" r="${this.r}"
-                ${convertToString({fill: "none", ...attrs})} />`;
+                ${convertToString({fill: 'none', ...attrs})} />`;
     }
-
 }
 
 Flatten.Circle = Circle;

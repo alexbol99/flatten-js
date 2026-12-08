@@ -3,11 +3,10 @@
  *
  * */
 
+'use strict';
 
-"use strict";
-
-import Flatten from "../flatten";
-import {Errors} from "../utils/errors";
+import Flatten from '../flatten';
+import {Errors} from '../utils/errors';
 
 export function intersectLine2Line(line1, line2) {
     let ip = [];
@@ -23,23 +22,23 @@ export function intersectLine2Line(line1, line2) {
     if (!Flatten.Utils.EQ_0(det)) {
         let x, y;
 
-        if (B1 === 0) {        // vertical line x  = C1/A1, where A1 == +1 or -1
-            x = C1/A1;
+        if (B1 === 0) {
+            // vertical line x  = C1/A1, where A1 == +1 or -1
+            x = C1 / A1;
             y = detY / det;
-        }
-        else if (B2 === 0) {   // vertical line x = C2/A2, where A2 = +1 or -1
-            x = C2/A2;
+        } else if (B2 === 0) {
+            // vertical line x = C2/A2, where A2 = +1 or -1
+            x = C2 / A2;
             y = detY / det;
-        }
-        else if (A1 === 0) {   // horizontal line y = C1/B1, where B1 = +1 or -1
+        } else if (A1 === 0) {
+            // horizontal line y = C1/B1, where B1 = +1 or -1
             x = detX / det;
-            y = C1/B1;
-        }
-        else if (A2 === 0) {   // horizontal line y = C2/B2, where B2 = +1 or -1
+            y = C1 / B1;
+        } else if (A2 === 0) {
+            // horizontal line y = C2/B2, where B2 = +1 or -1
             x = detX / det;
-            y = C2/B2;
-        }
-        else {
+            y = C2 / B2;
+        } else {
             x = detX / det;
             y = detY / det;
         }
@@ -52,12 +51,14 @@ export function intersectLine2Line(line1, line2) {
 
 export function intersectLine2Circle(line, circle) {
     let ip = [];
-    let prj = circle.pc.projectionOn(line);            // projection of circle center on a line
-    let dist = circle.pc.distanceTo(prj)[0];           // distance from circle center to projection
+    let prj = circle.pc.projectionOn(line); // projection of circle center on a line
+    let dist = circle.pc.distanceTo(prj)[0]; // distance from circle center to projection
 
-    if (Flatten.Utils.EQ(dist, circle.r)) {            // line tangent to circle - return single intersection point
+    if (Flatten.Utils.EQ(dist, circle.r)) {
+        // line tangent to circle - return single intersection point
         ip.push(prj);
-    } else if (Flatten.Utils.LT(dist, circle.r)) {       // return two intersection points
+    } else if (Flatten.Utils.LT(dist, circle.r)) {
+        // return two intersection points
         let delta = Math.sqrt(circle.r * circle.r - dist * dist);
         let v_trans, pt;
 
@@ -112,7 +113,7 @@ export function intersectSegment2Line(seg, line) {
     }
 
     if (ip.length > 0) {
-        return ip;          // done, intersection found
+        return ip; // done, intersection found
     }
 
     // If zero-length segment and nothing found, return no intersections
@@ -122,8 +123,7 @@ export function intersectSegment2Line(seg, line) {
 
     // Not a boundary case, check if both points are on the same side and
     // hence there is no intersection
-    if (seg.ps.leftTo(line) && seg.pe.leftTo(line) ||
-        !seg.ps.leftTo(line) && !seg.pe.leftTo(line)) {
+    if ((seg.ps.leftTo(line) && seg.pe.leftTo(line)) || (!seg.ps.leftTo(line) && !seg.pe.leftTo(line))) {
         return ip;
     }
 
@@ -180,12 +180,12 @@ export function intersectSegment2Segment(seg1, seg2) {
             const t = q_p.cross(s) / r_cross_s;
             const u = q_p.cross(r) / r_cross_s;
 
-            if (Flatten.Utils.GE(t, 0) && Flatten.Utils.LE(t, 1) &&
-                Flatten.Utils.GE(u, 0) && Flatten.Utils.LE(u, 1)) {
+            if (Flatten.Utils.GE(t, 0) && Flatten.Utils.LE(t, 1) && Flatten.Utils.GE(u, 0) && Flatten.Utils.LE(u, 1)) {
                 ip.push(snapToSegmentEndpoints(seg1.ps.translate(r.multiply(t)), seg1, seg2));
             }
         }
-    } else {                /* not incident and not parallel - potential intersection */
+    } else {
+        /* not incident and not parallel - potential intersection */
         // Calculate intersection between lines
         let new_ip = intersectLine2Line(line1, line2);
         if (new_ip.length > 0) {
@@ -208,8 +208,12 @@ function snapToSegmentEndpoints(pt, seg1, seg2) {
 
 function isPointInSegmentBox(point, segment) {
     const box = segment.box;
-    return Flatten.Utils.LE(point.x, box.xmax) && Flatten.Utils.GE(point.x, box.xmin) &&
-        Flatten.Utils.LE(point.y, box.ymax) && Flatten.Utils.GE(point.y, box.ymin)
+    return (
+        Flatten.Utils.LE(point.x, box.xmax) &&
+        Flatten.Utils.GE(point.x, box.xmin) &&
+        Flatten.Utils.LE(point.y, box.ymax) &&
+        Flatten.Utils.GE(point.y, box.ymin)
+    );
 }
 
 export function intersectSegment2Circle(segment, circle) {
@@ -261,7 +265,6 @@ export function intersectSegment2Arc(segment, arc) {
         }
     }
     return ip;
-
 }
 
 export function intersectSegment2Box(segment, box) {
@@ -282,8 +285,7 @@ export function intersectCircle2Circle(circle1, circle2) {
     let r2 = circle2.r;
 
     // Degenerated circle
-    if (Flatten.Utils.EQ_0(r1) || Flatten.Utils.EQ_0(r2))
-        return ip;
+    if (Flatten.Utils.EQ_0(r1) || Flatten.Utils.EQ_0(r2)) return ip;
 
     // In case of equal circles return one leftmost point
     if (Flatten.Utils.EQ_0(vec.x) && Flatten.Utils.EQ_0(vec.y) && Flatten.Utils.EQ(r1, r2)) {
@@ -293,10 +295,12 @@ export function intersectCircle2Circle(circle1, circle2) {
 
     let dist = circle1.pc.distanceTo(circle2.pc)[0];
 
-    if (Flatten.Utils.GT(dist, r1 + r2))               // circles too far, no intersections
+    if (Flatten.Utils.GT(dist, r1 + r2))
+        // circles too far, no intersections
         return ip;
 
-    if (Flatten.Utils.LT(dist, Math.abs(r1 - r2)))     // one circle is contained within another, no intersections
+    if (Flatten.Utils.LT(dist, Math.abs(r1 - r2)))
+        // one circle is contained within another, no intersections
         return ip;
 
     // Normalize vector.
@@ -355,12 +359,10 @@ export function intersectArc2Arc(arc1, arc2) {
         let pt;
 
         pt = arc1.start;
-        if (pt.on(arc2))
-            ip.push(pt);
+        if (pt.on(arc2)) ip.push(pt);
 
         pt = arc1.end;
-        if (pt.on(arc2))
-            ip.push(pt);
+        if (pt.on(arc2)) ip.push(pt);
 
         pt = arc2.start;
         if (pt.on(arc1)) ip.push(pt);
@@ -491,18 +493,15 @@ export function intersectCircle2Polygon(circle, polygon) {
 
 export function intersectEdge2Edge(edge1, edge2) {
     if (edge1.isSegment) {
-        return intersectEdge2Segment(edge2, edge1.shape)
+        return intersectEdge2Segment(edge2, edge1.shape);
+    } else if (edge1.isArc) {
+        return intersectEdge2Arc(edge2, edge1.shape);
+    } else if (edge1.isLine) {
+        return intersectEdge2Line(edge2, edge1.shape);
+    } else if (edge1.isRay) {
+        return intersectEdge2Ray(edge2, edge1.shape);
     }
-    else if (edge1.isArc) {
-        return intersectEdge2Arc(edge2, edge1.shape)
-    }
-    else if (edge1.isLine) {
-        return intersectEdge2Line(edge2, edge1.shape)
-    }
-    else if (edge1.isRay) {
-        return intersectEdge2Ray(edge2, edge1.shape)
-    }
-    return []
+    return [];
 }
 
 export function intersectEdge2Polygon(edge, polygon) {
@@ -577,14 +576,11 @@ export function intersectBox2Box(box1, box2) {
 export function intersectShape2Polygon(shape, polygon) {
     if (shape instanceof Flatten.Line) {
         return intersectLine2Polygon(shape, polygon);
-    }
-    else if (shape instanceof Flatten.Segment) {
+    } else if (shape instanceof Flatten.Segment) {
         return intersectSegment2Polygon(shape, polygon);
-    }
-    else if (shape instanceof Flatten.Arc) {
+    } else if (shape instanceof Flatten.Arc) {
         return intersectArc2Polygon(shape, polygon);
-    }
-    else {
+    } else {
         return [];
     }
 }
@@ -608,49 +604,43 @@ export function uniquePoints(points) {
 }
 
 function createLineFromRay(ray) {
-    return new Flatten.Line(ray.start, ray.norm)
+    return new Flatten.Line(ray.start, ray.norm);
 }
 export function intersectRay2Segment(ray, segment) {
-    return intersectSegment2Line(segment, createLineFromRay(ray))
-        .filter(pt => ray.contains(pt));
+    return intersectSegment2Line(segment, createLineFromRay(ray)).filter(pt => ray.contains(pt));
 }
 
 export function intersectRay2Arc(ray, arc) {
-    return intersectLine2Arc(createLineFromRay(ray), arc)
-        .filter(pt => ray.contains(pt))
+    return intersectLine2Arc(createLineFromRay(ray), arc).filter(pt => ray.contains(pt));
 }
 
 export function intersectRay2Circle(ray, circle) {
-    return intersectLine2Circle(createLineFromRay(ray), circle)
-        .filter(pt => ray.contains(pt))
+    return intersectLine2Circle(createLineFromRay(ray), circle).filter(pt => ray.contains(pt));
 }
 
 export function intersectRay2Box(ray, box) {
-    return intersectLine2Box(createLineFromRay(ray), box)
-        .filter(pt => ray.contains(pt))
+    return intersectLine2Box(createLineFromRay(ray), box).filter(pt => ray.contains(pt));
 }
 
 export function intersectRay2Line(ray, line) {
-    return intersectLine2Line(createLineFromRay(ray), line)
-        .filter(pt => ray.contains(pt))
+    return intersectLine2Line(createLineFromRay(ray), line).filter(pt => ray.contains(pt));
 }
 
 export function intersectRay2Ray(ray1, ray2) {
     return intersectLine2Line(createLineFromRay(ray1), createLineFromRay(ray2))
         .filter(pt => ray1.contains(pt))
-        .filter(pt => ray2.contains(pt))
+        .filter(pt => ray2.contains(pt));
 }
 
 export function intersectRay2Polygon(ray, polygon) {
-    return intersectLine2Polygon(createLineFromRay(ray), polygon)
-        .filter(pt => ray.contains(pt))
+    return intersectLine2Polygon(createLineFromRay(ray), polygon).filter(pt => ray.contains(pt));
 }
 
 export function intersectShape2Shape(shape1, shape2) {
     if (shape1.intersect && shape1.intersect instanceof Function) {
-        return shape1.intersect(shape2)
+        return shape1.intersect(shape2);
     }
-    throw Errors.UNSUPPORTED_SHAPE_TYPE
+    throw Errors.UNSUPPORTED_SHAPE_TYPE;
 }
 
 export function intersectShape2Multiline(shape, multiline) {

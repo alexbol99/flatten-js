@@ -34,9 +34,15 @@ describe('#Golden corpus (1.7.1 snapshots)', {timeout: 60 * 60 * 1000}, function
             expect(diffs.map(d => d.path)).to.deep.equal(['(root)', '.a.length', '.a[0]', '.a[1]', '.b']);
         });
         it('matches a library crash by type only, a library error by message too', function () {
-            expect(compare({$error: 'x is undefined', type: 'TypeError'}, {$error: 'other wording', type: 'TypeError'})).to.deep.equal([]);
-            expect(compare({$error: 'x is undefined', type: 'TypeError'}, {$error: 'x is undefined', type: 'RangeError'})).to.have.length(1);
-            expect(compare({$error: 'Abstract method', type: 'Error'}, {$error: 'Other', type: 'Error'})).to.have.length(1);
+            expect(
+                compare({$error: 'x is undefined', type: 'TypeError'}, {$error: 'other wording', type: 'TypeError'})
+            ).to.deep.equal([]);
+            expect(
+                compare({$error: 'x is undefined', type: 'TypeError'}, {$error: 'x is undefined', type: 'RangeError'})
+            ).to.have.length(1);
+            expect(
+                compare({$error: 'Abstract method', type: 'Error'}, {$error: 'Other', type: 'Error'})
+            ).to.have.length(1);
             expect(compare({$error: 'x', type: 'TypeError'}, 5)).to.have.length(1);
         });
     });
@@ -67,7 +73,11 @@ describe('#Golden corpus (1.7.1 snapshots)', {timeout: 60 * 60 * 1000}, function
                 }
                 it(title, function () {
                     const expected = snapshot[item.section][item.key];
-                    const diffs = compare(expected, normalize(item.run(matrices)), `${name}.${item.section}["${item.key}"]`);
+                    const diffs = compare(
+                        expected,
+                        normalize(item.run(matrices)),
+                        `${name}.${item.section}["${item.key}"]`
+                    );
                     if (diffs.length) expect.fail(formatDiffs(diffs));
                 });
             }

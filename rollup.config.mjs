@@ -23,7 +23,7 @@ export default {
             format: 'umd',
             name: '@flatten-js/core',
             exports: 'named'
-        },
+        }
     ],
     plugins: [
         nodeResolve({extensions: ['.mjs', '.js', '.ts', '.json']}),

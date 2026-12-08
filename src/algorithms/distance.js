@@ -1,10 +1,9 @@
-"use strict";
+'use strict';
 
 // let IntervalTree = require('flatten-interval-tree');
 import IntervalTree from '@flatten-js/interval-tree';
 import * as Intersection from '../algorithms/intersection';
 import Flatten from '../flatten';
-
 
 export class Distance {
     /**
@@ -69,19 +68,22 @@ export class Distance {
 
         let dist;
         let closest_point;
-        if (Flatten.Utils.GE(start_sp, 0) && Flatten.Utils.GE(end_sp, 0)) {    /* point inside segment scope */
+        if (Flatten.Utils.GE(start_sp, 0) && Flatten.Utils.GE(end_sp, 0)) {
+            /* point inside segment scope */
             let v_unit = segment.tangentInStart(); // new Flatten.Vector(v_seg.x / this.length, v_seg.y / this.length);
             /* unit vector ||v_unit|| = 1 */
             dist = Math.abs(v_unit.cross(v_ps2pt));
             /* dist = abs(v_unit x v_ps2pt) */
             closest_point = segment.start.translate(v_unit.multiply(v_unit.dot(v_ps2pt)));
             return [dist, new Flatten.Segment(pt, closest_point)];
-        } else if (start_sp < 0) {                             /* point is out of scope closer to ps */
+        } else if (start_sp < 0) {
+            /* point is out of scope closer to ps */
             return pt.distanceTo(segment.start);
-        } else {                                               /* point is out of scope closer to pe */
+        } else {
+            /* point is out of scope closer to pe */
             return pt.distanceTo(segment.end);
         }
-    };
+    }
 
     /**
      * Calculate distance and shortest segment between point and arc
@@ -112,9 +114,9 @@ export class Distance {
      * @returns {[number, Flatten.Segment]}
      */
     static point2edge(pt, edge) {
-        return edge.shape instanceof Flatten.Segment ?
-            Distance.point2segment(pt, edge.shape) :
-            Distance.point2arc(pt, edge.shape);
+        return edge.shape instanceof Flatten.Segment
+            ? Distance.point2segment(pt, edge.shape)
+            : Distance.point2arc(pt, edge.shape);
     }
 
     /**
@@ -126,7 +128,7 @@ export class Distance {
     static segment2line(seg, line) {
         let ip = seg.intersect(line);
         if (ip.length > 0) {
-            return [0, new Flatten.Segment(ip[0], ip[0])];   // distance = 0, closest point is the first point
+            return [0, new Flatten.Segment(ip[0], ip[0])]; // distance = 0, closest point is the first point
         }
         let dist_and_segment = [];
         dist_and_segment.push(Distance.point2line(seg.start, line));
@@ -134,7 +136,6 @@ export class Distance {
 
         Distance.sort(dist_and_segment);
         return dist_and_segment[0];
-
     }
 
     /**
@@ -146,12 +147,12 @@ export class Distance {
     static segment2segment(seg1, seg2) {
         let ip = Intersection.intersectSegment2Segment(seg1, seg2);
         if (ip.length > 0) {
-            return [0, new Flatten.Segment(ip[0], ip[0])];   // distance = 0, closest point is the first point
+            return [0, new Flatten.Segment(ip[0], ip[0])]; // distance = 0, closest point is the first point
         }
 
         // Seg1 and seg2 not intersected
         let dist_and_segment = [];
-        let dist_tmp, shortest_segment_tmp
+        let dist_tmp, shortest_segment_tmp;
         [dist_tmp, shortest_segment_tmp] = Distance.point2segment(seg2.start, seg1);
         dist_and_segment.push([dist_tmp, shortest_segment_tmp.reverse()]);
         [dist_tmp, shortest_segment_tmp] = Distance.point2segment(seg2.end, seg1);
@@ -180,7 +181,7 @@ export class Distance {
 
         /* Case 2. Distance to projection of center point to line bigger than radius
          * And projection point belong to segment
-          * Then measure again distance from projection to circle and return it */
+         * Then measure again distance from projection to circle and return it */
         let line = new Flatten.Line(seg.ps, seg.pe);
         let [dist, shortest_segment] = Distance.point2line(circle.center, line);
         if (Flatten.Utils.GE(dist, circle.r) && shortest_segment.end.on(seg)) {
@@ -190,9 +191,9 @@ export class Distance {
         else {
             let [dist_from_start, shortest_segment_from_start] = Distance.point2circle(seg.start, circle);
             let [dist_from_end, shortest_segment_from_end] = Distance.point2circle(seg.end, circle);
-            return Flatten.Utils.LT(dist_from_start, dist_from_end) ?
-                [dist_from_start, shortest_segment_from_start] :
-                [dist_from_end, shortest_segment_from_end];
+            return Flatten.Utils.LT(dist_from_start, dist_from_end)
+                ? [dist_from_start, shortest_segment_from_start]
+                : [dist_from_end, shortest_segment_from_end];
         }
     }
 
@@ -215,12 +216,14 @@ export class Distance {
 
         /* Case 2. Distance to projection of center point to line bigger than radius AND
          * projection point belongs to segment AND
-           * distance from projection point to circle belongs to arc  =>
-           * return this distance from projection to circle */
+         * distance from projection point to circle belongs to arc  =>
+         * return this distance from projection to circle */
         let [dist_from_center, shortest_segment_from_center] = Distance.point2line(circle.center, line);
         if (Flatten.Utils.GE(dist_from_center, circle.r) && shortest_segment_from_center.end.on(seg)) {
-            let [dist_from_projection, shortest_segment_from_projection] =
-                Distance.point2circle(shortest_segment_from_center.end, circle);
+            let [dist_from_projection, shortest_segment_from_projection] = Distance.point2circle(
+                shortest_segment_from_center.end,
+                circle
+            );
             if (shortest_segment_from_projection.end.on(arc)) {
                 return [dist_from_projection, shortest_segment_from_projection];
             }
@@ -311,12 +314,14 @@ export class Distance {
 
         /* Case 2. Distance to projection of center point to line bigger than radius AND
          * projection point belongs to segment AND
-           * distance from projection point to circle belongs to arc  =>
-           * return this distance from projection to circle */
+         * distance from projection point to circle belongs to arc  =>
+         * return this distance from projection to circle */
         let [dist_from_center, shortest_segment_from_center] = Distance.point2line(circle.center, line);
         if (Flatten.Utils.GE(dist_from_center, circle.r)) {
-            let [dist_from_projection, shortest_segment_from_projection] =
-                Distance.point2circle(shortest_segment_from_center.end, circle);
+            let [dist_from_projection, shortest_segment_from_projection] = Distance.point2circle(
+                shortest_segment_from_center.end,
+                circle
+            );
             if (shortest_segment_from_projection.end.on(arc)) {
                 return [dist_from_projection, shortest_segment_from_projection];
             }
@@ -500,7 +505,6 @@ export class Distance {
         // update min_stop with maxdist, it will be the new stop distance
         let mindist, maxdist;
         for (let node of level) {
-
             // [mindist, maxdist] = Distance.box2box_minmax(shape.box, node.max);
             // if (Flatten.Utils.GT(mindist, min_stop))
             //     continue;
@@ -516,21 +520,24 @@ export class Distance {
             }
 
             if (Flatten.Utils.LT(maxdist, min_stop)) {
-                min_stop = maxdist;                       // this will be the new distance estimation
+                min_stop = maxdist; // this will be the new distance estimation
             }
         }
 
-        if (level.length === 0)
-            return min_stop;
+        if (level.length === 0) return min_stop;
 
         // Calculate new level from left and right children of the current
-        let new_level_left = level.map(node => node.left.isNil() ? undefined : node.left).filter(node => node !== undefined);
-        let new_level_right = level.map(node => node.right.isNil() ? undefined : node.right).filter(node => node !== undefined);
+        let new_level_left = level
+            .map(node => (node.left.isNil() ? undefined : node.left))
+            .filter(node => node !== undefined);
+        let new_level_right = level
+            .map(node => (node.right.isNil() ? undefined : node.right))
+            .filter(node => node !== undefined);
         // Merge left and right subtrees and leave only relevant subtrees
         let new_level = [...new_level_left, ...new_level_right].filter(node => {
             // Node subtree quick reject, node.max is a subtree box
             let [mindist, maxdist] = Distance.box2box_minmax(shape.box, node.max);
-            return (Flatten.Utils.LE(mindist, min_stop));
+            return Flatten.Utils.LE(mindist, min_stop);
         });
 
         min_stop = Distance.minmax_tree_process_level(shape, new_level, min_stop, tree);
@@ -554,14 +561,18 @@ export class Distance {
     static minmax_tree_calc_distance(shape, node, min_dist_and_segment) {
         let min_dist_and_segment_new, stop;
         if (node != null && !node.isNil()) {
-            [min_dist_and_segment_new, stop] = Distance.minmax_tree_calc_distance(shape, node.left, min_dist_and_segment);
+            [min_dist_and_segment_new, stop] = Distance.minmax_tree_calc_distance(
+                shape,
+                node.left,
+                min_dist_and_segment
+            );
 
             if (stop) {
                 return [min_dist_and_segment_new, stop];
             }
 
             if (Flatten.Utils.LT(min_dist_and_segment_new[0], Math.sqrt(node.item.key.low))) {
-                return [min_dist_and_segment_new, true];   // stop condition
+                return [min_dist_and_segment_new, true]; // stop condition
             }
 
             let [dist, shortest_segment] = Distance.distanceToArray(shape, node.item.values);
@@ -569,7 +580,11 @@ export class Distance {
                 min_dist_and_segment_new = [dist, shortest_segment];
             }
 
-            [min_dist_and_segment_new, stop] = Distance.minmax_tree_calc_distance(shape, node.right, min_dist_and_segment_new);
+            [min_dist_and_segment_new, stop] = Distance.minmax_tree_calc_distance(
+                shape,
+                node.right,
+                min_dist_and_segment_new
+            );
 
             return [min_dist_and_segment_new, stop];
         }

@@ -15,7 +15,7 @@
 import fs from 'node:fs';
 
 const argv = process.argv.slice(2);
-const opt = (name) => {
+const opt = name => {
     const i = argv.indexOf(`--${name}`);
     return i >= 0 ? argv[i + 1] : undefined;
 };
@@ -32,8 +32,8 @@ if (baseline.ref !== current.ref) {
 }
 const MIN_THRESHOLD = 0.05;
 
-const fmt = (ms) => ms >= 1 ? `${ms.toFixed(2)} ms` : `${(ms * 1000).toFixed(1)} µs`;
-const pct = (x) => `${x >= 0 ? '+' : ''}${(x * 100).toFixed(1)}%`;
+const fmt = ms => (ms >= 1 ? `${ms.toFixed(2)} ms` : `${(ms * 1000).toFixed(1)} µs`);
+const pct = x => `${x >= 0 ? '+' : ''}${(x * 100).toFixed(1)}%`;
 
 const rows = [];
 let regressions = 0;
@@ -48,7 +48,9 @@ for (const [name, base] of Object.entries(baseline.cases)) {
     const change = cur.ratio / base.ratio - 1;
     const status = change > threshold ? '❌ slower' : change < -threshold ? '✅ faster' : 'ok';
     if (change > threshold) regressions++;
-    rows.push(`| ${name} | ${fmt(base.median)} | ${fmt(cur.median)} | ${pct(change)} | ±${(threshold * 100).toFixed(1)}% | ${status} |`);
+    rows.push(
+        `| ${name} | ${fmt(base.median)} | ${fmt(cur.median)} | ${pct(change)} | ±${(threshold * 100).toFixed(1)}% | ${status} |`
+    );
 }
 for (const name of Object.keys(current.cases)) {
     if (!baseline.cases[name]) rows.push(`| ${name} | | ${fmt(current.cases[name].median)} | | | new |`);
