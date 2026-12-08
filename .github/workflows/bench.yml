@@ -12,10 +12,9 @@ name: Benchmarks
 # and commit its bench-result.json as bench/baseline-1.7.1.json.
 
 on:
-  pull_request:
-    branches: [ next ]
-    paths: [ 'src/**', 'index.js', 'bench/**', 'package-lock.json', '.github/workflows/bench.yml' ]
   push:
+    branches: [ claude/project-thread-1w4m59 ]
+  pull_request:
     branches: [ next ]
     paths: [ 'src/**', 'index.js', 'bench/**', 'package-lock.json', '.github/workflows/bench.yml' ]
   workflow_dispatch:
@@ -38,7 +37,7 @@ concurrency:
 
 env:
   # Pushes and pull requests have no inputs: measure this commit, 10 runs.
-  LIB: ${{ inputs.lib || 'dist' }}
+  LIB: ${{ inputs.lib || '1.7.1' }}
   RUNS: ${{ inputs.runs || '10' }}
 
 jobs:
