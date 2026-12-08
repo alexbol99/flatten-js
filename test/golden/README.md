@@ -1,8 +1,8 @@
 # Golden corpus
 
 The golden corpus records what `@flatten-js/core` 1.7.1 returns for a fixed set of shapes and
-operations. The 2.0 TypeScript port must reproduce these results. This is milestone P1.1 of the
-2.0 plan. The runner that replays the corpus and compares results is P1.2.
+operations. The 2.0 TypeScript port must reproduce these results. The corpus is milestone P1.1 of the
+2.0 plan; the runner that replays it is P1.2.
 
 ## Layout
 
@@ -14,6 +14,8 @@ operations. The 2.0 TypeScript port must reproduce these results. This is milest
 | `snapshots/*.json` | Recorded results, one file per fixture |
 | `lib/corpus.js` | Loads fixtures and builds shapes through explicit constructors |
 | `lib/record.js` | Runs the operations and serializes the results |
+| `lib/compare.js` | Compares a recorded result with a recomputed one |
+| `golden.js` | The runner: a mocha suite that replays every snapshot item |
 
 ## Fixtures
 
@@ -57,6 +59,27 @@ the next one.
   the serialized result; the summary (faces, edges, area or length) shows what changed when the
   digest does not match.
 - Numbers are stored as JavaScript prints them, which round-trips exactly. `-0` prints as `0`.
+
+## Replaying
+
+```
+npm test                                    # includes the golden suite, without the full tier
+npm run golden                              # golden suite only, without the full tier
+npm run golden:full                         # everything, including the 10k and 50k polygons
+GOLDEN_FIXTURES=classes,wkt npm run golden  # named fixtures only
+```
+
+The runner rebuilds each shape from its fixture, runs the same code as the recorder, and compares
+the result with the snapshot exactly: same numbers, same order, same keys. Each shape (unary
+operations) and each pair (binary operations) is one test, and a failure lists the path of every
+differing value, for example `classes.unary["point"].transform.rotate(pi/6).x`. The only loose
+match is the one in the conventions below: a crash (`TypeError` and friends) matches any crash of
+the same type. A test also checks that the snapshot holds exactly the shapes and pairs the
+fixture defines, so a stale snapshot fails too.
+
+Shapes marked `"tier": "full"` (the 10k and 50k polygons) take minutes in 1.7.1, so `npm test`
+skips every item that uses them and lists them as pending. CI replays them in a separate
+`Golden corpus (full)` job, which is not a required check.
 
 ## Recording
 

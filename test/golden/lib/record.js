@@ -126,7 +126,7 @@ function splitPoints(shape, probes) {
     });
 }
 
-function recordUnary(spec, probes, matrices) {
+export function recordUnary(spec, probes, matrices) {
     const ops = spec.unaryOps || UNARY_OPS;
     const base = buildShape(spec);
     const out = {};
@@ -176,7 +176,7 @@ function recordUnary(spec, probes, matrices) {
     return out;
 }
 
-function recordBinary(specA, specB, ops) {
+export function recordBinary(specA, specB, ops) {
     const a = () => buildShape(specA);
     const b = () => buildShape(specB);
     const out = {};
@@ -209,6 +209,33 @@ function recordBinary(specA, specB, ops) {
 }
 
 /**
+ * The recorded items of a loaded fixture (see corpus.loadFixture), in snapshot order, without
+ * running them: [{section: 'unary'|'binary', key, group?, run(matrices) -> result}].
+ * The golden runner replays items one by one; computeSnapshot runs them all.
+ */
+export function listItems(fixture) {
+    const items = [];
+    for (const [id, spec] of fixture.shapes) {
+        items.push({section: 'unary', key: id, run: (matrices) => recordUnary(spec, fixture.probes, matrices)});
+    }
+    for (const group of fixture.groups) {
+        const ops = group.ops || BINARY_OPS;
+        for (let i = 0; i < group.ids.length; i++) {
+            for (let j = 0; j < group.ids.length; j++) {
+                if (i === j && group.self !== true) continue;
+                if (group.ordered === false && j < i) continue;
+                const idA = group.ids[i], idB = group.ids[j];
+                items.push({
+                    section: 'binary', key: `${idA}|${idB}`, group,
+                    run: () => recordBinary(fixture.shapes.get(idA), fixture.shapes.get(idB), ops)
+                });
+            }
+        }
+    }
+    return items;
+}
+
+/**
  * Compute the snapshot object for a loaded fixture (see corpus.loadFixture).
  * @param fixture
  * @param {{log?: function(string): void, version?: string}} options
@@ -223,21 +250,9 @@ export function computeSnapshot(fixture, options = {}) {
         unary: {},
         binary: {}
     };
-    for (const [id, spec] of fixture.shapes) {
-        log(`unary ${id}`);
-        snapshot.unary[id] = recordUnary(spec, fixture.probes, matrices);
-    }
-    for (const group of fixture.groups) {
-        const ops = group.ops || BINARY_OPS;
-        for (let i = 0; i < group.ids.length; i++) {
-            for (let j = 0; j < group.ids.length; j++) {
-                if (i === j && group.self !== true) continue;
-                if (group.ordered === false && j < i) continue;
-                const idA = group.ids[i], idB = group.ids[j];
-                log(`binary ${idA} | ${idB}`);
-                snapshot.binary[`${idA}|${idB}`] = recordBinary(fixture.shapes.get(idA), fixture.shapes.get(idB), ops);
-            }
-        }
+    for (const item of listItems(fixture)) {
+        log(`${item.section} ${item.key.replace('|', ' | ')}`);
+        snapshot[item.section][item.key] = item.run(matrices);
     }
     return snapshot;
 }
