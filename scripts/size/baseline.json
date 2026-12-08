@@ -1,0 +1,18 @@
+[
+  {
+    "name": "import { Point }",
+    "size": 20651
+  },
+  {
+    "name": "import { Polygon }",
+    "size": 20668
+  },
+  {
+    "name": "import { BooleanOperations }",
+    "size": 20659
+  },
+  {
+    "name": "full bundle (import *)",
+    "size": 21193
+  }
+]

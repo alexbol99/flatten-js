@@ -35,3 +35,42 @@ jobs:
 
       - name: Test
         run: npm test
+
+  bundle-size:
+    name: Bundle size (report only)
+    runs-on: ubuntu-latest
+    # Recorded, not enforced (P1.5): this job never blocks a merge.
+    continue-on-error: true
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build
+        run: npm run build
+
+      - name: Measure bundle size
+        run: |
+          npx size-limit --json > size.json
+          node -e '
+            const cur = require("./size.json");
+            const base = Object.fromEntries(require("./scripts/size/baseline.json").map(e => [e.name, e.size]));
+            const kb = n => (n / 1000).toFixed(2) + " kB";
+            const rows = cur.map(e => {
+              const b = base[e.name];
+              const d = b === undefined ? "new" : ((e.size - b) >= 0 ? "+" : "") + kb(e.size - b);
+              return `| ${e.name} | ${kb(e.size)} | ${b === undefined ? "-" : kb(b)} | ${d} |`;
+            });
+            const out = ["### Bundle size (brotli, report only)", "", "| Entry | Size | Baseline | Diff |", "|---|---|---|---|", ...rows].join("\n");
+            console.log(out);
+            require("fs").appendFileSync(process.env.GITHUB_STEP_SUMMARY, out + "\n");
+          '
