@@ -1,12 +1,24 @@
 'use strict';
 
 import Flatten from '../flatten';
-import * as Intersection from '../algorithms/intersection';
+import {
+    intersectLine2Box,
+    intersectRay2Box,
+    intersectRay2Line,
+    intersectRay2Ray,
+    intersectRay2Segment
+} from '../algorithms/intersection_linear';
 import {Shape} from './shape';
+import {Point} from './point';
 import {Errors} from '../utils/errors';
 import {vector} from './vector';
 import {KIND} from '../utils/kind';
 import {EQ_0, GE} from '../utils/utils';
+import {Box} from './box';
+import {Line} from './line';
+import {Segment} from './segment';
+import {Vector} from './vector';
+import {isArc, isBox, isCircle, isLine, isMultiline, isPoint, isPolygon, isRay, isSegment, isVector} from '../utils/kind';
 
 /**
  * Class representing a ray (a half-infinite line).
@@ -33,14 +45,14 @@ export class Ray extends Shape {
      */
     constructor(...args) {
         super();
-        this.pt = new Flatten.Point();
-        this.norm = new Flatten.Vector(0, 1);
+        this.pt = new Point();
+        this.norm = new Vector(0, 1);
 
         if (args.length === 0) {
             return;
         }
 
-        if (args.length >= 1 && args[0] instanceof Flatten.Point) {
+        if (args.length >= 1 && isPoint(args[0])) {
             this.pt = args[0].clone();
         }
 
@@ -48,7 +60,7 @@ export class Ray extends Shape {
             return;
         }
 
-        if (args.length === 2 && args[1] instanceof Flatten.Vector) {
+        if (args.length === 2 && isVector(args[1])) {
             this.norm = args[1].clone();
             return;
         }
@@ -69,7 +81,7 @@ export class Ray extends Shape {
      * @returns {number} - slope of the line
      */
     get slope() {
-        let vec = new Flatten.Vector(this.norm.y, -this.norm.x);
+        let vec = new Vector(this.norm.y, -this.norm.x);
         return vec.slope;
     }
 
@@ -79,7 +91,7 @@ export class Ray extends Shape {
      */
     get box() {
         let slope = this.slope;
-        return new Flatten.Box(
+        return new Box(
             slope > Math.PI / 2 && slope < (3 * Math.PI) / 2 ? Number.NEGATIVE_INFINITY : this.pt.x,
             slope >= 0 && slope <= Math.PI ? this.pt.y : Number.NEGATIVE_INFINITY,
             slope >= Math.PI / 2 && slope <= (3 * Math.PI) / 2 ? this.pt.x : Number.POSITIVE_INFINITY,
@@ -122,7 +134,7 @@ export class Ray extends Shape {
         }
         /* Ray contains point if vector to point is orthogonal to the ray normal vector
             and cross product from vector to point is positive */
-        let vec = new Flatten.Vector(this.pt, pt);
+        let vec = new Vector(this.pt, pt);
         return EQ_0(this.norm.dot(vec)) && GE(vec.cross(this.norm), 0);
     }
 
@@ -150,7 +162,7 @@ export class Ray extends Shape {
             return [this];
         }
 
-        return [new Flatten.Segment(this.pt, pt), new Flatten.Ray(pt, this.norm)];
+        return [new Segment(this.pt, pt), new Ray(pt, this.norm)];
     }
 
     /**
@@ -159,40 +171,29 @@ export class Ray extends Shape {
      * @returns {Point[]} array of intersection points
      */
     intersect(shape) {
-        if (shape instanceof Flatten.Point) {
+        if (isPoint(shape)) {
             return this.contains(shape) ? [shape] : [];
         }
 
-        if (shape instanceof Flatten.Segment) {
-            return Intersection.intersectRay2Segment(this, shape);
+        if (isSegment(shape)) {
+            return intersectRay2Segment(this, shape);
         }
 
-        if (shape instanceof Flatten.Arc) {
-            return Intersection.intersectRay2Arc(this, shape);
+        if (isLine(shape)) {
+            return intersectRay2Line(this, shape);
         }
 
-        if (shape instanceof Flatten.Line) {
-            return Intersection.intersectRay2Line(this, shape);
+        if (isRay(shape)) {
+            return intersectRay2Ray(this, shape);
         }
 
-        if (shape instanceof Flatten.Ray) {
-            return Intersection.intersectRay2Ray(this, shape);
+        if (isBox(shape)) {
+            return intersectRay2Box(this, shape);
         }
 
-        if (shape instanceof Flatten.Circle) {
-            return Intersection.intersectRay2Circle(this, shape);
-        }
-
-        if (shape instanceof Flatten.Box) {
-            return Intersection.intersectRay2Box(this, shape);
-        }
-
-        if (shape instanceof Flatten.Polygon) {
-            return Intersection.intersectRay2Polygon(this, shape);
-        }
-
-        if (shape instanceof Flatten.Multiline) {
-            return Intersection.intersectShape2Multiline(this, shape);
+        // Higher-ranked shapes answer by call-back (ADR 0001, section 3)
+        if (isCircle(shape) || isArc(shape) || isPolygon(shape) || isMultiline(shape)) {
+            return shape.intersect(this);
         }
     }
 
@@ -201,8 +202,8 @@ export class Ray extends Shape {
      * @param {number} angle - angle in radians
      * @param {Point} center - center of rotation
      */
-    rotate(angle, center = new Flatten.Point()) {
-        return new Flatten.Ray(this.pt.rotate(angle, center), this.norm.rotate(angle));
+    rotate(angle, center = new Point()) {
+        return new Ray(this.pt.rotate(angle, center), this.norm.rotate(angle));
     }
 
     /**
@@ -221,7 +222,7 @@ export class Ray extends Shape {
         }
         // Ray keeps the length of its original normal (it is not required to be a unit vector).
         // Rescaling by length ratio leaves the normal unchanged for identity and translation
-        return new Flatten.Ray(this.pt.transform(m), norm.multiply(this.norm.length / norm.length));
+        return new Ray(this.pt.transform(m), norm.multiply(this.norm.length / norm.length));
     }
 
     get name() {
@@ -234,16 +235,14 @@ export class Ray extends Shape {
      * @param {Object} attrs - an object with attributes of svg segment element
      */
     svg(box, attrs = {}) {
-        let line = new Flatten.Line(this.pt, this.norm);
-        let ip = Intersection.intersectLine2Box(line, box);
+        let line = new Line(this.pt, this.norm);
+        let ip = intersectLine2Box(line, box);
         ip = ip.filter(pt => this.contains(pt));
         if (ip.length === 0 || ip.length === 2) return '';
-        let segment = new Flatten.Segment(this.pt, ip[0]);
+        let segment = new Segment(this.pt, ip[0]);
         return segment.svg(attrs);
     }
 }
 
-Flatten.Ray = Ray;
 
-export const ray = (...args) => new Flatten.Ray(...args);
-Flatten.ray = ray;
+export const ray = (...args) => new Ray(...args);

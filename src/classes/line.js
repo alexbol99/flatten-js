@@ -4,13 +4,25 @@
 'use strict';
 
 import Flatten from '../flatten';
-import * as Intersection from '../algorithms/intersection';
+import {
+    intersectLine2Box,
+    intersectLine2Line,
+    intersectRay2Line,
+    intersectSegment2Line
+} from '../algorithms/intersection_linear';
+import {point2line, segment2line} from '../algorithms/distance_linear';
 import {Shape} from './shape';
 import {vector} from './vector';
 import {Matrix} from './matrix';
 import {Errors} from '../utils/errors';
 import {KIND} from '../utils/kind';
 import {EQ_0} from '../utils/utils';
+import {Box} from './box';
+import {Point} from './point';
+import {Ray} from './ray';
+import {Segment} from './segment';
+import {Vector} from './vector';
+import {isArc, isBox, isCircle, isLine, isMultiline, isPoint, isPolygon, isRay, isSegment, isVector} from '../utils/kind';
 
 /**
  * Class representing a line
@@ -36,14 +48,14 @@ export class Line extends Shape {
          * Point a line passes through
          * @type {Point}
          */
-        this.pt = new Flatten.Point();
+        this.pt = new Point();
         /**
          * Normal vector to a line <br/>
          * Vector is normalized (length == 1)<br/>
          * Direction of the vector is chosen to satisfy inequality norm * p >= 0
          * @type {Vector}
          */
-        this.norm = new Flatten.Vector(0, 1);
+        this.norm = new Vector(0, 1);
 
         if (args.length === 0) {
             return;
@@ -51,8 +63,8 @@ export class Line extends Shape {
 
         if (args.length === 1 && args[0] instanceof Object && args[0].name === 'line') {
             let {pt, norm} = args[0];
-            this.pt = new Flatten.Point(pt);
-            this.norm = new Flatten.Vector(norm);
+            this.pt = new Point(pt);
+            this.norm = new Vector(norm);
             return;
         }
 
@@ -60,7 +72,7 @@ export class Line extends Shape {
             let a1 = args[0];
             let a2 = args[1];
 
-            if (a1 instanceof Flatten.Point && a2 instanceof Flatten.Point) {
+            if (isPoint(a1) && isPoint(a2)) {
                 this.pt = a1;
                 this.norm = Line.points2norm(a1, a2);
                 if (this.norm.dot(vector(this.pt.x, this.pt.y)) >= 0) {
@@ -69,7 +81,7 @@ export class Line extends Shape {
                 return;
             }
 
-            if (a1 instanceof Flatten.Point && a2 instanceof Flatten.Vector) {
+            if (isPoint(a1) && isVector(a2)) {
                 if (EQ_0(a2.x) && EQ_0(a2.y)) {
                     throw Errors.ILLEGAL_PARAMETERS;
                 }
@@ -82,7 +94,7 @@ export class Line extends Shape {
                 return;
             }
 
-            if (a1 instanceof Flatten.Vector && a2 instanceof Flatten.Point) {
+            if (isVector(a1) && isPoint(a2)) {
                 if (EQ_0(a1.x) && EQ_0(a1.y)) {
                     throw Errors.ILLEGAL_PARAMETERS;
                 }
@@ -104,7 +116,7 @@ export class Line extends Shape {
      * @returns {Line}
      */
     clone() {
-        return new Flatten.Line(this.pt, this.norm);
+        return new Line(this.pt, this.norm);
     }
 
     /* The following methods need for implementation of Edge interface
@@ -136,7 +148,7 @@ export class Line extends Shape {
      * @returns {Box}
      */
     get box() {
-        return new Flatten.Box(
+        return new Box(
             Number.NEGATIVE_INFINITY,
             Number.NEGATIVE_INFINITY,
             Number.POSITIVE_INFINITY,
@@ -157,7 +169,7 @@ export class Line extends Shape {
      * @returns {number} - slope of the line
      */
     get slope() {
-        let vec = new Flatten.Vector(this.norm.y, -this.norm.x);
+        let vec = new Vector(this.norm.y, -this.norm.x);
         return vec.slope;
     }
 
@@ -202,7 +214,7 @@ export class Line extends Shape {
             return true;
         }
         /* Line contains point if vector to point is orthogonal to the line normal vector */
-        let vec = new Flatten.Vector(this.pt, pt);
+        let vec = new Vector(this.pt, pt);
         return EQ_0(this.norm.dot(vec));
     }
 
@@ -224,40 +236,29 @@ export class Line extends Shape {
      * @returns {Point[]}
      */
     intersect(shape) {
-        if (shape instanceof Flatten.Point) {
+        if (isPoint(shape)) {
             return this.contains(shape) ? [shape] : [];
         }
 
-        if (shape instanceof Flatten.Line) {
-            return Intersection.intersectLine2Line(this, shape);
+        if (isLine(shape)) {
+            return intersectLine2Line(this, shape);
         }
 
-        if (shape instanceof Flatten.Ray) {
-            return Intersection.intersectRay2Line(shape, this);
+        if (isRay(shape)) {
+            return intersectRay2Line(shape, this);
         }
 
-        if (shape instanceof Flatten.Circle) {
-            return Intersection.intersectLine2Circle(this, shape);
+        if (isBox(shape)) {
+            return intersectLine2Box(this, shape);
         }
 
-        if (shape instanceof Flatten.Box) {
-            return Intersection.intersectLine2Box(this, shape);
+        if (isSegment(shape)) {
+            return intersectSegment2Line(shape, this);
         }
 
-        if (shape instanceof Flatten.Segment) {
-            return Intersection.intersectSegment2Line(shape, this);
-        }
-
-        if (shape instanceof Flatten.Arc) {
-            return Intersection.intersectLine2Arc(this, shape);
-        }
-
-        if (shape instanceof Flatten.Polygon) {
-            return Intersection.intersectLine2Polygon(this, shape);
-        }
-
-        if (shape instanceof Flatten.Multiline) {
-            return Intersection.intersectShape2Multiline(this, shape);
+        // Higher-ranked shapes answer by call-back (ADR 0001, section 3)
+        if (isCircle(shape) || isArc(shape) || isPolygon(shape) || isMultiline(shape)) {
+            return shape.intersect(this);
         }
     }
 
@@ -267,36 +268,20 @@ export class Line extends Shape {
      * @returns {[number, Segment]}
      */
     distanceTo(shape) {
-        if (shape instanceof Flatten.Point) {
-            let [distance, shortest_segment] = Flatten.Distance.point2line(shape, this);
+        if (isPoint(shape)) {
+            let [distance, shortest_segment] = point2line(shape, this);
             shortest_segment = shortest_segment.reverse();
             return [distance, shortest_segment];
         }
 
-        if (shape instanceof Flatten.Circle) {
-            let [distance, shortest_segment] = Flatten.Distance.circle2line(shape, this);
-            shortest_segment = shortest_segment.reverse();
-            return [distance, shortest_segment];
-        }
-
-        if (shape instanceof Flatten.Segment) {
-            let [distance, shortest_segment] = Flatten.Distance.segment2line(shape, this);
+        if (isSegment(shape)) {
+            let [distance, shortest_segment] = segment2line(shape, this);
             return [distance, shortest_segment.reverse()];
         }
 
-        if (shape instanceof Flatten.Arc) {
-            let [distance, shortest_segment] = Flatten.Distance.arc2line(shape, this);
-            return [distance, shortest_segment.reverse()];
-        }
-
-        if (shape instanceof Flatten.Box) {
-            let [distance, shortest_segment] = Flatten.Distance.shape2polygon(this, new Flatten.Polygon(shape));
-            return [distance, shortest_segment];
-        }
-
-        if (shape instanceof Flatten.Polygon) {
-            let [distance, shortest_segment] = Flatten.Distance.shape2polygon(this, shape);
-            return [distance, shortest_segment];
+        // Higher-ranked shapes answer by call-back (ADR 0001, section 3)
+        if (isCircle(shape) || isArc(shape) || isBox(shape) || isPolygon(shape)) {
+            return shape.distanceFrom(this);
         }
     }
 
@@ -311,9 +296,9 @@ export class Line extends Shape {
      * @returns {MultilineShapes}
      */
     split(pt) {
-        if (pt instanceof Flatten.Point) {
+        if (isPoint(pt)) {
             // Issue #267: the leading ray must have the opposite normal, otherwise both rays coincide
-            return [new Flatten.Ray(pt, this.norm.invert()), new Flatten.Ray(pt, this.norm)];
+            return [new Ray(pt, this.norm.invert()), new Ray(pt, this.norm)];
         } else {
             let multiline = new Flatten.Multiline([this]);
             let sorted_points = this.sortPoints(pt);
@@ -327,8 +312,8 @@ export class Line extends Shape {
      * @param {number} angle - angle in radians
      * @param {Point} center - center of rotation
      */
-    rotate(angle, center = new Flatten.Point()) {
-        return new Flatten.Line(this.pt.rotate(angle, center), this.norm.rotate(angle));
+    rotate(angle, center = new Point()) {
+        return new Line(this.pt.rotate(angle, center), this.norm.rotate(angle));
     }
 
     /**
@@ -347,7 +332,7 @@ export class Line extends Shape {
             throw Errors.ILLEGAL_PARAMETERS;
         }
         // Line normal must be a unit vector
-        return new Flatten.Line(this.pt.transform(m), norm.normalize());
+        return new Line(this.pt.transform(m), norm.normalize());
     }
 
     /**
@@ -378,12 +363,12 @@ export class Line extends Shape {
      * @param {Object} attrs - an object with attributes of svg circle element
      */
     svg(box, attrs = {}) {
-        let ip = Intersection.intersectLine2Box(this, box);
+        let ip = intersectLine2Box(this, box);
         if (ip.length === 0) return '';
         let ps = ip[0];
         let pe = ip.length === 2 ? ip[1] : ip.find(pt => !pt.equalTo(ps));
         if (pe === undefined) pe = ps;
-        let segment = new Flatten.Segment(ps, pe);
+        let segment = new Segment(ps, pe);
         return segment.svg(attrs);
     }
 
@@ -391,16 +376,14 @@ export class Line extends Shape {
         if (pt1.equalTo(pt2)) {
             throw Errors.ILLEGAL_PARAMETERS;
         }
-        let vec = new Flatten.Vector(pt1, pt2);
+        let vec = new Vector(pt1, pt2);
         let unit = vec.normalize();
         return unit.rotate90CCW();
     }
 }
 
-Flatten.Line = Line;
 /**
  * Function to create line equivalent to "new" constructor
  * @param args
  */
-export const line = (...args) => new Flatten.Line(...args);
-Flatten.line = line;
+export const line = (...args) => new Line(...args);

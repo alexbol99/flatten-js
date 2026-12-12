@@ -9,6 +9,11 @@ import {Shape} from './shape';
 import {Errors} from '../utils/errors';
 import {KIND} from '../utils/kind';
 import {EQ, EQ_0, GT, LT, getTolerance} from '../utils/utils';
+import {Box} from './box';
+import {Segment} from './segment';
+import {point2line, point2segment} from '../algorithms/distance_linear';
+import {Vector} from './vector';
+import {isArc, isBox, isCircle, isLine, isMultiline, isPlanarSet, isPoint, isPolygon, isSegment} from '../utils/kind';
 
 /**
  *
@@ -77,7 +82,7 @@ export class Point extends Shape {
      * @returns {Box}
      */
     get box() {
-        return new Flatten.Box(this.x, this.y, this.x, this.y);
+        return new Box(this.x, this.y, this.x, this.y);
     }
 
     /**
@@ -85,7 +90,7 @@ export class Point extends Shape {
      * @returns {Point}
      */
     clone() {
-        return new Flatten.Point(this.x, this.y);
+        return new Point(this.x, this.y);
     }
 
     get vertices() {
@@ -120,7 +125,7 @@ export class Point extends Shape {
      * @returns {Point}
      */
     transform(m) {
-        return new Flatten.Point(m.transform([this.x, this.y]));
+        return new Point(m.transform([this.x, this.y]));
     }
 
     /**
@@ -133,7 +138,7 @@ export class Point extends Shape {
             // this point equal to line anchor point
             return this.clone();
 
-        let vec = new Flatten.Vector(this, line.pt);
+        let vec = new Vector(this, line.pt);
         if (EQ_0(vec.cross(line.norm)))
             // vector to point from anchor point collinear to normal vector
             return line.pt.clone();
@@ -150,7 +155,7 @@ export class Point extends Shape {
      * @returns {boolean}
      */
     leftTo(line) {
-        let vec = new Flatten.Vector(line.pt, this);
+        let vec = new Vector(line.pt, this);
         let onLeftSemiPlane = GT(vec.dot(line.norm), 0);
         return onLeftSemiPlane;
     }
@@ -162,42 +167,23 @@ export class Point extends Shape {
      * @returns {Segment} shortest segment between point and shape (started at point, ended at shape)
      */
     distanceTo(shape) {
-        if (shape instanceof Point) {
+        if (isPoint(shape)) {
             let dx = shape.x - this.x;
             let dy = shape.y - this.y;
-            return [Math.sqrt(dx * dx + dy * dy), new Flatten.Segment(this, shape)];
+            return [Math.sqrt(dx * dx + dy * dy), new Segment(this, shape)];
         }
 
-        if (shape instanceof Flatten.Line) {
-            return Flatten.Distance.point2line(this, shape);
+        if (isLine(shape)) {
+            return point2line(this, shape);
         }
 
-        if (shape instanceof Flatten.Circle) {
-            return Flatten.Distance.point2circle(this, shape);
+        if (isSegment(shape)) {
+            return point2segment(this, shape);
         }
 
-        if (shape instanceof Flatten.Segment) {
-            return Flatten.Distance.point2segment(this, shape);
-        }
-
-        if (shape instanceof Flatten.Arc) {
-            return Flatten.Distance.point2arc(this, shape);
-        }
-
-        if (shape instanceof Flatten.Box) {
-            return Flatten.Distance.point2polygon(this, new Flatten.Polygon(shape));
-        }
-
-        if (shape instanceof Flatten.Polygon) {
-            return Flatten.Distance.point2polygon(this, shape);
-        }
-
-        if (shape instanceof Flatten.PlanarSet) {
-            return Flatten.Distance.shape2planarSet(this, shape);
-        }
-
-        if (shape instanceof Flatten.Multiline) {
-            return Flatten.Distance.shape2multiline(this, shape);
+        // Higher-ranked shapes answer by call-back (ADR 0001, section 3)
+        if (isCircle(shape) || isArc(shape) || isBox(shape) || isPolygon(shape) || isMultiline(shape) || isPlanarSet(shape)) {
+            return shape.distanceFrom(this);
         }
     }
 
@@ -207,7 +193,7 @@ export class Point extends Shape {
      * @returns {boolean}
      */
     on(shape) {
-        if (shape instanceof Flatten.Point) {
+        if (isPoint(shape)) {
             return this.equalTo(shape);
         }
 
@@ -242,12 +228,10 @@ export class Point extends Shape {
     }
 }
 
-Flatten.Point = Point;
 /**
  * Function to create point equivalent to "new" constructor
  * @param args
  */
-export const point = (...args) => new Flatten.Point(...args);
-Flatten.point = point;
+export const point = (...args) => new Point(...args);
 
 // export {Point};
