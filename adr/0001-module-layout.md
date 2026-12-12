@@ -1,6 +1,6 @@
 # ADR 0001: Module layout without the global registry
 
-- Status: Proposed (spike done)
+- Status: Accepted (2026-12-12)
 - Date: 2026-12-12
 - Milestone: P3.1 (2.0 working plan, phase 3)
 - Deciders: Alex Bol
