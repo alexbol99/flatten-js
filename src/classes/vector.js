@@ -8,12 +8,22 @@ import Flatten from '../flatten';
 import {Shape} from './shape';
 import {Matrix} from './matrix';
 import {Errors} from '../utils/errors';
+import {KIND} from '../utils/kind';
+import {EQ, EQ_0} from '../utils/utils';
 
 /**
  * Class representing a vector
  * @type {Vector}
  */
 export class Vector extends Shape {
+    /**
+     * Type brand, see src/utils/kind.js
+     * @ignore
+     */
+    get [KIND]() {
+        return 'vector';
+    }
+
     /**
      * Vector may be constructed by two points, or by two float numbers,
      * or by array of two numbers or by segment
@@ -112,7 +122,7 @@ export class Vector extends Shape {
      * @returns {boolean}
      */
     isZeroLength() {
-        return Flatten.Utils.EQ_0(this.length);
+        return EQ_0(this.length);
     }
 
     /**
@@ -122,7 +132,7 @@ export class Vector extends Shape {
      * @returns {boolean}
      */
     equalTo(v) {
-        return Flatten.Utils.EQ(this.x, v.x) && Flatten.Utils.EQ(this.y, v.y);
+        return EQ(this.x, v.x) && EQ(this.y, v.y);
     }
 
     /**

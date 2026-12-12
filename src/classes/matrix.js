@@ -1,7 +1,8 @@
 'use strict';
 
-import Flatten from '../flatten';
+import {EQ} from '../utils/utils';
 import {Errors} from '../utils/errors';
+import {KIND} from '../utils/kind';
 
 /**
  * Class representing an affine transformation 3x3 matrix:
@@ -13,6 +14,14 @@ import {Errors} from '../utils/errors';
  * @type {Matrix}
  */
 export class Matrix {
+    /**
+     * Type brand, see src/utils/kind.js
+     * @ignore
+     */
+    get [KIND]() {
+        return 'matrix';
+    }
+
     /**
      * Construct new instance of affine transformation matrix <br/>
      * If parameters omitted, construct identity matrix a = 1, d = 1
@@ -163,20 +172,18 @@ export class Matrix {
      * @returns {boolean} true if equal, false otherwise
      */
     equalTo(matrix) {
-        if (!Flatten.Utils.EQ(this.tx, matrix.tx)) return false;
-        if (!Flatten.Utils.EQ(this.ty, matrix.ty)) return false;
-        if (!Flatten.Utils.EQ(this.a, matrix.a)) return false;
-        if (!Flatten.Utils.EQ(this.b, matrix.b)) return false;
-        if (!Flatten.Utils.EQ(this.c, matrix.c)) return false;
-        if (!Flatten.Utils.EQ(this.d, matrix.d)) return false;
+        if (!EQ(this.tx, matrix.tx)) return false;
+        if (!EQ(this.ty, matrix.ty)) return false;
+        if (!EQ(this.a, matrix.a)) return false;
+        if (!EQ(this.b, matrix.b)) return false;
+        if (!EQ(this.c, matrix.c)) return false;
+        if (!EQ(this.d, matrix.d)) return false;
         return true;
     }
 }
 
-Flatten.Matrix = Matrix;
 /**
  * Function to create matrix equivalent to "new" constructor
  * @param args
  */
-export const matrix = (...args) => new Flatten.Matrix(...args);
-Flatten.matrix = matrix;
+export const matrix = (...args) => new Matrix(...args);

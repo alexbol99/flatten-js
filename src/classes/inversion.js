@@ -1,7 +1,11 @@
 'use strict';
 
 import Flatten from '../flatten';
-const {Circle, Line, Point, Vector, Utils} = Flatten;
+import {Circle} from './circle';
+import {Line} from './line';
+import {Point} from './point';
+import {Vector} from './vector';
+import * as Utils from '../utils/utils';
 /**
  * Class Inversion represent operator of inversion in circle
  * Inversion is a transformation of the Euclidean plane that maps generalized circles

@@ -8,12 +8,23 @@ import * as Intersection from '../algorithms/intersection';
 import {convertToString} from '../utils/attributes';
 import {Shape} from './shape';
 import {Errors} from '../utils/errors';
+import {KIND} from '../utils/kind';
+import {EQ_0} from '../utils/utils';
+import {Matrix} from './matrix';
 
 /**
  * Class representing a segment
  * @type {Segment}
  */
 export class Segment extends Shape {
+    /**
+     * Type brand, see src/utils/kind.js
+     * @ignore
+     */
+    get [KIND]() {
+        return 'segment';
+    }
+
     /**
      *
      * @param {Point} ps - start point
@@ -148,7 +159,7 @@ export class Segment extends Shape {
      * @returns {boolean}
      */
     contains(pt) {
-        return Flatten.Utils.EQ_0(this.distanceToPoint(pt));
+        return EQ_0(this.distanceToPoint(pt));
     }
 
     /**
@@ -328,7 +339,7 @@ export class Segment extends Shape {
      * @param {Matrix} matrix - affine transformation matrix
      * @returns {Segment} - transformed segment
      */
-    transform(matrix = new Flatten.Matrix()) {
+    transform(matrix = new Matrix()) {
         return new Segment(this.ps.transform(matrix), this.pe.transform(matrix));
     }
 

@@ -6,6 +6,7 @@
 
 import Flatten from '../flatten';
 import IntervalTree from '@flatten-js/interval-tree';
+import {KIND} from '../utils/kind';
 
 /**
  * Class representing a planar set - a generic container with ability to keep and retrieve shapes and
@@ -13,6 +14,14 @@ import IntervalTree from '@flatten-js/interval-tree';
  * Set properties and methods
  */
 export class PlanarSet extends Set {
+    /**
+     * Type brand, see src/utils/kind.js
+     * @ignore
+     */
+    get [KIND]() {
+        return 'planarset';
+    }
+
     /**
      * Create new instance of PlanarSet
      * @param shapes - array or set of geometric objects to store in planar set

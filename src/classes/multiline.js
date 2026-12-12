@@ -5,12 +5,23 @@ import LinkedList from '../data_structures/linked_list';
 import {convertToString} from '../utils/attributes';
 import * as Intersection from '../algorithms/intersection';
 import {INSIDE} from '../utils/constants';
+import {KIND} from '../utils/kind';
+import {Errors} from '../utils/errors';
+import {Matrix} from './matrix';
 
 /**
  * Class Multiline represent connected path of [edges]{@link Flatten.Edge}, where each edge may be
  * [segment]{@link Flatten.Segment}, [arc]{@link Flatten.Arc}, [line]{@link Flatten.Line} or [ray]{@link Flatten.Ray}
  */
 export class Multiline extends LinkedList {
+    /**
+     * Type brand, see src/utils/kind.js
+     * @ignore
+     */
+    get [KIND]() {
+        return 'multiline';
+    }
+
     constructor(...args) {
         super();
         this.isInfinite = false;
@@ -45,7 +56,7 @@ export class Multiline extends LinkedList {
 
                 this.setArcLength();
             } else {
-                throw Flatten.Errors.ILLEGAL_PARAMETERS;
+                throw Errors.ILLEGAL_PARAMETERS;
             }
         }
     }
@@ -387,7 +398,7 @@ export class Multiline extends LinkedList {
             return Flatten.Distance.multiline2multiline(this, shape);
         }
 
-        throw Flatten.Errors.UNSUPPORTED_SHAPE_TYPE;
+        throw Errors.UNSUPPORTED_SHAPE_TYPE;
     }
 
     /**
@@ -413,7 +424,7 @@ export class Multiline extends LinkedList {
             return this.edges.some(edge => edge.shape.contains(shape));
         }
 
-        throw Flatten.Errors.UNSUPPORTED_SHAPE_TYPE;
+        throw Errors.UNSUPPORTED_SHAPE_TYPE;
     }
 
     /**
@@ -443,7 +454,7 @@ export class Multiline extends LinkedList {
      * @param {Matrix} matrix - affine transformation matrix
      * @returns {Multiline} - new multiline
      */
-    transform(matrix = new Flatten.Matrix()) {
+    transform(matrix = new Matrix()) {
         return new Multiline(this.edges.map(edge => edge.shape.transform(matrix)));
     }
 

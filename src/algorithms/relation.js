@@ -26,7 +26,14 @@ import {ray_shoot} from './ray_shooting';
 import * as BooleanOperations from './boolean_op';
 import {INSIDE, OUTSIDE, BOUNDARY} from '../utils/constants';
 
-let {vector, ray, segment, arc, polygon, multiline} = Flatten;
+import {vector} from '../classes/vector';
+import {ray} from '../classes/ray';
+import {segment} from '../classes/segment';
+import {arc} from '../classes/arc';
+import {polygon} from '../classes/polygon';
+import {multiline} from '../classes/multiline';
+import {EQ_0} from '../utils/utils';
+import {Errors} from '../utils/errors';
 
 /**
  * Returns true if shapes are topologically equal:  their interiors intersect and
@@ -117,7 +124,7 @@ export function cover(shape1, shape2) {
  * If intersection is irrelevant it left undefined. (For example, intersection
  * between two exteriors is usually irrelevant)
  * Supported shapes are Line, Segment, Arc, Circle, Box and Polygon, in any combination and order.
- * Throws {@link Flatten.Errors.OPERATION_IS_NOT_SUPPORTED} for other shapes (Point, Ray, Multiline, ...)
+ * Throws {@link Errors.OPERATION_IS_NOT_SUPPORTED} for other shapes (Point, Ray, Multiline, ...)
  * @param shape1
  * @param shape2
  * @returns {DE9IM}
@@ -134,7 +141,7 @@ export function relate(shape1, shape2) {
     denim = relateOrdered(shape2, shape1);
     if (denim) return transpose(denim);
 
-    throw Flatten.Errors.OPERATION_IS_NOT_SUPPORTED;
+    throw Errors.OPERATION_IS_NOT_SUPPORTED;
 }
 
 /**
@@ -216,7 +223,7 @@ function transpose(denim) {
  */
 function isDegenerateCurve(shape) {
     if (shape instanceof Flatten.Segment) return shape.isZeroLength();
-    if (shape instanceof Flatten.Arc) return Flatten.Utils.EQ_0(shape.length);
+    if (shape instanceof Flatten.Arc) return EQ_0(shape.length);
     return false;
 }
 

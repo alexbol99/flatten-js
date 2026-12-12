@@ -7,6 +7,7 @@
 
 import Flatten from '../flatten';
 import {Errors} from '../utils/errors';
+import {EQ, EQ_0, GE, GT, LE, LT} from '../utils/utils';
 
 export function intersectLine2Line(line1, line2) {
     let ip = [];
@@ -19,7 +20,7 @@ export function intersectLine2Line(line1, line2) {
     let detX = C1 * B2 - B1 * C2;
     let detY = A1 * C2 - C1 * A2;
 
-    if (!Flatten.Utils.EQ_0(det)) {
+    if (!EQ_0(det)) {
         let x, y;
 
         if (B1 === 0) {
@@ -54,10 +55,10 @@ export function intersectLine2Circle(line, circle) {
     let prj = circle.pc.projectionOn(line); // projection of circle center on a line
     let dist = circle.pc.distanceTo(prj)[0]; // distance from circle center to projection
 
-    if (Flatten.Utils.EQ(dist, circle.r)) {
+    if (EQ(dist, circle.r)) {
         // line tangent to circle - return single intersection point
         ip.push(prj);
-    } else if (Flatten.Utils.LT(dist, circle.r)) {
+    } else if (LT(dist, circle.r)) {
         // return two intersection points
         let delta = Math.sqrt(circle.r * circle.r - dist * dist);
         let v_trans, pt;
@@ -176,11 +177,11 @@ export function intersectSegment2Segment(seg1, seg2) {
         const q_p = new Flatten.Vector(seg1.ps, seg2.ps);
         const r_cross_s = r.cross(s);
 
-        if (!Flatten.Utils.EQ_0(r_cross_s)) {
+        if (!EQ_0(r_cross_s)) {
             const t = q_p.cross(s) / r_cross_s;
             const u = q_p.cross(r) / r_cross_s;
 
-            if (Flatten.Utils.GE(t, 0) && Flatten.Utils.LE(t, 1) && Flatten.Utils.GE(u, 0) && Flatten.Utils.LE(u, 1)) {
+            if (GE(t, 0) && LE(t, 1) && GE(u, 0) && LE(u, 1)) {
                 ip.push(snapToSegmentEndpoints(seg1.ps.translate(r.multiply(t)), seg1, seg2));
             }
         }
@@ -208,12 +209,7 @@ function snapToSegmentEndpoints(pt, seg1, seg2) {
 
 function isPointInSegmentBox(point, segment) {
     const box = segment.box;
-    return (
-        Flatten.Utils.LE(point.x, box.xmax) &&
-        Flatten.Utils.GE(point.x, box.xmin) &&
-        Flatten.Utils.LE(point.y, box.ymax) &&
-        Flatten.Utils.GE(point.y, box.ymin)
-    );
+    return LE(point.x, box.xmax) && GE(point.x, box.xmin) && LE(point.y, box.ymax) && GE(point.y, box.ymin);
 }
 
 export function intersectSegment2Circle(segment, circle) {
@@ -222,7 +218,7 @@ export function intersectSegment2Circle(segment, circle) {
     // Special case of zero length segment
     if (segment.isZeroLength()) {
         let [dist, _] = segment.ps.distanceTo(circle.pc);
-        if (Flatten.Utils.EQ(dist, circle.r)) {
+        if (EQ(dist, circle.r)) {
             ips.push(segment.ps);
         }
         return ips;
@@ -285,21 +281,21 @@ export function intersectCircle2Circle(circle1, circle2) {
     let r2 = circle2.r;
 
     // Degenerated circle
-    if (Flatten.Utils.EQ_0(r1) || Flatten.Utils.EQ_0(r2)) return ip;
+    if (EQ_0(r1) || EQ_0(r2)) return ip;
 
     // In case of equal circles return one leftmost point
-    if (Flatten.Utils.EQ_0(vec.x) && Flatten.Utils.EQ_0(vec.y) && Flatten.Utils.EQ(r1, r2)) {
+    if (EQ_0(vec.x) && EQ_0(vec.y) && EQ(r1, r2)) {
         ip.push(circle1.pc.translate(-r1, 0));
         return ip;
     }
 
     let dist = circle1.pc.distanceTo(circle2.pc)[0];
 
-    if (Flatten.Utils.GT(dist, r1 + r2))
+    if (GT(dist, r1 + r2))
         // circles too far, no intersections
         return ip;
 
-    if (Flatten.Utils.LT(dist, Math.abs(r1 - r2)))
+    if (LT(dist, Math.abs(r1 - r2)))
         // one circle is contained within another, no intersections
         return ip;
 
@@ -311,8 +307,8 @@ export function intersectCircle2Circle(circle1, circle2) {
 
     // Case of touching from outside or from inside - single intersection point
     // The point lies towards circle2's center, unless circle1 is the inner circle
-    const touchingOutside = Flatten.Utils.EQ(dist, r1 + r2);
-    if (touchingOutside || Flatten.Utils.EQ(dist, Math.abs(r1 - r2))) {
+    const touchingOutside = EQ(dist, r1 + r2);
+    if (touchingOutside || EQ(dist, Math.abs(r1 - r2))) {
         const dir = touchingOutside || r1 > r2 ? 1 : -1;
         pt = circle1.pc.translate(dir * r1 * vec.x, dir * r1 * vec.y);
         ip.push(pt);
@@ -355,7 +351,7 @@ export function intersectArc2Arc(arc1, arc2) {
 
     // Special case: overlapping arcs
     // May return up to 4 intersection points
-    if (arc1.pc.equalTo(arc2.pc) && Flatten.Utils.EQ(arc1.r, arc2.r)) {
+    if (arc1.pc.equalTo(arc2.pc) && EQ(arc1.r, arc2.r)) {
         let pt;
 
         pt = arc1.start;
@@ -392,7 +388,7 @@ export function intersectArc2Circle(arc, circle) {
 
     // Case when arc center incident to circle center
     // Return arc's end points as 2 intersection points
-    if (circle.pc.equalTo(arc.pc) && Flatten.Utils.EQ(circle.r, arc.r)) {
+    if (circle.pc.equalTo(arc.pc) && EQ(circle.r, arc.r)) {
         ip.push(arc.start);
         ip.push(arc.end);
         // A full-circle arc has start equal to end

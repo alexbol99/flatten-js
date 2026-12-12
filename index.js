@@ -55,4 +55,10 @@ export {
     END_VERTEX
 } from './src/utils/constants';
 
+// Temporary (P3.2 to P3.7): modules converted to direct imports no longer register themselves
+// on the Flatten object, so they are registered here until the registry is deleted in P3.7.
+import {Errors as ErrorsClass} from './src/utils/errors';
+import {Matrix as MatrixClass, matrix as matrixFactory} from './src/classes/matrix';
+Object.assign(Flatten, {Errors: ErrorsClass, Matrix: MatrixClass, matrix: matrixFactory});
+
 export default Flatten;

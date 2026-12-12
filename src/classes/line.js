@@ -6,16 +6,25 @@
 import Flatten from '../flatten';
 import * as Intersection from '../algorithms/intersection';
 import {Shape} from './shape';
+import {vector} from './vector';
 import {Matrix} from './matrix';
 import {Errors} from '../utils/errors';
-
-let {vector} = Flatten;
+import {KIND} from '../utils/kind';
+import {EQ_0} from '../utils/utils';
 
 /**
  * Class representing a line
  * @type {Line}
  */
 export class Line extends Shape {
+    /**
+     * Type brand, see src/utils/kind.js
+     * @ignore
+     */
+    get [KIND]() {
+        return 'line';
+    }
+
     /**
      * Line may be constructed by point and normal vector or by two points that a line passes through
      * @param {Point} pt - point that a line passes through
@@ -61,7 +70,7 @@ export class Line extends Shape {
             }
 
             if (a1 instanceof Flatten.Point && a2 instanceof Flatten.Vector) {
-                if (Flatten.Utils.EQ_0(a2.x) && Flatten.Utils.EQ_0(a2.y)) {
+                if (EQ_0(a2.x) && EQ_0(a2.y)) {
                     throw Errors.ILLEGAL_PARAMETERS;
                 }
                 this.pt = a1.clone();
@@ -74,7 +83,7 @@ export class Line extends Shape {
             }
 
             if (a1 instanceof Flatten.Vector && a2 instanceof Flatten.Point) {
-                if (Flatten.Utils.EQ_0(a1.x) && Flatten.Utils.EQ_0(a1.y)) {
+                if (EQ_0(a1.x) && EQ_0(a1.y)) {
                     throw Errors.ILLEGAL_PARAMETERS;
                 }
                 this.pt = a2.clone();
@@ -171,7 +180,7 @@ export class Line extends Shape {
      * @returns {boolean}
      */
     parallelTo(other_line) {
-        return Flatten.Utils.EQ_0(this.norm.cross(other_line.norm));
+        return EQ_0(this.norm.cross(other_line.norm));
     }
 
     /**
@@ -194,7 +203,7 @@ export class Line extends Shape {
         }
         /* Line contains point if vector to point is orthogonal to the line normal vector */
         let vec = new Flatten.Vector(this.pt, pt);
-        return Flatten.Utils.EQ_0(this.norm.dot(vec));
+        return EQ_0(this.norm.dot(vec));
     }
 
     /**

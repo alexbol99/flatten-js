@@ -22,6 +22,8 @@ import {intersectEdge2Edge} from '../algorithms/intersection';
 import {INSIDE, BOUNDARY, ORIENTATION} from '../utils/constants';
 import {convertToString} from '../utils/attributes';
 import {Matrix} from './matrix';
+import {KIND} from '../utils/kind';
+import {LT} from '../utils/utils';
 
 /**
  * Class representing a polygon.<br/>
@@ -30,6 +32,14 @@ import {Matrix} from './matrix';
  * @type {Polygon}
  */
 export class Polygon {
+    /**
+     * Type brand, see src/utils/kind.js
+     * @ignore
+     */
+    get [KIND]() {
+        return 'polygon';
+    }
+
     /**
      * Constructor creates new instance of polygon. With no arguments new polygon is empty.<br/>
      * Constructor accepts as argument array that define loop of shapes
@@ -628,7 +638,7 @@ export class Polygon {
                 // let [dist, shortest_segment] = Distance.shape2polygon(edge.shape, shape);
                 let min_stop = min_dist_and_segment[0];
                 [dist, shortest_segment] = Flatten.Distance.shape2planarSet(edge.shape, shape.edges, min_stop);
-                if (Flatten.Utils.LT(dist, min_stop)) {
+                if (LT(dist, min_stop)) {
                     min_dist_and_segment = [dist, shortest_segment];
                 }
             }
@@ -723,7 +733,7 @@ export class Polygon {
      * @param {Matrix} matrix - affine transformation matrix
      * @returns {Polygon} - new polygon
      */
-    transform(matrix = new Flatten.Matrix()) {
+    transform(matrix = new Matrix()) {
         let newPolygon = new Polygon();
         for (let face of this.faces) {
             newPolygon.addFace(face.shapes.map(shape => shape.transform(matrix)));

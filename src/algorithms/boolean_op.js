@@ -19,6 +19,7 @@ import {
     intPointsPoolCount,
     splitByIntersections
 } from '../data_structures/smart_intersections';
+import {EQ} from '../utils/utils';
 
 const {INSIDE, OUTSIDE, BOUNDARY, OVERLAP_SAME, OVERLAP_OPPOSITE} = Constants;
 const {NOT_VERTEX, START_VERTEX, END_VERTEX} = Constants;
@@ -281,7 +282,7 @@ function oppositeBoundaryOverlap(shape1, shape2) {
         shape2 instanceof Flatten.Arc &&
         shape1.counterClockwise !== shape2.counterClockwise &&
         shape1.pc.equalTo(shape2.pc) &&
-        Flatten.Utils.EQ(shape1.r, shape2.r)
+        EQ(shape1.r, shape2.r)
     ) {
         const inside = (point, shape) =>
             shape.contains(point) && !point.equalTo(shape.start) && !point.equalTo(shape.end);
