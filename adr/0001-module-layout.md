@@ -1,6 +1,6 @@
 # ADR 0001: Module layout without the global registry
 
-- Status: Proposed
+- Status: Proposed (spike done)
 - Date: 2026-12-12
 - Milestone: P3.1 (2.0 working plan, phase 3)
 - Deciders: Alex Bol
@@ -45,7 +45,11 @@ to TypeScript (P3.9 to P3.14). This ADR fixes the rules both steps follow.
 - A base class never imports a subclass at runtime. Today `Shape.rotate`
   defaults `center` to `new Flatten.Point()`. Without the registry that becomes
   a load-time cycle (`point.js` extends `Shape`, `shape.js` imports `Point`).
-  The default becomes "origin" computed from numbers.
+  The default becomes `{x: 0, y: 0}`.
+- Nothing reads the registry at module top level. The spike found four places
+  that do (`line.js`: `let {vector} = Flatten`; `inversion.js`, `relation.js`,
+  `parseWKT.js`: `const {Point, ...} = Flatten`). They only work today because
+  `index.js` happens to load their targets first.
 
 ### 2. Module groups ranked bottom to top
 
@@ -54,11 +58,11 @@ lower** group, never a higher one.
 
 | Rank | Group | Modules |
 | --- | --- | --- |
-| 0 | Leaves | `utils` (tolerance, `EQ`...), `constants`, `errors`, `Matrix`, `Box`, `LinkedList`, `CircularLinkedList`, `DE9IM` |
-| 1 | Linear | `Shape`, `Vector`, `Point`, `Segment`, `Line`, `Ray` and their pair functions |
+| 0 | Leaves | `utils` (tolerance, `EQ`...), `constants`, `errors`, `kind` (brand checks), `attributes` (SVG attribute helper), `Matrix`, `Box`, `LinkedList`, `CircularLinkedList`, `DE9IM`, `PlanarSet` (with the min-max distance tree) |
+| 1 | Linear | `Shape`, `Vector`, `Point`, `Segment`, `Line`, `Ray`, `DistResult`, their pair functions, and the shared helpers `uniquePoints`, `snapToSegmentEndpoints`, `isPointInSegmentBox`, `createLineFromRay`, `rayExitPoint`, `splitShapeByPoints` |
 | 2 | Curves | `Circle`, `Arc` and their pair functions |
 | 3 | Rect | `Rect` |
-| 4 | Polygon | `Edge`, `Face`, `Polygon`, `Multiline`, `PlanarSet`, `smart_intersections`, `boolean_op`, `relation`, `ray_shooting`, `Inversion` |
+| 4 | Polygon | `Edge`, `Face`, `Polygon`, `Multiline`, `smart_intersections`, `boolean_op`, `relation`, `ray_shooting`, `Inversion`, `parseWKT` |
 
 Inside a group, modules may import each other, as long as the import is used
 only inside method bodies (never in `extends` or at top level). ESM resolves
@@ -76,8 +80,14 @@ What this buys:
 
 Known 1.x code that breaks the rule, fixed during P3.2 to P3.6:
 
-- `Line.split(points)` builds a `Multiline` (group 4). It will build the ray,
-  segments and ray directly.
+- `Line.split(points)` builds a `Multiline` (group 4) only to cut the line and
+  read the pieces back; the result is a plain array `[ray, segment..., ray]`.
+  The cutting code already exists as `splitShapeByPoints` in `multiline.js`,
+  together with the line-edge case of `Multiline.addVertex`. It moves to a
+  group 1 helper (`src/algorithms/split.ts`) that both `Line.split` and
+  `Multiline.split` call, so there is one implementation and no upward import.
+  A static factory such as `Multiline.create()` would not help: calling it
+  still imports the `Multiline` module.
 - `Point`, `Segment`, `Line`, `Circle` and `Arc` handle a `Box` argument by
   building a `Polygon`. After the Box/Rect split (section 6) this case moves to
   `Rect`, which calls back (section 3).
@@ -113,6 +123,22 @@ distanceTo(shape: AnyShape): [number, Segment] {
 The order within a group follows the table (`Vector < Point < Segment < Line <
 Ray`, `Circle < Arc`).
 
+The naive call-back above allocates two extra segments (the higher class
+reverses once, the caller reverses back). The spike measured that at +17% on
+the mixed `distanceTo` bench. So the call-back goes through an internal hook
+instead: each class has a protected `distanceFrom(lower)` that returns the pair
+function's result oriented from the lower shape, with no reversal, and
+`distanceTo` is built on it. The P3.6 bench gate checks that the cost is gone.
+
+### 3a. `DistResult`
+
+`distanceTo` returns a `DistResult`, a small class with named members `dist`
+and `shortestSegment`. It extends `Array` (length 2, `Symbol.species` set to
+`Array`), so 1.x code keeps working unchanged: `shape.distanceTo(x)[0]`,
+`const [d, seg] = shape.distanceTo(x)`, `Array.isArray`, and `JSON.stringify`
+(which keeps golden snapshots identical). It lives in group 1, next to
+`Segment`.
+
 `Distance`, `Intersection`, `Relations` and `BooleanOperations` stay as named
 objects in the public API. Each one collects its pair functions, so code that
 calls `Distance.point2segment` keeps working. Importing one pulls in its whole
@@ -122,7 +148,10 @@ family, which is what such code expects. `Relations.intersect(a, b)` and
 ### 4. Type identity: brand first, `instanceof` for users
 
 Internal checks (`isPoint`, `isSegment`... in `src/utils/kind.ts`) read a
-brand, not `instanceof`:
+brand, not `instanceof`. Each check is its own function; the spike found that
+building them from one factory (`const is = kind => s => ...`) makes V8 share
+one megamorphic property lookup across all of them, which made `new Segment`
+40% slower.
 
 ```ts
 const KIND = Symbol.for('@flatten-js/core/kind');
@@ -188,9 +217,8 @@ return a `Rect`. `rotate` and `transform` always return a `Polygon`.
 
 **Good**
 
-- `import {Point}` drops from the whole library to groups 0 and 1. The spike
-  measures the actual number, and P3.7 sets it as an enforced size-limit
-  budget.
+- `import {Point}` drops from the whole library (21.7 kB brotli) to groups 0
+  and 1 (5.4 kB in the spike). P3.7 sets enforced size-limit budgets.
 - Each file states its real dependencies, so reading one file tells you (or an
   agent) what it touches.
 - Mixed ESM/CJS loading and duplicate copies stop breaking dispatch.
@@ -225,10 +253,34 @@ return a `Rect`. `rotate` and `transform` always return a `Polygon`.
 - **`instanceof` everywhere, accept two copies.** This is what 1.x does today.
   It causes real bugs (tscircuit/checks). Rejected.
 
-## Open points for the spike
+## Spike results (2026-12-12)
 
-- Confirm that groups 1 and 2 have no hidden upward imports in `distance.js`
-  and `intersection.js`.
-- Measure `import {Point}`, `{Segment}`, `{Arc}` and `{Polygon}`, and propose
-  the P3.7 budgets.
-- Check the bench for the call-back cost on upward pairs.
+The spike rebuilt groups 0 and 1 (`Shape`, `Matrix`, `Vector`, `Point`,
+`Segment`, `Line`, `Ray`, errors) without the registry, split the linear pair
+functions out of `distance.js` and `intersection.js`, added brands to every
+class, and kept a temporary registration shim in `index.js` for the rest. It is
+not merged; the patch is kept with the 2.0 project files.
+
+- **Tests:** all 1,591 tests and the fast golden tier pass unchanged.
+- **Size** (esbuild, minified, importing the class module directly):
+
+  | Import | 1.7.1 | Spike |
+  | --- | --- | --- |
+  | `{Point}` | 95.3 kB min / 21.7 kB brotli | 20.8 kB min / 5.4 kB brotli |
+  | `{Segment}` | 95.3 kB / 21.7 kB | 20.8 kB / 5.4 kB |
+  | `{Vector}` | 95.3 kB / 21.7 kB | 4.5 kB / 1.5 kB |
+  | `{Matrix}` | 95.3 kB / 21.7 kB | 2.2 kB / 0.9 kB |
+
+  `{Point}` still carries `Box` and the shared `flatten.js` object, which go
+  away with the Box split and P3.7. Moving the min-max distance tree into
+  `PlanarSet` (shapes call `set.distanceTo(shape)` back) took the interval
+  tree, 8.6 kB minified, out of `{Point}`.
+- **Speed** (bench, paired against 1.7.1 on the same machine, 2 runs):
+  everything is at or under 1.0 (`polygon.intersect` 0.85-0.88, `new Segment`
+  0.83), except `distanceTo mixed` at 1.17. That is the double reversal in the
+  call-back, which section 3 removes.
+- **Found along the way:** the four top-level registry reads (section 1), and
+  the shared brand-check feedback (section 4).
+
+P3.7 budgets, to confirm once the Box split lands: `{Point}` under 5 kB brotli,
+`{Matrix}` under 1 kB, full bundle no larger than 1.7.1.
