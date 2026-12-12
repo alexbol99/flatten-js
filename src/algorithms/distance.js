@@ -4,6 +4,7 @@
 import IntervalTree from '@flatten-js/interval-tree';
 import * as Intersection from '../algorithms/intersection';
 import Flatten from '../flatten';
+import {EQ_0, GE, GT, LE, LT} from '../utils/utils';
 
 export class Distance {
     /**
@@ -36,7 +37,7 @@ export class Distance {
      */
     static point2circle(pt, circle) {
         let [dist2center, shortest_dist] = pt.distanceTo(circle.center);
-        if (Flatten.Utils.EQ_0(dist2center)) {
+        if (EQ_0(dist2center)) {
             return [circle.r, new Flatten.Segment(pt, circle.toArc().start)];
         } else {
             let dist = Math.abs(dist2center - circle.r);
@@ -68,7 +69,7 @@ export class Distance {
 
         let dist;
         let closest_point;
-        if (Flatten.Utils.GE(start_sp, 0) && Flatten.Utils.GE(end_sp, 0)) {
+        if (GE(start_sp, 0) && GE(end_sp, 0)) {
             /* point inside segment scope */
             let v_unit = segment.tangentInStart(); // new Flatten.Vector(v_seg.x / this.length, v_seg.y / this.length);
             /* unit vector ||v_unit|| = 1 */
@@ -184,14 +185,14 @@ export class Distance {
          * Then measure again distance from projection to circle and return it */
         let line = new Flatten.Line(seg.ps, seg.pe);
         let [dist, shortest_segment] = Distance.point2line(circle.center, line);
-        if (Flatten.Utils.GE(dist, circle.r) && shortest_segment.end.on(seg)) {
+        if (GE(dist, circle.r) && shortest_segment.end.on(seg)) {
             return Distance.point2circle(shortest_segment.end, circle);
         }
         /* Case 3. Otherwise closest point is one of the end points of the segment */
         else {
             let [dist_from_start, shortest_segment_from_start] = Distance.point2circle(seg.start, circle);
             let [dist_from_end, shortest_segment_from_end] = Distance.point2circle(seg.end, circle);
-            return Flatten.Utils.LT(dist_from_start, dist_from_end)
+            return LT(dist_from_start, dist_from_end)
                 ? [dist_from_start, shortest_segment_from_start]
                 : [dist_from_end, shortest_segment_from_end];
         }
@@ -219,7 +220,7 @@ export class Distance {
          * distance from projection point to circle belongs to arc  =>
          * return this distance from projection to circle */
         let [dist_from_center, shortest_segment_from_center] = Distance.point2line(circle.center, line);
-        if (Flatten.Utils.GE(dist_from_center, circle.r) && shortest_segment_from_center.end.on(seg)) {
+        if (GE(dist_from_center, circle.r) && shortest_segment_from_center.end.on(seg)) {
             let [dist_from_projection, shortest_segment_from_projection] = Distance.point2circle(
                 shortest_segment_from_center.end,
                 circle
@@ -317,7 +318,7 @@ export class Distance {
          * distance from projection point to circle belongs to arc  =>
          * return this distance from projection to circle */
         let [dist_from_center, shortest_segment_from_center] = Distance.point2line(circle.center, line);
-        if (Flatten.Utils.GE(dist_from_center, circle.r)) {
+        if (GE(dist_from_center, circle.r)) {
             let [dist_from_projection, shortest_segment_from_projection] = Distance.point2circle(
                 shortest_segment_from_center.end,
                 circle
@@ -435,7 +436,7 @@ export class Distance {
         let min_dist_and_segment = [Number.POSITIVE_INFINITY, new Flatten.Segment()];
         for (let edge of polygon.edges) {
             let [dist, shortest_segment] = Distance.point2edge(point, edge);
-            if (Flatten.Utils.LT(dist, min_dist_and_segment[0])) {
+            if (LT(dist, min_dist_and_segment[0])) {
                 min_dist_and_segment = [dist, shortest_segment];
             }
         }
@@ -446,7 +447,7 @@ export class Distance {
         let min_dist_and_segment = [Number.POSITIVE_INFINITY, new Flatten.Segment()];
         for (let edge of polygon.edges) {
             let [dist, shortest_segment] = shape.distanceTo(edge.shape);
-            if (Flatten.Utils.LT(dist, min_dist_and_segment[0])) {
+            if (LT(dist, min_dist_and_segment[0])) {
                 min_dist_and_segment = [dist, shortest_segment];
             }
         }
@@ -464,7 +465,7 @@ export class Distance {
         for (let edge1 of polygon1.edges) {
             for (let edge2 of polygon2.edges) {
                 let [dist, shortest_segment] = edge1.shape.distanceTo(edge2.shape);
-                if (Flatten.Utils.LT(dist, min_dist_and_segment[0])) {
+                if (LT(dist, min_dist_and_segment[0])) {
                     min_dist_and_segment = [dist, shortest_segment];
                 }
             }
@@ -506,7 +507,7 @@ export class Distance {
         let mindist, maxdist;
         for (let node of level) {
             // [mindist, maxdist] = Distance.box2box_minmax(shape.box, node.max);
-            // if (Flatten.Utils.GT(mindist, min_stop))
+            // if (GT(mindist, min_stop))
             //     continue;
 
             // Estimate min-max dist to the shape stored in the node.items, using node.item.key which is shape's box
@@ -519,7 +520,7 @@ export class Distance {
                 }
             }
 
-            if (Flatten.Utils.LT(maxdist, min_stop)) {
+            if (LT(maxdist, min_stop)) {
                 min_stop = maxdist; // this will be the new distance estimation
             }
         }
@@ -537,7 +538,7 @@ export class Distance {
         let new_level = [...new_level_left, ...new_level_right].filter(node => {
             // Node subtree quick reject, node.max is a subtree box
             let [mindist, maxdist] = Distance.box2box_minmax(shape.box, node.max);
-            return Flatten.Utils.LE(mindist, min_stop);
+            return LE(mindist, min_stop);
         });
 
         min_stop = Distance.minmax_tree_process_level(shape, new_level, min_stop, tree);
@@ -571,12 +572,12 @@ export class Distance {
                 return [min_dist_and_segment_new, stop];
             }
 
-            if (Flatten.Utils.LT(min_dist_and_segment_new[0], Math.sqrt(node.item.key.low))) {
+            if (LT(min_dist_and_segment_new[0], Math.sqrt(node.item.key.low))) {
                 return [min_dist_and_segment_new, true]; // stop condition
             }
 
             let [dist, shortest_segment] = Distance.distanceToArray(shape, node.item.values);
-            if (Flatten.Utils.LT(dist, min_dist_and_segment_new[0])) {
+            if (LT(dist, min_dist_and_segment_new[0])) {
                 min_dist_and_segment_new = [dist, shortest_segment];
             }
 
@@ -611,10 +612,10 @@ export class Distance {
 
     static sort(dist_and_segment) {
         dist_and_segment.sort((d1, d2) => {
-            if (Flatten.Utils.LT(d1[0], d2[0])) {
+            if (LT(d1[0], d2[0])) {
                 return -1;
             }
-            if (Flatten.Utils.GT(d1[0], d2[0])) {
+            if (GT(d1[0], d2[0])) {
                 return 1;
             }
             return 0;
@@ -629,7 +630,7 @@ export class Distance {
         let min_dist_and_segment = [Number.POSITIVE_INFINITY, new Flatten.Segment()];
         for (let shape2 of shapes) {
             let [dist, shortest_segment] = shape1.distanceTo(shape2);
-            if (Flatten.Utils.LT(dist, min_dist_and_segment[0])) {
+            if (LT(dist, min_dist_and_segment[0])) {
                 min_dist_and_segment = [dist, shortest_segment];
             }
         }
@@ -646,7 +647,7 @@ export class Distance {
         let min_dist_and_segment = [Number.POSITIVE_INFINITY, new Flatten.Segment()];
         for (let edge of multiline) {
             let [dist, shortest_segment] = Distance.distance(shape, edge.shape);
-            if (Flatten.Utils.LT(dist, min_dist_and_segment[0])) {
+            if (LT(dist, min_dist_and_segment[0])) {
                 min_dist_and_segment = [dist, shortest_segment];
             }
         }
@@ -664,7 +665,7 @@ export class Distance {
         for (let edge1 of multiline1) {
             for (let edge2 of multiline2) {
                 let [dist, shortest_segment] = Distance.distance(edge1.shape, edge2.shape);
-                if (Flatten.Utils.LT(dist, min_dist_and_segment[0])) {
+                if (LT(dist, min_dist_and_segment[0])) {
                     min_dist_and_segment = [dist, shortest_segment];
                 }
             }

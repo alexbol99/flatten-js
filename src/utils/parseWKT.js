@@ -1,5 +1,9 @@
 import Flatten from '../flatten';
-const {Multiline, Point, Segment, Polygon} = Flatten;
+import {Multiline} from '../classes/multiline';
+import {Point} from '../classes/point';
+import {Segment} from '../classes/segment';
+import {Polygon} from '../classes/polygon';
+import {Errors} from './errors';
 
 // POINT (30 10)
 // MULTIPOINT (10 40, 40 30, 20 20, 30 10)
@@ -19,13 +23,13 @@ function splitComponents(str) {
     for (let i = 0; i < str.length; i++) {
         if (str[i] === '(') depth++;
         if (str[i] === ')') depth--;
-        if (depth < 0) throw Flatten.Errors.ILLEGAL_PARAMETERS;
+        if (depth < 0) throw Errors.ILLEGAL_PARAMETERS;
         if (str[i] === ',' && depth === 0) {
             components.push(str.slice(start, i).trim());
             start = i + 1;
         }
     }
-    if (depth !== 0) throw Flatten.Errors.ILLEGAL_PARAMETERS;
+    if (depth !== 0) throw Errors.ILLEGAL_PARAMETERS;
     components.push(str.slice(start).trim());
     return components;
 }
@@ -34,7 +38,7 @@ function unwrap(str) {
     str = str.trim();
     if (str === 'EMPTY') throw new Error('Empty geometry not supported');
     if (!str.startsWith('(') || !str.endsWith(')')) {
-        throw Flatten.Errors.ILLEGAL_PARAMETERS;
+        throw Errors.ILLEGAL_PARAMETERS;
     }
     return str.slice(1, -1).trim();
 }

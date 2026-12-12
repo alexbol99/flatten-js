@@ -5,6 +5,8 @@
 import Flatten from '../flatten';
 import {ray_shoot} from '../algorithms/ray_shooting';
 import {PIx2, INSIDE, OUTSIDE, OVERLAP_SAME, OVERLAP_OPPOSITE} from '../utils/constants';
+import {KIND} from '../utils/kind';
+import {EQ} from '../utils/utils';
 
 /**
  * Class representing an edge of polygon. Edge shape may be Segment or Arc.
@@ -13,6 +15,14 @@ import {PIx2, INSIDE, OUTSIDE, OVERLAP_SAME, OVERLAP_OPPOSITE} from '../utils/co
  * @type {Edge}
  */
 export class Edge {
+    /**
+     * Type brand, see src/utils/kind.js
+     * @ignore
+     */
+    get [KIND]() {
+        return 'edge';
+    }
+
     /**
      * Construct new instance of edge
      * @param {Shape} shape Shape of type Segment or Arc
@@ -193,8 +203,8 @@ export class Edge {
             if (
                 arc1 &&
                 arc2 &&
-                Flatten.Utils.EQ(shape1.sweep, PIx2) &&
-                Flatten.Utils.EQ(shape2.sweep, PIx2) &&
+                EQ(shape1.sweep, PIx2) &&
+                EQ(shape2.sweep, PIx2) &&
                 shape1.counterClockwise !== shape2.counterClockwise
             ) {
                 return OVERLAP_OPPOSITE;
@@ -229,7 +239,7 @@ export class Edge {
             let sweepFlag = arc.counterClockwise ? '1' : '0';
 
             // Draw full circe arc as special case: split it into two half-circles
-            if (Flatten.Utils.EQ(arc.sweep, 2 * Math.PI)) {
+            if (EQ(arc.sweep, 2 * Math.PI)) {
                 let sign = arc.counterClockwise ? 1 : -1;
                 let halfArc1 = new Flatten.Arc(
                     arc.pc,

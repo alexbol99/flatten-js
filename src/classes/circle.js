@@ -10,12 +10,22 @@ import {convertToString} from '../utils/attributes';
 import {Shape} from './shape';
 import {Matrix} from './matrix';
 import {Errors} from '../utils/errors';
+import {KIND} from '../utils/kind';
+import {LE} from '../utils/utils';
 
 /**
  * Class representing a circle
  * @type {Circle}
  */
 export class Circle extends Shape {
+    /**
+     * Type brand, see src/utils/kind.js
+     * @ignore
+     */
+    get [KIND]() {
+        return 'circle';
+    }
+
     /**
      * Class private property
      * @type {string}
@@ -82,29 +92,28 @@ export class Circle extends Shape {
      */
     contains(shape) {
         if (shape instanceof Flatten.Point) {
-            return Flatten.Utils.LE(shape.distanceTo(this.center)[0], this.r);
+            return LE(shape.distanceTo(this.center)[0], this.r);
         }
 
         if (shape instanceof Flatten.Segment) {
             return (
-                Flatten.Utils.LE(shape.start.distanceTo(this.center)[0], this.r) &&
-                Flatten.Utils.LE(shape.end.distanceTo(this.center)[0], this.r)
+                LE(shape.start.distanceTo(this.center)[0], this.r) && LE(shape.end.distanceTo(this.center)[0], this.r)
             );
         }
 
         if (shape instanceof Flatten.Arc) {
             return (
                 this.intersect(shape).length === 0 &&
-                Flatten.Utils.LE(shape.start.distanceTo(this.center)[0], this.r) &&
-                Flatten.Utils.LE(shape.end.distanceTo(this.center)[0], this.r)
+                LE(shape.start.distanceTo(this.center)[0], this.r) &&
+                LE(shape.end.distanceTo(this.center)[0], this.r)
             );
         }
 
         if (shape instanceof Flatten.Circle) {
             return (
                 this.intersect(shape).length === 0 &&
-                Flatten.Utils.LE(shape.r, this.r) &&
-                Flatten.Utils.LE(shape.center.distanceTo(this.center)[0], this.r)
+                LE(shape.r, this.r) &&
+                LE(shape.center.distanceTo(this.center)[0], this.r)
             );
         }
 
@@ -137,7 +146,7 @@ export class Circle extends Shape {
      * @param {Matrix} matrix - affine transformation matrix
      * @returns {Circle}
      */
-    transform(matrix = new Flatten.Matrix()) {
+    transform(matrix = new Matrix()) {
         return new Flatten.Circle(this.pc.transform(matrix), this.r);
     }
 

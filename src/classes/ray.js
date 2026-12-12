@@ -5,12 +5,22 @@ import * as Intersection from '../algorithms/intersection';
 import {Shape} from './shape';
 import {Errors} from '../utils/errors';
 import {vector} from './vector';
+import {KIND} from '../utils/kind';
+import {EQ_0, GE} from '../utils/utils';
 
 /**
  * Class representing a ray (a half-infinite line).
  * @type {Ray}
  */
 export class Ray extends Shape {
+    /**
+     * Type brand, see src/utils/kind.js
+     * @ignore
+     */
+    get [KIND]() {
+        return 'ray';
+    }
+
     /**
      * Ray may be constructed by setting an <b>origin</b> point and a <b>normal</b> vector, so that any point <b>x</b>
      * on a ray fit an equation: <br />
@@ -113,7 +123,7 @@ export class Ray extends Shape {
         /* Ray contains point if vector to point is orthogonal to the ray normal vector
             and cross product from vector to point is positive */
         let vec = new Flatten.Vector(this.pt, pt);
-        return Flatten.Utils.EQ_0(this.norm.dot(vec)) && Flatten.Utils.GE(vec.cross(this.norm), 0);
+        return EQ_0(this.norm.dot(vec)) && GE(vec.cross(this.norm), 0);
     }
 
     /**

@@ -8,12 +8,24 @@ import * as Intersection from '../algorithms/intersection';
 import {convertToString} from '../utils/attributes';
 import {Shape} from './shape';
 import {PIx2} from '../utils/constants';
+import {KIND} from '../utils/kind';
+import {EQ, LE} from '../utils/utils';
+import {Errors} from '../utils/errors';
+import {Matrix} from './matrix';
 
 /**
  * Class representing a circular arc
  * @type {Arc}
  */
 export class Arc extends Shape {
+    /**
+     * Type brand, see src/utils/kind.js
+     * @ignore
+     */
+    get [KIND]() {
+        return 'arc';
+    }
+
     /**
      *
      * @param {Point} pc - arc center
@@ -68,7 +80,7 @@ export class Arc extends Shape {
             if (counterClockwise !== undefined) this.counterClockwise = counterClockwise;
         }
 
-        // throw Flatten.Errors.ILLEGAL_PARAMETERS; unreachable code
+        // throw Errors.ILLEGAL_PARAMETERS; unreachable code
     }
 
     /**
@@ -88,7 +100,7 @@ export class Arc extends Shape {
         let endAngle = this.endAngle;
 
         // check full circle
-        if (Flatten.Utils.EQ(Math.abs(startAngle - endAngle), PIx2)) {
+        if (EQ(Math.abs(startAngle - endAngle), PIx2)) {
             return PIx2;
         }
 
@@ -170,7 +182,7 @@ export class Arc extends Shape {
      */
     contains(pt) {
         // first check if  point on circle (pc,r)
-        if (!Flatten.Utils.EQ(this.pc.distanceTo(pt)[0], this.r)) return false;
+        if (!EQ(this.pc.distanceTo(pt)[0], this.r)) return false;
 
         // point on circle
 
@@ -178,7 +190,7 @@ export class Arc extends Shape {
 
         let angle = new Flatten.Vector(this.pc, pt).slope;
         let test_arc = new Flatten.Arc(this.pc, this.r, this.startAngle, angle, this.counterClockwise);
-        return Flatten.Utils.LE(test_arc.length, this.length);
+        return LE(test_arc.length, this.length);
     }
 
     /**
@@ -337,7 +349,7 @@ export class Arc extends Shape {
         let endAngle = this.endAngle;
 
         // check full circle before normalizing angles
-        if (Flatten.Utils.EQ(Math.abs(startAngle - endAngle), PIx2)) {
+        if (EQ(Math.abs(startAngle - endAngle), PIx2)) {
             endAngle = startAngle;
         }
 
@@ -433,7 +445,7 @@ export class Arc extends Shape {
      * @param {Matrix} matrix - affine transformation matrix
      * @returns {Arc}
      */
-    transform(matrix = new Flatten.Matrix()) {
+    transform(matrix = new Matrix()) {
         let newStart = this.start.transform(matrix);
         let newEnd = this.end.transform(matrix);
         let newCenter = this.pc.transform(matrix);
@@ -448,7 +460,7 @@ export class Arc extends Shape {
         let {vector} = Flatten;
         let startAngle = vector(center, start).slope;
         let endAngle = vector(center, end).slope;
-        if (Flatten.Utils.EQ(startAngle, endAngle)) {
+        if (EQ(startAngle, endAngle)) {
             endAngle += 2 * Math.PI;
             counterClockwise = true;
         }
@@ -467,7 +479,7 @@ export class Arc extends Shape {
         let segment = new Flatten.Segment(this.start, this.end);
         let areaTrapez = segment.definiteIntegral(ymin);
         // can't be full circle after breakToFunctional, consider zero-arc
-        let areaCircularSegment = Flatten.Utils.EQ(this.sweep, PIx2) ? 0 : this.circularSegmentArea();
+        let areaCircularSegment = EQ(this.sweep, PIx2) ? 0 : this.circularSegmentArea();
         return this.counterClockwise ? areaTrapez - areaCircularSegment : areaTrapez + areaCircularSegment;
     }
 
@@ -508,7 +520,7 @@ export class Arc extends Shape {
         let largeArcFlag = this.sweep <= Math.PI ? '0' : '1';
         let sweepFlag = this.counterClockwise ? '1' : '0';
 
-        if (Flatten.Utils.EQ(this.sweep, 2 * Math.PI)) {
+        if (EQ(this.sweep, 2 * Math.PI)) {
             let circle = new Flatten.Circle(this.pc, this.r);
             return circle.svg(attrs);
         } else {

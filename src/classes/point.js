@@ -7,6 +7,8 @@ import {convertToString} from '../utils/attributes';
 import {Matrix} from './matrix';
 import {Shape} from './shape';
 import {Errors} from '../utils/errors';
+import {KIND} from '../utils/kind';
+import {EQ, EQ_0, GT, LT, getTolerance} from '../utils/utils';
 
 /**
  *
@@ -14,6 +16,14 @@ import {Errors} from '../utils/errors';
  * @type {Point}
  */
 export class Point extends Shape {
+    /**
+     * Type brand, see src/utils/kind.js
+     * @ignore
+     */
+    get [KIND]() {
+        return 'point';
+    }
+
     /**
      * Point may be constructed by two numbers, or by array of two numbers
      * @param {number} x - x-coordinate (float number)
@@ -83,24 +93,24 @@ export class Point extends Shape {
     }
 
     /**
-     * Returns true if points are equal up to [Flatten.Utils.DP_TOL]{@link DP_TOL} tolerance
+     * Returns true if points are equal up to [getTolerance()]{@link DP_TOL} tolerance
      * @param {Point} pt Query point
      * @returns {boolean}
      */
     equalTo(pt) {
-        return Flatten.Utils.EQ(this.x, pt.x) && Flatten.Utils.EQ(this.y, pt.y);
+        return EQ(this.x, pt.x) && EQ(this.y, pt.y);
     }
 
     /**
      * Defines predicate "less than" between points. Returns true if the point is less than query points, false otherwise <br/>
      * By definition point1 < point2 if {point1.y < point2.y || point1.y == point2.y && point1.x < point2.x <br/>
-     * Numeric values compared with [Flatten.Utils.DP_TOL]{@link DP_TOL} tolerance
+     * Numeric values compared with [getTolerance()]{@link DP_TOL} tolerance
      * @param {Point} pt Query point
      * @returns {boolean}
      */
     lessThan(pt) {
-        if (Flatten.Utils.LT(this.y, pt.y)) return true;
-        if (Flatten.Utils.EQ(this.y, pt.y) && Flatten.Utils.LT(this.x, pt.x)) return true;
+        if (LT(this.y, pt.y)) return true;
+        if (EQ(this.y, pt.y) && LT(this.x, pt.x)) return true;
         return false;
     }
 
@@ -124,7 +134,7 @@ export class Point extends Shape {
             return this.clone();
 
         let vec = new Flatten.Vector(this, line.pt);
-        if (Flatten.Utils.EQ_0(vec.cross(line.norm)))
+        if (EQ_0(vec.cross(line.norm)))
             // vector to point from anchor point collinear to normal vector
             return line.pt.clone();
 
@@ -141,7 +151,7 @@ export class Point extends Shape {
      */
     leftTo(line) {
         let vec = new Flatten.Vector(line.pt, this);
-        let onLeftSemiPlane = Flatten.Utils.GT(vec.dot(line.norm), 0);
+        let onLeftSemiPlane = GT(vec.dot(line.norm), 0);
         return onLeftSemiPlane;
     }
 
@@ -205,7 +215,7 @@ export class Point extends Shape {
             return shape.contains(this);
         }
 
-        throw Flatten.Errors.UNSUPPORTED_SHAPE_TYPE;
+        throw Errors.UNSUPPORTED_SHAPE_TYPE;
     }
 
     get name() {

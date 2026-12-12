@@ -2,8 +2,6 @@
  * Created by Alex Bol on 2/19/2017.
  */
 
-import Flatten from '../flatten';
-
 /**
  * Class of system errors
  */
@@ -57,5 +55,3 @@ export class Errors {
         return new Error('Unsupported shape type');
     }
 }
-
-Flatten.Errors = Errors;

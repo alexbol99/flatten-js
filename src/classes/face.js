@@ -7,6 +7,8 @@
 import Flatten from '../flatten';
 import CircularLinkedList from '../data_structures/circular_linked_list';
 import {CCW, ORIENTATION} from '../utils/constants';
+import {KIND} from '../utils/kind';
+import {EQ_0, LT} from '../utils/utils';
 
 /**
  * Class representing a face (closed loop) in a [polygon]{@link Flatten.Polygon} object.
@@ -31,6 +33,14 @@ import {CCW, ORIENTATION} from '../utils/constants';
  * } while (edge != face.first)
  */
 export class Face extends CircularLinkedList {
+    /**
+     * Type brand, see src/utils/kind.js
+     * @ignore
+     */
+    get [KIND]() {
+        return 'face';
+    }
+
     constructor(polygon, ...args) {
         super(); // construct empty list of edges
         /**
@@ -388,9 +398,9 @@ export class Face extends CircularLinkedList {
     orientation() {
         if (this._orientation === undefined) {
             let area = this.signedArea();
-            if (Flatten.Utils.EQ_0(area)) {
+            if (EQ_0(area)) {
                 this._orientation = ORIENTATION.NOT_ORIENTABLE;
-            } else if (Flatten.Utils.LT(area, 0)) {
+            } else if (LT(area, 0)) {
                 this._orientation = ORIENTATION.CCW;
             } else {
                 this._orientation = ORIENTATION.CW;

@@ -8,6 +8,8 @@ import {convertToString} from '../utils/attributes';
 import {Shape} from './shape';
 import {Errors} from '../utils/errors';
 import {intersectSegment2Arc} from '../algorithms/intersection';
+import {KIND} from '../utils/kind';
+import {Matrix} from './matrix';
 
 /**
  * Class Box represents bounding box of the shape.
@@ -15,6 +17,14 @@ import {intersectSegment2Arc} from '../algorithms/intersection';
  * @type {Box}
  */
 export class Box extends Shape {
+    /**
+     * Type brand, see src/utils/kind.js
+     * @ignore
+     */
+    get [KIND]() {
+        return 'box';
+    }
+
     /**
      *
      * @param {number} xmin - minimal x coordinate
@@ -242,7 +252,7 @@ export class Box extends Shape {
      * @param {Matrix} m - affine transformation matrix
      * @returns {Box}
      */
-    transform(m = new Flatten.Matrix()) {
+    transform(m = new Matrix()) {
         const transformed_points = this.toPoints().map(pt => pt.transform(m));
         return transformed_points.reduce((new_box, pt) => new_box.merge(pt.box), new Box());
     }
