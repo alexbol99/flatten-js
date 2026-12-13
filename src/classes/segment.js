@@ -113,11 +113,21 @@ export class Segment extends Shape {
     }
 
     /**
+     * Builds a new Segment of the same class as this one, see {@link Shape#create}.
+     * Methods always call it with <code>(start, end)</code>.
+     * @protected
+     * @returns {Segment}
+     */
+    create(start, end) {
+        return new this.constructor(start, end);
+    }
+
+    /**
      * Return new cloned instance of segment
      * @returns {Segment}
      */
     clone() {
-        return new Segment(this.start, this.end);
+        return this.create(this.start, this.end);
     }
 
     /**
@@ -274,7 +284,7 @@ export class Segment extends Shape {
      * @returns {Segment}
      */
     reverse() {
-        return new Segment(this.end, this.start);
+        return this.create(this.end, this.start);
     }
 
     /**
@@ -289,7 +299,7 @@ export class Segment extends Shape {
 
         if (this.end.equalTo(pt)) return [this.clone(), null];
 
-        return [new Segment(this.start, pt), new Segment(pt, this.end)];
+        return [this.create(this.start, pt), this.create(pt, this.end)];
     }
 
     /**
@@ -334,7 +344,7 @@ export class Segment extends Shape {
      * @returns {Segment} - transformed segment
      */
     transform(matrix = new Matrix()) {
-        return new Segment(this.ps.transform(matrix), this.pe.transform(matrix));
+        return this.create(this.ps.transform(matrix), this.pe.transform(matrix));
     }
 
     /**

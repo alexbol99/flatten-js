@@ -49,7 +49,7 @@ export class Matrix {
     fromMatrix3x3(matrix3x3) {
         const [a, c, tx] = matrix3x3[0];
         const [b, d, ty] = matrix3x3[1];
-        return new Matrix(a, b, c, d, tx, ty);
+        return this.create(a, b, c, d, tx, ty);
     }
 
     /**
@@ -65,11 +65,23 @@ export class Matrix {
     }
 
     /**
+     * Builds a new Matrix of the same class as this one, passing the arguments to its constructor.
+     * Methods that return a matrix build it here, so a subclass gets instances of the subclass back.
+     * Methods always call it with <code>(a, b, c, d, tx, ty)</code>.
+     * Override it in a subclass whose constructor takes different arguments.
+     * @protected
+     * @returns {Matrix} new instance of this.constructor
+     */
+    create(a, b, c, d, tx, ty) {
+        return new this.constructor(a, b, c, d, tx, ty);
+    }
+
+    /**
      * Return new cloned instance of matrix
      * @return {Matrix}
      **/
     clone() {
-        return new Matrix(this.a, this.b, this.c, this.d, this.tx, this.ty);
+        return this.create(this.a, this.b, this.c, this.d, this.tx, this.ty);
     }
 
     /**
@@ -94,7 +106,7 @@ export class Matrix {
      * @returns {Matrix}
      */
     multiply(other_matrix) {
-        return new Matrix(
+        return this.create(
             this.a * other_matrix.a + this.c * other_matrix.b,
             this.b * other_matrix.a + this.d * other_matrix.b,
             this.a * other_matrix.c + this.c * other_matrix.d,
@@ -163,7 +175,7 @@ export class Matrix {
      * @returns {Matrix}
      */
     cofactor() {
-        return new Matrix(this.d, -this.c, -this.b, this.a, 0, 0);
+        return this.create(this.d, -this.c, -this.b, this.a, 0, 0);
     }
 
     /**

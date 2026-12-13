@@ -92,11 +92,21 @@ export class Vector extends Shape {
     }
 
     /**
+     * Builds a new Vector of the same class as this one, see {@link Shape#create}.
+     * Methods always call it with <code>(x, y)</code>.
+     * @protected
+     * @returns {Vector}
+     */
+    create(x, y) {
+        return new this.constructor(x, y);
+    }
+
+    /**
      * Method clone returns new instance of Vector
      * @returns {Vector}
      */
     clone() {
-        return new Vector(this.x, this.y);
+        return this.create(this.x, this.y);
     }
 
     /**
@@ -141,7 +151,7 @@ export class Vector extends Shape {
      * @returns {Vector}
      */
     multiply(scalar) {
-        return new Vector(scalar * this.x, scalar * this.y);
+        return this.create(scalar * this.x, scalar * this.y);
     }
 
     /**
@@ -173,7 +183,7 @@ export class Vector extends Shape {
         if (this.isZeroLength()) {
             throw Errors.ZERO_DIVISION;
         }
-        return new Vector(this.x / this.length, this.y / this.length);
+        return this.create(this.x / this.length, this.y / this.length);
     }
 
     /**
@@ -198,7 +208,8 @@ export class Vector extends Shape {
      * @returns {Vector}
      */
     transform(m) {
-        return new Vector(m.transform([this.x, this.y]));
+        const [x, y] = m.transform([this.x, this.y]);
+        return this.create(x, y);
     }
 
     /**
@@ -206,7 +217,7 @@ export class Vector extends Shape {
      * @returns {Vector}
      */
     rotate90CCW() {
-        return new Vector(-this.y, this.x);
+        return this.create(-this.y, this.x);
     }
 
     /**
@@ -214,7 +225,7 @@ export class Vector extends Shape {
      * @returns {Vector}
      */
     rotate90CW() {
-        return new Vector(this.y, -this.x);
+        return this.create(this.y, -this.x);
     }
 
     /**
@@ -222,7 +233,7 @@ export class Vector extends Shape {
      * @returns {Vector}
      */
     invert() {
-        return new Vector(-this.x, -this.y);
+        return this.create(-this.x, -this.y);
     }
 
     /**
@@ -231,7 +242,7 @@ export class Vector extends Shape {
      * @returns {Vector}
      */
     add(v) {
-        return new Vector(this.x + v.x, this.y + v.y);
+        return this.create(this.x + v.x, this.y + v.y);
     }
 
     /**
@@ -240,7 +251,7 @@ export class Vector extends Shape {
      * @returns {Vector}
      */
     subtract(v) {
-        return new Vector(this.x - v.x, this.y - v.y);
+        return this.create(this.x - v.x, this.y - v.y);
     }
 
     /**
@@ -266,7 +277,7 @@ export class Vector extends Shape {
     projectionOn(v) {
         let n = v.normalize();
         let d = this.dot(n);
-        return n.multiply(d);
+        return this.create(d * n.x, d * n.y);
     }
 
     get name() {

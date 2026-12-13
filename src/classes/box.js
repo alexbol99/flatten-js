@@ -81,11 +81,23 @@ export class Box {
     }
 
     /**
+     * Builds a new Box of the same class as this one, passing the arguments to its constructor.
+     * Methods that return a box build it here, so a subclass gets instances of the subclass back.
+     * Methods call it with <code>(xmin, ymin, xmax, ymax)</code>, or with no arguments for an empty box.
+     * Override it in a subclass whose constructor takes different arguments.
+     * @protected
+     * @returns {Box} new instance of this.constructor
+     */
+    create(xmin, ymin, xmax, ymax) {
+        return new this.constructor(xmin, ymin, xmax, ymax);
+    }
+
+    /**
      * Return new cloned instance of box
      * @returns {Box}
      */
     clone() {
-        return new Box(this.xmin, this.ymin, this.xmax, this.ymax);
+        return this.create(this.xmin, this.ymin, this.xmax, this.ymax);
     }
 
     /**
@@ -165,7 +177,7 @@ export class Box {
      * @returns {Box}
      */
     merge(other_box) {
-        return new Box(
+        return this.create(
             this.xmin === undefined ? other_box.xmin : Math.min(this.xmin, other_box.xmin),
             this.ymin === undefined ? other_box.ymin : Math.min(this.ymin, other_box.ymin),
             this.xmax === undefined ? other_box.xmax : Math.max(this.xmax, other_box.xmax),
@@ -230,7 +242,7 @@ export class Box {
      */
     extend(extension) {
         if (extension <= 0) return this.clone();
-        return new Box(this.xmin - extension, this.ymin - extension, this.xmax + extension, this.ymax + extension);
+        return this.create(this.xmin - extension, this.ymin - extension, this.xmax + extension, this.ymax + extension);
     }
 
     /**
@@ -260,7 +272,7 @@ export class Box {
             [this.xmax, this.ymax],
             [this.xmin, this.ymax]
         ];
-        let new_box = new Box();
+        let new_box = this.create();
         for (const corner of corners) {
             const [x, y] = m ? m.transform(corner) : corner;
             new_box = new_box.merge(new Box(x, y, x, y));

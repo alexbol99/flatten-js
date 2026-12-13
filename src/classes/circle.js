@@ -74,11 +74,21 @@ export class Circle extends Shape {
     }
 
     /**
+     * Builds a new Circle of the same class as this one, see {@link Shape#create}.
+     * Methods always call it with <code>(pc, r)</code>.
+     * @protected
+     * @returns {Circle}
+     */
+    create(pc, r) {
+        return new this.constructor(pc, r);
+    }
+
+    /**
      * Return new cloned instance of circle
      * @returns {Circle}
      */
     clone() {
-        return new Circle(this.pc.clone(), this.r);
+        return this.create(this.pc.clone(), this.r);
     }
 
     /**
@@ -150,7 +160,7 @@ export class Circle extends Shape {
     scale(sx, sy) {
         if (sx !== sy) throw Errors.OPERATION_IS_NOT_SUPPORTED;
         if (!(this.pc.x === 0.0 && this.pc.y === 0.0)) throw Errors.OPERATION_IS_NOT_SUPPORTED;
-        return new Circle(this.pc, this.r * sx);
+        return this.create(this.pc, this.r * sx);
     }
 
     /**
@@ -159,7 +169,7 @@ export class Circle extends Shape {
      * @returns {Circle}
      */
     transform(matrix = new Matrix()) {
-        return new Circle(this.pc.transform(matrix), this.r);
+        return this.create(this.pc.transform(matrix), this.r);
     }
 
     /**

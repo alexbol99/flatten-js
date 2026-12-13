@@ -133,11 +133,21 @@ export class Rect extends Shape {
     }
 
     /**
+     * Builds a new Rect of the same class as this one, see {@link Shape#create}.
+     * Methods always call it with <code>(x, y, width, height)</code>.
+     * @protected
+     * @returns {Rect}
+     */
+    create(x, y, width, height) {
+        return new this.constructor(x, y, width, height);
+    }
+
+    /**
      * Return new cloned instance of rectangle
      * @returns {Rect}
      */
     clone() {
-        return new Rect(this.x, this.y, this.width, this.height);
+        return this.create(this.x, this.y, this.width, this.height);
     }
 
     /**
@@ -299,7 +309,7 @@ export class Rect extends Shape {
      */
     translate(...args) {
         const {tx, ty} = new Matrix().translate(...args);
-        return new Rect(this.x + tx, this.y + ty, this.width, this.height);
+        return this.create(this.x + tx, this.y + ty, this.width, this.height);
     }
 
     /**
@@ -309,7 +319,8 @@ export class Rect extends Shape {
      * @returns {Rect}
      */
     scale(sx, sy) {
-        return new Rect(this.box.transform(new Matrix().scale(sx, sy)));
+        const {xmin, ymin, xmax, ymax} = this.box.transform(new Matrix().scale(sx, sy));
+        return this.create(xmin, ymin, xmax - xmin, ymax - ymin);
     }
 
     /**

@@ -125,11 +125,21 @@ export class Line extends Shape {
     }
 
     /**
+     * Builds a new Line of the same class as this one, see {@link Shape#create}.
+     * Methods always call it with <code>(pt, norm)</code>.
+     * @protected
+     * @returns {Line}
+     */
+    create(pt, norm) {
+        return new this.constructor(pt, norm);
+    }
+
+    /**
      * Return new cloned instance of line
      * @returns {Line}
      */
     clone() {
-        return new Line(this.pt, this.norm);
+        return this.create(this.pt, this.norm);
     }
 
     /* The following methods need for implementation of Edge interface
@@ -333,7 +343,7 @@ export class Line extends Shape {
      * @param {Point} center - center of rotation
      */
     rotate(angle, center = new Point()) {
-        return new Line(this.pt.rotate(angle, center), this.norm.rotate(angle));
+        return this.create(this.pt.rotate(angle, center), this.norm.rotate(angle));
     }
 
     /**
@@ -352,7 +362,7 @@ export class Line extends Shape {
             throw Errors.ILLEGAL_PARAMETERS;
         }
         // Line normal must be a unit vector
-        return new Line(this.pt.transform(m), norm.normalize());
+        return this.create(this.pt.transform(m), norm.normalize());
     }
 
     /**

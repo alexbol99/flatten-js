@@ -69,11 +69,21 @@ export class Ray extends Shape {
     }
 
     /**
+     * Builds a new Ray of the same class as this one, see {@link Shape#create}.
+     * Methods always call it with <code>(pt, norm)</code>.
+     * @protected
+     * @returns {Ray}
+     */
+    create(pt, norm) {
+        return new this.constructor(pt, norm);
+    }
+
+    /**
      * Return new cloned instance of ray
      * @returns {Ray}
      */
     clone() {
-        return new Ray(this.pt, this.norm);
+        return this.create(this.pt, this.norm);
     }
 
     /**
@@ -162,7 +172,7 @@ export class Ray extends Shape {
             return [this];
         }
 
-        return [new Segment(this.pt, pt), new Ray(pt, this.norm)];
+        return [new Segment(this.pt, pt), this.create(pt, this.norm)];
     }
 
     /**
@@ -203,7 +213,7 @@ export class Ray extends Shape {
      * @param {Point} center - center of rotation
      */
     rotate(angle, center = new Point()) {
-        return new Ray(this.pt.rotate(angle, center), this.norm.rotate(angle));
+        return this.create(this.pt.rotate(angle, center), this.norm.rotate(angle));
     }
 
     /**
@@ -222,7 +232,7 @@ export class Ray extends Shape {
         }
         // Ray keeps the length of its original normal (it is not required to be a unit vector).
         // Rescaling by length ratio leaves the normal unchanged for identity and translation
-        return new Ray(this.pt.transform(m), norm.multiply(this.norm.length / norm.length));
+        return this.create(this.pt.transform(m), norm.multiply(this.norm.length / norm.length));
     }
 
     get name() {
