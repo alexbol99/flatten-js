@@ -4,7 +4,7 @@
 'use strict';
 
 import {expect} from 'chai';
-import {Box, box, Matrix, Point, Polygon, PlanarSet, Rect, Segment} from '../../index';
+import {Box, box, Matrix, Point, Polygon, PlanarSet, Rect, Segment} from '../../src/compat/index';
 
 describe('#Flatten.Box', function () {
     it('May create new instance of Box', function () {

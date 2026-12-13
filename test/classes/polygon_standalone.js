@@ -2,11 +2,10 @@
 
 // ADR 0001, section 2: the polygon group (Rect, Edge, Face, Polygon, Multiline, the boolean operations,
 // relations, ray shooting, Inversion, parseWKT) works when its modules are imported directly, without
-// index.js and without the Flatten registry.
+// index.js (the Flatten registry is gone since P3.7).
 // This file must not import index.js.
 
 import {expect} from 'chai';
-import Flatten from '../../src/flatten';
 import {Point} from '../../src/classes/point';
 import {Vector} from '../../src/classes/vector';
 import {Segment} from '../../src/classes/segment';
@@ -16,9 +15,9 @@ import {Arc} from '../../src/classes/arc';
 import {Rect} from '../../src/classes/rect';
 import {Edge} from '../../src/classes/edge';
 import {Face} from '../../src/classes/face';
-import {Polygon, polygon} from '../../src/classes/polygon';
-import {Multiline, multiline} from '../../src/classes/multiline';
-import {Inversion, inversion} from '../../src/classes/inversion';
+import {Polygon} from '../../src/classes/polygon';
+import {Multiline} from '../../src/classes/multiline';
+import {Inversion} from '../../src/classes/inversion';
 import {Distance} from '../../src/algorithms/distance';
 import {ray_shoot} from '../../src/algorithms/ray_shooting';
 import * as BooleanOperations from '../../src/algorithms/boolean_op';
@@ -35,11 +34,6 @@ const square = (x, y, size) =>
     ]);
 
 describe('#Polygon group without the registry', function () {
-    it('Registry is not populated in this test file', function () {
-        for (const name of ['Edge', 'Face', 'Polygon', 'Multiline', 'Distance', 'Inversion', 'parseWKT']) {
-            expect(Flatten[name], name).to.be.undefined;
-        }
-    });
     it('Polygon: construct from points, circle and rect; faces, edges, area, factory', function () {
         const p = square(0, 0, 4);
         expect(p.area()).to.equal(16);
@@ -52,7 +46,7 @@ describe('#Polygon group without the registry', function () {
         expect(new Polygon(new Circle(new Point(0, 0), 1)).edges.size).to.equal(1);
         expect(new Polygon(new Rect(0, 0, 2, 3)).area()).to.equal(6);
         expect(
-            polygon([
+            new Polygon([
                 [0, 0],
                 [1, 0],
                 [0, 1]
@@ -109,7 +103,7 @@ describe('#Polygon group without the registry', function () {
         expect(m.distanceTo(new Point(1, 1))[0]).to.equal(1);
         expect(new Point(1, 1).distanceTo(m)[0]).to.equal(1);
         expect(m.intersect(new Line(new Point(1, 0), new Vector(1, 0)))).to.have.lengthOf(1);
-        expect(multiline([new Line(new Point(0, 0), new Vector(0, 1))]).isInfinite).to.be.true;
+        expect(new Multiline([new Line(new Point(0, 0), new Vector(0, 1))]).isInfinite).to.be.true;
         expect(square(0, 0, 4).cut(new Multiline([new Line(new Point(2, 0), new Vector(1, 0))])).faces.size).to.equal(
             2
         );
@@ -117,7 +111,7 @@ describe('#Polygon group without the registry', function () {
     it('Inversion and parseWKT', function () {
         const inv = new Inversion(new Circle(new Point(0, 0), 2));
         expect(inv.inverse(new Point(4, 0)).equalTo(new Point(1, 0))).to.be.true;
-        expect(inversion(new Circle(new Point(0, 0), 1))).to.be.instanceof(Inversion);
+        expect(new Inversion(new Circle(new Point(0, 0), 1))).to.be.instanceof(Inversion);
         expect(isWktString('POLYGON((0 0,1 0,1 1,0 0))')).to.be.true;
         expect(parseWKT('POLYGON((0 0,4 0,4 4,0 4,0 0))').area()).to.equal(16);
     });

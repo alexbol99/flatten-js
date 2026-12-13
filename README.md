@@ -16,7 +16,7 @@ affine transformations, performing boolean operations and more.
 Packages are distributed in 3 formats: commonjs, umd and es6 modules. Package.json file
 provides various entry points suitable for different targets.
 
-TypeScript users may take advantage of static type checking with typescript definition file index.d.ts included into the package.
+TypeScript users may take advantage of static type checking with the type definitions included in the package (index.d.ts for the main entry, compat.d.ts for `@flatten-js/core/compat`).
 
 **flatten-js** does not concern too much about visualization.
 Anyway, all classes implement svg() method, that returns a string which may be inserted into SVG container. 
@@ -41,28 +41,28 @@ Follow me on Twitter [@alex_bol_](https://twitter.com/alex_bol_)
 import {Point, Vector, Circle, Line, Ray, Segment, Arc, Box, Polygon, Matrix, PlanarSet} from '@flatten-js/core';
 ```
 
-It is possible to import Flatten namespace as default import, and then destruct all classes from it. 
+The main entry has named exports only, so a bundler ships only the classes you import.
+The default `Flatten` object and the lowercase factories (`point()`, `segment()`...) of 1.x
+live in the compat entry, `@flatten-js/core/compat`. Code written for 1.x keeps working
+by changing the import line:
 ```javascript
-import Flatten from '@flatten-js/core'
+import Flatten from '@flatten-js/core/compat'
 const {Point, Vector, Circle, Line, Ray, Segment, Arc, Box, Polygon, Matrix, PlanarSet} = Flatten;
-```
 
-Some classes have shortcuts to avoid annoying *new* constructor:
-```javascript
-import {point, vector, circle, line, ray, segment, arc, polygon, matrix} from '@flatten-js/core';
+import {point, vector, circle, line, ray, segment, arc, polygon, matrix} from '@flatten-js/core/compat';
 ```
+Both entries share the same classes, so shapes built through one work with the other.
 
 ## Example
 
 After module imported, it is possible to create some construction:
 ```javascript
-    // extract object creators
-    import {point, circle, segment} from '@flatten-js/core';
+    import {Point, Circle, Segment} from '@flatten-js/core';
 
     // make some construction
-    let s1 = segment(10,10,200,200);
-    let s2 = segment(10,160,200,30);
-    let c = circle(point(200, 110), 50);
+    let s1 = new Segment(10,10,200,200);
+    let s2 = new Segment(10,160,200,30);
+    let c = new Circle(new Point(200, 110), 50);
     let ip = s1.intersect(s2);
 ```
 

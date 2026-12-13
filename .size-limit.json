@@ -2,21 +2,61 @@
   {
     "name": "import { Point }",
     "path": "dist/main.mjs",
-    "import": "{ Point }"
+    "import": "{ Point }",
+    "limit": "5.7 kB"
+  },
+  {
+    "name": "import { Segment }",
+    "path": "dist/main.mjs",
+    "import": "{ Segment }",
+    "limit": "5.7 kB"
+  },
+  {
+    "name": "import { Arc }",
+    "path": "dist/main.mjs",
+    "import": "{ Arc }",
+    "limit": "8.1 kB"
+  },
+  {
+    "name": "import { Matrix }",
+    "path": "dist/main.mjs",
+    "import": "{ Matrix }",
+    "limit": "1 kB"
+  },
+  {
+    "name": "import { Box }",
+    "path": "dist/main.mjs",
+    "import": "{ Box }",
+    "limit": "1.6 kB"
   },
   {
     "name": "import { Polygon }",
     "path": "dist/main.mjs",
-    "import": "{ Polygon }"
+    "import": "{ Polygon }",
+    "limit": "19.9 kB"
   },
   {
     "name": "import { BooleanOperations }",
     "path": "dist/main.mjs",
-    "import": "{ BooleanOperations }"
+    "import": "{ BooleanOperations }",
+    "limit": "20 kB"
   },
   {
     "name": "full bundle (import *)",
     "path": "dist/main.mjs",
-    "import": "*"
+    "import": "*",
+    "limit": "21.7 kB"
+  },
+  {
+    "name": "compat: import Flatten",
+    "path": "dist/compat.mjs",
+    "import": "Flatten",
+    "limit": "21.8 kB"
+  },
+  {
+    "name": "compat: import { point }",
+    "path": "dist/compat.mjs",
+    "import": "{ point }",
+    "limit": "5.7 kB"
   }
 ]

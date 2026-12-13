@@ -21,3 +21,9 @@ Notes on the 1.7.1 baseline:
 - `Shape`, `LinkedList` and `CircularLinkedList` are not exported, but exported classes
   inherit from them, so their members are listed under `baseClasses`.
 - `esmMatchesCjs` records that `dist/main.mjs` exports the same names as `dist/main.cjs`.
+
+Since P3.7 the package has two entries (ADR 0002). The 1.x surface lives on the compat entry,
+so diff the 1.7.1 baseline against `dist/compat.cjs`; the main entry has named exports only
+(no default export, no lowercase factories):
+
+    node scripts/api-surface/surface.js --entry dist/compat.cjs --check api/surface-1.7.1.json

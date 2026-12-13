@@ -15,7 +15,7 @@ import Flatten, {
     Relations,
     Segment,
     Vector
-} from '../../index';
+} from '../../src/compat/index';
 
 describe('#Flatten.Rect', function () {
     describe('constructor', function () {

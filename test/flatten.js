@@ -5,8 +5,8 @@
 'use strict';
 
 import {expect} from 'chai';
-import Flatten from '../index';
-import * as FlattenModule from '../index';
+import Flatten from '../src/compat/index';
+import * as FlattenModule from '../src/compat/index';
 import * as Constants from '../src/utils/constants';
 
 import {

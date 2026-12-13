@@ -5,9 +5,9 @@
 'use strict';
 
 import {expect} from 'chai';
-import Flatten from '../../index';
+import Flatten from '../../src/compat/index';
 import {Polygon} from '../../index';
-import {point, circle, segment, arc} from '../../index';
+import {point, circle, segment, arc} from '../../src/compat/index';
 import {parseWKT} from '../../index';
 import {Errors} from '../../src/utils/errors';
 

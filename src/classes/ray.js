@@ -10,7 +10,6 @@ import {
 import {Shape} from './shape';
 import {Point} from './point';
 import {Errors} from '../utils/errors';
-import {vector} from './vector';
 import {KIND, isArc, isRect, isCircle, isLine, isMultiline, isPoint, isPolygon, isRay, isSegment} from '../utils/kind';
 import {EQ_0, GE} from '../utils/utils';
 import {Box} from './box';
@@ -148,7 +147,7 @@ export class Ray extends Shape {
      * @returns {number}
      */
     coord(pt) {
-        return vector(pt.x, pt.y).cross(this.norm);
+        return new Vector(pt.x, pt.y).cross(this.norm);
     }
 
     /**
@@ -244,5 +243,3 @@ export class Ray extends Shape {
         return segment.svg(attrs);
     }
 }
-
-export const ray = (...args) => new Ray(...args);

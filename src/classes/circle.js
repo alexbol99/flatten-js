@@ -261,9 +261,3 @@ export class Circle extends Shape {
                 ${convertToString({fill: 'none', ...attrs})} />`;
     }
 }
-
-/**
- * Shortcut to create new circle
- * @param args
- */
-export const circle = (...args) => new Circle(...args);

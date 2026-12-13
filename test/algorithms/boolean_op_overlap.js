@@ -1,5 +1,5 @@
 import {expect} from 'chai';
-import {Polygon, point, circle, arc, segment, BooleanOperations} from '../../index';
+import {Polygon, point, circle, arc, segment, BooleanOperations} from '../../src/compat/index';
 
 function checkResult(result, area, faces) {
     expect(result.area()).to.be.closeTo(area, 1e-9);

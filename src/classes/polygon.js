@@ -808,8 +808,3 @@ export class Polygon {
         return svgStr;
     }
 }
-
-/**
- * Shortcut method to create new polygon
- */
-export const polygon = (...args) => new Polygon(...args);

@@ -228,10 +228,4 @@ export class Point extends Shape {
     }
 }
 
-/**
- * Function to create point equivalent to "new" constructor
- * @param args
- */
-export const point = (...args) => new Point(...args);
-
 // export {Point};

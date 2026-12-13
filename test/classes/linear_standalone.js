@@ -1,11 +1,10 @@
 'use strict';
 
 // ADR 0001, section 2: the linear group (Shape, Vector, Point, Segment, Line, Ray) works when its
-// modules are imported directly, without index.js and without the Flatten registry.
+// modules are imported directly, without index.js (the Flatten registry is gone since P3.7).
 // This file must not import index.js or any module of a higher group.
 
 import {expect} from 'chai';
-import Flatten from '../../src/flatten';
 import {Point} from '../../src/classes/point';
 import {Vector} from '../../src/classes/vector';
 import {Segment} from '../../src/classes/segment';
@@ -13,11 +12,6 @@ import {Line} from '../../src/classes/line';
 import {Ray} from '../../src/classes/ray';
 
 describe('#Linear shapes without the registry', function () {
-    it('Registry is not populated in this test file', function () {
-        expect(Flatten.Point).to.be.undefined;
-        expect(Flatten.Segment).to.be.undefined;
-        expect(Flatten.Multiline).to.be.undefined;
-    });
     it('Point: distance to point, segment and line', function () {
         const pt = new Point(0, 1);
         const [d1, s1] = pt.distanceTo(new Point(3, 5));

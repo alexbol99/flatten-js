@@ -96,10 +96,9 @@ jobs:
         run: npx attw --pack . --format table
 
   bundle-size:
-    name: Bundle size (report only)
+    name: Bundle size
     runs-on: ubuntu-latest
-    # Recorded, not enforced (P1.5): this job never blocks a merge.
-    continue-on-error: true
+    # Enforced since P3.7: every entry of .size-limit.json has a limit, and the job fails above it.
 
     steps:
       - name: Checkout repository
@@ -119,7 +118,7 @@ jobs:
 
       - name: Measure bundle size
         run: |
-          npx size-limit --json > size.json
+          npx size-limit --json > size.json || true
           node -e '
             const cur = require("./size.json");
             const base = Object.fromEntries(require("./scripts/size/baseline.json").map(e => [e.name, e.size]));
@@ -129,7 +128,10 @@ jobs:
               const d = b === undefined ? "new" : ((e.size - b) >= 0 ? "+" : "") + kb(e.size - b);
               return `| ${e.name} | ${kb(e.size)} | ${b === undefined ? "-" : kb(b)} | ${d} |`;
             });
-            const out = ["### Bundle size (brotli, report only)", "", "| Entry | Size | Baseline | Diff |", "|---|---|---|---|", ...rows].join("\n");
+            const out = ["### Bundle size (brotli, against 1.7.1)", "", "| Entry | Size | Baseline | Diff |", "|---|---|---|---|", ...rows].join("\n");
             console.log(out);
             require("fs").appendFileSync(process.env.GITHUB_STEP_SUMMARY, out + "\n");
           '
+
+      - name: Check size limits
+        run: npx size-limit
