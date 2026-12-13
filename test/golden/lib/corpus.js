@@ -8,7 +8,7 @@
  */
 import fs from 'fs';
 import path from 'path';
-import {
+import Flatten, {
     Point,
     Vector,
     Segment,
@@ -16,7 +16,6 @@ import {
     Circle,
     Line,
     Ray,
-    Box,
     Multiline,
     Polygon,
     Matrix,
@@ -69,7 +68,9 @@ export function shapeFromJSON(type, j) {
         case 'circle':
             return new Circle(pt(j.pc), j.r);
         case 'box':
-            return new Box(j.xmin, j.ymin, j.xmax, j.ymax);
+            // The corpus records 1.7.1, where Box was a shape. In 2.0 that Box is kept as the compat
+            // Flatten.Box; the named Box export is a plain bounding box (ADR 0001, section 6).
+            return new Flatten.Box(j.xmin, j.ymin, j.xmax, j.ymax);
         case 'multiline':
             return new Multiline(j.map(edgeShapeFromJSON));
         case 'polygon': {

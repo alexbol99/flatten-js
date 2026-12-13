@@ -4,44 +4,110 @@
 'use strict';
 
 import {expect} from 'chai';
-import Flatten, {Arc} from '../../index';
-
-import {Box, Point, Segment} from '../../index';
+import {Box, box, Matrix, Point, Polygon, PlanarSet, Rect, Segment} from '../../index';
 
 describe('#Flatten.Box', function () {
     it('May create new instance of Box', function () {
         let box = new Box();
         expect(box).to.be.an.instanceof(Box);
     });
+    it('Factory box creates a Box', function () {
+        expect(box(1, 2, 3, 4)).to.deep.equal({xmin: 1, ymin: 2, xmax: 3, ymax: 4});
+    });
     it('Method intersect returns true if two boxes intersected', function () {
         let box1 = new Box(1, 1, 3, 3);
         let box2 = new Box(-3, -3, 2, 2);
         expect(box1.intersect(box2)).to.equal(true);
+    });
+    it('Method not_intersect returns true for disjoint boxes', function () {
+        expect(new Box(0, 0, 1, 1).not_intersect(new Box(2, 2, 3, 3))).to.equal(true);
+        expect(new Box(0, 0, 1, 1).not_intersect(new Box(1, 1, 3, 3))).to.equal(false);
     });
     it('Method expand expands current box with other', function () {
         let box1 = new Box(1, 1, 3, 3);
         let box2 = new Box(-3, -3, 2, 2);
         expect(box1.merge(box2)).to.deep.equal({xmin: -3, ymin: -3, xmax: 3, ymax: 3});
     });
-    it('Method contains correctly marks arc as contained in box', function () {
-        let box = new Box(0, 0, 10, 10);
-        let arc = new Arc(new Point(1, 1), 1, 0, Math.PI / 4, true);
-        expect(box.contains(arc)).to.equal(true);
+    it('Method merge of an empty box returns the other box', function () {
+        expect(new Box().merge(new Box(1, 2, 3, 4))).to.deep.equal({xmin: 1, ymin: 2, xmax: 3, ymax: 4});
     });
-    it('Method contains correctly marks arc as not contained in box (fully outside)', function () {
-        let box = new Box(0, 0, 10, 10);
-        let arc = new Arc(new Point(20, 20), 1, 0, Math.PI / 4, false);
-        expect(box.contains(arc)).to.equal(false);
+    it('Method extend returns a bigger box, and a copy for a non-positive extension', function () {
+        expect(new Box(0, 0, 1, 1).extend(1)).to.deep.equal({xmin: -1, ymin: -1, xmax: 2, ymax: 2});
+        expect(new Box(0, 0, 1, 1).extend(0)).to.deep.equal({xmin: 0, ymin: 0, xmax: 1, ymax: 1});
     });
-    it('Method contains correctly marks arc as not contained in box (middle of arc partly outside)', function () {
-        let box = new Box(0, 0, 10, 10);
-        let arc = new Arc(new Point(1, 1), 10, 0, Math.PI / 4, false);
-        expect(box.contains(arc)).to.equal(false);
+    it('Width and height are absolute', function () {
+        const b = new Box(1, 2, 4, 8);
+        expect(b.width).to.equal(3);
+        expect(b.height).to.equal(6);
     });
-    it('Method contains correctly marks arc as not contained in box (endpoint of arc outside)', function () {
-        let box = new Box(0, 0, 10, 10);
-        let arc = new Arc(new Point(11, 11), 5, Math.PI, (Math.PI / 2) * 3, false);
-        expect(box.contains(arc)).to.equal(false);
+    it('low and high are plain {x, y} objects', function () {
+        const b = new Box(1, 2, 3, 4);
+        expect(b.low).to.deep.equal({x: 1, y: 2});
+        expect(b.high).to.deep.equal({x: 3, y: 4});
+        expect(b.low).not.to.be.an.instanceof(Point);
+    });
+    it('less_than and equal_to compare corners by y, then x, with tolerance', function () {
+        expect(new Box(0, 0, 1, 1).less_than(new Box(0, 1, 1, 2))).to.equal(true);
+        expect(new Box(0, 0, 1, 1).less_than(new Box(1, 0, 2, 1))).to.equal(true);
+        expect(new Box(0, 0, 1, 1).less_than(new Box(0, 0, 1, 2))).to.equal(true);
+        expect(new Box(0, 0, 1, 2).less_than(new Box(0, 0, 1, 1))).to.equal(false);
+        expect(new Box(0, 0, 1, 1).equal_to(new Box(0, 0, 1 + 1e-9, 1))).to.equal(true);
+        expect(new Box(0, 0, 1, 1).equal_to(new Box(0, 0, 1.1, 1))).to.equal(false);
+        expect(new Box().comparable_less_than({x: 0, y: 0}, {x: 0, y: 1})).to.equal(true);
+    });
+    it('Method contains(box) returns true if the other box is inside, boundary included', function () {
+        const b = new Box(0, 0, 10, 10);
+        expect(b.contains(new Box(1, 1, 2, 2))).to.equal(true);
+        expect(b.contains(new Box(0, 0, 10, 10))).to.equal(true);
+        expect(b.contains(new Box(5, 5, 11, 6))).to.equal(false);
+        expect(b.contains(new Box())).to.equal(false);
+    });
+    it('Method transform returns the bounding box of the transformed corners', function () {
+        const b = new Box(0, 0, 2, 1);
+        expect(b.transform(new Matrix().translate(1, 1))).to.deep.equal({xmin: 1, ymin: 1, xmax: 3, ymax: 2});
+        const rotated = b.transform(new Matrix().rotate(Math.PI / 2));
+        expect(rotated.xmin).to.be.closeTo(-1, 1e-12);
+        expect(rotated.xmax).to.be.closeTo(0, 1e-12);
+        expect(rotated.ymin).to.be.closeTo(0, 1e-12);
+        expect(rotated.ymax).to.be.closeTo(2, 1e-12);
+        expect(b.transform()).to.deep.equal({xmin: 0, ymin: 0, xmax: 2, ymax: 1});
+        expect(b.transform()).to.be.an.instanceof(Box);
+    });
+    it('Box is not a shape: no center, no shape methods', function () {
+        const b = new Box(0, 0, 1, 1);
+        expect(b.center).to.equal(undefined);
+        expect(b.distanceTo).to.equal(undefined);
+        expect(b.toSegments).to.equal(undefined);
+        expect(b.rotate).to.equal(undefined);
+        expect(b.translate).to.equal(undefined);
+    });
+    it('Shapes do not take a Box as a shape argument; a Rect made from it works', function () {
+        const b = new Box(0, 0, 1, 1);
+        const pt = new Point(2, 0.5);
+        expect(pt.distanceTo(b)).to.equal(undefined);
+        expect(pt.distanceTo(new Rect(b))[0]).to.equal(1);
+        const seg = new Segment(new Point(0.5, -1), new Point(0.5, 2));
+        expect(seg.intersect(new Rect(b)).length).to.equal(2);
+    });
+    it('Polygon can be constructed from a Box', function () {
+        const polygon = new Polygon(new Box(0, 0, 2, 1));
+        expect(polygon.area()).to.equal(2);
+        expect(polygon.edges.size).to.equal(4);
+    });
+    it('Box can be added to a PlanarSet and found by search', function () {
+        const set = new PlanarSet();
+        const b = new Box(0, 0, 1, 1);
+        set.add(b);
+        expect(set.search(new Box(0.5, 0.5, 2, 2))).to.deep.equal([b]);
+    });
+    it('toJSON keeps the 1.x form', function () {
+        expect(JSON.parse(JSON.stringify(new Box(1, 2, 3, 4)))).to.deep.equal({
+            xmin: 1,
+            ymin: 2,
+            xmax: 3,
+            ymax: 4,
+            name: 'box'
+        });
     });
     it('Method svg() without parameters creates svg string with default attributes', function () {
         let box = new Box(-30, -30, 20, 20);
@@ -54,45 +120,5 @@ describe('#Flatten.Box', function () {
         expect(svg.search('stroke')).to.not.equal(-1);
         expect(svg.search('id')).to.not.equal(-1);
         expect(svg.search('class')).to.not.equal(-1);
-    });
-    it('Can measure distance to box', function () {
-        let box = new Box(-30, -30, 20, 20);
-        let pt = new Point(30, 0);
-        const [dist, shortest_segment] = box.distanceTo(pt);
-        expect(dist).to.be.equal(10);
-        expect(shortest_segment).to.be.deep.equal({ps: {x: 20, y: 0}, pe: {x: 30, y: 0}});
-    });
-    describe('distanceTo(Box) (issue #210)', function () {
-        it('returns zero for boxes with intersecting boundaries', function () {
-            const a = new Box(11.997102737426758, 6.649463176727295, 13.695880889892578, 7.980637073516846);
-            const b = new Box(13.374691009521484, 6.007083415985107, 15.073468208312988, 7.338257312774658);
-
-            expect(a.distanceTo(b)[0]).to.equal(0);
-        });
-        it('returns the boundary gap for disjoint boxes', function () {
-            const a = new Box(0, 0, 1, 1);
-            const b = new Box(3, 0, 4, 1);
-            const [dist, shortest_segment] = a.distanceTo(b);
-
-            expect(dist).to.equal(2);
-            expect(shortest_segment).to.deep.equal({ps: {x: 1, y: 0}, pe: {x: 3, y: 0}});
-        });
-        it('returns a shortest segment from the calling box to the other box', function () {
-            const a = new Box(0, 0, 1, 1);
-            const b = new Box(3, 0, 4, 1);
-            const [, shortest_segment] = a.distanceTo(b);
-
-            expect(shortest_segment.ps).to.deep.include({x: 1, y: 0});
-            expect(shortest_segment.pe).to.deep.include({x: 3, y: 0});
-        });
-        it('supports Segment.distanceTo(Box)', function () {
-            const segment = new Segment(new Point(-2, 0.5), new Point(-1, 0.5));
-            const box = new Box(0, 0, 1, 1);
-            const [dist, shortest_segment] = segment.distanceTo(box);
-
-            expect(dist).to.equal(1);
-            expect(shortest_segment.ps).to.deep.include({x: -1, y: 0.5});
-            expect(shortest_segment.pe).to.deep.include({x: 0, y: 0.5});
-        });
     });
 });

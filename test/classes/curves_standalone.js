@@ -2,8 +2,8 @@
 
 // ADR 0001, section 2: the curves group (Circle, Arc) works when its modules are imported
 // directly, without index.js and without the Flatten registry.
-// This file must not import index.js or any module of a higher group. Box is left out: it still
-// reads the registry until the Box/Rect split (ADR 0001, section 6).
+// This file must not import index.js or any module of a higher group. Box is a group 0 leaf since
+// the Box/Rect split (ADR 0001, section 6), so it is used here too.
 
 import {expect} from 'chai';
 import Flatten from '../../src/flatten';
@@ -15,12 +15,22 @@ import {Ray} from '../../src/classes/ray';
 import {Matrix} from '../../src/classes/matrix';
 import {Circle, circle} from '../../src/classes/circle';
 import {Arc, arc} from '../../src/classes/arc';
+import {Box} from '../../src/classes/box';
 
 describe('#Curves without the registry', function () {
     it('Registry is not populated in this test file', function () {
         expect(Flatten.Circle).to.be.undefined;
         expect(Flatten.Arc).to.be.undefined;
         expect(Flatten.Polygon).to.be.undefined;
+        expect(Flatten.Box).to.be.undefined;
+    });
+    it('Box: bounding boxes of curves, and as a drawing area for Line.svg and Ray.svg', function () {
+        const box = new Circle(new Point(0, 0), 1).box.merge(new Arc(new Point(3, 0), 1, 0, Math.PI, true).box);
+        expect(box).to.be.instanceof(Box);
+        expect([box.xmin, box.ymin, box.xmax, box.ymax]).to.deep.equal([-1, -1, 4, 1]);
+        expect(box.contains(new Circle(new Point(3, 0), 0.5).box)).to.be.true;
+        expect(new Line(new Point(0, 0), new Vector(0, 1)).svg(box)).to.contain('<line');
+        expect(new Ray(new Point(0, 0)).svg(box)).to.contain('<line');
     });
     it('Circle: construct, clone, box, toArc and factory', function () {
         const c = new Circle(new Point(1, 1), 2);

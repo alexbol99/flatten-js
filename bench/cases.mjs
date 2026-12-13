@@ -58,7 +58,10 @@ function classShapes(lib) {
             case 'ray':
                 return new Ray(pt(j.pt), vec(j.norm));
             case 'box':
-                return new Box(j.xmin, j.ymin, j.xmax, j.ymax);
+                // 2.0 splits the 1.x Box shape into Box (bounding box) and Rect (shape): measure the shape
+                return lib.Rect
+                    ? new lib.Rect(new Box(j.xmin, j.ymin, j.xmax, j.ymax))
+                    : new Box(j.xmin, j.ymin, j.xmax, j.ymax);
             case 'multiline':
                 return new Multiline(j.map(edge));
             case 'polygon': {

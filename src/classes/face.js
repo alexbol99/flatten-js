@@ -7,7 +7,8 @@
 import Flatten from '../flatten';
 import CircularLinkedList from '../data_structures/circular_linked_list';
 import {CCW, ORIENTATION} from '../utils/constants';
-import {KIND} from '../utils/kind';
+import {KIND, isBox, isRect} from '../utils/kind';
+import {Box} from './box';
 import {EQ_0, LT} from '../utils/utils';
 
 /**
@@ -128,8 +129,8 @@ export class Face extends CircularLinkedList {
             else if (args[0] instanceof Flatten.Circle) {
                 this.shapes2face(polygon.edges, [args[0].toArc(CCW)]);
             }
-            /* Instantiate face from a box in CCW orientation */
-            else if (args[0] instanceof Flatten.Box) {
+            /* Instantiate face from a box or a rectangle in CCW orientation */
+            else if (isBox(args[0]) || isRect(args[0])) {
                 let box = args[0];
                 this.shapes2face(polygon.edges, [
                     new Flatten.Segment(new Flatten.Point(box.xmin, box.ymin), new Flatten.Point(box.xmax, box.ymin)),
@@ -186,7 +187,7 @@ export class Face extends CircularLinkedList {
      */
     get box() {
         if (this._box === undefined) {
-            let box = new Flatten.Box();
+            let box = new Box();
             for (let edge of this) {
                 box = box.merge(edge.box);
             }

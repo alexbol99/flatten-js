@@ -86,6 +86,14 @@ export function isBox(s) {
 
 /**
  * @param {*} s
+ * @returns {boolean} true if s is a Rect (from any copy of the library)
+ */
+export function isRect(s) {
+    return s != null && s[KIND] === 'rect';
+}
+
+/**
+ * @param {*} s
  * @returns {boolean} true if s is a Edge (from any copy of the library)
  */
 export function isEdge(s) {

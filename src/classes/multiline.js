@@ -5,7 +5,8 @@ import LinkedList from '../data_structures/linked_list';
 import {convertToString} from '../utils/attributes';
 import * as Intersection from '../algorithms/intersection';
 import {INSIDE} from '../utils/constants';
-import {KIND, isArc, isCircle, isPoint, isSegment} from '../utils/kind';
+import {KIND, isArc, isBox, isCircle, isPoint, isRect, isSegment} from '../utils/kind';
+import {Box} from './box';
 import {Errors} from '../utils/errors';
 import {Matrix} from './matrix';
 import {splitShapeByPoints} from '../algorithms/split';
@@ -75,7 +76,7 @@ export class Multiline extends LinkedList {
      * @returns {Box}
      */
     get box() {
-        return this.edges.reduce((acc, edge) => acc.merge(edge.box), new Flatten.Box());
+        return this.edges.reduce((acc, edge) => acc.merge(edge.box), new Box());
     }
 
     /**
@@ -405,7 +406,7 @@ export class Multiline extends LinkedList {
             return [dist, shortest_segment.reverse()];
         }
 
-        if (shape instanceof Flatten.Box) {
+        if (isRect(shape)) {
             const [dist, shortest_segment] = Flatten.Distance.shape2multiline(new Flatten.Polygon(shape), this);
             return [dist, shortest_segment.reverse()];
         }
@@ -556,7 +557,7 @@ export class Multiline extends LinkedList {
      */
     svg(...args) {
         // Backward compatible signature: svg(attrs) or svg(box, attrs)
-        const box = args[0] instanceof Flatten.Box ? args[0] : undefined;
+        const box = isBox(args[0]) || isRect(args[0]) ? args[0] : undefined;
         const attrs = (box ? args[1] : args[0]) || {};
         return `\n<path ${convertToString({fill: 'none', ...attrs})} d="\n${this.dpath(box)}" >\n</path>`;
     }

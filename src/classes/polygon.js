@@ -22,7 +22,8 @@ import {intersectEdge2Edge} from '../algorithms/intersection';
 import {INSIDE, BOUNDARY, ORIENTATION} from '../utils/constants';
 import {convertToString} from '../utils/attributes';
 import {Matrix} from './matrix';
-import {KIND, isArc, isCircle, isLine, isPoint, isSegment} from '../utils/kind';
+import {KIND, isArc, isBox, isCircle, isLine, isPoint, isRect, isSegment} from '../utils/kind';
+import {Box} from './box';
 import {LT} from '../utils/utils';
 
 /**
@@ -72,7 +73,8 @@ export class Polygon {
             args.length === 1 &&
             ((args[0] instanceof Array && args[0].length > 0) ||
                 args[0] instanceof Flatten.Circle ||
-                args[0] instanceof Flatten.Box)
+                isBox(args[0]) ||
+                isRect(args[0]))
         ) {
             let argsArray = args[0];
             if (
@@ -127,7 +129,7 @@ export class Polygon {
      * @returns {Box}
      */
     get box() {
-        return [...this.faces].reduce((acc, face) => acc.merge(face.box), new Flatten.Box());
+        return [...this.faces].reduce((acc, face) => acc.merge(face.box), new Box());
     }
 
     /**
@@ -203,7 +205,7 @@ export class Polygon {
 
     /**
      * Add a new face to polygon. Returns added face
-     * @param {Point[]|Segment[]|Arc[]|Circle|Box} args -  new face may be create with one of the following ways: <br/>
+     * @param {Point[]|Segment[]|Arc[]|Circle|Box|Rect} args -  new face may be create with one of the following ways: <br/>
      * 1) array of points that describe closed path (edges are segments) <br/>
      * 2) array of shapes (segments and arcs) which describe closed path <br/>
      * 3) circle - will be added as counterclockwise arc <br/>
@@ -620,7 +622,7 @@ export class Polygon {
 
     /**
      * Return distance and shortest segment between polygon and other shape as array [distance, shortest_segment]
-     * @param {Shape} shape Shape of one of the types Point, Circle, Line, Segment, Arc, Box or Polygon
+     * @param {Shape} shape Shape of one of the types Point, Circle, Line, Segment, Arc, Rect or Polygon
      * @returns {Number | Segment}
      */
     distanceTo(shape) {
@@ -643,8 +645,8 @@ export class Polygon {
             return [dist, shortest_segment];
         }
 
-        if (shape instanceof Flatten.Box) {
-            return this.distanceTo(new Flatten.Polygon(shape));
+        if (isRect(shape)) {
+            return this.distanceTo(new Polygon(shape));
         }
 
         /* this method is bit faster */

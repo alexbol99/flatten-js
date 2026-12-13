@@ -17,7 +17,7 @@ import {
     KIND,
     kindOf,
     isArc,
-    isBox,
+    isRect,
     isCircle,
     isLine,
     isMultiline,
@@ -214,7 +214,7 @@ export class Segment extends Shape {
             return intersectSegment2Segment(this, shape);
         }
 
-        if (isBox(shape)) {
+        if (isRect(shape)) {
             return intersectSegment2Box(this, shape);
         }
 
@@ -226,7 +226,7 @@ export class Segment extends Shape {
 
     /**
      * Calculate distance and shortest segment from segment to shape and return as array [distance, shortest segment]
-     * @param {Shape} shape Shape of the one of supported types Point, Line, Circle, Segment, Arc, Box, Polygon or Planar Set
+     * @param {Shape} shape Shape of the one of supported types Point, Line, Circle, Segment, Arc, Rect, Polygon or Planar Set
      * @returns {[number, Segment]} shortest segment between segment and shape (started at segment, ended at shape)
      */
     distanceTo(shape) {
@@ -244,7 +244,7 @@ export class Segment extends Shape {
             // Higher-ranked shapes answer by call-back (ADR 0001, section 3)
             case 'circle':
             case 'arc':
-            case 'box':
+            case 'rect':
             case 'polygon':
             case 'multiline':
                 return shape.distanceFrom(this);
