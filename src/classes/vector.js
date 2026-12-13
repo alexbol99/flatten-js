@@ -4,12 +4,12 @@
 
 'use strict';
 
-import Flatten from '../flatten';
 import {Shape} from './shape';
 import {Matrix} from './matrix';
 import {Errors} from '../utils/errors';
 import {KIND} from '../utils/kind';
 import {EQ, EQ_0} from '../utils/utils';
+import {isPoint} from '../utils/kind';
 
 /**
  * Class representing a vector
@@ -81,7 +81,7 @@ export class Vector extends Shape {
                 return;
             }
 
-            if (a1 instanceof Flatten.Point && a2 instanceof Flatten.Point) {
+            if (isPoint(a1) && isPoint(a2)) {
                 this.x = a2.x - a1.x;
                 this.y = a2.y - a1.y;
                 return;
@@ -96,7 +96,7 @@ export class Vector extends Shape {
      * @returns {Vector}
      */
     clone() {
-        return new Flatten.Vector(this.x, this.y);
+        return new Vector(this.x, this.y);
     }
 
     /**
@@ -141,7 +141,7 @@ export class Vector extends Shape {
      * @returns {Vector}
      */
     multiply(scalar) {
-        return new Flatten.Vector(scalar * this.x, scalar * this.y);
+        return new Vector(scalar * this.x, scalar * this.y);
     }
 
     /**
@@ -173,7 +173,7 @@ export class Vector extends Shape {
         if (this.isZeroLength()) {
             throw Errors.ZERO_DIVISION;
         }
-        return new Flatten.Vector(this.x / this.length, this.y / this.length);
+        return new Vector(this.x / this.length, this.y / this.length);
     }
 
     /**
@@ -185,7 +185,7 @@ export class Vector extends Shape {
      * @param {Point} center - Center of rotation, default is (0,0)
      * @returns {Vector}
      */
-    rotate(angle, center = new Flatten.Point()) {
+    rotate(angle, center = {x: 0, y: 0}) {
         if (center.x === 0 && center.y === 0) {
             return this.transform(new Matrix().rotate(angle));
         }
@@ -198,7 +198,7 @@ export class Vector extends Shape {
      * @returns {Vector}
      */
     transform(m) {
-        return new Flatten.Vector(m.transform([this.x, this.y]));
+        return new Vector(m.transform([this.x, this.y]));
     }
 
     /**
@@ -206,7 +206,7 @@ export class Vector extends Shape {
      * @returns {Vector}
      */
     rotate90CCW() {
-        return new Flatten.Vector(-this.y, this.x);
+        return new Vector(-this.y, this.x);
     }
 
     /**
@@ -214,7 +214,7 @@ export class Vector extends Shape {
      * @returns {Vector}
      */
     rotate90CW() {
-        return new Flatten.Vector(this.y, -this.x);
+        return new Vector(this.y, -this.x);
     }
 
     /**
@@ -222,7 +222,7 @@ export class Vector extends Shape {
      * @returns {Vector}
      */
     invert() {
-        return new Flatten.Vector(-this.x, -this.y);
+        return new Vector(-this.x, -this.y);
     }
 
     /**
@@ -231,7 +231,7 @@ export class Vector extends Shape {
      * @returns {Vector}
      */
     add(v) {
-        return new Flatten.Vector(this.x + v.x, this.y + v.y);
+        return new Vector(this.x + v.x, this.y + v.y);
     }
 
     /**
@@ -240,7 +240,7 @@ export class Vector extends Shape {
      * @returns {Vector}
      */
     subtract(v) {
-        return new Flatten.Vector(this.x - v.x, this.y - v.y);
+        return new Vector(this.x - v.x, this.y - v.y);
     }
 
     /**
@@ -274,11 +274,8 @@ export class Vector extends Shape {
     }
 }
 
-Flatten.Vector = Vector;
-
 /**
  * Function to create vector equivalent to "new" constructor
  * @param args
  */
-export const vector = (...args) => new Flatten.Vector(...args);
-Flatten.vector = vector;
+export const vector = (...args) => new Vector(...args);

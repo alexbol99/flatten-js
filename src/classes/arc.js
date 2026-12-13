@@ -8,7 +8,7 @@ import * as Intersection from '../algorithms/intersection';
 import {convertToString} from '../utils/attributes';
 import {Shape} from './shape';
 import {PIx2} from '../utils/constants';
-import {KIND} from '../utils/kind';
+import {KIND, isLine, isPoint, isSegment} from '../utils/kind';
 import {EQ, LE} from '../utils/utils';
 import {Errors} from '../utils/errors';
 import {Matrix} from './matrix';
@@ -280,6 +280,28 @@ export class Arc extends Shape {
         }
         if (shape instanceof Flatten.Multiline) {
             return Intersection.intersectShape2Multiline(this, shape);
+        }
+    }
+
+    /**
+     * Distance from a lower-ranked shape (Point, Segment, Line) to this shape, oriented from that shape:
+     * the same result as <code>shape.distanceTo(this)</code> in 1.x. Lets the lower-ranked classes answer
+     * <code>distanceTo()</code> by calling back, without importing this class (ADR 0001, section 3).
+     * @param {Point|Segment|Line} shape
+     * @returns {Array} [distance, shortest segment from the shape to this shape]
+     * @protected
+     * @ignore
+     */
+    distanceFrom(shape) {
+        if (isPoint(shape)) {
+            return Flatten.Distance.point2arc(shape, this);
+        }
+        if (isSegment(shape)) {
+            return Flatten.Distance.segment2arc(shape, this);
+        }
+        if (isLine(shape)) {
+            let [distance, shortest_segment] = Flatten.Distance.arc2line(this, shape);
+            return [distance, shortest_segment.reverse()];
         }
     }
 

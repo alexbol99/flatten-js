@@ -59,6 +59,27 @@ export {
 // on the Flatten object, so they are registered here until the registry is deleted in P3.7.
 import {Errors as ErrorsClass} from './src/utils/errors';
 import {Matrix as MatrixClass, matrix as matrixFactory} from './src/classes/matrix';
-Object.assign(Flatten, {Errors: ErrorsClass, Matrix: MatrixClass, matrix: matrixFactory});
+import {PlanarSet as PlanarSetClass} from './src/data_structures/planar_set';
+import {Point as PointClass, point as pointFactory} from './src/classes/point';
+import {Vector as VectorClass, vector as vectorFactory} from './src/classes/vector';
+import {Segment as SegmentClass, segment as segmentFactory} from './src/classes/segment';
+import {Line as LineClass, line as lineFactory} from './src/classes/line';
+import {Ray as RayClass, ray as rayFactory} from './src/classes/ray';
+Object.assign(Flatten, {
+    Errors: ErrorsClass,
+    Matrix: MatrixClass,
+    matrix: matrixFactory,
+    PlanarSet: PlanarSetClass,
+    Point: PointClass,
+    point: pointFactory,
+    Vector: VectorClass,
+    vector: vectorFactory,
+    Segment: SegmentClass,
+    segment: segmentFactory,
+    Line: LineClass,
+    line: lineFactory,
+    Ray: RayClass,
+    ray: rayFactory
+});
 
 export default Flatten;

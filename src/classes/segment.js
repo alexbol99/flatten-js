@@ -3,14 +3,35 @@
  */
 
 'use strict';
-import Flatten from '../flatten';
-import * as Intersection from '../algorithms/intersection';
+import {
+    intersectRay2Segment,
+    intersectSegment2Box,
+    intersectSegment2Line,
+    intersectSegment2Segment
+} from '../algorithms/intersection_linear';
+import {point2segment, segment2line, segment2segment, shape2planarSet} from '../algorithms/distance_linear';
 import {convertToString} from '../utils/attributes';
 import {Shape} from './shape';
 import {Errors} from '../utils/errors';
-import {KIND} from '../utils/kind';
+import {
+    KIND,
+    kindOf,
+    isArc,
+    isBox,
+    isCircle,
+    isLine,
+    isMultiline,
+    isPoint,
+    isPolygon,
+    isRay,
+    isSegment
+} from '../utils/kind';
 import {EQ_0} from '../utils/utils';
 import {Matrix} from './matrix';
+import {Box} from './box';
+import {Line} from './line';
+import {Point} from './point';
+import {Vector} from './vector';
 
 /**
  * Class representing a segment
@@ -32,16 +53,19 @@ export class Segment extends Shape {
      */
     constructor(...args) {
         super();
+        // Brand checks are read inline here, not through isPoint()/isVector(): this read site sees
+        // only points and vectors and stays monomorphic, while the shared helpers see every shape
+        // type and are megamorphic in mixed workloads (ADR 0001, section 4)
         /**
          * Start point
          * @type {Point}
          */
-        this.ps = new Flatten.Point();
+        this.ps = new Point();
         /**
          * End Point
          * @type {Point}
          */
-        this.pe = new Flatten.Point();
+        this.pe = new Point();
 
         if (args.length === 0) {
             return;
@@ -49,33 +73,39 @@ export class Segment extends Shape {
 
         if (args.length === 1 && args[0] instanceof Array && args[0].length === 4) {
             let coords = args[0];
-            this.ps = new Flatten.Point(coords[0], coords[1]);
-            this.pe = new Flatten.Point(coords[2], coords[3]);
+            this.ps = new Point(coords[0], coords[1]);
+            this.pe = new Point(coords[2], coords[3]);
             return;
         }
 
         if (args.length === 1 && args[0] instanceof Object && args[0].name === 'segment') {
             let {ps, pe} = args[0];
-            this.ps = new Flatten.Point(ps.x, ps.y);
-            this.pe = new Flatten.Point(pe.x, pe.y);
+            this.ps = new Point(ps.x, ps.y);
+            this.pe = new Point(pe.x, pe.y);
             return;
         }
 
         // second point omitted issue #84
-        if (args.length === 1 && args[0] instanceof Flatten.Point) {
+        if (args.length === 1 && args[0] != null && args[0][KIND] === 'point') {
             this.ps = args[0].clone();
             return;
         }
 
-        if (args.length === 2 && args[0] instanceof Flatten.Point && args[1] instanceof Flatten.Point) {
+        if (
+            args.length === 2 &&
+            args[0] != null &&
+            args[0][KIND] === 'point' &&
+            args[1] != null &&
+            args[1][KIND] === 'point'
+        ) {
             this.ps = args[0].clone();
             this.pe = args[1].clone();
             return;
         }
 
         if (args.length === 4) {
-            this.ps = new Flatten.Point(args[0], args[1]);
-            this.pe = new Flatten.Point(args[2], args[3]);
+            this.ps = new Point(args[0], args[1]);
+            this.pe = new Point(args[2], args[3]);
             return;
         }
 
@@ -87,7 +117,7 @@ export class Segment extends Shape {
      * @returns {Segment}
      */
     clone() {
-        return new Flatten.Segment(this.start, this.end);
+        return new Segment(this.start, this.end);
     }
 
     /**
@@ -127,7 +157,7 @@ export class Segment extends Shape {
      * @returns {number}
      */
     get slope() {
-        let vec = new Flatten.Vector(this.start, this.end);
+        let vec = new Vector(this.start, this.end);
         return vec.slope;
     }
 
@@ -136,7 +166,7 @@ export class Segment extends Shape {
      * @returns {Box}
      */
     get box() {
-        return new Flatten.Box(
+        return new Box(
             Math.min(this.start.x, this.end.x),
             Math.min(this.start.y, this.end.y),
             Math.max(this.start.x, this.end.x),
@@ -168,40 +198,29 @@ export class Segment extends Shape {
      * @returns {Point[]}
      */
     intersect(shape) {
-        if (shape instanceof Flatten.Point) {
+        if (isPoint(shape)) {
             return this.contains(shape) ? [shape] : [];
         }
 
-        if (shape instanceof Flatten.Line) {
-            return Intersection.intersectSegment2Line(this, shape);
+        if (isLine(shape)) {
+            return intersectSegment2Line(this, shape);
         }
 
-        if (shape instanceof Flatten.Ray) {
-            return Intersection.intersectRay2Segment(shape, this);
+        if (isRay(shape)) {
+            return intersectRay2Segment(shape, this);
         }
 
-        if (shape instanceof Flatten.Segment) {
-            return Intersection.intersectSegment2Segment(this, shape);
+        if (isSegment(shape)) {
+            return intersectSegment2Segment(this, shape);
         }
 
-        if (shape instanceof Flatten.Circle) {
-            return Intersection.intersectSegment2Circle(this, shape);
+        if (isBox(shape)) {
+            return intersectSegment2Box(this, shape);
         }
 
-        if (shape instanceof Flatten.Box) {
-            return Intersection.intersectSegment2Box(this, shape);
-        }
-
-        if (shape instanceof Flatten.Arc) {
-            return Intersection.intersectSegment2Arc(this, shape);
-        }
-
-        if (shape instanceof Flatten.Polygon) {
-            return Intersection.intersectSegment2Polygon(this, shape);
-        }
-
-        if (shape instanceof Flatten.Multiline) {
-            return Intersection.intersectShape2Multiline(this, shape);
+        // Higher-ranked shapes answer by call-back (ADR 0001, section 3)
+        if (isCircle(shape) || isArc(shape) || isPolygon(shape) || isMultiline(shape)) {
+            return shape.intersect(this);
         }
     }
 
@@ -211,49 +230,24 @@ export class Segment extends Shape {
      * @returns {[number, Segment]} shortest segment between segment and shape (started at segment, ended at shape)
      */
     distanceTo(shape) {
-        if (shape instanceof Flatten.Point) {
-            let [dist, shortest_segment] = Flatten.Distance.point2segment(shape, this);
-            shortest_segment = shortest_segment.reverse();
-            return [dist, shortest_segment];
-        }
-
-        if (shape instanceof Flatten.Circle) {
-            let [dist, shortest_segment] = Flatten.Distance.segment2circle(this, shape);
-            return [dist, shortest_segment];
-        }
-
-        if (shape instanceof Flatten.Line) {
-            let [dist, shortest_segment] = Flatten.Distance.segment2line(this, shape);
-            return [dist, shortest_segment];
-        }
-
-        if (shape instanceof Flatten.Segment) {
-            let [dist, shortest_segment] = Flatten.Distance.segment2segment(this, shape);
-            return [dist, shortest_segment];
-        }
-
-        if (shape instanceof Flatten.Arc) {
-            let [dist, shortest_segment] = Flatten.Distance.segment2arc(this, shape);
-            return [dist, shortest_segment];
-        }
-
-        if (shape instanceof Flatten.Box) {
-            let [dist, shortest_segment] = Flatten.Distance.shape2polygon(this, new Flatten.Polygon(shape));
-            return [dist, shortest_segment];
-        }
-
-        if (shape instanceof Flatten.Polygon) {
-            let [dist, shortest_segment] = Flatten.Distance.shape2polygon(this, shape);
-            return [dist, shortest_segment];
-        }
-
-        if (shape instanceof Flatten.PlanarSet) {
-            let [dist, shortest_segment] = Flatten.Distance.shape2planarSet(this, shape);
-            return [dist, shortest_segment];
-        }
-
-        if (shape instanceof Flatten.Multiline) {
-            return Flatten.Distance.shape2multiline(this, shape);
+        switch (kindOf(shape)) {
+            case 'point': {
+                let [dist, shortest_segment] = point2segment(shape, this);
+                return [dist, shortest_segment.reverse()];
+            }
+            case 'line':
+                return segment2line(this, shape);
+            case 'segment':
+                return segment2segment(this, shape);
+            case 'planarset':
+                return shape2planarSet(this, shape);
+            // Higher-ranked shapes answer by call-back (ADR 0001, section 3)
+            case 'circle':
+            case 'arc':
+            case 'box':
+            case 'polygon':
+            case 'multiline':
+                return shape.distanceFrom(this);
         }
     }
 
@@ -262,7 +256,7 @@ export class Segment extends Shape {
      * @returns {Vector}
      */
     tangentInStart() {
-        let vec = new Flatten.Vector(this.start, this.end);
+        let vec = new Vector(this.start, this.end);
         return vec.normalize();
     }
 
@@ -271,7 +265,7 @@ export class Segment extends Shape {
      * @returns {Vector}
      */
     tangentInEnd() {
-        let vec = new Flatten.Vector(this.end, this.start);
+        let vec = new Vector(this.end, this.start);
         return vec.normalize();
     }
 
@@ -295,7 +289,7 @@ export class Segment extends Shape {
 
         if (this.end.equalTo(pt)) return [this.clone(), null];
 
-        return [new Flatten.Segment(this.start, pt), new Flatten.Segment(pt, this.end)];
+        return [new Segment(this.start, pt), new Segment(pt, this.end)];
     }
 
     /**
@@ -303,7 +297,7 @@ export class Segment extends Shape {
      * @returns {Point}
      */
     middle() {
-        return new Flatten.Point((this.start.x + this.end.x) / 2, (this.start.y + this.end.y) / 2);
+        return new Point((this.start.x + this.end.x) / 2, (this.start.y + this.end.y) / 2);
     }
 
     /**
@@ -316,14 +310,14 @@ export class Segment extends Shape {
         if (length == 0) return this.start;
         if (length == this.length) return this.end;
         let factor = length / this.length;
-        return new Flatten.Point(
+        return new Point(
             (this.end.x - this.start.x) * factor + this.start.x,
             (this.end.y - this.start.y) * factor + this.start.y
         );
     }
 
     distanceToPoint(pt) {
-        let [dist, ...rest] = Flatten.Distance.point2segment(pt, this);
+        let [dist, ...rest] = point2segment(pt, this);
         return dist;
     }
 
@@ -357,7 +351,7 @@ export class Segment extends Shape {
      * @returns {Point[]} new array sorted
      */
     sortPoints(pts) {
-        let line = new Flatten.Line(this.start, this.end);
+        let line = new Line(this.start, this.end);
         return line.sortPoints(pts);
     }
 
@@ -377,9 +371,7 @@ export class Segment extends Shape {
     }
 }
 
-Flatten.Segment = Segment;
 /**
  * Shortcut method to create new segment
  */
-export const segment = (...args) => new Flatten.Segment(...args);
-Flatten.segment = segment;
+export const segment = (...args) => new Segment(...args);

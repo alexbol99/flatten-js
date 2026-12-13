@@ -1,4 +1,3 @@
-import Flatten from '../flatten';
 import {Matrix} from './matrix';
 import {Errors} from '../utils/errors';
 
@@ -39,7 +38,7 @@ export class Shape {
      * @param {Point} [center=(0,0)] center
      * @returns {Shape}
      */
-    rotate(angle, center = new Flatten.Point()) {
+    rotate(angle, center = {x: 0, y: 0}) {
         return this.transform(new Matrix().rotate(angle, center.x, center.y));
     }
 

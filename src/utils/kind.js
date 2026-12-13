@@ -11,6 +11,16 @@
 export const KIND = Symbol.for('@flatten-js/core/kind');
 
 /**
+ * Brand of a value, for dispatch with switch: one property read instead of one per check,
+ * which matters where the argument types are mixed (one megamorphic read instead of several).
+ * @param {*} s
+ * @returns {string|undefined} brand, e.g. "point", or undefined if s is not a flatten-js object
+ */
+export function kindOf(s) {
+    return s == null ? undefined : s[KIND];
+}
+
+/**
  * @param {*} s
  * @returns {boolean} true if s is a Point (from any copy of the library)
  */
