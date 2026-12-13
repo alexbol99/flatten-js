@@ -1,7 +1,8 @@
 /**
  * Module groups of ADR 0001 (adr/0001-module-layout.md, section 2).
  * A runtime import may point to the same or a lower group, never a higher one.
- * Groups 3 and 4 (Rect, polygon) are added as their modules leave the registry (P3.5, P3.6).
+ * Rect ranks with the polygon group (ADR 0001, section 2, amended in P3.5): its rotate() and transform()
+ * return a Polygon. The rest of the polygon group is added when it leaves the registry (P3.6).
  */
 
 // Group 0: leaves
@@ -17,9 +18,12 @@ const LINEAR = [
 ];
 // Group 2: curves
 const CURVES = ['^src/classes/(circle|arc)\\.js$', '^src/algorithms/(distance_curves|intersection_curves)\\.js$'];
-
-// Box still extends Shape and reads the registry until the Box/Rect split (ADR 0001, section 6)
-const BOX_UNTIL_RECT_SPLIT = '^src/classes/box\\.js$';
+// Group 4 (polygon), so far only the modules that have left the registry
+const RECT = '^src/classes/rect\\.js$';
+// Rect builds a Polygon in rotate() and transform(); that is its only import from the polygon group
+const RECT_MAY_IMPORT = [...LEAVES, ...LINEAR, ...CURVES, RECT, '^src/classes/polygon\\.js$'];
+// 1.x Box for the default Flatten object; only index.js may import it
+const COMPAT = '^src/compat/';
 
 module.exports = {
     forbidden: [
@@ -27,7 +31,7 @@ module.exports = {
             name: 'leaves-import-only-leaves',
             comment: 'Group 0 modules may import only group 0 modules (ADR 0001, section 2).',
             severity: 'error',
-            from: {path: LEAVES, pathNot: BOX_UNTIL_RECT_SPLIT},
+            from: {path: LEAVES},
             to: {path: '^src/', pathNot: LEAVES}
         },
         {
@@ -45,6 +49,21 @@ module.exports = {
             severity: 'error',
             from: {path: CURVES},
             to: {path: '^src/', pathNot: [...LEAVES, ...LINEAR, ...CURVES]}
+        },
+        {
+            name: 'rect-imports-lower-groups-and-polygon',
+            comment:
+                'Rect may import groups 0 to 2 and polygon.js (for rotate and transform), and not the Flatten registry (ADR 0001, sections 2 and 6).',
+            severity: 'error',
+            from: {path: RECT},
+            to: {path: '^src/', pathNot: RECT_MAY_IMPORT}
+        },
+        {
+            name: 'nothing-imports-compat',
+            comment: 'src/compat holds the 1.x Box for the default Flatten object; only index.js may import it.',
+            severity: 'error',
+            from: {path: '^src/', pathNot: COMPAT},
+            to: {path: COMPAT}
         }
     ],
     options: {
