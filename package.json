@@ -37,6 +37,7 @@
     "typecheck": "tsc -p tsconfig.json",
     "test:watch": "vitest",
     "lint": "eslint .",
+    "lint:deps": "depcruise src --config .dependency-cruiser.cjs",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "lint:package": "publint && attw --pack ."
@@ -83,6 +84,7 @@
     "@vitest/coverage-v8": "^4.1.12",
     "chai": "^4.2.0",
     "cross-env": "^5.2.0",
+    "dependency-cruiser": "^18.9.1",
     "eslint": "^10.16.0",
     "eslint-config-prettier": "^10.2.0",
     "globals": "^17.15.0",

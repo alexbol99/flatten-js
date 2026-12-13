@@ -62,6 +62,9 @@ jobs:
       - name: Prettier
         run: npm run format:check
 
+      - name: Module groups (ADR 0001)
+        run: npm run lint:deps
+
   package:
     name: Package checks
     runs-on: ubuntu-latest

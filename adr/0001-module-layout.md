@@ -1,6 +1,6 @@
 # ADR 0001: Module layout without the global registry
 
-- Status: Accepted (2026-12-12)
+- Status: Accepted (2026-12-12), amended 2026-12-13 (P3.3: section 3a)
 - Date: 2026-12-12
 - Milestone: P3.1 (2.0 working plan, phase 3)
 - Deciders: Alex Bol
@@ -59,7 +59,7 @@ lower** group, never a higher one.
 | Rank | Group | Modules |
 | --- | --- | --- |
 | 0 | Leaves | `utils` (tolerance, `EQ`...), `constants`, `errors`, `kind` (brand checks), `attributes` (SVG attribute helper), `Matrix`, `Box`, `LinkedList`, `CircularLinkedList`, `DE9IM`, `PlanarSet` (with the min-max distance tree) |
-| 1 | Linear | `Shape`, `Vector`, `Point`, `Segment`, `Line`, `Ray`, `DistResult`, their pair functions, and the shared helpers `uniquePoints`, `snapToSegmentEndpoints`, `isPointInSegmentBox`, `createLineFromRay`, `rayExitPoint`, `splitShapeByPoints` |
+| 1 | Linear | `Shape`, `Vector`, `Point`, `Segment`, `Line`, `Ray`, their pair functions, and the shared helpers `uniquePoints`, `snapToSegmentEndpoints`, `isPointInSegmentBox`, `createLineFromRay`, `rayExitPoint`, `splitShapeByPoints` |
 | 2 | Curves | `Circle`, `Arc` and their pair functions |
 | 3 | Rect | `Rect` |
 | 4 | Polygon | `Edge`, `Face`, `Polygon`, `Multiline`, `smart_intersections`, `boolean_op`, `relation`, `ray_shooting`, `Inversion`, `parseWKT` |
@@ -130,14 +130,19 @@ instead: each class has a protected `distanceFrom(lower)` that returns the pair
 function's result oriented from the lower shape, with no reversal, and
 `distanceTo` is built on it. The P3.6 bench gate checks that the cost is gone.
 
-### 3a. `DistResult`
+### 3a. Distance result: a labeled tuple, not a class
 
-`distanceTo` returns a `DistResult`, a small class with named members `dist`
-and `shortestSegment`. It extends `Array` (length 2, `Symbol.species` set to
-`Array`), so 1.x code keeps working unchanged: `shape.distanceTo(x)[0]`,
-`const [d, seg] = shape.distanceTo(x)`, `Array.isArray`, and `JSON.stringify`
-(which keeps golden snapshots identical). It lives in group 1, next to
-`Segment`.
+_Amended in P3.3 (2026-12-13)._ `distanceTo` keeps returning a plain array
+`[dist, shortestSegment]`. The TypeScript port types it as a labeled tuple,
+`[dist: number, shortestSegment: Segment]`, so editors show the names at no
+runtime cost.
+
+The accepted version of this section made the result a `DistResult` class
+extending `Array`, with `dist` and `shortestSegment` getters. P3.3 measured it:
+constructing an `Array` subclass costs about 100 ns in V8 against about 2 ns for
+an array literal, and `distanceTo mixed` ran 2.4 times slower than 1.7.1. Every
+pair function returns such a result, often several per call, so the cost can't
+be hidden.
 
 `Distance`, `Intersection`, `Relations` and `BooleanOperations` stay as named
 objects in the public API. Each one collects its pair functions, so code that
