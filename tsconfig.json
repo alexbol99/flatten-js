@@ -16,5 +16,5 @@
     "resolveJsonModule": true,
     "types": []
   },
-  "include": ["index.js", "index.d.ts", "compat.d.ts", "src/**/*", "test/types/**/*.ts"]
+  "include": ["index.ts", "src/**/*"]
 }

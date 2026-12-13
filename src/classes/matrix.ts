@@ -23,7 +23,7 @@ export class Matrix {
     declare ty: number;
 
     /**
-     * Type brand, see src/utils/kind.js
+     * Type brand, see src/utils/kind.ts
      * @ignore
      */
     get [KIND](): 'matrix' {

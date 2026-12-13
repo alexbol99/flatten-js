@@ -28,7 +28,7 @@ import type {AnyShape, DistanceResult, PointLike} from '../types';
  */
 export class Multiline extends LinkedList<MultilineEdge> {
     /**
-     * Type brand, see src/utils/kind.js
+     * Type brand, see src/utils/kind.ts
      * @ignore
      */
     get [KIND](): 'multiline' {

@@ -31,7 +31,7 @@ export type MultilineEdgeShape = Segment | Arc | Ray | Line;
  */
 export class Edge<S extends MultilineEdgeShape = EdgeShape> {
     /**
-     * Type brand, see src/utils/kind.js
+     * Type brand, see src/utils/kind.ts
      * @ignore
      */
     get [KIND](): 'edge' {

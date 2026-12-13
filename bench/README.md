@@ -68,7 +68,7 @@ spreads the allowed slowdown is 13% to 50% per case, 25% for the median case.
 
 `.github/workflows/bench.yml` runs 10 paired runs (one job each), aggregates them and compares
 them with the baseline. It runs on pull requests into `next` and pushes to `next` that touch
-`src/`, `index.js` or `bench/`, and on demand (Actions → Benchmarks → Run workflow, with `lib` =
+`src/`, `index.ts` or `bench/`, and on demand (Actions → Benchmarks → Run workflow, with `lib` =
 `dist` or an npm version). The comparison table is in the run summary. The check is not required
 for merging. The `bench-result` artifact holds the aggregate and every run, and the Aggregate
 step prints the aggregate in its log.

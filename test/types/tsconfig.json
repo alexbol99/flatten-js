@@ -1,0 +1,11 @@
+{
+  // Type tests run against the published declarations (dist/types, written by npm run build:types),
+  // not the sources: they import @flatten-js/core and @flatten-js/core/compat, which resolve through
+  // the exports map of package.json. skipLibCheck is off so that an error inside a generated .d.ts
+  // fails here, as it would for a consumer who type checks libraries.
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "skipLibCheck": false
+  },
+  "include": ["./**/*.ts"]
+}

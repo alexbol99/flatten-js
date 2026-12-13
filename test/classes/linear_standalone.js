@@ -1,8 +1,8 @@
 'use strict';
 
 // ADR 0001, section 2: the linear group (Shape, Vector, Point, Segment, Line, Ray) works when its
-// modules are imported directly, without index.js (the Flatten registry is gone since P3.7).
-// This file must not import index.js or any module of a higher group.
+// modules are imported directly, without index.ts (the Flatten registry is gone since P3.7).
+// This file must not import index.ts or any module of a higher group.
 
 import {expect} from 'chai';
 import {Point} from '../../src/classes/point';
