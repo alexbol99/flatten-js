@@ -2,7 +2,6 @@
  * Created by Alex Bol on 3/10/2017.
  */
 
-'use strict';
 import {convertToString} from '../utils/attributes';
 import {Shape} from './shape';
 import {Point} from './point';
@@ -12,7 +11,7 @@ import {Box} from './box';
 import {Circle} from './circle';
 import {Matrix} from './matrix';
 import {PIx2} from '../utils/constants';
-import {KIND, kindOf, isPoint} from '../utils/kind';
+import {KIND, kindOf} from '../utils/kind';
 import {EQ, LE} from '../utils/utils';
 import {Errors} from '../utils/errors';
 import {shape2planarSet} from '../algorithms/distance_linear';
@@ -25,67 +24,73 @@ import {
     intersectArc2Box,
     intersectArc2Arc
 } from '../algorithms/intersection_curves';
+import type {SVGAttributes} from '../utils/attributes';
+import type {Line} from './line';
+import type {Ray} from './ray';
+import type {Rect} from './rect';
+import type {PlanarSet} from '../data_structures/planar_set';
+import type {AnyShape, DistanceResult, DistanceFromHook, IntersectHook} from '../types';
 
 /**
  * Class representing a circular arc
- * @type {Arc}
  */
 export class Arc extends Shape {
     /**
      * Type brand, see src/utils/kind.js
      * @ignore
      */
-    get [KIND]() {
+    get [KIND](): 'arc' {
         return 'arc';
     }
 
+    /** Arc center */
+    declare pc: Point;
+    /** Arc radius */
+    declare r: number;
+    /** Arc start angle in radians */
+    declare startAngle: number;
+    /** Arc end angle in radians */
+    declare endAngle: number;
+    /** Arc orientation */
+    declare counterClockwise: boolean;
+
     /**
-     *
-     * @param {Point} pc - arc center
-     * @param {number} r - arc radius
-     * @param {number} startAngle - start angle in radians from 0 to 2*PI
-     * @param {number} endAngle - end angle in radians from 0 to 2*PI
-     * @param {boolean} counterClockwise - arc direction, true - clockwise, false - counterclockwise
+     * Arc may be constructed by center, radius, start and end angles and direction,
+     * or by an arc-like object <code>{pc, r, startAngle, endAngle, counterClockwise}</code>
+     * @param pc - arc center
+     * @param r - arc radius
+     * @param startAngle - start angle in radians from 0 to 2*PI
+     * @param endAngle - end angle in radians from 0 to 2*PI
+     * @param counterClockwise - arc direction, true - counterclockwise, false - clockwise
      */
-    constructor(...args) {
+    constructor(pc?: Point, r?: number, startAngle?: number, endAngle?: number, counterClockwise?: boolean);
+    constructor(arc: Arc);
+    // Constructor arguments are parsed at runtime, as in 1.x; the overloads above are the typed forms
+    constructor(...args: unknown[]) {
         super();
-        /**
-         * Arc center
-         * @type {Point}
-         */
         this.pc = new Point();
-        /**
-         * Arc radius
-         * @type {number}
-         */
         this.r = 1;
-        /**
-         * Arc start angle in radians
-         * @type {number}
-         */
         this.startAngle = 0;
-        /**
-         * Arc end angle in radians
-         * @type {number}
-         */
         this.endAngle = 2 * Math.PI;
-        /**
-         * Arc orientation
-         * @type {boolean}
-         */
         this.counterClockwise = true;
 
         if (args.length === 0) return;
 
-        if (args.length === 1 && args[0] instanceof Object && args[0].name === 'arc') {
-            let {pc, r, startAngle, endAngle, counterClockwise} = args[0];
+        if (args.length === 1 && args[0] instanceof Object && (args[0] as Arc).name === 'arc') {
+            const {pc, r, startAngle, endAngle, counterClockwise} = args[0] as Arc;
             this.pc = new Point(pc.x, pc.y);
             this.r = r;
             this.startAngle = startAngle;
             this.endAngle = endAngle;
             this.counterClockwise = counterClockwise;
         } else {
-            let [pc, r, startAngle, endAngle, counterClockwise] = [...args];
+            const [pc, r, startAngle, endAngle, counterClockwise] = [...args] as [
+                Point | undefined,
+                number | undefined,
+                number | undefined,
+                number | undefined,
+                boolean | undefined
+            ];
             // Brand read inline, as in the Segment and Line constructors (ADR 0001, section 4)
             if (pc && pc[KIND] === 'point') this.pc = pc.clone();
             if (r !== undefined) this.r = r;
@@ -100,26 +105,22 @@ export class Arc extends Shape {
     /**
      * Builds a new Arc of the same class as this one, see {@link Shape#create}.
      * Methods always call it with <code>(pc, r, startAngle, endAngle, counterClockwise)</code>.
-     * @protected
-     * @returns {Arc}
      */
-    create(pc, r, startAngle, endAngle, counterClockwise) {
-        return new this.constructor(pc, r, startAngle, endAngle, counterClockwise);
+    protected create(pc: Point, r: number, startAngle: number, endAngle: number, counterClockwise: boolean): this {
+        return new (this.constructor as ArcConstructor<this>)(pc, r, startAngle, endAngle, counterClockwise);
     }
 
     /**
      * Return new cloned instance of arc
-     * @returns {Arc}
      */
-    clone() {
+    clone(): this {
         return this.create(this.pc.clone(), this.r, this.startAngle, this.endAngle, this.counterClockwise);
     }
 
     /**
      * Get sweep angle in radians. Sweep angle is non-negative number from 0 to 2*PI
-     * @returns {number}
      */
-    get sweep() {
+    get sweep(): number {
         let startAngle = this.startAngle;
         let endAngle = this.endAngle;
 
@@ -152,48 +153,43 @@ export class Arc extends Shape {
 
     /**
      * Get start point of arc
-     * @returns {Point}
      */
-    get start() {
-        let p0 = new Point(this.pc.x + this.r, this.pc.y);
+    get start(): Point {
+        const p0 = new Point(this.pc.x + this.r, this.pc.y);
         return p0.rotate(this.startAngle, this.pc);
     }
 
     /**
      * Get end point of arc
-     * @returns {Point}
      */
-    get end() {
-        let p0 = new Point(this.pc.x + this.r, this.pc.y);
+    get end(): Point {
+        const p0 = new Point(this.pc.x + this.r, this.pc.y);
         return p0.rotate(this.endAngle, this.pc);
     }
 
     /**
      * Get center of arc
-     * @returns {Point}
      */
-    get center() {
+    get center(): Point {
         return this.pc.clone();
     }
 
-    get vertices() {
+    get vertices(): [Point, Point] {
         return [this.start.clone(), this.end.clone()];
     }
 
     /**
      * Get arc length
-     * @returns {number}
      */
-    get length() {
+    get length(): number {
         return Math.abs(this.sweep * this.r);
     }
 
     /**
      * Get bounding box of the arc
-     * @returns {Box}
      */
-    get box() {
-        let func_arcs = this.breakToFunctional();
+    get box(): Box {
+        const func_arcs = this.breakToFunctional();
         let box = func_arcs.reduce((acc, arc) => acc.merge(arc.start.box), new Box());
         box = box.merge(this.end.box);
         return box;
@@ -201,10 +197,9 @@ export class Arc extends Shape {
 
     /**
      * Returns true if arc contains point, false otherwise
-     * @param {Point} pt - point to test
-     * @returns {boolean}
+     * @param pt - point to test
      */
-    contains(pt) {
+    contains(pt: Point): boolean {
         // first check if  point on circle (pc,r)
         if (!EQ(this.pc.distanceTo(pt)[0], this.r)) return false;
 
@@ -212,8 +207,8 @@ export class Arc extends Shape {
 
         if (pt.equalTo(this.start)) return true;
 
-        let angle = new Vector(this.pc, pt).slope;
-        let test_arc = new Arc(this.pc, this.r, this.startAngle, angle, this.counterClockwise);
+        const angle = new Vector(this.pc, pt).slope;
+        const test_arc = new Arc(this.pc, this.r, this.startAngle, angle, this.counterClockwise);
         return LE(test_arc.length, this.length);
     }
 
@@ -221,15 +216,14 @@ export class Arc extends Shape {
      * When given point belongs to arc, return array of two arcs split by this point. If points is incident
      * to start or end point of the arc, return clone of the arc. If point does not belong to the arcs, return
      * empty array.
-     * @param {Point} pt Query point
-     * @returns {Arc[]}
+     * @param pt Query point
      */
-    split(pt) {
+    split(pt: Point): [this | null, this | null] {
         if (this.start.equalTo(pt)) return [null, this.clone()];
 
         if (this.end.equalTo(pt)) return [this.clone(), null];
 
-        let angle = new Vector(this.pc, pt).slope;
+        const angle = new Vector(this.pc, pt).slope;
 
         return [
             this.create(this.pc, this.r, this.startAngle, angle, this.counterClockwise),
@@ -239,137 +233,140 @@ export class Arc extends Shape {
 
     /**
      * Return middle point of the arc
-     * @returns {Point}
      */
-    middle() {
-        let endAngle = this.counterClockwise ? this.startAngle + this.sweep / 2 : this.startAngle - this.sweep / 2;
-        let arc = new Arc(this.pc, this.r, this.startAngle, endAngle, this.counterClockwise);
+    middle(): Point {
+        const endAngle = this.counterClockwise ? this.startAngle + this.sweep / 2 : this.startAngle - this.sweep / 2;
+        const arc = new Arc(this.pc, this.r, this.startAngle, endAngle, this.counterClockwise);
         return adoptOne(this, arc.end);
     }
 
     /**
      * Get point at given length
-     * @param {number} length - The length along the arc
-     * @returns {Point}
+     * @param length - The length along the arc
      */
-    pointAtLength(length) {
+    pointAtLength(length: number): Point | null {
         if (length > this.length || length < 0) return null;
         if (length === 0) return adoptOne(this, this.start);
         if (length === this.length) return adoptOne(this, this.end);
-        let factor = length / this.length;
-        let endAngle = this.counterClockwise
+        const factor = length / this.length;
+        const endAngle = this.counterClockwise
             ? this.startAngle + this.sweep * factor
             : this.startAngle - this.sweep * factor;
-        let arc = new Arc(this.pc, this.r, this.startAngle, endAngle, this.counterClockwise);
+        const arc = new Arc(this.pc, this.r, this.startAngle, endAngle, this.counterClockwise);
         return adoptOne(this, arc.end);
     }
 
     /**
      * Returns chord height ("sagitta") of the arc
-     * @returns {number}
      */
-    chordHeight() {
+    chordHeight(): number {
         return (1.0 - Math.cos(Math.abs(this.sweep / 2.0))) * this.r;
     }
 
     /**
      * Returns array of intersection points between arc and other shape
-     * @param {Shape} shape Shape of the one of supported types <br/>
-     * @returns {Point[]}
+     * @param shape Shape of the one of supported types <br/>
      */
-    intersect(shape) {
+    intersect(shape: AnyShape): Point[] {
+        // kindOf() does not narrow its argument: each case casts to the class of its brand
         switch (kindOf(shape)) {
             case 'box':
                 throw Errors.BOX_IS_NOT_A_SHAPE;
             case 'point':
-                return adoptEach(this, this.contains(shape) ? [shape] : []);
+                return adoptEach(this, this.contains(shape as Point) ? [shape as Point] : []);
             case 'line':
-                return adoptEach(this, intersectLine2Arc(shape, this));
+                return adoptEach(this, intersectLine2Arc(shape as Line, this));
             case 'ray':
-                return adoptEach(this, intersectRay2Arc(shape, this));
+                return adoptEach(this, intersectRay2Arc(shape as Ray, this));
             case 'circle':
-                return adoptEach(this, intersectArc2Circle(this, shape));
+                return adoptEach(this, intersectArc2Circle(this, shape as Circle));
             case 'segment':
-                return adoptEach(this, intersectSegment2Arc(shape, this));
+                return adoptEach(this, intersectSegment2Arc(shape as Segment, this));
             case 'rect':
-                return adoptEach(this, intersectArc2Box(this, shape));
+                return adoptEach(this, intersectArc2Box(this, shape as Rect));
             case 'arc':
-                return adoptEach(this, intersectArc2Arc(this, shape));
+                return adoptEach(this, intersectArc2Arc(this, shape as Arc));
             // Higher-ranked shapes answer by call-back (ADR 0001, section 3)
             case 'polygon':
             case 'multiline':
-                return adoptEach(this, shape.intersect(this));
+                return adoptEach(this, (shape as unknown as IntersectHook).intersect(this));
         }
+        // Other shapes are not supported: undefined, as in 1.x
+        return undefined as unknown as Point[];
     }
 
     /**
      * Distance from a lower-ranked shape (Point, Segment, Line) to this shape, oriented from that shape:
      * the same result as <code>shape.distanceTo(this)</code> in 1.x. Lets the lower-ranked classes answer
      * <code>distanceTo()</code> by calling back, without importing this class (ADR 0001, section 3).
-     * @param {Point|Segment|Line} shape
-     * @returns {Array} [distance, shortest segment from the shape to this shape]
-     * @protected
+     * @param shape
+     * @returns [distance, shortest segment from the shape to this shape]
+     * @internal
      * @ignore
      */
-    distanceFrom(shape) {
+    distanceFrom(shape: AnyShape): DistanceResult {
+        // kindOf() does not narrow its argument: each case casts to the class of its brand
         switch (kindOf(shape)) {
             case 'point':
-                return point2arc(shape, this);
+                return point2arc(shape as Point, this);
             case 'segment':
-                return segment2arc(shape, this);
+                return segment2arc(shape as Segment, this);
             case 'line': {
-                let [distance, shortest_segment] = arc2line(this, shape);
+                // arc2line can return undefined, then this throws a TypeError, as in 1.x (see distanceTo)
+                const [distance, shortest_segment] = arc2line(this, shape as Line) as DistanceResult;
                 return [distance, shortest_segment.reverse()];
             }
         }
+        // Other shapes are not supported: undefined, as in 1.x
+        return undefined as unknown as DistanceResult;
     }
 
     /**
      * Calculate distance and shortest segment from arc to shape and return array [distance, shortest segment]
-     * @param {Shape} shape Shape of the one of supported types Point, Line, Circle, Segment, Arc, Rect, Polygon or Planar Set
-     * @returns {number} distance from arc to shape
-     * @returns {Segment} shortest segment between arc and shape (started at arc, ended at shape)
-
+     * @param shape Shape of the one of supported types Point, Line, Circle, Segment, Arc, Rect, Polygon or Planar Set
+     * @returns [distance, shortest segment between arc and shape (started at arc, ended at shape)]
      */
-    distanceTo(shape) {
+    distanceTo(shape: AnyShape | PlanarSet): DistanceResult {
+        // kindOf() does not narrow its argument: each case casts to the class of its brand
         switch (kindOf(shape)) {
             case 'box':
                 throw Errors.BOX_IS_NOT_A_SHAPE;
             case 'point': {
-                let [dist, shortest_segment] = point2arc(shape, this);
+                const [dist, shortest_segment] = point2arc(shape as Point, this);
                 return adoptDistance(this, [dist, shortest_segment.reverse()]);
             }
             case 'circle':
-                return adoptDistance(this, arc2circle(this, shape));
+                return adoptDistance(this, arc2circle(this, shape as Circle));
             case 'line': {
                 // Destructured as in 1.x: arc2line can return undefined (an arc whose nearest circle point
                 // to the line lies outside the arc), and 1.x then throws a TypeError here
-                let [dist, shortest_segment] = arc2line(this, shape);
+                const [dist, shortest_segment] = arc2line(this, shape as Line) as DistanceResult;
                 return adoptDistance(this, [dist, shortest_segment]);
             }
             case 'segment': {
-                let [dist, shortest_segment] = segment2arc(shape, this);
+                const [dist, shortest_segment] = segment2arc(shape as Segment, this);
                 return adoptDistance(this, [dist, shortest_segment.reverse()]);
             }
             case 'arc':
-                return adoptDistance(this, arc2arc(this, shape));
+                return adoptDistance(this, arc2arc(this, shape as Arc));
             case 'planarset':
-                return adoptDistance(this, shape2planarSet(this, shape));
+                return adoptDistance(this, shape2planarSet(this, shape as PlanarSet));
             // Higher-ranked shapes answer by call-back (ADR 0001, section 3)
             case 'rect':
             case 'polygon':
             case 'multiline':
-                return adoptDistance(this, shape.distanceFrom(this));
+                return adoptDistance(this, (shape as unknown as DistanceFromHook).distanceFrom(this));
         }
+        // Other shapes are not supported: undefined, as in 1.x
+        return undefined as unknown as DistanceResult;
     }
 
     /**
      * Breaks arc in extreme point 0, pi/2, pi, 3*pi/2 and returns array of sub-arcs
-     * @returns {Arc[]}
      */
-    breakToFunctional() {
-        let func_arcs_array = [];
-        let angles = [0, Math.PI / 2, Math.PI, (3 * Math.PI) / 2];
+    breakToFunctional(): this[] {
+        const func_arcs_array: this[] = [];
+        const angles = [0, Math.PI / 2, Math.PI, (3 * Math.PI) / 2];
         let startAngle = this.startAngle;
         let endAngle = this.endAngle;
 
@@ -394,9 +391,9 @@ export class Arc extends Shape {
 
         // set up the loop
         let prev = startAngle;
-        let next;
-        let firstj;
-        let d;
+        let next: number;
+        let firstj: number;
+        let d: number;
         if (this.counterClockwise) {
             firstj = Math.ceil(startAngle / (Math.PI / 2)) % 4;
             d = 1;
@@ -439,41 +436,37 @@ export class Arc extends Shape {
 
     /**
      * Return tangent unit vector in the start point in the direction from start to end
-     * @returns {Vector}
      */
-    tangentInStart() {
-        let vec = new Vector(this.pc, this.start);
-        let angle = this.counterClockwise ? Math.PI / 2 : -Math.PI / 2;
+    tangentInStart(): Vector {
+        const vec = new Vector(this.pc, this.start);
+        const angle = this.counterClockwise ? Math.PI / 2 : -Math.PI / 2;
         return adoptOne(this, vec.rotate(angle).normalize());
     }
 
     /**
      * Return tangent unit vector in the end point in the direction from end to start
-     * @returns {Vector}
      */
-    tangentInEnd() {
-        let vec = new Vector(this.pc, this.end);
-        let angle = this.counterClockwise ? -Math.PI / 2 : Math.PI / 2;
+    tangentInEnd(): Vector {
+        const vec = new Vector(this.pc, this.end);
+        const angle = this.counterClockwise ? -Math.PI / 2 : Math.PI / 2;
         return adoptOne(this, vec.rotate(angle).normalize());
     }
 
     /**
      * Returns new arc with swapped start and end angles and reversed direction
-     * @returns {Arc}
      */
-    reverse() {
+    reverse(): this {
         return this.create(this.pc, this.r, this.endAngle, this.startAngle, !this.counterClockwise);
     }
 
     /**
      * Return new arc transformed using affine transformation matrix <br/>
-     * @param {Matrix} matrix - affine transformation matrix
-     * @returns {Arc}
+     * @param matrix - affine transformation matrix
      */
-    transform(matrix = new Matrix()) {
-        let newStart = this.start.transform(matrix);
-        let newEnd = this.end.transform(matrix);
-        let newCenter = this.pc.transform(matrix);
+    transform(matrix: Matrix = new Matrix()): this {
+        const newStart = this.start.transform(matrix);
+        const newEnd = this.end.transform(matrix);
+        const newCenter = this.pc.transform(matrix);
         let newDirection = this.counterClockwise;
         if (matrix.a * matrix.d < 0) {
             newDirection = !newDirection;
@@ -485,44 +478,49 @@ export class Arc extends Shape {
      * Returns new arc by center, start point, end point and direction.
      * Called on a subclass (<code>MyArc.arcSE(...)</code>) it returns that subclass, built by its
      * <code>create()</code>; called detached from a class it returns an Arc.
-     * @param {Point} center - arc center
-     * @param {Point} start - start point
-     * @param {Point} end - end point
-     * @param {boolean} counterClockwise - arc direction
-     * @returns {Arc}
+     * @param center - arc center
+     * @param start - start point
+     * @param end - end point
+     * @param counterClockwise - arc direction
      */
-    static arcSE(center, start, end, counterClockwise) {
-        const owner = typeof this === 'function' ? this.prototype : Arc.prototype;
+    static arcSE<T extends Arc = Arc>(
+        this: {prototype: T} | void,
+        center: Point,
+        start: Point,
+        end: Point,
+        counterClockwise: boolean
+    ): T {
+        const owner = typeof this === 'function' ? (this as {prototype: T}).prototype : (Arc.prototype as T);
         return arcSE(owner, center, start, end, counterClockwise);
     }
 
-    definiteIntegral(ymin = 0) {
-        let f_arcs = this.breakToFunctional();
-        let area = f_arcs.reduce((acc, arc) => acc + arc.circularSegmentDefiniteIntegral(ymin), 0.0);
+    definiteIntegral(ymin = 0): number {
+        const f_arcs = this.breakToFunctional();
+        const area = f_arcs.reduce((acc, arc) => acc + arc.circularSegmentDefiniteIntegral(ymin), 0.0);
         return area;
     }
 
-    circularSegmentDefiniteIntegral(ymin) {
-        let segment = new Segment(this.start, this.end);
-        let areaTrapez = segment.definiteIntegral(ymin);
+    circularSegmentDefiniteIntegral(ymin: number): number {
+        const segment = new Segment(this.start, this.end);
+        const areaTrapez = segment.definiteIntegral(ymin);
         // can't be full circle after breakToFunctional, consider zero-arc
-        let areaCircularSegment = EQ(this.sweep, PIx2) ? 0 : this.circularSegmentArea();
+        const areaCircularSegment = EQ(this.sweep, PIx2) ? 0 : this.circularSegmentArea();
         return this.counterClockwise ? areaTrapez - areaCircularSegment : areaTrapez + areaCircularSegment;
     }
 
-    circularSegmentArea() {
+    circularSegmentArea(): number {
         return 0.5 * this.r * this.r * (this.sweep - Math.sin(this.sweep));
     }
 
     /**
      * Sort given array of points from arc start to end, assuming all points lay on the arc
-     * @param {Point[]} pts array of points
-     * @returns {Point[]} new array sorted
+     * @param pts array of points
+     * @returns new array sorted
      */
-    sortPoints(pts) {
+    sortPoints(pts: Point[]): Point[] {
         return pts.slice().sort((pt1, pt2) => {
-            let slope1 = new Vector(this.pc, pt1).slope;
-            let slope2 = new Vector(this.pc, pt2).slope;
+            const slope1 = new Vector(this.pc, pt1).slope;
+            const slope2 = new Vector(this.pc, pt2).slope;
             if (slope1 < slope2) {
                 return -1;
             }
@@ -533,21 +531,20 @@ export class Arc extends Shape {
         });
     }
 
-    get name() {
+    get name(): 'arc' {
         return 'arc';
     }
 
     /**
      * Return string to draw arc in svg
-     * @param {Object} attrs - an object with attributes of svg path element
-     * @returns {string}
+     * @param attrs - an object with attributes of svg path element
      */
-    svg(attrs = {}) {
-        let largeArcFlag = this.sweep <= Math.PI ? '0' : '1';
-        let sweepFlag = this.counterClockwise ? '1' : '0';
+    svg(attrs: SVGAttributes = {}): string {
+        const largeArcFlag = this.sweep <= Math.PI ? '0' : '1';
+        const sweepFlag = this.counterClockwise ? '1' : '0';
 
         if (EQ(this.sweep, 2 * Math.PI)) {
-            let circle = new Circle(this.pc, this.r);
+            const circle = new Circle(this.pc, this.r);
             return circle.svg(attrs);
         } else {
             return `\n<path d="M${this.start.x},${this.start.y}
@@ -557,23 +554,36 @@ export class Arc extends Shape {
     }
 }
 
+/** Constructor of an Arc subclass, as create() calls it */
+type ArcConstructor<T> = new (
+    pc: Point,
+    r: number,
+    startAngle: number,
+    endAngle: number,
+    counterClockwise: boolean
+) => T;
+
+/** Arc as arcSE() sees it: its create() is protected, arcSE() is part of the class implementation */
+interface ArcFactory<T> {
+    create(pc: Point, r: number, startAngle: number, endAngle: number, counterClockwise: boolean): T;
+}
+
 /**
  * Arc by center, start point, end point and direction, built by <code>owner.create()</code>
  * so that Arc.transform() returns the receiver's class and Arc.arcSE() returns an Arc.
- * @param {Arc} owner - arc (or Arc.prototype) whose create() builds the result
- * @returns {Arc}
+ * @param owner - arc (or Arc.prototype) whose create() builds the result
  * @ignore
  */
-function arcSE(owner, center, start, end, counterClockwise) {
-    let startAngle = new Vector(center, start).slope;
+function arcSE<T extends Arc>(owner: T, center: Point, start: Point, end: Point, counterClockwise: boolean): T {
+    const startAngle = new Vector(center, start).slope;
     let endAngle = new Vector(center, end).slope;
     if (EQ(startAngle, endAngle)) {
         endAngle += 2 * Math.PI;
         counterClockwise = true;
     }
-    let r = new Vector(center, start).length;
+    const r = new Vector(center, start).length;
 
-    return owner.create(center, r, startAngle, endAngle, counterClockwise);
+    return (owner as unknown as ArcFactory<T>).create(center, r, startAngle, endAngle, counterClockwise);
 }
 
 // adopt() helpers (P3.8): pass results of another class through the receiver's adopt() hook.
@@ -582,23 +592,29 @@ function arcSE(owner, center, start, end, counterClockwise) {
 // them unchanged. Each class module has its own copy on purpose: one shared helper sees every
 // class at the same property read, which turned megamorphic and slowed distanceTo() and boolean
 // operations by about 6% in mixed workloads.
-function adoptDistance(owner, result) {
-    if (result != null && result[1] != null && owner.adopt !== undefined) {
-        result[1] = owner.adopt(result[1]);
+// The owner is typed AdoptOwner: adopt() is protected on Shape, and missing on a borrowing owner.
+/** Receiver of the adopt() helpers */
+interface AdoptOwner {
+    adopt?<T>(shape: T): T;
+}
+
+function adoptDistance(owner: object, result: DistanceResult): DistanceResult {
+    if (result != null && result[1] != null && (owner as AdoptOwner).adopt !== undefined) {
+        result[1] = (owner as AdoptOwner).adopt!(result[1]);
     }
     return result;
 }
 
-function adoptEach(owner, list) {
-    if (list != null && owner.adopt !== undefined) {
+function adoptEach<T>(owner: object, list: T[]): T[] {
+    if (list != null && (owner as AdoptOwner).adopt !== undefined) {
         for (let i = 0; i < list.length; i++) {
             const shape = list[i];
-            if (shape != null) list[i] = owner.adopt(shape);
+            if (shape != null) list[i] = (owner as AdoptOwner).adopt!(shape);
         }
     }
     return list;
 }
 
-function adoptOne(owner, shape) {
-    return shape == null || owner.adopt === undefined ? shape : owner.adopt(shape);
+function adoptOne<T>(owner: object, shape: T): T {
+    return shape == null || (owner as AdoptOwner).adopt === undefined ? shape : (owner as AdoptOwner).adopt!(shape);
 }
