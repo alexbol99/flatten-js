@@ -52,8 +52,9 @@ export interface IntersectHook {
  * Smart intersection point of boolean operations and <code>Polygon.cut()</code>: an intersection
  * point that refers to the edges it lies on (src/data_structures/smart_intersections).
  * <code>E</code> is the edge type: <code>PolygonEdge</code> for a polygon, <code>MultilineEdge</code> for a
- * multiline. Internal, not public API.
- * @internal
+ * multiline. Not meant for application code, but published: the SmartIntersections and
+ * BooleanOperations exports name it (an internal tag would make stripInternal leave those
+ * declarations broken).
  */
 export interface IntersectionPoint<E extends MultilineEdge = MultilineEdge> {
     /** Index of the point in its array; -1 marks a point to be filtered out */
@@ -74,8 +75,7 @@ export interface IntersectionPoint<E extends MultilineEdge = MultilineEdge> {
 
 /**
  * Intersection points of two polygons (or of a multiline and a polygon), in the order they were
- * found and sorted by face and arc length. Internal, not public API.
- * @internal
+ * found and sorted by face and arc length. Published for the same reason as {@link IntersectionPoint}.
  */
 export interface Intersections<E1 extends MultilineEdge = MultilineEdge, E2 extends MultilineEdge = E1> {
     int_points1: IntersectionPoint<E1>[];

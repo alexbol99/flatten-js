@@ -2,14 +2,13 @@ import {nodeResolve} from '@rollup/plugin-node-resolve';
 import typescript from '@rollup/plugin-typescript';
 
 // Two entries (P3.7):
-//   index.js             -> dist/main.mjs, dist/main.cjs      (@flatten-js/core: named exports only)
+//   index.ts             -> dist/main.mjs, dist/main.cjs      (@flatten-js/core: named exports only)
 //   src/compat/index.ts  -> dist/compat.mjs, dist/compat.cjs  (@flatten-js/core/compat: 1.x surface)
 // ESM and CJS are built together, so the compat files import the classes from dist/main.* instead
 // of carrying a second copy: a shape from one entry is an instance of the other entry's class.
 // dist/main.umd.js is built from the compat entry, so the script-tag global keeps its 1.x shape.
-// The TypeScript plugin compiles .ts sources as the port (P3) converts them; .js sources
-// pass through unchanged. Type declarations are not emitted here: index.d.ts and compat.d.ts are
-// hand-written until P3.14, then tsc --emitDeclarationOnly produces them.
+// The TypeScript plugin compiles the .ts sources. Type declarations are not emitted here:
+// npm run build:types (tsc -p tsconfig.types.json) writes them to dist/types (P3.14).
 const plugins = () => [
     nodeResolve({extensions: ['.mjs', '.js', '.ts', '.json']}),
     typescript({
@@ -19,7 +18,7 @@ const plugins = () => [
     })
 ];
 
-const input = {main: 'index.js', compat: 'src/compat/index.ts'};
+const input = {main: 'index.ts', compat: 'src/compat/index.ts'};
 
 export default [
     {

@@ -36,7 +36,7 @@ import type {AnyShape, DistanceResult, DistanceFromHook, IntersectHook} from '..
  */
 export class Arc extends Shape {
     /**
-     * Type brand, see src/utils/kind.js
+     * Type brand, see src/utils/kind.ts
      * @ignore
      */
     get [KIND](): 'arc' {

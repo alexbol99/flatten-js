@@ -58,7 +58,7 @@ export type FaceArgs = [loop: LoopOfShapes | Face | Circle | Box | Rect] | [firs
  */
 export class Face extends CircularLinkedList<PolygonEdge> {
     /**
-     * Type brand, see src/utils/kind.js
+     * Type brand, see src/utils/kind.ts
      * @ignore
      */
     get [KIND](): 'face' {

@@ -1,5 +1,5 @@
 import {test, expectTypeOf} from 'vitest';
-import {Point, Segment, Arc, Polygon, Matrix, Box, BooleanOperations} from '../../index';
+import {Point, Segment, Arc, Polygon, Matrix, Box, BooleanOperations} from '@flatten-js/core';
 
 class MyPoint extends Point {
     tag = 'p';

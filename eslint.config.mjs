@@ -5,8 +5,7 @@ import prettier from 'eslint-config-prettier';
 
 export default tseslint.config(
     {
-        // index.d.ts and compat.d.ts are hand-written 1.x typings; tsc generates declarations after the port (P3.14).
-        ignores: ['dist/**', 'docs/**', 'coverage/**', 'examples/**', 'node_modules/**', 'index.d.ts', 'compat.d.ts']
+        ignores: ['dist/**', 'docs/**', 'coverage/**', 'examples/**', 'node_modules/**']
     },
     js.configs.recommended,
     ...tseslint.configs.recommended,

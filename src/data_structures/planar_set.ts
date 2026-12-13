@@ -13,12 +13,14 @@ import type {AnyShape, DistanceResult} from '../types';
 /**
  * What a planar set stores: any object with a bounding box (shapes, and the edges and faces of a
  * polygon). <code>svg()</code> is needed only by <code>PlanarSet.svg()</code>, and
- * <code>distanceTo()</code> only by the distance from a shape to the set.
+ * <code>distanceTo()</code> only by the distance from a shape to the set. Its parameter is typed
+ * <code>never</code> so that any shape's own <code>distanceTo()</code> fits (P3.14: with a
+ * <code>PlanarSetShape</code> parameter, <code>PlanarSet&lt;Segment&gt;</code> did not type check).
  */
 export interface PlanarSetShape {
     readonly box: Box;
     svg?(): string;
-    distanceTo?(other: PlanarSetShape): DistanceResult;
+    distanceTo?(other: never): DistanceResult;
 }
 
 /** An entry given with its own key: the shape is indexed under <code>key</code>, not its box */
@@ -45,7 +47,7 @@ export class PlanarSet<T extends PlanarSetShape = PlanarSetShape> extends Set<T>
     declare index: IntervalTree<T>;
 
     /**
-     * Type brand, see src/utils/kind.js
+     * Type brand, see src/utils/kind.ts
      * @ignore
      */
     get [KIND](): 'planarset' {
@@ -158,13 +160,18 @@ export class PlanarSet<T extends PlanarSetShape = PlanarSetShape> extends Set<T>
     }
 }
 
+/** A shape whose <code>distanceTo()</code> is called with another shape of the set */
+interface DistanceToAny {
+    distanceTo(other: PlanarSetShape): DistanceResult;
+}
+
 // Same as Distance.distanceToArray(), without a default segment for an empty array: the result
 // is only used when its distance is smaller than the current one, so the default is never read.
 // Keeps Segment (group 1) out of this module (ADR 0001, section 2).
 function minDistanceToArray(shape: PlanarSetShape, shapes: PlanarSetShape[]): DistanceResult {
     let min_dist_and_segment = [Number.POSITIVE_INFINITY, undefined] as unknown as DistanceResult;
     for (const other of shapes) {
-        const [dist, shortest_segment] = shape.distanceTo!(other);
+        const [dist, shortest_segment] = (shape as DistanceToAny).distanceTo(other);
         if (LT(dist, min_dist_and_segment[0])) {
             min_dist_and_segment = [dist, shortest_segment];
         }

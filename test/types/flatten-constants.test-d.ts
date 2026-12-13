@@ -1,5 +1,5 @@
 import {test, expectTypeOf} from 'vitest';
-import Flatten = require('../../compat');
+import Flatten = require('@flatten-js/core/compat');
 
 test('constants on the Flatten namespace are typed (#262)', () => {
     // Constants exposed on the Flatten namespace must be declared in index.d.ts (#262)
