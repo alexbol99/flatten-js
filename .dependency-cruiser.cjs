@@ -2,7 +2,9 @@
  * Module groups of ADR 0001 (adr/0001-module-layout.md, section 2).
  * A runtime import may point to the same or a lower group, never a higher one.
  * Rect ranks with the polygon group (ADR 0001, section 2, amended in P3.5): its rotate() and transform()
- * return a Polygon. The rest of the polygon group is added when it leaves the registry (P3.6).
+ * return a Polygon.
+ * Since P3.6 no module in src imports the Flatten registry (src/flatten.js); only index.js fills it, until
+ * P3.7 deletes it.
  */
 
 // Group 0: leaves
@@ -18,10 +20,20 @@ const LINEAR = [
 ];
 // Group 2: curves
 const CURVES = ['^src/classes/(circle|arc)\\.js$', '^src/algorithms/(distance_curves|intersection_curves)\\.js$'];
-// Group 4 (polygon), so far only the modules that have left the registry
+// Group 4: polygon. Rect is listed apart because it has a narrower rule (below).
 const RECT = '^src/classes/rect\\.js$';
+const POLYGON = [
+    RECT,
+    '^src/classes/(edge|face|polygon|multiline|inversion)\\.js$',
+    '^src/algorithms/(distance|distance_polygon|intersection|relation|boolean_op|ray_shooting)\\.js$',
+    '^src/data_structures/smart_intersections\\.js$',
+    '^src/utils/parseWKT\\.js$'
+];
 // Rect builds a Polygon in rotate() and transform(); that is its only import from the polygon group
 const RECT_MAY_IMPORT = [...LEAVES, ...LINEAR, ...CURVES, RECT, '^src/classes/polygon\\.js$'];
+const GROUPS = [...LEAVES, ...LINEAR, ...CURVES, ...POLYGON];
+// The registry, deleted in P3.7
+const REGISTRY = '^src/flatten\\.js$';
 // 1.x Box for the default Flatten object; only index.js may import it
 const COMPAT = '^src/compat/';
 
@@ -57,6 +69,29 @@ module.exports = {
             severity: 'error',
             from: {path: RECT},
             to: {path: '^src/', pathNot: RECT_MAY_IMPORT}
+        },
+        {
+            name: 'polygon-imports-groups-only',
+            comment:
+                'Group 4 modules may import groups 0 to 4, and not the Flatten registry or src/compat (ADR 0001, section 2).',
+            severity: 'error',
+            from: {path: POLYGON},
+            to: {path: '^src/', pathNot: GROUPS}
+        },
+        {
+            name: 'every-module-has-a-group',
+            comment:
+                'Every module in src belongs to a group of ADR 0001, section 2. Add a new module to a group above.',
+            severity: 'error',
+            from: {path: '^src/', pathNot: [...GROUPS, COMPAT, REGISTRY]},
+            to: {}
+        },
+        {
+            name: 'nothing-imports-the-registry',
+            comment: 'No module in src reads the Flatten registry any more (P3.6); index.js fills it until P3.7.',
+            severity: 'error',
+            from: {path: '^src/'},
+            to: {path: REGISTRY}
         },
         {
             name: 'nothing-imports-compat',
