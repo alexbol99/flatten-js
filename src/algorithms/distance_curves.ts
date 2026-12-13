@@ -1,5 +1,5 @@
 // Distance pair functions of the curves group (Circle, Arc), ADR 0001 group 2.
-// The Distance object (distance.js) re-exports them.
+// The Distance object (distance.ts) re-exports them.
 
 import {point2point, point2line, point2segment, sort} from './distance_linear';
 import {Segment} from '../classes/segment';

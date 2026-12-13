@@ -1,6 +1,6 @@
 /**
  * The two entries of the package (P3.7): the main entry (index.js) has named exports only and no
- * side effects; the compat entry (src/compat/index.js) keeps the 1.x surface: the default Flatten
+ * side effects; the compat entry (src/compat/index.ts) keeps the 1.x surface: the default Flatten
  * object, the lowercase factories and every named export of the main entry.
  * Consumer needs from api/consumer-usage.md: the default import, toJSON round-trips, and shapes
  * from one entry working with classes from the other.

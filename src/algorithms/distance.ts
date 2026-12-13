@@ -1,10 +1,11 @@
-'use strict';
-
 import * as lin from './distance_linear';
 import * as curves from './distance_curves';
 import * as poly from './distance_polygon';
 import * as planarSet from '../data_structures/planar_set';
 
+/**
+ * Distance pair functions of all groups, collected in one object (1.x <code>Flatten.Distance</code>)
+ */
 export class Distance {
     static point2point = lin.point2point;
 
