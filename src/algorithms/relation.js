@@ -26,12 +26,7 @@ import {setEdgeInclusion} from '../data_structures/smart_intersections';
 import * as BooleanOperations from './boolean_op';
 import {INSIDE, OUTSIDE, BOUNDARY} from '../utils/constants';
 
-import {vector} from '../classes/vector';
-import {ray} from '../classes/ray';
-import {segment} from '../classes/segment';
-import {arc} from '../classes/arc';
-import {Polygon, polygon} from '../classes/polygon';
-import {multiline} from '../classes/multiline';
+import {Polygon} from '../classes/polygon';
 import {EQ_0} from '../utils/utils';
 import {isArc, isBox, isCircle, isLine, isPolygon, isRay, isRect, isSegment} from '../utils/kind';
 import {Errors} from '../utils/errors';

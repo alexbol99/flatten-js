@@ -12,7 +12,6 @@ import {
 import {point2line, segment2line} from '../algorithms/distance_linear';
 import {splitShapeByPoints} from '../algorithms/split';
 import {Shape} from './shape';
-import {vector} from './vector';
 import {Matrix} from './matrix';
 import {Errors} from '../utils/errors';
 import {
@@ -90,7 +89,7 @@ export class Line extends Shape {
             if (a1 != null && a1[KIND] === 'point' && a2 != null && a2[KIND] === 'point') {
                 this.pt = a1;
                 this.norm = Line.points2norm(a1, a2);
-                if (this.norm.dot(vector(this.pt.x, this.pt.y)) >= 0) {
+                if (this.norm.dot(new Vector(this.pt.x, this.pt.y)) >= 0) {
                     this.norm.invert();
                 }
                 return;
@@ -103,7 +102,7 @@ export class Line extends Shape {
                 this.pt = a1.clone();
                 this.norm = a2.clone();
                 this.norm = this.norm.normalize();
-                if (this.norm.dot(vector(this.pt.x, this.pt.y)) >= 0) {
+                if (this.norm.dot(new Vector(this.pt.x, this.pt.y)) >= 0) {
                     this.norm.invert();
                 }
                 return;
@@ -116,7 +115,7 @@ export class Line extends Shape {
                 this.pt = a2.clone();
                 this.norm = a1.clone();
                 this.norm = this.norm.normalize();
-                if (this.norm.dot(vector(this.pt.x, this.pt.y)) >= 0) {
+                if (this.norm.dot(new Vector(this.pt.x, this.pt.y)) >= 0) {
                     this.norm.invert();
                 }
                 return;
@@ -196,7 +195,7 @@ export class Line extends Shape {
     get standard() {
         let A = this.norm.x;
         let B = this.norm.y;
-        let C = this.norm.dot(vector(this.pt.x, this.pt.y));
+        let C = this.norm.dot(new Vector(this.pt.x, this.pt.y));
 
         return [A, B, C];
     }
@@ -242,7 +241,7 @@ export class Line extends Shape {
      * @returns {number}
      */
     coord(pt) {
-        return vector(pt.x, pt.y).cross(this.norm);
+        return new Vector(pt.x, pt.y).cross(this.norm);
     }
 
     /**
@@ -409,9 +408,3 @@ export class Line extends Shape {
         return unit.rotate90CCW();
     }
 }
-
-/**
- * Function to create line equivalent to "new" constructor
- * @param args
- */
-export const line = (...args) => new Line(...args);

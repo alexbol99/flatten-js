@@ -1,29 +1,22 @@
 'use strict';
 
 // ADR 0001, section 2: the curves group (Circle, Arc) works when its modules are imported
-// directly, without index.js and without the Flatten registry.
+// directly, without index.js (the Flatten registry is gone since P3.7).
 // This file must not import index.js or any module of a higher group. Box is a group 0 leaf since
 // the Box/Rect split (ADR 0001, section 6), so it is used here too.
 
 import {expect} from 'chai';
-import Flatten from '../../src/flatten';
 import {Point} from '../../src/classes/point';
 import {Vector} from '../../src/classes/vector';
 import {Segment} from '../../src/classes/segment';
 import {Line} from '../../src/classes/line';
 import {Ray} from '../../src/classes/ray';
 import {Matrix} from '../../src/classes/matrix';
-import {Circle, circle} from '../../src/classes/circle';
-import {Arc, arc} from '../../src/classes/arc';
+import {Circle} from '../../src/classes/circle';
+import {Arc} from '../../src/classes/arc';
 import {Box} from '../../src/classes/box';
 
 describe('#Curves without the registry', function () {
-    it('Registry is not populated in this test file', function () {
-        expect(Flatten.Circle).to.be.undefined;
-        expect(Flatten.Arc).to.be.undefined;
-        expect(Flatten.Polygon).to.be.undefined;
-        expect(Flatten.Box).to.be.undefined;
-    });
     it('Box: bounding boxes of curves, and as a drawing area for Line.svg and Ray.svg', function () {
         const box = new Circle(new Point(0, 0), 1).box.merge(new Arc(new Point(3, 0), 1, 0, Math.PI, true).box);
         expect(box).to.be.instanceof(Box);
@@ -37,7 +30,7 @@ describe('#Curves without the registry', function () {
         expect(c.clone().r).to.equal(2);
         expect(c.box.xmax).to.equal(3);
         expect(c.toArc().sweep).to.equal(2 * Math.PI);
-        expect(circle(new Point(), 1)).to.be.instanceof(Circle);
+        expect(new Circle(new Point(), 1)).to.be.instanceof(Circle);
         expect(new Circle(c.toJSON()).pc.equalTo(c.pc)).to.be.true;
     });
     it('Circle: distance to and from lower-ranked shapes', function () {
@@ -68,7 +61,7 @@ describe('#Curves without the registry', function () {
         expect(a.split(new Point(0, 1))).to.have.lengthOf(2);
         expect(a.transform(new Matrix().translate(1, 0)).pc.equalTo(new Point(1, 0))).to.be.true;
         expect(a.contains(new Point(0, 1))).to.be.true;
-        expect(arc(new Point(), 1, 0, 1)).to.be.instanceof(Arc);
+        expect(new Arc(new Point(), 1, 0, 1)).to.be.instanceof(Arc);
         expect(a.svg()).to.contain('<path');
         expect(new Arc(new Point(), 1, 0, 2 * Math.PI).svg()).to.contain('<circle');
         expect(a.definiteIntegral(0)).to.be.closeTo(-Math.PI / 2, 1e-9);

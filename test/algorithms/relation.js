@@ -1,7 +1,7 @@
 'use strict';
 
 import {expect} from 'chai';
-import Flatten, {Rect} from '../../index';
+import Flatten, {Rect} from '../../src/compat/index';
 import {issue229Pair1, issue229Pair2} from './fixtures/issue_229_shapes';
 
 let {Polygon} = Flatten;

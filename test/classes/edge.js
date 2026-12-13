@@ -1,5 +1,5 @@
 import {expect} from 'chai';
-import {Edge, Utils, point, segment, arc, circle, OVERLAP_SAME, OVERLAP_OPPOSITE} from '../../index';
+import {Edge, Utils, point, segment, arc, circle, OVERLAP_SAME, OVERLAP_OPPOSITE} from '../../src/compat/index';
 import {setEdgeOverlap} from '../../src/data_structures/smart_intersections';
 
 describe('Edge overlap classification', function () {

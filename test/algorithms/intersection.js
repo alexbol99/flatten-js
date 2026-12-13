@@ -1,7 +1,7 @@
 'use strict';
 
 import {expect} from 'chai';
-import Flatten from '../../index';
+import Flatten from '../../src/compat/index';
 import {uniquePoints} from '../../src/algorithms/intersection';
 
 let {Polygon, Multiline} = Flatten;

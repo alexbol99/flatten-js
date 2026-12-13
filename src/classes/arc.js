@@ -543,9 +543,3 @@ export class Arc extends Shape {
         }
     }
 }
-
-/**
- * Function to create arc equivalent to "new" constructor
- * @param args
- */
-export const arc = (...args) => new Arc(...args);

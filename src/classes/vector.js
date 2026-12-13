@@ -273,9 +273,3 @@ export class Vector extends Shape {
         return 'vector';
     }
 }
-
-/**
- * Function to create vector equivalent to "new" constructor
- * @param args
- */
-export const vector = (...args) => new Vector(...args);

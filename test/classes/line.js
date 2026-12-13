@@ -4,7 +4,7 @@
 'use strict';
 
 import {expect} from 'chai';
-import Flatten, {Rect} from '../../index';
+import Flatten, {Rect} from '../../src/compat/index';
 import {Errors} from '../../src/utils/errors';
 
 let {Point, Vector, Circle, Line, Segment, Arc, Box, Polygon, Edge, Face, Ray} = Flatten;

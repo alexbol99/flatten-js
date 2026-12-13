@@ -82,10 +82,3 @@ export class Inversion {
         }
     }
 }
-
-/**
- * Shortcut to create inversion operator
- * @param circle
- * @returns {Inversion}
- */
-export const inversion = circle => new Inversion(circle);

@@ -181,9 +181,3 @@ export class Matrix {
         return true;
     }
 }
-
-/**
- * Function to create matrix equivalent to "new" constructor
- * @param args
- */
-export const matrix = (...args) => new Matrix(...args);

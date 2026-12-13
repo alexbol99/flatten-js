@@ -594,9 +594,3 @@ function rayExitPoint(ray, box) {
     }
     return exitPoint;
 }
-
-/**
- * Shortcut function to create multiline
- * @param args
- */
-export const multiline = (...args) => new Multiline(...args);

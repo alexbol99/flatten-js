@@ -1,10 +1,10 @@
 'use strict';
 
 import {expect} from 'chai';
-import Flatten from '../../index';
+import Flatten from '../../src/compat/index';
 
 import {Matrix} from '../../index';
-import {matrix, point} from '../../index';
+import {matrix, point} from '../../src/compat/index';
 
 describe('#Flatten.Matrix', function () {
     it('May create new instance of Matrix', function () {

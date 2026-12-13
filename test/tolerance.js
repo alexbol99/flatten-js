@@ -4,10 +4,10 @@
 'use strict';
 
 import {expect} from 'chai';
-import Flatten from '../index';
+import Flatten from '../src/compat/index';
 
 import {Point, Vector, Circle, Line, Segment, Arc, Box, Polygon, Edge, Face, Ray} from '../index';
-import {point, vector, circle, line, segment, arc, ray} from '../index';
+import {point, vector, circle, line, segment, arc, ray} from '../src/compat/index';
 
 describe('#Flatten.DP_TOL', function () {
     it('Default tolerace of 0.000001', function () {

@@ -3,10 +3,10 @@
  */
 
 import {expect} from 'chai';
-import Flatten, {arc, matrix, Rect} from '../../index';
+import Flatten, {arc, matrix, Rect} from '../../src/compat/index';
 
 import {Point, Circle, Line, Segment, Arc, Box, Polygon, Edge, PlanarSet, Multiline} from '../../index';
-import {point, vector, circle, line, segment, box, multiline} from '../../index';
+import {point, vector, circle, line, segment, box, multiline} from '../../src/compat/index';
 import {intersectPolygon2Polygon, intersectMultiline2Polygon} from '../../src/algorithms/intersection';
 import * as BooleanOperations from '../../src/algorithms/boolean_op';
 import {addToIntPoints, setEdgeInclusion} from '../../src/data_structures/smart_intersections';

@@ -3,7 +3,7 @@
 // Examples of MIGRATION.md, section "Box and Rect"
 
 import {expect} from 'chai';
-import Flatten, {Box, Point, Polygon, Rect, Segment, Matrix} from '../../index';
+import Flatten, {Box, Point, Polygon, Rect, Segment, Matrix} from '../../src/compat/index';
 
 describe('#Migration: Box and Rect', function () {
     it('the README-style example', function () {

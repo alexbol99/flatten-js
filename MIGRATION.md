@@ -3,6 +3,29 @@
 > Draft. The full guide is milestone P4.7 of the 2.0 plan. Sections are added here as the
 > breaking changes land, and every example is a test in `test/migration/`.
 
+## Default import and factories: `@flatten-js/core/compat`
+
+The main entry has named exports only. The default `Flatten` object and the lowercase factories
+(`point()`, `segment()`, `circle()`...) moved to the compat entry. Switching the import line is
+enough; both entries share the same classes, so shapes from one work with the other.
+
+| 1.x | 2.0 |
+| --- | --- |
+| `import Flatten from '@flatten-js/core'` | `import Flatten from '@flatten-js/core/compat'` |
+| `import {point, segment} from '@flatten-js/core'` | `import {point, segment} from '@flatten-js/core/compat'`, or `new Point(...)`, `new Segment(...)` from the main entry |
+| `const Flatten = require('@flatten-js/core')` with `Flatten.point(...)` | `require('@flatten-js/core/compat')` |
+| `import {Point, Polygon} from '@flatten-js/core'` | unchanged |
+
+```js
+import Flatten, {point, segment} from '@flatten-js/core/compat';
+import {Point, Polygon} from '@flatten-js/core';
+
+const s = segment(point(0, 0), point(4, 0));
+s instanceof Flatten.Segment;            // true
+point(1, 1) instanceof Point;            // true: the same class as the main entry's
+new Flatten.Polygon([[0, 0], [4, 0], [4, 4]]) instanceof Polygon;  // true
+```
+
 ## Box and Rect
 
 In 1.x, `Box` was both the bounding box of every shape and a rectangle shape. In 2.0 it is split:

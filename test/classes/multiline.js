@@ -1,5 +1,5 @@
 import {expect} from 'chai';
-import Flatten, {line, ray, point, segment, vector, Point, Box, Rect} from '../../index';
+import Flatten, {line, ray, point, segment, vector, Point, Box, Rect} from '../../src/compat/index';
 import {Errors} from '../../src/utils/errors';
 
 describe('#Flatten.Multiline', function () {
