@@ -4,7 +4,6 @@
 /**
  * @module BooleanOperations
  */
-'use strict';
 import {Polygon} from '../classes/polygon';
 import {isArc, isSegment} from '../utils/kind';
 import {Errors} from '../utils/errors';
@@ -21,68 +20,78 @@ import {
     splitByIntersections
 } from '../data_structures/smart_intersections';
 import {EQ, getTolerance} from '../utils/utils';
+import type {Arc} from '../classes/arc';
+import type {Edge, EdgeShape} from '../classes/edge';
+import type {Face} from '../classes/face';
+import type {Point} from '../classes/point';
+import type {Inclusion} from '../utils/constants';
+import type {IntersectionPoint, Intersections} from '../types';
+
+/** Intersection point on a polygon edge */
+type PolygonIntersectionPoint = IntersectionPoint<EdgeShape>;
+/** Intersection points of two polygons */
+type PolygonIntersections = Intersections<EdgeShape>;
 
 const {INSIDE, OUTSIDE, BOUNDARY, OVERLAP_SAME, OVERLAP_OPPOSITE} = Constants;
-const {NOT_VERTEX, START_VERTEX, END_VERTEX} = Constants;
+const {START_VERTEX, END_VERTEX} = Constants;
 
 export const BOOLEAN_UNION = 1;
 export const BOOLEAN_INTERSECT = 2;
 export const BOOLEAN_SUBTRACT = 3;
 
+/** BOOLEAN_UNION, BOOLEAN_INTERSECT or BOOLEAN_SUBTRACT */
+export type BooleanOperation = typeof BOOLEAN_UNION | typeof BOOLEAN_INTERSECT | typeof BOOLEAN_SUBTRACT;
+
 /**
  * Unify two polygons polygons and returns new polygon. <br/>
  * Point belongs to the resulted polygon if it belongs to the first OR to the second polygon
- * @param {Polygon} polygon1 - first operand
- * @param {Polygon} polygon2 - second operand
- * @returns {Polygon}
+ * @param polygon1 - first operand
+ * @param polygon2 - second operand
  */
-export function unify(polygon1, polygon2) {
-    let [res_poly, wrk_poly] = booleanOpBinary(polygon1, polygon2, BOOLEAN_UNION, true);
+export function unify(polygon1: Polygon, polygon2: Polygon): Polygon {
+    const [res_poly] = booleanOpBinary(polygon1, polygon2, BOOLEAN_UNION, true);
     return res_poly;
 }
 
 /**
  * Subtract second polygon from the first and returns new polygon
  * Point belongs to the resulted polygon if it belongs to the first polygon AND NOT to the second polygon
- * @param {Polygon} polygon1 - first operand
- * @param {Polygon} polygon2 - second operand
- * @returns {Polygon}
+ * @param polygon1 - first operand
+ * @param polygon2 - second operand
  */
-export function subtract(polygon1, polygon2) {
-    let polygon2_tmp = polygon2.clone();
-    let polygon2_reversed = polygon2_tmp.reverse();
-    let [res_poly, wrk_poly] = booleanOpBinary(polygon1, polygon2_reversed, BOOLEAN_SUBTRACT, true);
+export function subtract(polygon1: Polygon, polygon2: Polygon): Polygon {
+    const polygon2_tmp = polygon2.clone();
+    const polygon2_reversed = polygon2_tmp.reverse();
+    const [res_poly] = booleanOpBinary(polygon1, polygon2_reversed, BOOLEAN_SUBTRACT, true);
     return res_poly;
 }
 
 /**
  * Intersect two polygons and returns new polygon
  * Point belongs to the resulted polygon is it belongs to the first AND to the second polygon
- * @param {Polygon} polygon1 - first operand
- * @param {Polygon} polygon2 - second operand
- * @returns {Polygon}
+ * @param polygon1 - first operand
+ * @param polygon2 - second operand
  */
-export function intersect(polygon1, polygon2) {
-    let [res_poly, wrk_poly] = booleanOpBinary(polygon1, polygon2, BOOLEAN_INTERSECT, true);
+export function intersect(polygon1: Polygon, polygon2: Polygon): Polygon {
+    const [res_poly] = booleanOpBinary(polygon1, polygon2, BOOLEAN_INTERSECT, true);
     return res_poly;
 }
 
 /**
  * Returns boundary of intersection between two polygons as two arrays of shapes (Segments/Arcs) <br/>
  * The first array are shapes from the first polygon, the second array are shapes from the second
- * @param {Polygon} polygon1 - first operand
- * @param {Polygon} polygon2 - second operand
- * @returns {Shape[][]}
+ * @param polygon1 - first operand
+ * @param polygon2 - second operand
  */
-export function innerClip(polygon1, polygon2) {
-    let [res_poly, wrk_poly] = booleanOpBinary(polygon1, polygon2, BOOLEAN_INTERSECT, false);
+export function innerClip(polygon1: Polygon, polygon2: Polygon): [EdgeShape[], EdgeShape[]] {
+    const [res_poly, wrk_poly] = booleanOpBinary(polygon1, polygon2, BOOLEAN_INTERSECT, false);
 
-    let clip_shapes1 = [];
-    for (let face of res_poly.faces) {
+    let clip_shapes1: EdgeShape[] = [];
+    for (const face of res_poly.faces) {
         clip_shapes1 = [...clip_shapes1, ...[...face.edges].map(edge => edge.shape)];
     }
-    let clip_shapes2 = [];
-    for (let face of wrk_poly.faces) {
+    let clip_shapes2: EdgeShape[] = [];
+    for (const face of wrk_poly.faces) {
         clip_shapes2 = [...clip_shapes2, ...[...face.edges].map(edge => edge.shape)];
     }
     return [clip_shapes1, clip_shapes2];
@@ -90,15 +99,14 @@ export function innerClip(polygon1, polygon2) {
 
 /**
  * Returns boundary of subtraction of the second polygon from first polygon as array of shapes
- * @param {Polygon} polygon1 - first operand
- * @param {Polygon} polygon2 - second operand
- * @returns {Shape[]}
+ * @param polygon1 - first operand
+ * @param polygon2 - second operand
  */
-export function outerClip(polygon1, polygon2) {
-    let [res_poly, wrk_poly] = booleanOpBinary(polygon1, polygon2, BOOLEAN_SUBTRACT, false);
+export function outerClip(polygon1: Polygon, polygon2: Polygon): EdgeShape[] {
+    const [res_poly] = booleanOpBinary(polygon1, polygon2, BOOLEAN_SUBTRACT, false);
 
-    let clip_shapes1 = [];
-    for (let face of res_poly.faces) {
+    let clip_shapes1: EdgeShape[] = [];
+    for (const face of res_poly.faces) {
         clip_shapes1 = [...clip_shapes1, ...[...face.edges].map(edge => edge.shape)];
     }
 
@@ -109,16 +117,15 @@ export function outerClip(polygon1, polygon2) {
  * Returns intersection points between boundaries of two polygons as two array of points <br/>
  * Points in the first array belong to first polygon, points from the second - to the second.
  * Points in each array are ordered according to the direction of the correspondent polygon
- * @param {Polygon} polygon1 - first operand
- * @param {Polygon} polygon2 - second operand
- * @returns {Point[][]}
+ * @param polygon1 - first operand
+ * @param polygon2 - second operand
  */
-export function calculateIntersections(polygon1, polygon2) {
-    let res_poly = polygon1.clone();
-    let wrk_poly = polygon2.clone();
+export function calculateIntersections(polygon1: Polygon, polygon2: Polygon): [Point[], Point[]] {
+    const res_poly = polygon1.clone();
+    const wrk_poly = polygon2.clone();
 
     // get intersection points
-    let intersections = getIntersections(res_poly, wrk_poly);
+    const intersections = getIntersections(res_poly, wrk_poly);
 
     // sort intersection points
     sortIntersections(intersections);
@@ -133,15 +140,20 @@ export function calculateIntersections(polygon1, polygon2) {
     // sort intersection points again after filtering
     sortIntersections(intersections);
 
-    let ip_sorted1 = intersections.int_points1_sorted.map(int_point => int_point.pt);
-    let ip_sorted2 = intersections.int_points2_sorted.map(int_point => int_point.pt);
+    const ip_sorted1 = intersections.int_points1_sorted.map(int_point => int_point.pt);
+    const ip_sorted2 = intersections.int_points2_sorted.map(int_point => int_point.pt);
     return [ip_sorted1, ip_sorted2];
 }
 
-function filterNotRelevantEdges(res_poly, wrk_poly, intersections, op) {
+function filterNotRelevantEdges(
+    res_poly: Polygon,
+    wrk_poly: Polygon,
+    intersections: PolygonIntersections,
+    op: BooleanOperation
+): void {
     // keep not intersected faces for further remove and merge
-    let notIntersectedFacesRes = getNotIntersectedFaces(res_poly, intersections.int_points1);
-    let notIntersectedFacesWrk = getNotIntersectedFaces(wrk_poly, intersections.int_points2);
+    const notIntersectedFacesRes = getNotIntersectedFaces(res_poly, intersections.int_points1);
+    const notIntersectedFacesWrk = getNotIntersectedFaces(wrk_poly, intersections.int_points2);
 
     // calculate inclusion flag for not intersected faces
     calcInclusionForNotIntersectedFaces(notIntersectedFacesRes, wrk_poly);
@@ -182,7 +194,12 @@ function filterNotRelevantEdges(res_poly, wrk_poly, intersections, op) {
     removeNotRelevantNotIntersectedFaces(wrk_poly, notIntersectedFacesWrk, op, false);
 }
 
-function swapLinksAndRestore(res_poly, wrk_poly, intersections, op) {
+function swapLinksAndRestore(
+    res_poly: Polygon,
+    wrk_poly: Polygon,
+    intersections: PolygonIntersections,
+    op: BooleanOperation
+): void {
     // add edges of wrk_poly into the edge container of res_poly
     copyWrkToRes(res_poly, wrk_poly, op, intersections.int_points2);
 
@@ -199,14 +216,16 @@ function swapLinksAndRestore(res_poly, wrk_poly, intersections, op) {
 
     removeDetachedEdges(res_poly);
     removeDetachedEdges(wrk_poly);
-
-    // merge relevant not intersected faces from wrk_polygon to res_polygon
-    // mergeRelevantNotIntersectedFaces(res_poly, wrk_poly);
 }
 
-function booleanOpBinary(polygon1, polygon2, op, restore) {
-    let res_poly = polygon1.clone();
-    let wrk_poly = polygon2.clone();
+function booleanOpBinary(
+    polygon1: Polygon,
+    polygon2: Polygon,
+    op: BooleanOperation,
+    restore: boolean
+): [Polygon, Polygon] {
+    const res_poly = polygon1.clone();
+    const wrk_poly = polygon2.clone();
 
     // Internal seams between adjacent faces are not boundaries of the operand.
     // Remove them before collecting intersections with the other polygon.
@@ -214,7 +233,7 @@ function booleanOpBinary(polygon1, polygon2, op, restore) {
     mergeAdjacentFaces(wrk_poly);
 
     // get intersection points
-    let intersections = getIntersections(res_poly, wrk_poly);
+    const intersections = getIntersections(res_poly, wrk_poly);
 
     // sort intersection points
     sortIntersections(intersections);
@@ -239,8 +258,8 @@ function booleanOpBinary(polygon1, polygon2, op, restore) {
     return [res_poly, wrk_poly];
 }
 
-function mergeAdjacentFaces(polygon) {
-    let pair;
+function mergeAdjacentFaces(polygon: Polygon): void {
+    let pair: [Face, Face] | undefined;
     while ((pair = findAdjacentFaces(polygon))) {
         const [face1, face2] = pair;
         // Each temporary operand has one face, so this cannot recursively merge
@@ -252,9 +271,9 @@ function mergeAdjacentFaces(polygon) {
     }
 }
 
-function findAdjacentFaces(polygon) {
+function findAdjacentFaces(polygon: Polygon): [Face, Face] | undefined {
     if (polygon.faces.size < 2) return undefined;
-    const visited = new Set();
+    const visited = new Set<Edge>();
     for (const edge of polygon.edges) {
         visited.add(edge);
         // Extend by the tolerance so that a seam whose edges differ by rounding noise is found (issue #207)
@@ -269,7 +288,7 @@ function findAdjacentFaces(polygon) {
     return undefined;
 }
 
-function oppositeBoundaryOverlap(shape1, shape2) {
+function oppositeBoundaryOverlap(shape1: EdgeShape, shape2: EdgeShape): boolean {
     if (isSegment(shape1) && isSegment(shape2)) {
         const points = shape1.intersect(shape2);
         return (
@@ -285,7 +304,7 @@ function oppositeBoundaryOverlap(shape1, shape2) {
         shape1.pc.equalTo(shape2.pc) &&
         EQ(shape1.r, shape2.r)
     ) {
-        const inside = (point, shape) =>
+        const inside = (point: Point, shape: Arc) =>
             shape.contains(point) && !point.equalTo(shape.start) && !point.equalTo(shape.end);
         return (
             [shape1.start, shape1.end, shape1.middle()].some(point => inside(point, shape2)) ||
@@ -295,26 +314,27 @@ function oppositeBoundaryOverlap(shape1, shape2) {
     return false;
 }
 
-function getIntersections(polygon1, polygon2) {
-    let intersections = {
+function getIntersections(polygon1: Polygon, polygon2: Polygon): PolygonIntersections {
+    // The sorted arrays are added by sortIntersections()
+    const intersections = {
         int_points1: [],
         int_points2: []
-    };
+    } as unknown as PolygonIntersections;
 
     // calculate intersections
-    for (let edge1 of polygon1.edges) {
+    for (const edge1 of polygon1.edges) {
         // Request edges of polygon2 in the box of edge1, extended by the tolerance:
         // box search is exact, and an axis-aligned edge has a flat box, so edges that
         // coincide within DP_TOL would otherwise never be compared (issue #207)
-        let resp = polygon2.edges.search(edge1.box.extend(getTolerance()));
+        const resp = polygon2.edges.search(edge1.box.extend(getTolerance()));
 
         // for each edge2 in response
-        for (let edge2 of resp) {
+        for (const edge2 of resp) {
             // calculate intersections between edge1 and edge2
-            let ip = edge1.shape.intersect(edge2.shape);
+            const ip = edge1.shape.intersect(edge2.shape);
 
             // for each intersection point
-            for (let pt of ip) {
+            for (const pt of ip) {
                 addToIntPoints(edge1, pt, intersections.int_points1);
                 addToIntPoints(edge2, pt, intersections.int_points2);
             }
@@ -323,9 +343,9 @@ function getIntersections(polygon1, polygon2) {
     return intersections;
 }
 
-function getNotIntersectedFaces(poly, int_points) {
-    let notIntersected = [];
-    for (let face of poly.faces) {
+function getNotIntersectedFaces(poly: Polygon, int_points: PolygonIntersectionPoint[]): Face[] {
+    const notIntersected: Face[] = [];
+    for (const face of poly.faces) {
         if (!int_points.find(ip => ip.face === face)) {
             notIntersected.push(face);
         }
@@ -333,22 +353,30 @@ function getNotIntersectedFaces(poly, int_points) {
     return notIntersected;
 }
 
-function calcInclusionForNotIntersectedFaces(notIntersectedFaces, poly2) {
-    for (let face of notIntersectedFaces) {
+function calcInclusionForNotIntersectedFaces(notIntersectedFaces: Face[], poly2: Polygon): void {
+    for (const face of notIntersectedFaces) {
         face.first.bv = face.first.bvStart = face.first.bvEnd = undefined;
         face.first.setInclusion(poly2);
     }
 }
 
-function fixBoundaryConflicts(poly1, poly2, int_points1, int_points1_sorted, int_points2, intersections) {
-    let cur_face;
-    let first_int_point_in_face_id;
-    let next_int_point1;
-    let num_int_points = int_points1_sorted.length;
+function fixBoundaryConflicts(
+    poly1: Polygon,
+    poly2: Polygon,
+    int_points1: PolygonIntersectionPoint[],
+    int_points1_sorted: PolygonIntersectionPoint[],
+    int_points2: PolygonIntersectionPoint[],
+    intersections: PolygonIntersections
+): boolean {
+    let cur_face: Face | undefined;
+    // Set in the first iteration: the face of the first point differs from undefined
+    let first_int_point_in_face_id!: number;
+    let next_int_point1: PolygonIntersectionPoint | null;
+    const num_int_points = int_points1_sorted.length;
     let iterate_more = false;
 
     for (let i = 0; i < num_int_points; i++) {
-        let cur_int_point1 = int_points1_sorted[i];
+        const cur_int_point1 = int_points1_sorted[i];
 
         // Find boundary chain in the polygon1
         if (cur_int_point1.face !== cur_face) {
@@ -358,9 +386,9 @@ function fixBoundaryConflicts(poly1, poly2, int_points1, int_points1_sorted, int
         }
 
         // Skip duplicated points with same <x,y> in "cur_int_point1" pool
-        let int_points_cur_pool_start = i;
-        let int_points_cur_pool_num = intPointsPoolCount(int_points1_sorted, i, cur_face);
-        let next_int_point_id;
+        const int_points_cur_pool_start = i;
+        const int_points_cur_pool_num = intPointsPoolCount(int_points1_sorted, i, cur_face);
+        let next_int_point_id: number;
         if (
             int_points_cur_pool_start + int_points_cur_pool_num < num_int_points &&
             int_points1_sorted[int_points_cur_pool_start + int_points_cur_pool_num].face === cur_face
@@ -373,10 +401,10 @@ function fixBoundaryConflicts(poly1, poly2, int_points1, int_points1_sorted, int
 
         // From all points with same ,x,y. in 'next_int_point1' pool choose one that
         // has same face both in res_poly and in wrk_poly
-        let int_points_next_pool_num = intPointsPoolCount(int_points1_sorted, next_int_point_id, cur_face);
+        const int_points_next_pool_num = intPointsPoolCount(int_points1_sorted, next_int_point_id, cur_face);
         next_int_point1 = null;
         for (let j = next_int_point_id; j < next_int_point_id + int_points_next_pool_num; j++) {
-            let next_int_point1_tmp = int_points1_sorted[j];
+            const next_int_point1_tmp = int_points1_sorted[j];
             if (
                 next_int_point1_tmp.face === cur_face &&
                 int_points2[next_int_point1_tmp.id].face === int_points2[cur_int_point1.id].face
@@ -387,8 +415,9 @@ function fixBoundaryConflicts(poly1, poly2, int_points1, int_points1_sorted, int
         }
         if (next_int_point1 === null) continue;
 
-        let edge_from1 = cur_int_point1.edge_after;
-        let edge_to1 = next_int_point1.edge_before;
+        // Chains are not removed yet: every point has both edges
+        const edge_from1 = cur_int_point1.edge_after!;
+        const edge_to1 = next_int_point1.edge_before!;
 
         // Case #1. One of the ends is not boundary - probably tiny edge wrongly marked as boundary
         if (edge_from1.bv === BOUNDARY && edge_to1.bv != BOUNDARY) {
@@ -421,7 +450,7 @@ function fixBoundaryConflicts(poly1, poly2, int_points1, int_points1_sorted, int
         // If some edges in the middle are not boundary then update bv of 'from' and 'to' edges
         if (edge_from1.bv === BOUNDARY && edge_to1.bv === BOUNDARY && edge_from1 != edge_to1) {
             let edge_tmp = edge_from1.next;
-            let new_bv;
+            let new_bv: Inclusion | undefined;
             while (edge_tmp != edge_to1) {
                 if (edge_tmp.bv != BOUNDARY) {
                     if (new_bv === undefined) {
@@ -454,7 +483,7 @@ function fixBoundaryConflicts(poly1, poly2, int_points1, int_points1_sorted, int
             // Find missing intersection point
             while (edge_tmp != edge_to1) {
                 if (edge_tmp.bvStart === edge_from1.bv && edge_tmp.bvEnd === edge_to1.bv) {
-                    let [dist, segment] = edge_tmp.shape.distanceTo(poly2);
+                    const [dist, segment] = edge_tmp.shape.distanceTo(poly2);
                     if (dist < 10 * getTolerance()) {
                         // it should be very close
                         // let pt = edge_tmp.end;
@@ -462,7 +491,7 @@ function fixBoundaryConflicts(poly1, poly2, int_points1, int_points1_sorted, int
                         addToIntPoints(edge_tmp, segment.ps, int_points1);
 
                         // split edge_tmp in poly1 if need
-                        let int_point1 = int_points1[int_points1.length - 1];
+                        const int_point1 = int_points1[int_points1.length - 1];
                         if (int_point1.is_vertex & START_VERTEX) {
                             // nothing to split
                             int_point1.edge_after = edge_tmp;
@@ -478,7 +507,7 @@ function fixBoundaryConflicts(poly1, poly2, int_points1, int_points1_sorted, int
                             edge_tmp.setInclusion(poly2);
                         } else {
                             // split edge here
-                            let newEdge1 = poly2.addVertex(int_point1.pt, edge_tmp);
+                            const newEdge1 = poly2.addVertex(int_point1.pt, edge_tmp);
                             int_point1.edge_before = newEdge1;
                             int_point1.edge_after = newEdge1.next;
 
@@ -491,10 +520,11 @@ function fixBoundaryConflicts(poly1, poly2, int_points1, int_points1_sorted, int
                         }
 
                         // add to the list of intersections of poly2
-                        let edge2 = poly2.findEdgeByPoint(segment.pe);
+                        // segment.pe is the closest point of poly2, so it lies on one of its edges
+                        const edge2 = poly2.findEdgeByPoint(segment.pe)!;
                         addToIntPoints(edge2, segment.pe, int_points2);
                         // split edge2 in poly2 if need
-                        let int_point2 = int_points2[int_points2.length - 1];
+                        const int_point2 = int_points2[int_points2.length - 1];
                         if (int_point2.is_vertex & START_VERTEX) {
                             // nothing to split
                             int_point2.edge_after = edge2;
@@ -506,9 +536,9 @@ function fixBoundaryConflicts(poly1, poly2, int_points1, int_points1_sorted, int
                             // split edge here
                             // first locate int_points that may refer to edge2 as edge.after
                             // let int_point2_edge_before = int_points2.find( int_point => int_point.edge_before === edge2)
-                            let int_point2_edge_after = int_points2.find(int_point => int_point.edge_after === edge2);
+                            const int_point2_edge_after = int_points2.find(int_point => int_point.edge_after === edge2);
 
-                            let newEdge2 = poly2.addVertex(int_point2.pt, edge2);
+                            const newEdge2 = poly2.addVertex(int_point2.pt, edge2);
                             int_point2.edge_before = newEdge2;
                             int_point2.edge_after = newEdge2.next;
 
@@ -544,12 +574,18 @@ function fixBoundaryConflicts(poly1, poly2, int_points1, int_points1_sorted, int
     return iterate_more;
 }
 
-export function removeNotRelevantChains(polygon, op, int_points, is_res_polygon) {
+export function removeNotRelevantChains(
+    polygon: Polygon,
+    op: BooleanOperation,
+    int_points: PolygonIntersectionPoint[] | undefined,
+    is_res_polygon: boolean
+): void {
     if (!int_points) return;
-    let cur_face = undefined;
-    let first_int_point_in_face_num = undefined;
-    let int_point_current;
-    let int_point_next;
+    let cur_face: Face | undefined = undefined;
+    // Set in the first iteration: the face of the first point differs from undefined
+    let first_int_point_in_face_num!: number;
+    let int_point_current: PolygonIntersectionPoint;
+    let int_point_next: PolygonIntersectionPoint;
 
     for (let i = 0; i < int_points.length; i++) {
         int_point_current = int_points[i];
@@ -560,16 +596,16 @@ export function removeNotRelevantChains(polygon, op, int_points, is_res_polygon)
             cur_face = int_point_current.face;
         }
 
-        if (cur_face.isEmpty())
+        if (cur_face!.isEmpty())
             // ??
             continue;
 
         // Get next int point from the same face that current
 
         // Count how many duplicated points with same <x,y> in "points from" pool ?
-        let int_points_from_pull_start = i;
-        let int_points_from_pull_num = intPointsPoolCount(int_points, i, cur_face);
-        let next_int_point_num;
+        const int_points_from_pull_start = i;
+        const int_points_from_pull_num = intPointsPoolCount(int_points, i, cur_face);
+        let next_int_point_num: number;
         if (
             int_points_from_pull_start + int_points_from_pull_num < int_points.length &&
             int_points[int_points_from_pull_start + int_points_from_pull_num].face === int_point_current.face
@@ -582,11 +618,11 @@ export function removeNotRelevantChains(polygon, op, int_points, is_res_polygon)
         int_point_next = int_points[next_int_point_num];
 
         /* Count how many duplicated points with same <x,y> in "points to" pull ? */
-        let int_points_to_pull_start = next_int_point_num;
-        let int_points_to_pull_num = intPointsPoolCount(int_points, int_points_to_pull_start, cur_face);
+        const int_points_to_pull_start = next_int_point_num;
+        const int_points_to_pull_num = intPointsPoolCount(int_points, int_points_to_pull_start, cur_face);
 
-        let edge_from = int_point_current.edge_after;
-        let edge_to = int_point_next.edge_before;
+        const edge_from = int_point_current.edge_after!;
+        const edge_to = int_point_next.edge_before!;
 
         if (
             (edge_from.bv === INSIDE && edge_to.bv === INSIDE && op === BOOLEAN_UNION) ||
@@ -595,11 +631,11 @@ export function removeNotRelevantChains(polygon, op, int_points, is_res_polygon)
             ((edge_from.bv === INSIDE || edge_to.bv === INSIDE) && op === BOOLEAN_SUBTRACT && is_res_polygon) ||
             (edge_from.bv === BOUNDARY &&
                 edge_to.bv === BOUNDARY &&
-                edge_from.overlap & OVERLAP_SAME &&
+                edge_from.overlap! & OVERLAP_SAME &&
                 is_res_polygon) ||
-            (edge_from.bv === BOUNDARY && edge_to.bv === BOUNDARY && edge_from.overlap & OVERLAP_OPPOSITE)
+            (edge_from.bv === BOUNDARY && edge_to.bv === BOUNDARY && edge_from.overlap! & OVERLAP_OPPOSITE)
         ) {
-            polygon.removeChain(cur_face, edge_from, edge_to);
+            polygon.removeChain(cur_face!, edge_from, edge_to);
 
             /* update all points in "points from" pull */
             for (let k = int_points_from_pull_start; k < int_points_from_pull_start + int_points_from_pull_num; k++) {
@@ -617,9 +653,14 @@ export function removeNotRelevantChains(polygon, op, int_points, is_res_polygon)
     }
 }
 
-function copyWrkToRes(res_polygon, wrk_polygon, op, int_points) {
-    for (let face of wrk_polygon.faces) {
-        for (let edge of face) {
+function copyWrkToRes(
+    res_polygon: Polygon,
+    wrk_polygon: Polygon,
+    op: BooleanOperation,
+    int_points: PolygonIntersectionPoint[]
+): void {
+    for (const face of wrk_polygon.faces) {
+        for (const edge of face) {
             res_polygon.edges.add(edge);
         }
         // If union - add face from wrk_polygon that is not intersected with res_polygon
@@ -632,12 +673,12 @@ function copyWrkToRes(res_polygon, wrk_polygon, op, int_points) {
     }
 }
 
-function swapLinks(res_polygon, wrk_polygon, intersections) {
+function swapLinks(res_polygon: Polygon, wrk_polygon: Polygon, intersections: PolygonIntersections): void {
     if (intersections.int_points1.length === 0) return;
 
     for (let i = 0; i < intersections.int_points1.length; i++) {
-        let int_point1 = intersections.int_points1[i];
-        let int_point2 = intersections.int_points2[i];
+        const int_point1 = intersections.int_points1[i];
+        const int_point2 = intersections.int_points2[i];
 
         // Simple case - find continuation on the other polygon
 
@@ -676,7 +717,7 @@ function swapLinks(res_polygon, wrk_polygon, intersections) {
         // Polygon1
         if (int_point1.edge_before !== undefined && int_point1.edge_after === undefined) {
             // still swap need
-            for (let int_point of intersections.int_points1_sorted) {
+            for (const int_point of intersections.int_points1_sorted) {
                 if (int_point === int_point1) continue; // skip same
                 if (int_point.edge_before === undefined && int_point.edge_after !== undefined) {
                     if (int_point.pt.equalTo(int_point1.pt)) {
@@ -694,7 +735,7 @@ function swapLinks(res_polygon, wrk_polygon, intersections) {
         // Polygon2
         if (int_point2.edge_before !== undefined && int_point2.edge_after === undefined) {
             // still swap need
-            for (let int_point of intersections.int_points2_sorted) {
+            for (const int_point of intersections.int_points2_sorted) {
                 if (int_point === int_point2) continue; // skip same
                 if (int_point.edge_before === undefined && int_point.edge_after !== undefined) {
                     if (int_point.pt.equalTo(int_point2.pt)) {
@@ -713,18 +754,23 @@ function swapLinks(res_polygon, wrk_polygon, intersections) {
     // Sanity check that no dead ends left
 }
 
-export function removeOldFaces(polygon, int_points) {
-    for (let int_point of int_points) {
-        polygon.faces.delete(int_point.face);
+export function removeOldFaces(polygon: Polygon, int_points: PolygonIntersectionPoint[]): void {
+    for (const int_point of int_points) {
+        polygon.faces.delete(int_point.face!);
         int_point.face = undefined;
-        if (int_point.edge_before) int_point.edge_before.face = undefined;
-        if (int_point.edge_after) int_point.edge_after.face = undefined;
+        // Edge.face is typed as always set; it is unset here until restoreFaces() builds the new faces
+        if (int_point.edge_before) (int_point.edge_before.face as Face | undefined) = undefined;
+        if (int_point.edge_after) (int_point.edge_after.face as Face | undefined) = undefined;
     }
 }
 
-export function restoreFaces(polygon, int_points, other_int_points) {
+export function restoreFaces(
+    polygon: Polygon,
+    int_points: PolygonIntersectionPoint[],
+    other_int_points: PolygonIntersectionPoint[]
+): void {
     // For each intersection point - create new face
-    for (let int_point of int_points) {
+    for (const int_point of int_points) {
         if (int_point.edge_before === undefined || int_point.edge_after === undefined)
             // completely deleted
             continue;
@@ -736,21 +782,21 @@ export function restoreFaces(polygon, int_points, other_int_points) {
             // Face already created. Possible case in duplicated intersection points
             continue;
 
-        let first = int_point.edge_after; // face start
-        let last = int_point.edge_before; // face end;
+        const first = int_point.edge_after; // face start
+        const last = int_point.edge_before; // face end;
 
         try {
             LinkedList.testInfiniteLoop(first); // check and throw error if infinite loop found
-        } catch (error) {
+        } catch {
             throw Errors.CANNOT_COMPLETE_BOOLEAN_OPERATION;
         }
 
-        let face = polygon.addFace(first, last);
+        const face = polygon.addFace(first, last);
 
         // Mark intersection points from the newly create face
         // to avoid multiple creation of the same face.
         // Face was assigned to each edge of new face in addFace function
-        for (let int_point_tmp of int_points) {
+        for (const int_point_tmp of int_points) {
             if (
                 int_point_tmp.edge_before &&
                 int_point_tmp.edge_after &&
@@ -761,7 +807,7 @@ export function restoreFaces(polygon, int_points, other_int_points) {
             }
         }
         // Mark other intersection points as well
-        for (let int_point_tmp of other_int_points) {
+        for (const int_point_tmp of other_int_points) {
             if (
                 int_point_tmp.edge_before &&
                 int_point_tmp.edge_after &&
@@ -774,9 +820,14 @@ export function restoreFaces(polygon, int_points, other_int_points) {
     }
 }
 
-function removeNotRelevantNotIntersectedFaces(polygon, notIntersectedFaces, op, is_res_polygon) {
-    for (let face of notIntersectedFaces) {
-        let rel = face.first.bv;
+function removeNotRelevantNotIntersectedFaces(
+    polygon: Polygon,
+    notIntersectedFaces: Face[],
+    op: BooleanOperation,
+    is_res_polygon: boolean
+): void {
+    for (const face of notIntersectedFaces) {
+        const rel = face.first.bv;
         if (
             (op === BOOLEAN_UNION && rel === INSIDE) ||
             (op === BOOLEAN_SUBTRACT && rel === INSIDE && is_res_polygon) ||
@@ -788,15 +839,8 @@ function removeNotRelevantNotIntersectedFaces(polygon, notIntersectedFaces, op, 
     }
 }
 
-function mergeRelevantNotIntersectedFaces(res_polygon, wrk_polygon) {
-    // All not relevant faces should be already deleted from wrk_polygon
-    for (let face of wrk_polygon.faces) {
-        res_polygon.addFace(face);
-    }
-}
-
-function removeDetachedEdges(polygon) {
-    const detachedEdges = [];
+function removeDetachedEdges(polygon: Polygon): void {
+    const detachedEdges: Edge[] = [];
     for (const edge of polygon.edges) {
         if (!edge.face || !polygon.faces.has(edge.face)) {
             detachedEdges.push(edge);

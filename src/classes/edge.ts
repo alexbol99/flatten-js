@@ -157,11 +157,12 @@ export class Edge<S extends MultilineEdgeShape = EdgeShape> {
             return this.bv;
         }
 
+        // A segment or an arc (lines and rays returned above): both ends are set
         if (this.bvStart === undefined) {
-            this.bvStart = ray_shoot(polygon, this.start) as Inclusion;
+            this.bvStart = ray_shoot(polygon, this.start!);
         }
         if (this.bvEnd === undefined) {
-            this.bvEnd = ray_shoot(polygon, this.end) as Inclusion;
+            this.bvEnd = ray_shoot(polygon, this.end!);
         }
         /* At least one end outside - the whole edge outside */
         if (this.bvStart === OUTSIDE || this.bvEnd == OUTSIDE) {
@@ -173,7 +174,7 @@ export class Edge<S extends MultilineEdgeShape = EdgeShape> {
         }
         /* Both are boundary - check the middle point */
         else {
-            const bvMiddle = ray_shoot(polygon, this.middle()) as Inclusion;
+            const bvMiddle = ray_shoot(polygon, this.middle());
             // let boundary = this.middle().distanceTo(polygon)[0] < 10*getTolerance();
             // let bvMiddle = boundary ? BOUNDARY : ray_shoot(polygon, this.middle());
             this.bv = bvMiddle;

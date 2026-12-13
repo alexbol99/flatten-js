@@ -3,7 +3,7 @@ import typescript from '@rollup/plugin-typescript';
 
 // Two entries (P3.7):
 //   index.js             -> dist/main.mjs, dist/main.cjs      (@flatten-js/core: named exports only)
-//   src/compat/index.js  -> dist/compat.mjs, dist/compat.cjs  (@flatten-js/core/compat: 1.x surface)
+//   src/compat/index.ts  -> dist/compat.mjs, dist/compat.cjs  (@flatten-js/core/compat: 1.x surface)
 // ESM and CJS are built together, so the compat files import the classes from dist/main.* instead
 // of carrying a second copy: a shape from one entry is an instance of the other entry's class.
 // dist/main.umd.js is built from the compat entry, so the script-tag global keeps its 1.x shape.
@@ -19,7 +19,7 @@ const plugins = () => [
     })
 ];
 
-const input = {main: 'index.js', compat: 'src/compat/index.js'};
+const input = {main: 'index.js', compat: 'src/compat/index.ts'};
 
 export default [
     {
@@ -43,7 +43,7 @@ export default [
         plugins: plugins()
     },
     {
-        input: 'src/compat/index.js',
+        input: 'src/compat/index.ts',
         output: {
             file: 'dist/main.umd.js',
             format: 'umd',

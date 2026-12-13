@@ -51,22 +51,35 @@ export interface IntersectHook {
 /**
  * Smart intersection point of boolean operations and <code>Polygon.cut()</code>: an intersection
  * point that refers to the edges it lies on (src/data_structures/smart_intersections).
- * Internal, not public API.
+ * <code>S</code> is the shape type of the edges: <code>EdgeShape</code> for a polygon,
+ * <code>MultilineEdgeShape</code> for a multiline. Internal, not public API.
  * @internal
  */
-export interface IntersectionPoint {
+export interface IntersectionPoint<S extends MultilineEdgeShape = MultilineEdgeShape> {
     /** Index of the point in its array; -1 marks a point to be filtered out */
     id: number;
     pt: Point;
     /** Arc length of the point from the start of its face or multiline */
     arc_length: number;
-    /** Edge ending at the point (after the split) */
-    edge_before: Edge<MultilineEdgeShape>;
-    /** Edge starting at the point (after the split) */
-    edge_after: Edge<MultilineEdgeShape> | undefined;
+    /** Edge ending at the point (after the split); undefined once the chain before the point is removed */
+    edge_before: Edge<S> | undefined;
+    /** Edge starting at the point (after the split); undefined once the chain after the point is removed */
+    edge_after: Edge<S> | undefined;
     face: Face | undefined;
     /** NOT_VERTEX, or START_VERTEX and END_VERTEX bits */
     is_vertex: number;
     /** Index of the face, set when the points are sorted */
     faceId?: number;
+}
+
+/**
+ * Intersection points of two polygons (or of a multiline and a polygon), in the order they were
+ * found and sorted by face and arc length. Internal, not public API.
+ * @internal
+ */
+export interface Intersections<S1 extends MultilineEdgeShape = MultilineEdgeShape, S2 extends MultilineEdgeShape = S1> {
+    int_points1: IntersectionPoint<S1>[];
+    int_points2: IntersectionPoint<S2>[];
+    int_points1_sorted: IntersectionPoint<S1>[];
+    int_points2_sorted: IntersectionPoint<S2>[];
 }

@@ -1,7 +1,6 @@
 /**
  * @module RayShoot
  */
-'use strict';
 import {Box} from '../classes/box';
 import {Ray} from '../classes/ray';
 import {Line} from '../classes/line';
@@ -9,22 +8,32 @@ import {Vector} from '../classes/vector';
 import {isSegment} from '../utils/kind';
 import * as Utils from '../utils/utils';
 import * as Constants from '../utils/constants';
+import type {Edge} from '../classes/edge';
+import type {Face} from '../classes/face';
+import type {Point} from '../classes/point';
+import type {Polygon} from '../classes/polygon';
+import type {Inclusion} from '../utils/constants';
+
+/** Crossing of the ray with a polygon edge */
+interface RayIntersection {
+    pt: Point;
+    edge: Edge;
+    face_index: number;
+}
 /**
  * Implements ray shooting algorithm. Returns relation between point and polygon: inside, outside or boundary
- * @param {Polygon} polygon - polygon to test
- * @param {Point} point - point to test
- * @returns {INSIDE|OUTSIDE|BOUNDARY}
+ * @param polygon - polygon to test
+ * @param point - point to test
+ * @returns INSIDE, OUTSIDE or BOUNDARY
  */
-export function ray_shoot(polygon, point) {
-    let contains = undefined;
-
+export function ray_shoot(polygon: Polygon, point: Point): Inclusion {
     // 1. Quick reject
     // if (polygon.box.not_intersect(point.box)) {
     //     return OUTSIDE;
     // }
 
-    let ray = new Ray(point);
-    let line = new Line(ray.pt, ray.norm);
+    const ray = new Ray(point);
+    const line = new Line(ray.pt, ray.norm);
 
     // 2. Locate relevant edges of the polygon
     const searchBox = new Box(
@@ -38,14 +47,14 @@ export function ray_shoot(polygon, point) {
         return Constants.OUTSIDE;
     }
 
-    let resp_edges = polygon.edges.search(searchBox);
+    const resp_edges = polygon.edges.search(searchBox);
 
     if (resp_edges.length === 0) {
         return Constants.OUTSIDE;
     }
 
     // 2.5 Check if boundary
-    for (let edge of resp_edges) {
+    for (const edge of resp_edges) {
         if (edge.shape.contains(point)) {
             return Constants.BOUNDARY;
         }
@@ -53,8 +62,8 @@ export function ray_shoot(polygon, point) {
 
     // Use half-open crossings for segment-only faces containing tiny segments.
     // This preserves crossings through chains whose total length exceeds tolerance.
-    const segmentFaces = new Set();
-    const checkedFaces = new Set();
+    const segmentFaces = new Set<Face>();
+    const checkedFaces = new Set<Face>();
     for (const edge of resp_edges) {
         if (edge.isSegment && Utils.EQ_0(edge.length) && !checkedFaces.has(edge.face)) {
             checkedFaces.add(edge.face);
@@ -72,16 +81,16 @@ export function ray_shoot(polygon, point) {
         }
     }
 
-    let faces = [...polygon.faces];
+    const faces = [...polygon.faces];
 
     // 3. Calculate intersections
-    let intersections = [];
-    for (let edge of resp_edges) {
+    const intersections: RayIntersection[] = [];
+    for (const edge of resp_edges) {
         // Segment-only faces with tiny edges were counted above.
         if (segmentFaces.has(edge.face)) continue;
         // A tolerance-zero edge has no tangent and contributes no crossing.
         if (Utils.EQ_0(edge.length)) continue;
-        for (let ip of ray.intersect(edge.shape)) {
+        for (const ip of ray.intersect(edge.shape)) {
             // If intersection is equal to query point then point lays on boundary
             if (ip.equalTo(point)) {
                 return Constants.BOUNDARY;
@@ -124,17 +133,17 @@ export function ray_shoot(polygon, point) {
     // arrives from one side of the ray and leaves to the other side. Each contact is counted once,
     // keyed by the first edge that leaves the ray, however many of its points the ray hit.
     let counter = segmentCounter;
-    const countedContacts = new Set();
+    const countedContacts = new Set<Edge>();
     // Walk results per direction, shared by all hits on the same run of edges on the ray,
     // so that a long run is traversed once rather than once per hit
-    const offLineBackward = new Map();
-    const offLineForward = new Map();
+    const offLineBackward = new Map<Edge, Edge | undefined>();
+    const offLineForward = new Map<Edge, Edge | undefined>();
 
     for (const intersection of intersections) {
         const {pt, edge} = intersection;
         const shape = edge.shape;
 
-        let edge_before, edge_after;
+        let edge_before: Edge, edge_after: Edge;
         if (pt.equalTo(shape.start)) {
             edge_before = edge.prev;
             edge_after = edge;
@@ -147,7 +156,7 @@ export function ray_shoot(polygon, point) {
                 if (!isOnRayLine(edge, line)) counter++;
             } else {
                 /* Check if ray does not touch the curve in the extremal (top or bottom) point */
-                let box = shape.box;
+                const box = shape.box;
                 if (!(Utils.EQ(pt.y, box.ymin) || Utils.EQ(pt.y, box.ymax))) {
                     counter++;
                 }
@@ -169,33 +178,36 @@ export function ray_shoot(polygon, point) {
     }
 
     // 6. Odd or even?
-    contains = counter % 2 === 1 ? Constants.INSIDE : Constants.OUTSIDE;
-    return contains;
+    return counter % 2 === 1 ? Constants.INSIDE : Constants.OUTSIDE;
 }
 
 /**
  * True if the edge has no extent off the ray line: zero length, or a segment with both ends on the line.
- * @param {Edge} edge
- * @param {Line} line - supporting line of the ray
- * @returns {boolean}
+ * @param edge
+ * @param line - supporting line of the ray
  */
-function isOnRayLine(edge, line) {
+function isOnRayLine(edge: Edge, line: Line): boolean {
     if (Utils.EQ_0(edge.length)) return true;
     return isSegment(edge.shape) && edge.shape.start.on(line) && edge.shape.end.on(line);
 }
 
 /**
  * Walk along the face from the given edge (forward or backward) while edges lie on the ray line.
- * @param {Edge} edge - first edge to check
- * @param {Line} line - supporting line of the ray
- * @param {boolean} forward - walk direction
- * @param {Map<Edge, Edge|undefined>} cache - results of earlier walks in the same direction for this ray
- * @returns {Edge|undefined} first edge that leaves the line, or undefined if the whole face lies on it
+ * @param edge - first edge to check
+ * @param line - supporting line of the ray
+ * @param forward - walk direction
+ * @param cache - results of earlier walks in the same direction for this ray
+ * @returns first edge that leaves the line, or undefined if the whole face lies on it
  */
-function skipEdgesOnRayLine(edge, line, forward, cache) {
-    const visited = [];
+function skipEdgesOnRayLine(
+    edge: Edge,
+    line: Line,
+    forward: boolean,
+    cache: Map<Edge, Edge | undefined>
+): Edge | undefined {
+    const visited: Edge[] = [];
     let current = edge;
-    let result;
+    let result: Edge | undefined;
     while (true) {
         if (cache.has(current)) {
             result = cache.get(current);
@@ -218,12 +230,12 @@ function skipEdgesOnRayLine(edge, line, forward, cache) {
 
 /**
  * Side of the ray line to which the edge goes from its vertex on the line.
- * @param {Edge} edge - edge that does not lie on the line
- * @param {Line} line - supporting line of the ray
- * @param {boolean} fromStart - true if the vertex is the start of the edge, false if it is the end
- * @returns {boolean} true if the edge goes to the left of the line (along the line normal)
+ * @param edge - edge that does not lie on the line
+ * @param line - supporting line of the ray
+ * @param fromStart - true if the vertex is the start of the edge, false if it is the end
+ * @returns true if the edge goes to the left of the line (along the line normal)
  */
-function sideOfRayLine(edge, line, fromStart) {
+function sideOfRayLine(edge: Edge, line: Line, fromStart: boolean): boolean {
     const shape = edge.shape;
     if (isSegment(shape)) {
         // A segment that is not on the line has its other end off the line

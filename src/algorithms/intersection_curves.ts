@@ -1,5 +1,5 @@
 // Intersection pair functions of the curves group (Circle, Arc), ADR 0001 group 2.
-// The intersection module (intersection.js) re-exports them.
+// The intersection module (intersection.ts) re-exports them.
 
 import {intersectLine2Box, createLineFromRay, uniquePoints, boxToSegments} from './intersection_linear';
 import {Line} from '../classes/line';
