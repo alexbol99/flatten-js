@@ -4,7 +4,6 @@
 
 'use strict';
 
-import Flatten from '../flatten';
 import {ray_shoot} from '../algorithms/ray_shooting';
 import * as Intersection from '../algorithms/intersection';
 import * as Relations from '../algorithms/relation';
@@ -22,14 +21,33 @@ import {intersectEdge2Edge} from '../algorithms/intersection';
 import {INSIDE, BOUNDARY, ORIENTATION} from '../utils/constants';
 import {convertToString} from '../utils/attributes';
 import {Matrix} from './matrix';
-import {KIND, isArc, isBox, isCircle, isLine, isPoint, isRect, isSegment} from '../utils/kind';
+import {
+    KIND,
+    isArc,
+    isBox,
+    isCircle,
+    isLine,
+    isMultiline,
+    isPoint,
+    isPolygon,
+    isRay,
+    isRect,
+    isSegment
+} from '../utils/kind';
 import {Box} from './box';
+import {Point} from './point';
+import {Segment} from './segment';
+import {PlanarSet} from '../data_structures/planar_set';
+import {Edge} from './edge';
+import {Face} from './face';
+import {point2polygon, shape2polygon} from '../algorithms/distance_polygon';
+import {shape2planarSet} from '../algorithms/distance_linear';
 import {LT} from '../utils/utils';
 
 /**
  * Class representing a polygon.<br/>
- * Polygon in FlattenJS is a multipolygon comprised from a set of [faces]{@link Flatten.Face}. <br/>
- * Face, in turn, is a closed loop of [edges]{@link Flatten.Edge}, where edge may be segment or circular arc<br/>
+ * Polygon in FlattenJS is a multipolygon comprised from a set of [faces]{@link Face}. <br/>
+ * Face, in turn, is a closed loop of [edges]{@link Edge}, where edge may be segment or circular arc<br/>
  * @type {Polygon}
  */
 export class Polygon {
@@ -47,7 +65,7 @@ export class Polygon {
      * or array of arrays in case of multi polygon <br/>
      * Loop may be defined in different ways: <br/>
      * - array of shapes of type Segment or Arc <br/>
-     * - array of points (Flatten.Point) <br/>
+     * - array of points (Point) <br/>
      * - array of numeric pairs which represent points <br/>
      * - box or circle object <br/>
      * Alternatively, it is possible to use polygon.addFace method
@@ -58,12 +76,12 @@ export class Polygon {
          * Container of faces (closed loops), may be empty
          * @type {PlanarSet}
          */
-        this.faces = new Flatten.PlanarSet();
+        this.faces = new PlanarSet();
         /**
          * Container of edges
          * @type {PlanarSet}
          */
-        this.edges = new Flatten.PlanarSet();
+        this.edges = new PlanarSet();
 
         /* It may be array of something that may represent one loop (face) or
          array of arrays that represent multiple loops
@@ -71,10 +89,7 @@ export class Polygon {
         let args = [...arguments];
         if (
             args.length === 1 &&
-            ((args[0] instanceof Array && args[0].length > 0) ||
-                args[0] instanceof Flatten.Circle ||
-                isBox(args[0]) ||
-                isRect(args[0]))
+            ((args[0] instanceof Array && args[0].length > 0) || isCircle(args[0]) || isBox(args[0]) || isRect(args[0]))
         ) {
             let argsArray = args[0];
             if (
@@ -93,7 +108,7 @@ export class Polygon {
                         );
                     })
                 ) {
-                    this.faces.add(new Flatten.Face(this, argsArray)); // one-loop polygon as array of pairs of numbers
+                    this.faces.add(new Face(this, argsArray)); // one-loop polygon as array of pairs of numbers
                 } else {
                     for (let loop of argsArray) {
                         // multi-loop polygon
@@ -111,15 +126,15 @@ export class Polygon {
                             })
                         ) {
                             for (let loop1 of loop) {
-                                this.faces.add(new Flatten.Face(this, loop1));
+                                this.faces.add(new Face(this, loop1));
                             }
                         } else {
-                            this.faces.add(new Flatten.Face(this, loop));
+                            this.faces.add(new Face(this, loop));
                         }
                     }
                 }
             } else {
-                this.faces.add(new Flatten.Face(this, argsArray)); // one-loop polygon
+                this.faces.add(new Face(this, argsArray)); // one-loop polygon
             }
         }
     }
@@ -214,7 +229,7 @@ export class Polygon {
      * @returns {Face}
      */
     addFace(...args) {
-        let face = new Flatten.Face(this, ...args);
+        let face = new Face(this, ...args);
         this.faces.add(face);
         return face;
     }
@@ -309,7 +324,7 @@ export class Polygon {
             // point incident to edge end vertex, return edge itself
             return edge;
 
-        let newEdge = new Flatten.Edge(shapes[0]);
+        let newEdge = new Edge(shapes[0]);
         let edgeBefore = edge.prev;
 
         /* Insert first split edge into linked list after edgeBefore */
@@ -453,7 +468,7 @@ export class Polygon {
                 );
                 newEdges.forEach(edge => newPoly.edges.add(edge));
 
-                newEdges = newEdges.reverse().map(edge => new Flatten.Edge(edge.shape.reverse()));
+                newEdges = newEdges.reverse().map(edge => new Edge(edge.shape.reverse()));
                 for (let k = 0; k < newEdges.length - 1; k++) {
                     newEdges[k].next = newEdges[k + 1];
                     newEdges[k + 1].prev = newEdges[k];
@@ -504,7 +519,7 @@ export class Polygon {
      * The largest face defines the outer orientation; opposite-oriented faces represent voids.
      * Holes not contained in any island are omitted from the result, without changing
      * their orientation or the input polygon. This method does not clip overlapping faces.
-     * @returns {Flatten.Polygon[]}
+     * @returns {Polygon[]}
      */
     splitToIslands() {
         if (this.isEmpty()) return []; // return empty array if polygon is empty
@@ -548,7 +563,7 @@ export class Polygon {
     /**
      * Helper method to get orientation of the polygon as the first face orientation
      * Assume that polygon is properly arranged and the first face is the outer face
-     * @returns {Flatten.ORIENTATION.PolygonOrientationType}
+     * @returns {ORIENTATION.PolygonOrientationType}
      */
     orientation() {
         if (this.isEmpty()) return ORIENTATION.NOT_ORIENTABLE;
@@ -557,7 +572,7 @@ export class Polygon {
 
     /**
      * Helper method to check if face is outer face of the polygon
-     * @param {Flatten.Face} face - face to check
+     * @param {Face} face - face to check
      * @returns {boolean}
      */
     isOuter(face) {
@@ -594,7 +609,7 @@ export class Polygon {
      * @returns {boolean}
      */
     contains(shape) {
-        if (shape instanceof Flatten.Point) {
+        if (isPoint(shape)) {
             let rel = ray_shoot(this, shape);
             return rel === INSIDE || rel === BOUNDARY;
         } else {
@@ -613,10 +628,10 @@ export class Polygon {
      */
     distanceFrom(shape) {
         if (isPoint(shape)) {
-            return Flatten.Distance.point2polygon(shape, this);
+            return point2polygon(shape, this);
         }
         if (isSegment(shape) || isLine(shape) || isCircle(shape) || isArc(shape)) {
-            return Flatten.Distance.shape2polygon(shape, this);
+            return shape2polygon(shape, this);
         }
     }
 
@@ -626,21 +641,14 @@ export class Polygon {
      * @returns {Number | Segment}
      */
     distanceTo(shape) {
-        // let {Distance} = Flatten;
-
-        if (shape instanceof Flatten.Point) {
-            let [dist, shortest_segment] = Flatten.Distance.point2polygon(shape, this);
+        if (isPoint(shape)) {
+            let [dist, shortest_segment] = point2polygon(shape, this);
             shortest_segment = shortest_segment.reverse();
             return [dist, shortest_segment];
         }
 
-        if (
-            shape instanceof Flatten.Circle ||
-            shape instanceof Flatten.Line ||
-            shape instanceof Flatten.Segment ||
-            shape instanceof Flatten.Arc
-        ) {
-            let [dist, shortest_segment] = Flatten.Distance.shape2polygon(shape, this);
+        if (isCircle(shape) || isLine(shape) || isSegment(shape) || isArc(shape)) {
+            let [dist, shortest_segment] = shape2polygon(shape, this);
             shortest_segment = shortest_segment.reverse();
             return [dist, shortest_segment];
         }
@@ -650,14 +658,14 @@ export class Polygon {
         }
 
         /* this method is bit faster */
-        if (shape instanceof Flatten.Polygon) {
-            let min_dist_and_segment = [Number.POSITIVE_INFINITY, new Flatten.Segment()];
+        if (isPolygon(shape)) {
+            let min_dist_and_segment = [Number.POSITIVE_INFINITY, new Segment()];
             let dist, shortest_segment;
 
             for (let edge of this.edges) {
                 // let [dist, shortest_segment] = Distance.shape2polygon(edge.shape, shape);
                 let min_stop = min_dist_and_segment[0];
-                [dist, shortest_segment] = Flatten.Distance.shape2planarSet(edge.shape, shape.edges, min_stop);
+                [dist, shortest_segment] = shape2planarSet(edge.shape, shape.edges, min_stop);
                 if (LT(dist, min_stop)) {
                     min_dist_and_segment = [dist, shortest_segment];
                 }
@@ -672,35 +680,35 @@ export class Polygon {
      * @returns {Point[]}
      */
     intersect(shape) {
-        if (shape instanceof Flatten.Point) {
+        if (isPoint(shape)) {
             return this.contains(shape) ? [shape] : [];
         }
 
-        if (shape instanceof Flatten.Line) {
+        if (isLine(shape)) {
             return Intersection.intersectLine2Polygon(shape, this);
         }
 
-        if (shape instanceof Flatten.Ray) {
+        if (isRay(shape)) {
             return Intersection.intersectRay2Polygon(shape, this);
         }
 
-        if (shape instanceof Flatten.Circle) {
+        if (isCircle(shape)) {
             return Intersection.intersectCircle2Polygon(shape, this);
         }
 
-        if (shape instanceof Flatten.Segment) {
+        if (isSegment(shape)) {
             return Intersection.intersectSegment2Polygon(shape, this);
         }
 
-        if (shape instanceof Flatten.Arc) {
+        if (isArc(shape)) {
             return Intersection.intersectArc2Polygon(shape, this);
         }
 
-        if (shape instanceof Flatten.Polygon) {
+        if (isPolygon(shape)) {
             return Intersection.intersectPolygon2Polygon(shape, this);
         }
 
-        if (shape instanceof Flatten.Multiline) {
+        if (isMultiline(shape)) {
             return Intersection.intersectMultiline2Polygon(shape, this);
         }
     }
@@ -726,7 +734,7 @@ export class Polygon {
      * @param {Point} center - rotation center, default is (0,0)
      * @returns {Polygon} - new rotated polygon
      */
-    rotate(angle = 0, center = new Flatten.Point()) {
+    rotate(angle = 0, center = new Point()) {
         let newPolygon = new Polygon();
         for (let face of this.faces) {
             newPolygon.addFace(face.shapes.map(shape => shape.rotate(angle, center)));
@@ -772,7 +780,7 @@ export class Polygon {
 
     /**
      * Transform all faces into array of polygons
-     * @returns {Flatten.Polygon[]}
+     * @returns {Polygon[]}
      */
     toArray() {
         return [...this.faces].map(face => face.toPolygon());
@@ -801,10 +809,7 @@ export class Polygon {
     }
 }
 
-Flatten.Polygon = Polygon;
-
 /**
  * Shortcut method to create new polygon
  */
-export const polygon = (...args) => new Flatten.Polygon(...args);
-Flatten.polygon = polygon;
+export const polygon = (...args) => new Polygon(...args);

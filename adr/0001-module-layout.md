@@ -1,6 +1,6 @@
 # ADR 0001: Module layout without the global registry
 
-- Status: Accepted (2026-12-12), amended 2026-12-13 (P3.3: section 3a; P3.5: sections 2 and 6)
+- Status: Accepted (2026-12-12), amended 2026-12-13 (P3.3: section 3a; P3.5: sections 2 and 6; P3.6: section 2)
 - Date: 2026-12-12
 - Milestone: P3.1 (2.0 working plan, phase 3)
 - Deciders: Alex Bol
@@ -70,6 +70,13 @@ anyway. `Rect` therefore ranks with the polygon group, and group 3 is empty. Its
 not need `Polygon`: the box pair functions of groups 1 and 2 work on any object with
 `xmin..ymax`, and `Rect.distanceFrom()` walks the four sides. Only `rotate` and `transform`
 build a `Polygon`. `lint:deps` allows `rect.js` exactly that one import from group 4.
+
+_Amended in P3.6 (2026-12-13)._ Group 4 also holds the aggregating modules `distance` (the
+`Distance` object) and `intersection` (the polygon and edge pair functions, re-exporting the lower
+ones), and `distance_polygon`, the polygon pair functions of `Distance` (`point2edge`,
+`point2polygon`, `shape2polygon`, `polygon2polygon`) that `Polygon` calls directly. Since P3.6 no
+module in `src` reads the registry; `index.js` fills the default `Flatten` object until P3.7
+deletes it. `lint:deps` checks that every module in `src` belongs to a group.
 
 Inside a group, modules may import each other, as long as the import is used
 only inside method bodies (never in `extends` or at top level). ESM resolves

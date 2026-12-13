@@ -5,7 +5,8 @@
 
 'use strict';
 
-import Flatten from '../flatten';
+import {isArc, isLine, isSegment} from '../utils/kind';
+import {getTolerance} from '../utils/utils';
 import {
     intersectSegment2Line,
     intersectSegment2Segment,
@@ -141,7 +142,7 @@ export function intersectEdge2Polygon(edge, polygon) {
 
     // Box tests are exact: extend the edge box by the tolerance so that edges which
     // touch within DP_TOL are still tested for intersection (issue #207)
-    const box = edge.shape.box.extend(Flatten.DP_TOL);
+    const box = edge.shape.box.extend(getTolerance());
 
     if (polygon.isEmpty() || box.not_intersect(polygon.box)) {
         return ip;
@@ -181,7 +182,7 @@ export function intersectPolygon2Polygon(polygon1, polygon2) {
     }
 
     // Polygons touching within DP_TOL may have exactly disjoint boxes (issue #207)
-    if (polygon1.box.extend(Flatten.DP_TOL).not_intersect(polygon2.box)) {
+    if (polygon1.box.extend(getTolerance()).not_intersect(polygon2.box)) {
         return ip;
     }
 
@@ -195,11 +196,11 @@ export function intersectPolygon2Polygon(polygon1, polygon2) {
 }
 
 export function intersectShape2Polygon(shape, polygon) {
-    if (shape instanceof Flatten.Line) {
+    if (isLine(shape)) {
         return intersectLine2Polygon(shape, polygon);
-    } else if (shape instanceof Flatten.Segment) {
+    } else if (isSegment(shape)) {
         return intersectSegment2Polygon(shape, polygon);
-    } else if (shape instanceof Flatten.Arc) {
+    } else if (isArc(shape)) {
         return intersectArc2Polygon(shape, polygon);
     } else {
         return [];

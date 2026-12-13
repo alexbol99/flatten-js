@@ -2,8 +2,11 @@
  * @module RayShoot
  */
 'use strict';
-import Flatten from '../flatten';
 import {Box} from '../classes/box';
+import {Ray} from '../classes/ray';
+import {Line} from '../classes/line';
+import {Vector} from '../classes/vector';
+import {isSegment} from '../utils/kind';
 import * as Utils from '../utils/utils';
 import * as Constants from '../utils/constants';
 /**
@@ -17,18 +20,18 @@ export function ray_shoot(polygon, point) {
 
     // 1. Quick reject
     // if (polygon.box.not_intersect(point.box)) {
-    //     return Flatten.OUTSIDE;
+    //     return OUTSIDE;
     // }
 
-    let ray = new Flatten.Ray(point);
-    let line = new Flatten.Line(ray.pt, ray.norm);
+    let ray = new Ray(point);
+    let line = new Line(ray.pt, ray.norm);
 
     // 2. Locate relevant edges of the polygon
     const searchBox = new Box(
-        ray.box.xmin - Flatten.DP_TOL,
-        ray.box.ymin - Flatten.DP_TOL,
-        ray.box.xmax + Flatten.DP_TOL,
-        ray.box.ymax + Flatten.DP_TOL
+        ray.box.xmin - Utils.getTolerance(),
+        ray.box.ymin - Utils.getTolerance(),
+        ray.box.xmax + Utils.getTolerance(),
+        ray.box.ymax + Utils.getTolerance()
     );
 
     if (polygon.box.not_intersect(searchBox)) {
@@ -140,7 +143,7 @@ export function ray_shoot(polygon, point) {
             edge_after = edge.next;
         } else {
             /* intersection point is not a vertex */
-            if (shape instanceof Flatten.Segment) {
+            if (isSegment(shape)) {
                 if (!isOnRayLine(edge, line)) counter++;
             } else {
                 /* Check if ray does not touch the curve in the extremal (top or bottom) point */
@@ -178,7 +181,7 @@ export function ray_shoot(polygon, point) {
  */
 function isOnRayLine(edge, line) {
     if (Utils.EQ_0(edge.length)) return true;
-    return edge.shape instanceof Flatten.Segment && edge.shape.start.on(line) && edge.shape.end.on(line);
+    return isSegment(edge.shape) && edge.shape.start.on(line) && edge.shape.end.on(line);
 }
 
 /**
@@ -222,7 +225,7 @@ function skipEdgesOnRayLine(edge, line, forward, cache) {
  */
 function sideOfRayLine(edge, line, fromStart) {
     const shape = edge.shape;
-    if (shape instanceof Flatten.Segment) {
+    if (isSegment(shape)) {
         // A segment that is not on the line has its other end off the line
         return (fromStart ? shape.end : shape.start).leftTo(line);
     }
@@ -232,7 +235,7 @@ function sideOfRayLine(edge, line, fromStart) {
     const tangent = fromStart ? shape.tangentInStart() : shape.tangentInEnd();
     const dot = tangent.dot(line.norm);
     if (!Utils.EQ_0(dot)) return dot > 0;
-    const centerDistance = Math.abs(new Flatten.Vector(line.pt, shape.pc).dot(line.norm));
+    const centerDistance = Math.abs(new Vector(line.pt, shape.pc).dot(line.norm));
     if (Utils.EQ(centerDistance, shape.r)) return shape.pc.leftTo(line);
     return dot > 0;
 }

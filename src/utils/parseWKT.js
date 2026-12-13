@@ -1,4 +1,3 @@
-import Flatten from '../flatten';
 import {Multiline} from '../classes/multiline';
 import {Point} from '../classes/point';
 import {Segment} from '../classes/segment';
@@ -185,6 +184,3 @@ export function isWktString(str) {
         str.startsWith('GEOMETRYCOLLECTION')
     );
 }
-
-Flatten.isWktString = isWktString;
-Flatten.parseWKT = parseWKT;

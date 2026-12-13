@@ -4,18 +4,22 @@
 
 'use strict';
 
-import Flatten from '../flatten';
 import CircularLinkedList from '../data_structures/circular_linked_list';
 import {CCW, ORIENTATION} from '../utils/constants';
-import {KIND, isBox, isRect} from '../utils/kind';
+import {KIND, isArc, isBox, isCircle, isEdge, isPoint, isRect, isSegment} from '../utils/kind';
 import {Box} from './box';
-import {EQ_0, LT} from '../utils/utils';
+import {Point} from './point';
+import {Segment} from './segment';
+import {Arc} from './arc';
+import {Edge} from './edge';
+import {Polygon} from './polygon';
+import {EQ_0, LT, getTolerance} from '../utils/utils';
 
 /**
- * Class representing a face (closed loop) in a [polygon]{@link Flatten.Polygon} object.
- * Face is a circular bidirectionally linked list of [edges]{@link Flatten.Edge}.
+ * Class representing a face (closed loop) in a [polygon]{@link Polygon} object.
+ * Face is a circular bidirectionally linked list of [edges]{@link Edge}.
  * Face object cannot be instantiated with a constructor.
- * Instead, use [polygon.addFace()]{@link Flatten.Polygon#addFace} method.
+ * Instead, use [polygon.addFace()]{@link Polygon#addFace} method.
  * <br/>
  * Note, that face only set entry point to the linked list of edges but does not contain edges by itself.
  * Container of edges is a property of the polygon object. <br/>
@@ -70,10 +74,10 @@ export class Face extends CircularLinkedList {
                 let shapes = args[0]; // argsArray[0];
                 if (shapes.length === 0) return;
 
-                /* array of Flatten.Points */
+                /* array of Points */
                 if (
                     shapes.every(shape => {
-                        return shape instanceof Flatten.Point;
+                        return isPoint(shape);
                     })
                 ) {
                     let segments = Face.points2segments(shapes);
@@ -85,14 +89,14 @@ export class Face extends CircularLinkedList {
                         return shape instanceof Array && shape.length === 2;
                     })
                 ) {
-                    let points = shapes.map(shape => new Flatten.Point(shape[0], shape[1]));
+                    let points = shapes.map(shape => new Point(shape[0], shape[1]));
                     let segments = Face.points2segments(points);
                     this.shapes2face(polygon.edges, segments);
                 }
                 /* array of segments ot arcs */
                 else if (
                     shapes.every(shape => {
-                        return shape instanceof Flatten.Segment || shape instanceof Flatten.Arc;
+                        return isSegment(shape) || isArc(shape);
                     })
                 ) {
                     this.shapes2face(polygon.edges, shapes);
@@ -107,9 +111,9 @@ export class Face extends CircularLinkedList {
                     for (let shape of shapes) {
                         let flattenShape;
                         if (shape.name === 'segment') {
-                            flattenShape = new Flatten.Segment(shape);
+                            flattenShape = new Segment(shape);
                         } else {
-                            flattenShape = new Flatten.Arc(shape);
+                            flattenShape = new Arc(shape);
                         }
                         flattenShapes.push(flattenShape);
                     }
@@ -126,24 +130,24 @@ export class Face extends CircularLinkedList {
                 }
             }
             /* Instantiate face from a circle in CCW orientation */
-            else if (args[0] instanceof Flatten.Circle) {
+            else if (isCircle(args[0])) {
                 this.shapes2face(polygon.edges, [args[0].toArc(CCW)]);
             }
             /* Instantiate face from a box or a rectangle in CCW orientation */
             else if (isBox(args[0]) || isRect(args[0])) {
                 let box = args[0];
                 this.shapes2face(polygon.edges, [
-                    new Flatten.Segment(new Flatten.Point(box.xmin, box.ymin), new Flatten.Point(box.xmax, box.ymin)),
-                    new Flatten.Segment(new Flatten.Point(box.xmax, box.ymin), new Flatten.Point(box.xmax, box.ymax)),
-                    new Flatten.Segment(new Flatten.Point(box.xmax, box.ymax), new Flatten.Point(box.xmin, box.ymax)),
-                    new Flatten.Segment(new Flatten.Point(box.xmin, box.ymax), new Flatten.Point(box.xmin, box.ymin))
+                    new Segment(new Point(box.xmin, box.ymin), new Point(box.xmax, box.ymin)),
+                    new Segment(new Point(box.xmax, box.ymin), new Point(box.xmax, box.ymax)),
+                    new Segment(new Point(box.xmax, box.ymax), new Point(box.xmin, box.ymax)),
+                    new Segment(new Point(box.xmin, box.ymax), new Point(box.xmin, box.ymin))
                 ]);
             }
         }
         /* If passed two edges, consider them as start and end of the face loop */
         /* THIS METHOD WILL BE USED BY BOOLEAN OPERATIONS */
         /* Assume that edges already copied to polygon.edges set in the clip algorithm !!! */
-        if (args.length === 2 && args[0] instanceof Flatten.Edge && args[1] instanceof Flatten.Edge) {
+        if (args.length === 2 && isEdge(args[0]) && isEdge(args[1])) {
             this.first = args[0]; // first edge in face or undefined
             this.last = args[1]; // last edge in face or undefined
             this.last.next = this.first;
@@ -226,14 +230,14 @@ export class Face extends CircularLinkedList {
         for (let i = 0; i < points.length; i++) {
             // skip zero length segment
             if (points[i].equalTo(points[(i + 1) % points.length])) continue;
-            segments.push(new Flatten.Segment(points[i], points[(i + 1) % points.length]));
+            segments.push(new Segment(points[i], points[(i + 1) % points.length]));
         }
         return segments;
     }
 
     shapes2face(edges, shapes) {
         for (let shape of shapes) {
-            let edge = new Flatten.Edge(shape);
+            let edge = new Edge(shape);
             this.append(edge);
             // this.box = this.box.merge(shape.box);
             edges.add(edge);
@@ -388,7 +392,7 @@ export class Face extends CircularLinkedList {
     }
 
     /**
-     * Return face orientation: one of Flatten.ORIENTATION.CCW, Flatten.ORIENTATION.CW, Flatten.ORIENTATION.NOT_ORIENTABLE <br/>
+     * Return face orientation: one of ORIENTATION.CCW, ORIENTATION.CW, ORIENTATION.NOT_ORIENTABLE <br/>
      * According to Green theorem the area of a closed curve may be calculated as double integral,
      * and the sign of the integral will be defined by the direction of the curve.
      * When the integral ("signed area") will be negative, direction is counterclockwise,
@@ -429,7 +433,7 @@ export class Face extends CircularLinkedList {
         for (let edge1 of face) {
             // Request edges of polygon in the box of edge1, extended by the tolerance,
             // so that edges touching within DP_TOL are compared too (issue #207)
-            let resp = edges.search(edge1.box.extend(Flatten.DP_TOL));
+            let resp = edges.search(edge1.box.extend(getTolerance()));
 
             // for each edge2 in response
             for (let edge2 of resp) {
@@ -440,11 +444,7 @@ export class Face extends CircularLinkedList {
                 if (edge2.face !== face) continue;
 
                 // Skip next and previous edge if both are segment (if one of them arc - calc intersection)
-                if (
-                    edge1.shape instanceof Flatten.Segment &&
-                    edge2.shape instanceof Flatten.Segment &&
-                    (edge1.next === edge2 || edge1.prev === edge2)
-                )
+                if (isSegment(edge1.shape) && isSegment(edge2.shape) && (edge1.next === edge2 || edge1.prev === edge2))
                     continue;
 
                 // calculate intersections between edge1 and edge2
@@ -491,7 +491,7 @@ export class Face extends CircularLinkedList {
      * @returns {Polygon}
      */
     toPolygon() {
-        return new Flatten.Polygon(this.shapes);
+        return new Polygon(this.shapes);
     }
 
     toJSON() {
@@ -511,5 +511,3 @@ export class Face extends CircularLinkedList {
         return svgStr;
     }
 }
-
-Flatten.Face = Face;
