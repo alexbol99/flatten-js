@@ -50,7 +50,8 @@ import type {Line} from './line';
 import type {Rect} from './rect';
 import type {FaceArgs, LoopOfShapes, NumericPair} from './face';
 import type {ShapeJSON} from './shape';
-import type {AnyShape, DistanceResult, IntersectionPoint, PointLike} from '../types';
+import type {AnyShape, DistanceResult, IntersectionPoint, Intersections, PointLike} from '../types';
+import type {MultilineEdge} from './edge';
 
 /** Several loops: each one a loop of shapes, or (GeoJSON style) an array of loops of numeric pairs */
 export type MultiLoopOfShapes = Array<LoopOfShapes | NumericPair[][]>;
@@ -416,11 +417,12 @@ export class Polygon {
         const multiline = inputMultiline.clone();
 
         // smart intersections
-        const intersections = {
-            int_points1: [] as IntersectionPoint[],
-            int_points2: [] as IntersectionPoint[],
-            int_points1_sorted: [] as IntersectionPoint[],
-            int_points2_sorted: [] as IntersectionPoint[]
+        // 1: points on the multiline, 2: points on the polygon
+        const intersections: Intersections<MultilineEdge, PolygonEdge> = {
+            int_points1: [],
+            int_points2: [],
+            int_points1_sorted: [],
+            int_points2_sorted: []
         };
 
         // intersect each edge of multiline with each edge of the polygon
@@ -489,8 +491,8 @@ export class Polygon {
         intersections.int_points2_sorted = getSortedArray(intersections.int_points2);
 
         // Add new inner edges between intersection points
-        let int_point1_prev: IntersectionPoint;
-        let int_point1_curr: IntersectionPoint;
+        let int_point1_prev: IntersectionPoint<MultilineEdge>;
+        let int_point1_curr: IntersectionPoint<MultilineEdge>;
         for (let i = 1; i < intersections.int_points1_sorted.length; i++) {
             int_point1_curr = intersections.int_points1_sorted[i];
             int_point1_prev = intersections.int_points1_sorted[i - 1];
@@ -658,10 +660,10 @@ export class Polygon {
      */
     distanceFrom(shape: AnyShape): DistanceResult {
         if (isPoint(shape)) {
-            return point2polygon(shape, this) as DistanceResult;
+            return point2polygon(shape, this);
         }
         if (isSegment(shape) || isLine(shape) || isCircle(shape) || isArc(shape)) {
-            return shape2polygon(shape, this) as DistanceResult;
+            return shape2polygon(shape, this);
         }
         // Other shapes are not supported: undefined, as in 1.x
         return undefined as unknown as DistanceResult;
@@ -674,12 +676,12 @@ export class Polygon {
      */
     distanceTo(shape: AnyShape): DistanceResult {
         if (isPoint(shape)) {
-            const [dist, shortest_segment] = point2polygon(shape, this) as DistanceResult;
+            const [dist, shortest_segment] = point2polygon(shape, this);
             return adoptDistance(this, [dist, shortest_segment.reverse()]);
         }
 
         if (isCircle(shape) || isLine(shape) || isSegment(shape) || isArc(shape)) {
-            const [dist, shortest_segment] = shape2polygon(shape, this) as DistanceResult;
+            const [dist, shortest_segment] = shape2polygon(shape, this);
             return adoptDistance(this, [dist, shortest_segment.reverse()]);
         }
 

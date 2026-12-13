@@ -4,7 +4,7 @@
  * Rect ranks with the polygon group (ADR 0001, section 2, amended in P3.5): its rotate() and transform()
  * return a Polygon.
  * The Flatten registry (src/flatten.js) is deleted (P3.7). The default Flatten object and the lowercase
- * factories live in the compat entry, src/compat/index.js, which nothing else imports.
+ * factories live in the compat entry, src/compat/index.ts, which nothing else imports.
  * Module patterns match .js and .ts: the TypeScript port (P3.9 to P3.13) renames the groups one by one.
  * Type-only imports (import type) are not dependencies (tsPreCompilationDeps: false): a module may
  * name a type from a higher group, as ADR 0001, section 1 allows.

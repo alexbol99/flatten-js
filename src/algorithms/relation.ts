@@ -6,19 +6,15 @@
 /**
  * @module Relation
  */
-'use strict';
 
 import DE9IM from '../data_structures/de9im';
+import type {DE9IMElement} from '../data_structures/de9im';
 import {
-    intersectLine2Arc,
     intersectLine2Box,
     intersectLine2Circle,
     intersectLine2Line,
     intersectLine2Polygon,
-    intersectSegment2Line,
-    intersectPolygon2Polygon,
-    intersectShape2Polygon,
-    intersectCircle2Circle
+    intersectShape2Polygon
 } from './intersection';
 import {Multiline} from '../classes/multiline';
 import {ray_shoot} from './ray_shooting';
@@ -30,15 +26,27 @@ import {Polygon} from '../classes/polygon';
 import {EQ_0} from '../utils/utils';
 import {isArc, isBox, isCircle, isLine, isPolygon, isRay, isRect, isSegment} from '../utils/kind';
 import {Errors} from '../utils/errors';
+import type {Arc} from '../classes/arc';
+import type {Circle} from '../classes/circle';
+import type {Line} from '../classes/line';
+import type {Point} from '../classes/point';
+import type {Ray} from '../classes/ray';
+import type {Rect} from '../classes/rect';
+import type {Segment} from '../classes/segment';
+import type {AnyShape} from '../types';
+
+/** One-dimensional shape of relateCurve2Curve() */
+type Curve = Segment | Arc | Line;
+/** Part of a split curve */
+type CurvePart = Segment | Arc | Ray | Line;
 
 /**
  * Returns true if shapes are topologically equal:  their interiors intersect and
  * no part of the interior or boundary of one geometry intersects the exterior of the other
  * @param shape1
  * @param shape2
- * @returns {boolean}
  */
-export function equal(shape1, shape2) {
+export function equal(shape1: AnyShape, shape2: AnyShape): boolean {
     return relate(shape1, shape2).equal();
 }
 
@@ -46,9 +54,8 @@ export function equal(shape1, shape2) {
  * Returns true if shapes have at least one point in common, same as "not disjoint"
  * @param shape1
  * @param shape2
- * @returns {boolean}
  */
-export function intersect(shape1, shape2) {
+export function intersect(shape1: AnyShape, shape2: AnyShape): boolean {
     return relate(shape1, shape2).intersect();
 }
 
@@ -56,9 +63,8 @@ export function intersect(shape1, shape2) {
  * Returns true if shapes have at least one point in common, but their interiors do not intersect
  * @param shape1
  * @param shape2
- * @returns {boolean}
  */
-export function touch(shape1, shape2) {
+export function touch(shape1: AnyShape, shape2: AnyShape): boolean {
     return relate(shape1, shape2).touch();
 }
 
@@ -66,9 +72,8 @@ export function touch(shape1, shape2) {
  * Returns true if shapes have no points in common neither in interior nor in boundary
  * @param shape1
  * @param shape2
- * @returns {boolean}
  */
-export function disjoint(shape1, shape2) {
+export function disjoint(shape1: AnyShape, shape2: AnyShape): boolean {
     return !intersect(shape1, shape2);
 }
 
@@ -76,9 +81,8 @@ export function disjoint(shape1, shape2) {
  * Returns true shape1 lies in the interior of shape2
  * @param shape1
  * @param shape2
- * @returns {boolean}
  */
-export function inside(shape1, shape2) {
+export function inside(shape1: AnyShape, shape2: AnyShape): boolean {
     return relate(shape1, shape2).inside();
 }
 
@@ -86,9 +90,8 @@ export function inside(shape1, shape2) {
  * Returns true if every point in shape1 lies in the interior or on the boundary of shape2
  * @param shape1
  * @param shape2
- * @returns {boolean}
  */
-export function covered(shape1, shape2) {
+export function covered(shape1: AnyShape, shape2: AnyShape): boolean {
     return relate(shape1, shape2).covered();
 }
 
@@ -97,9 +100,8 @@ export function covered(shape1, shape2) {
  * Same as inside(shape2, shape1)
  * @param shape1
  * @param shape2
- * @returns {boolean}
  */
-export function contain(shape1, shape2) {
+export function contain(shape1: AnyShape, shape2: AnyShape): boolean {
     return inside(shape2, shape1);
 }
 
@@ -107,9 +109,8 @@ export function contain(shape1, shape2) {
  * Returns true shape1's cover shape2, same as shape2 covered by shape1
  * @param shape1
  * @param shape2
- * @returns {boolean}
  */
-export function cover(shape1, shape2) {
+export function cover(shape1: AnyShape, shape2: AnyShape): boolean {
     return covered(shape2, shape1);
 }
 
@@ -123,10 +124,9 @@ export function cover(shape1, shape2) {
  * Throws {@link Errors.OPERATION_IS_NOT_SUPPORTED} for other shapes (Point, Ray, Multiline, ...)
  * @param shape1
  * @param shape2
- * @returns {DE9IM}
  * @throws {Error} when the relation between given types of shapes is not supported
  */
-export function relate(shape1, shape2) {
+export function relate(shape1: AnyShape, shape2: AnyShape): DE9IM {
     // Issue #241: the dispatcher used to fall through and return undefined for unsupported
     // pairs, e.g. two segments, so relate(...).intersect() failed with an obscure TypeError.
     // Now pairs that are supported in the opposite order are computed by transposing the matrix,
@@ -149,10 +149,9 @@ export function relate(shape1, shape2) {
  * Returns undefined when this order of types is not supported.
  * @param shape1
  * @param shape2
- * @returns {DE9IM | undefined}
  * @private
  */
-function relateOrdered(shape1, shape2) {
+function relateOrdered(shape1: AnyShape, shape2: AnyShape): DE9IM | undefined {
     if (isLine(shape1) && isLine(shape2)) {
         return relateLine2Line(shape1, shape2);
     } else if (isLine(shape1) && isCircle(shape2)) {
@@ -183,12 +182,11 @@ function relateOrdered(shape1, shape2) {
 /**
  * Return transposed matrix, i.e. the relation between shape2 and shape1
  * built from the relation between shape1 and shape2 (I2B becomes B2I and so on)
- * @param {DE9IM} denim
- * @returns {DE9IM}
+ * @param denim
  * @private
  */
-function transpose(denim) {
-    let transposed = new DE9IM();
+function transpose(denim: DE9IM): DE9IM {
+    const transposed = new DE9IM();
     for (let row = 0; row < 3; row++) {
         for (let col = 0; col < 3; col++) {
             transposed.m[col * 3 + row] = denim.m[row * 3 + col];
@@ -200,10 +198,9 @@ function transpose(denim) {
 /**
  * Return true if segment or arc has zero length and thus is topologically a point
  * @param shape - segment, arc or line
- * @returns {boolean}
  * @private
  */
-function isDegenerateCurve(shape) {
+function isDegenerateCurve(shape: Curve): boolean {
     if (isSegment(shape)) return shape.isZeroLength();
     if (isArc(shape)) return EQ_0(shape.length);
     return false;
@@ -214,10 +211,9 @@ function isDegenerateCurve(shape) {
  * Line and closed (full circle) arc have no boundary.
  * Zero-length segment or arc is a point: its interior is the point itself and its boundary is empty
  * @param shape
- * @returns {Point[]}
  * @private
  */
-function curveBoundary(shape) {
+function curveBoundary(shape: Curve): Point[] {
     if (isLine(shape)) return [];
     if (isDegenerateCurve(shape)) return [];
     if (isArc(shape) && shape.start.equalTo(shape.end)) return [];
@@ -227,12 +223,11 @@ function curveBoundary(shape) {
 /**
  * Split one-dimensional shape by the points lying on it, return array of parts
  * @param shape - segment, arc or line
- * @param {Point[]} points
- * @returns {Shape[]}
+ * @param points
  * @private
  */
-function splitCurve(shape, points) {
-    let multiline = new Multiline([shape]);
+function splitCurve(shape: Curve, points: Point[]): CurvePart[] {
+    const multiline = new Multiline([shape]);
     multiline.split(points);
     return multiline.toShapes();
 }
@@ -244,10 +239,9 @@ function splitCurve(shape, points) {
  * Unbounded parts (rays or line) of a split line never lie on a bounded curve.
  * @param part - segment, arc, ray or line
  * @param other - segment, arc or line
- * @returns {boolean}
  * @private
  */
-function partLiesOn(part, other) {
+function partLiesOn(part: CurvePart, other: Curve): boolean {
     if (isRay(part) || isLine(part)) return false;
     return part.middle().on(other);
 }
@@ -259,15 +253,17 @@ function partLiesOn(part, other) {
  * is derived from point membership (Copilot review on PR #276)
  * @param shape1 - segment, arc or line
  * @param shape2 - segment, arc or line
- * @returns {Point[]}
  * @private
  */
-function curveIntersections(shape1, shape2) {
+function curveIntersections(shape1: Curve, shape2: Curve): Point[] {
+    // A degenerate curve is a segment or an arc: it has a start point
     if (isDegenerateCurve(shape1)) {
-        return shape1.start.on(shape2) ? [shape1.start] : [];
+        const start = (shape1 as Segment | Arc).start;
+        return start.on(shape2) ? [start] : [];
     }
     if (isDegenerateCurve(shape2)) {
-        return shape2.start.on(shape1) ? [shape2.start] : [];
+        const start = (shape2 as Segment | Arc).start;
+        return start.on(shape1) ? [start] : [];
     }
     return shape1.intersect(shape2);
 }
@@ -279,10 +275,9 @@ function curveIntersections(shape1, shape2) {
  * Interior of the curve is the curve without its end points, boundary is the pair of end points.
  * @param shape1 - segment, arc or line
  * @param shape2 - segment, arc or line
- * @returns {DE9IM}
  * @private
  */
-function relateCurve2Curve(shape1, shape2) {
+function relateCurve2Curve(shape1: Curve, shape2: Curve): DE9IM {
     // Zero-length shape1 is a point, it cannot be split into parts, and its middle point may lie
     // on the boundary of shape2 rather than in its interior. Calculate the relation with the shapes
     // swapped, where the point is handled as split point of shape2, and transpose the result.
@@ -291,21 +286,21 @@ function relateCurve2Curve(shape1, shape2) {
         return transpose(relateCurve2Curve(shape2, shape1));
     }
 
-    let denim = new DE9IM();
-    let ip = curveIntersections(shape1, shape2);
+    const denim = new DE9IM();
+    const ip = curveIntersections(shape1, shape2);
 
-    let boundary1 = curveBoundary(shape1);
-    let boundary2 = curveBoundary(shape2);
-    const onBoundary = (pt, boundary) => boundary.some(bp => bp.equalTo(pt));
+    const boundary1 = curveBoundary(shape1);
+    const boundary2 = curveBoundary(shape2);
+    const onBoundary = (pt: Point, boundary: Point[]) => boundary.some(bp => bp.equalTo(pt));
 
     // Split both shapes at intersection points. Intersection points include end points
     // of one shape that lie on the other, so the parts either overlap entirely or not at all
-    let parts1 = splitCurve(shape1, ip);
-    let parts2 = splitCurve(shape2, ip);
+    const parts1 = splitCurve(shape1, ip);
+    const parts2 = splitCurve(shape2, ip);
 
     // Interior to interior: overlapping parts, and points where interiors cross or touch
-    let overlap = parts1.filter(part => partLiesOn(part, shape2));
-    let crossPoints = ip.filter(
+    const overlap = parts1.filter(part => partLiesOn(part, shape2));
+    const crossPoints = ip.filter(
         pt => !onBoundary(pt, boundary1) && !onBoundary(pt, boundary2) && !overlap.some(part => pt.on(part))
     );
     denim.I2I = [...overlap, ...crossPoints];
@@ -323,9 +318,12 @@ function relateCurve2Curve(shape1, shape2) {
     return denim;
 }
 
-function relateLine2Line(line1, line2) {
-    let denim = new DE9IM();
-    let ip = intersectLine2Line(line1, line2);
+// E2I of a line and a circle, a rect or a polygon is the polygon cut by the line, not an array of
+// shapes, as in 1.x: cast to the matrix cell type, the runtime value is unchanged
+
+function relateLine2Line(line1: Line, line2: Line): DE9IM {
+    const denim = new DE9IM();
+    const ip = intersectLine2Line(line1, line2);
     if (ip.length === 0) {
         // parallel or equal ?
         if (line1.contains(line2.pt) && line2.contains(line1.pt)) {
@@ -347,9 +345,9 @@ function relateLine2Line(line1, line2) {
     return denim;
 }
 
-function relateLine2Circle(line, circle) {
-    let denim = new DE9IM();
-    let ip = intersectLine2Circle(line, circle);
+function relateLine2Circle(line: Line, circle: Circle): DE9IM {
+    const denim = new DE9IM();
+    const ip = intersectLine2Circle(line, circle);
     if (ip.length === 0) {
         denim.I2I = [];
         denim.I2B = [];
@@ -363,24 +361,24 @@ function relateLine2Circle(line, circle) {
         denim.E2I = [circle];
     } else {
         // ip.length == 2
-        let multiline = new Multiline([line]);
-        let ip_sorted = line.sortPoints(ip);
+        const multiline = new Multiline([line]);
+        const ip_sorted = line.sortPoints(ip);
         multiline.split(ip_sorted);
-        let splitShapes = multiline.toShapes();
+        const splitShapes = multiline.toShapes();
 
         denim.I2I = [splitShapes[1]];
         denim.I2B = ip_sorted;
         denim.I2E = [splitShapes[0], splitShapes[2]];
 
-        denim.E2I = new Polygon([circle.toArc()]).cutWithLine(line);
+        denim.E2I = new Polygon([circle.toArc()]).cutWithLine(line) as unknown as DE9IMElement;
     }
 
     return denim;
 }
 
-function relateLine2Box(line, box) {
-    let denim = new DE9IM();
-    let ip = intersectLine2Box(line, box);
+function relateLine2Box(line: Line, box: Rect): DE9IM {
+    const denim = new DE9IM();
+    const ip = intersectLine2Box(line, box);
     if (ip.length === 0) {
         denim.I2I = [];
         denim.I2B = [];
@@ -395,10 +393,10 @@ function relateLine2Box(line, box) {
         denim.E2I = [box];
     } else {
         // ip.length == 2
-        let multiline = new Multiline([line]);
-        let ip_sorted = line.sortPoints(ip);
+        const multiline = new Multiline([line]);
+        const ip_sorted = line.sortPoints(ip);
         multiline.split(ip_sorted);
-        let splitShapes = multiline.toShapes();
+        const splitShapes = multiline.toShapes();
 
         /* Are two intersection points on the same segment of the box boundary ? */
         if (box.toSegments().some(segment => segment.contains(ip[0]) && segment.contains(ip[1]))) {
@@ -413,49 +411,49 @@ function relateLine2Box(line, box) {
             denim.I2B = ip_sorted;
             denim.I2E = [splitShapes[0], splitShapes[2]];
 
-            denim.E2I = new Polygon(box.toSegments()).cutWithLine(line);
+            denim.E2I = new Polygon(box.toSegments()).cutWithLine(line) as unknown as DE9IMElement;
         }
     }
     return denim;
 }
 
-function relateLine2Polygon(line, polygon) {
-    let denim = new DE9IM();
-    let ip = intersectLine2Polygon(line, polygon);
-    let multiline = new Multiline([line]);
-    let ip_sorted = ip.length > 0 ? ip.slice() : line.sortPoints(ip);
+function relateLine2Polygon(line: Line, polygon: Polygon): DE9IM {
+    const denim = new DE9IM();
+    const ip = intersectLine2Polygon(line, polygon);
+    const multiline = new Multiline([line]);
+    const ip_sorted = ip.length > 0 ? ip.slice() : line.sortPoints(ip);
 
     multiline.split(ip_sorted);
 
     [...multiline].forEach(edge => setEdgeInclusion(edge, polygon));
 
     denim.I2I = [...multiline].filter(edge => edge.bv === INSIDE).map(edge => edge.shape);
-    denim.I2B = [...multiline].slice(1).map(edge => (edge.bv === BOUNDARY ? edge.shape : edge.shape.start));
+    denim.I2B = [...multiline].slice(1).map(edge => (edge.bv === BOUNDARY ? edge.shape : edge.shape.start!));
     denim.I2E = [...multiline].filter(edge => edge.bv === OUTSIDE).map(edge => edge.shape);
 
-    denim.E2I = polygon.cutWithLine(line);
+    denim.E2I = polygon.cutWithLine(line) as unknown as DE9IMElement;
 
     return denim;
 }
 
-function relateShape2Polygon(shape, polygon) {
-    let denim = new DE9IM();
-    let ip = intersectShape2Polygon(shape, polygon);
-    let ip_sorted = ip.length > 0 ? ip.slice() : shape.sortPoints(ip);
+function relateShape2Polygon(shape: Segment | Arc, polygon: Polygon): DE9IM {
+    const denim = new DE9IM();
+    const ip = intersectShape2Polygon(shape, polygon);
+    const ip_sorted = ip.length > 0 ? ip.slice() : shape.sortPoints(ip);
 
-    let multiline = new Multiline([shape]);
+    const multiline = new Multiline([shape]);
     multiline.split(ip_sorted);
 
     [...multiline].forEach(edge => setEdgeInclusion(edge, polygon));
 
     denim.I2I = [...multiline].filter(edge => edge.bv === INSIDE).map(edge => edge.shape);
-    denim.I2B = [...multiline].slice(1).map(edge => (edge.bv === BOUNDARY ? edge.shape : edge.shape.start));
+    denim.I2B = [...multiline].slice(1).map(edge => (edge.bv === BOUNDARY ? edge.shape : edge.shape.start!));
     denim.I2E = [...multiline].filter(edge => edge.bv === OUTSIDE).map(edge => edge.shape);
 
     denim.B2I = [];
     denim.B2B = [];
     denim.B2E = [];
-    for (let pt of [shape.start, shape.end]) {
+    for (const pt of [shape.start, shape.end]) {
         switch (ray_shoot(polygon, pt)) {
             case INSIDE:
                 denim.B2I.push(pt);
@@ -476,16 +474,16 @@ function relateShape2Polygon(shape, polygon) {
     return denim;
 }
 
-function relatePolygon2Polygon(polygon1, polygon2) {
-    let denim = new DE9IM();
+function relatePolygon2Polygon(polygon1: Polygon, polygon2: Polygon): DE9IM {
+    const denim = new DE9IM();
 
-    let [ip_sorted1, ip_sorted2] = BooleanOperations.calculateIntersections(polygon1, polygon2);
-    let boolean_intersection = BooleanOperations.intersect(polygon1, polygon2);
-    let boolean_difference1 = BooleanOperations.subtract(polygon1, polygon2);
-    let boolean_difference2 = BooleanOperations.subtract(polygon2, polygon1);
-    let [inner_clip_shapes1, inner_clip_shapes2] = BooleanOperations.innerClip(polygon1, polygon2);
-    let outer_clip_shapes1 = BooleanOperations.outerClip(polygon1, polygon2);
-    let outer_clip_shapes2 = BooleanOperations.outerClip(polygon2, polygon1);
+    const [ip_sorted1] = BooleanOperations.calculateIntersections(polygon1, polygon2);
+    const boolean_intersection = BooleanOperations.intersect(polygon1, polygon2);
+    const boolean_difference1 = BooleanOperations.subtract(polygon1, polygon2);
+    const boolean_difference2 = BooleanOperations.subtract(polygon2, polygon1);
+    const [inner_clip_shapes1, inner_clip_shapes2] = BooleanOperations.innerClip(polygon1, polygon2);
+    const outer_clip_shapes1 = BooleanOperations.outerClip(polygon1, polygon2);
+    const outer_clip_shapes2 = BooleanOperations.outerClip(polygon2, polygon1);
 
     denim.I2I = boolean_intersection.isEmpty() ? [] : [boolean_intersection];
     denim.I2B = inner_clip_shapes2;
