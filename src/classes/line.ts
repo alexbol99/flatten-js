@@ -1,8 +1,6 @@
 /**
  * Created by Alex Bol on 2/20/2017.
  */
-'use strict';
-
 import {
     intersectLine2Box,
     intersectLine2Line,
@@ -12,7 +10,8 @@ import {
 import {point2line, segment2line} from '../algorithms/distance_linear';
 import {splitShapeByPoints} from '../algorithms/split';
 import {Shape} from './shape';
-import {Matrix} from './matrix';
+import type {Matrix} from './matrix';
+import type {BoxLike} from '../algorithms/intersection_linear';
 import {Errors} from '../utils/errors';
 import {
     KIND,
@@ -33,57 +32,63 @@ import {Point} from './point';
 import {Ray} from './ray';
 import {Segment} from './segment';
 import {Vector} from './vector';
+import type {SVGAttributes} from '../utils/attributes';
+import type {AnyShape, DistanceResult, DistanceFromHook, IntersectHook, PointLike} from '../types';
 
 /**
  * Class representing a line
- * @type {Line}
  */
 export class Line extends Shape {
     /**
      * Type brand, see src/utils/kind.js
      * @ignore
      */
-    get [KIND]() {
+    get [KIND](): 'line' {
         return 'line';
     }
 
+    /** Point a line passes through */
+    declare pt: Point;
+    /**
+     * Normal vector to a line <br/>
+     * Vector is normalized (length == 1)<br/>
+     * Direction of the vector is chosen to satisfy inequality norm * p >= 0
+     */
+    declare norm: Vector;
+
     /**
      * Line may be constructed by point and normal vector or by two points that a line passes through
-     * @param {Point} pt - point that a line passes through
-     * @param {Vector|Point} norm - normal vector to a line or second point a line passes through
+     * @param pt - point that a line passes through
+     * @param norm - normal vector to a line or second point a line passes through
      */
-    constructor(...args) {
+    constructor(pt?: Point, norm?: Vector);
+    constructor(norm: Vector, pt: Point);
+    constructor(pt1: Point, pt2: Point);
+    constructor(line: Line);
+    // Constructor arguments are parsed at runtime, as in 1.x; the overloads above are the typed forms
+    constructor(...args: unknown[]) {
         super();
         // Brand checks are read inline here, not through isPoint()/isVector(): this read site sees
         // only points and vectors and stays monomorphic, while the shared helpers see every shape
         // type and are megamorphic in mixed workloads (ADR 0001, section 4)
-        /**
-         * Point a line passes through
-         * @type {Point}
-         */
         this.pt = new Point();
-        /**
-         * Normal vector to a line <br/>
-         * Vector is normalized (length == 1)<br/>
-         * Direction of the vector is chosen to satisfy inequality norm * p >= 0
-         * @type {Vector}
-         */
         this.norm = new Vector(0, 1);
 
         if (args.length === 0) {
             return;
         }
 
-        if (args.length === 1 && args[0] instanceof Object && args[0].name === 'line') {
-            let {pt, norm} = args[0];
+        if (args.length === 1 && args[0] instanceof Object && (args[0] as Line).name === 'line') {
+            const {pt, norm} = args[0] as Line;
             this.pt = new Point(pt);
             this.norm = new Vector(norm);
             return;
         }
 
         if (args.length === 2) {
-            let a1 = args[0];
-            let a2 = args[1];
+            // Typed as the union of what each test below accepts; the brand reads decide which one it is
+            const a1 = args[0] as Point | Vector | null | undefined;
+            const a2 = args[1] as Point | Vector | null | undefined;
 
             if (a1 != null && a1[KIND] === 'point' && a2 != null && a2[KIND] === 'point') {
                 this.pt = a1;
@@ -127,50 +132,44 @@ export class Line extends Shape {
     /**
      * Builds a new Line of the same class as this one, see {@link Shape#create}.
      * Methods always call it with <code>(pt, norm)</code>.
-     * @protected
-     * @returns {Line}
      */
-    create(pt, norm) {
-        return new this.constructor(pt, norm);
+    protected create(pt: Point, norm: Vector): this {
+        return new (this.constructor as LineConstructor<this>)(pt, norm);
     }
 
     /**
      * Return new cloned instance of line
-     * @returns {Line}
      */
-    clone() {
+    clone(): this {
         return this.create(this.pt, this.norm);
     }
 
     /* The following methods need for implementation of Edge interface
     /**
      * Line has no start point
-     * @returns {undefined}
      */
-    get start() {
+    get start(): undefined {
         return undefined;
     }
 
     /**
      * Line has no end point
      */
-    get end() {
+    get end(): undefined {
         return undefined;
     }
 
     /**
      * Return positive infinity number as length
-     * @returns {number}
      */
-    get length() {
+    get length(): number {
         return Number.POSITIVE_INFINITY;
     }
 
     /**
      * Returns infinite box
-     * @returns {Box}
      */
-    get box() {
+    get box(): Box {
         return new Box(
             Number.NEGATIVE_INFINITY,
             Number.NEGATIVE_INFINITY,
@@ -181,63 +180,59 @@ export class Line extends Shape {
 
     /**
      * Middle point is undefined
-     * @returns {undefined}
      */
-    get middle() {
+    get middle(): undefined {
         return undefined;
     }
 
     /**
      * Slope of the line - angle in radians between line and axe x from 0 to 2PI
-     * @returns {number} - slope of the line
+     * @returns slope of the line
      */
-    get slope() {
-        let vec = new Vector(this.norm.y, -this.norm.x);
+    get slope(): number {
+        const vec = new Vector(this.norm.y, -this.norm.x);
         return vec.slope;
     }
 
     /**
      * Get coefficients [A,B,C] of a standard line equation in the form Ax + By = C
      * @code [A, B, C] = line.standard
-     * @returns {number[]} - array of coefficients
+     * @returns array of coefficients
      */
-    get standard() {
-        let A = this.norm.x;
-        let B = this.norm.y;
-        let C = this.norm.dot(new Vector(this.pt.x, this.pt.y));
+    get standard(): [A: number, B: number, C: number] {
+        const A = this.norm.x;
+        const B = this.norm.y;
+        const C = this.norm.dot(new Vector(this.pt.x, this.pt.y));
 
         return [A, B, C];
     }
 
     /**
      * Return true if parallel or incident to other line
-     * @param {Line} other_line - line to check
-     * @returns {boolean}
+     * @param other_line - line to check
      */
-    parallelTo(other_line) {
+    parallelTo(other_line: Line): boolean {
         return EQ_0(this.norm.cross(other_line.norm));
     }
 
     /**
      * Returns true if incident to other line
-     * @param {Line} other_line - line to check
-     * @returns {boolean}
+     * @param other_line - line to check
      */
-    incidentTo(other_line) {
+    incidentTo(other_line: Line): boolean {
         return this.parallelTo(other_line) && this.pt.on(other_line);
     }
 
     /**
      * Returns true if point belongs to line
-     * @param {Point} pt Query point
-     * @returns {boolean}
+     * @param pt Query point
      */
-    contains(pt) {
+    contains(pt: Point): boolean {
         if (this.pt.equalTo(pt)) {
             return true;
         }
         /* Line contains point if vector to point is orthogonal to the line normal vector */
-        let vec = new Vector(this.pt, pt);
+        const vec = new Vector(this.pt, pt);
         return EQ_0(this.norm.dot(vec));
     }
 
@@ -246,19 +241,17 @@ export class Line extends Shape {
      * coordinate system where center is the projection of the point(0,0) to
      * the line and axe y is collinear to the normal vector. <br/>
      * This method assumes that point lies on the line and does not check it
-     * @param {Point} pt - point on a line
-     * @returns {number}
+     * @param pt - point on a line
      */
-    coord(pt) {
+    coord(pt: PointLike): number {
         return new Vector(pt.x, pt.y).cross(this.norm);
     }
 
     /**
      * Returns array of intersection points
-     * @param {Shape} shape - shape to intersect with
-     * @returns {Point[]}
+     * @param shape - shape to intersect with
      */
-    intersect(shape) {
+    intersect(shape: AnyShape): Point[] {
         if (isPoint(shape)) {
             return this.contains(shape) ? [shape] : [];
         }
@@ -281,23 +274,25 @@ export class Line extends Shape {
 
         // Higher-ranked shapes answer by call-back (ADR 0001, section 3)
         if (isCircle(shape) || isArc(shape) || isPolygon(shape) || isMultiline(shape)) {
-            return shape.intersect(this);
+            return (shape as unknown as IntersectHook).intersect(this);
         }
+        // Other shapes are not supported: undefined, as in 1.x
+        return undefined as unknown as Point[];
     }
 
     /**
      * Calculate distance and shortest segment from line to shape and returns array [distance, shortest_segment]
-     * @param {Shape} shape Shape of the one of the types Point, Circle, Segment, Arc, Rect, Polygon
-     * @returns {[number, Segment]}
+     * @param shape Shape of the one of the types Point, Circle, Segment, Arc, Rect, Polygon
      */
-    distanceTo(shape) {
+    distanceTo(shape: AnyShape): DistanceResult {
+        // kindOf() does not narrow its argument: each case casts to the class of its brand
         switch (kindOf(shape)) {
             case 'point': {
-                let [distance, shortest_segment] = point2line(shape, this);
+                const [distance, shortest_segment] = point2line(shape as Point, this);
                 return [distance, shortest_segment.reverse()];
             }
             case 'segment': {
-                let [distance, shortest_segment] = segment2line(shape, this);
+                const [distance, shortest_segment] = segment2line(shape as Segment, this);
                 return [distance, shortest_segment.reverse()];
             }
             // Higher-ranked shapes answer by call-back (ADR 0001, section 3)
@@ -305,8 +300,10 @@ export class Line extends Shape {
             case 'arc':
             case 'rect':
             case 'polygon':
-                return shape.distanceFrom(this);
+                return (shape as unknown as DistanceFromHook).distanceFrom(this);
         }
+        // Other shapes (line, ray, multiline, planar set) are not supported: undefined, as in 1.x
+        return undefined as unknown as DistanceResult;
     }
 
     /**
@@ -316,10 +313,9 @@ export class Line extends Shape {
      * the second one goes from the point forward. Split by array of points returns
      * [ray, segment, ..., segment, ray], so the result may be passed to the Multiline constructor.<br/>
      * Assumed (but not checked) that all points lay on the line
-     * @param {Point | Point[]} pt
-     * @returns {MultilineShapes}
+     * @param pt - point or points to split at
      */
-    split(pt) {
+    split(pt: Point | Point[]): Array<Ray | Segment | this> {
         if (isPoint(pt)) {
             // Issue #267: the leading ray must have the opposite normal, otherwise both rays coincide
             return [new Ray(pt, this.norm.invert()), new Ray(pt, this.norm)];
@@ -328,31 +324,31 @@ export class Line extends Shape {
         if (pt.length === 0) {
             return [this.clone()];
         }
-        const pieces = splitShapeByPoints(this, pt);
+        // For a line the pieces are segments between two nulls, which are replaced by rays below
+        const pieces = splitShapeByPoints(this, pt) as Array<Segment | Ray | null>;
         // [null, null] when all points coincide: both rays start at the first point
-        const first = pieces.length > 2 ? pieces[1].start : this.sortPoints(pt)[0];
-        const last = pieces.length > 2 ? pieces[pieces.length - 2].end : first;
+        const first = pieces.length > 2 ? (pieces[1] as Segment).start : this.sortPoints(pt)[0];
+        const last = pieces.length > 2 ? (pieces[pieces.length - 2] as Segment).end : first;
         pieces[0] = new Ray(first, this.norm.invert());
         pieces[pieces.length - 1] = new Ray(last, this.norm);
-        return pieces;
+        return pieces as Array<Segment | Ray>;
     }
 
     /**
      * Return new line rotated by angle
-     * @param {number} angle - angle in radians
-     * @param {Point} center - center of rotation
+     * @param angle - angle in radians
+     * @param center - center of rotation
      */
-    rotate(angle, center = new Point()) {
+    rotate(angle: number, center: PointLike = new Point()): this {
         return this.create(this.pt.rotate(angle, center), this.norm.rotate(angle));
     }
 
     /**
      * Return new line transformed by affine transformation matrix
-     * @param {Matrix} m - affine transformation matrix (a,b,c,d,tx,ty)
-     * @returns {Line}
+     * @param m - affine transformation matrix (a,b,c,d,tx,ty)
      * @throws {ReferenceError} If the transformation collapses the line to a point
      */
-    transform(m) {
+    transform(m: Matrix): this {
         // The normal is not a tangent vector: transforming it with the matrix itself is wrong
         // for anything but rotation and uniform scale. The cofactor matrix maps it to the
         // perpendicular of the transformed tangent (also for shear, non-uniform scale and reflection).
@@ -368,10 +364,10 @@ export class Line extends Shape {
     /**
      * Sort given array of points that lay on a line with respect to coordinate on a line
      * The method assumes that points lay on the line and does not check this
-     * @param {Point[]} pts - array of points
-     * @returns {Point[]} new array sorted
+     * @param pts - array of points
+     * @returns new array sorted
      */
-    sortPoints(pts) {
+    sortPoints(pts: Point[]): Point[] {
         return pts.slice().sort((pt1, pt2) => {
             if (this.coord(pt1) < this.coord(pt2)) {
                 return -1;
@@ -383,31 +379,34 @@ export class Line extends Shape {
         });
     }
 
-    get name() {
+    get name(): 'line' {
         return 'line';
     }
 
     /**
      * Return string to draw svg segment representing line inside given box
-     * @param {Box} box Box representing drawing area
-     * @param {Object} attrs - an object with attributes of svg circle element
+     * @param box Box representing drawing area
+     * @param attrs - an object with attributes of svg circle element
      */
-    svg(box, attrs = {}) {
-        let ip = intersectLine2Box(this, box);
+    svg(box: BoxLike, attrs: SVGAttributes = {}): string {
+        const ip = intersectLine2Box(this, box);
         if (ip.length === 0) return '';
-        let ps = ip[0];
+        const ps = ip[0];
         let pe = ip.length === 2 ? ip[1] : ip.find(pt => !pt.equalTo(ps));
         if (pe === undefined) pe = ps;
-        let segment = new Segment(ps, pe);
+        const segment = new Segment(ps, pe);
         return segment.svg(attrs);
     }
 
-    static points2norm(pt1, pt2) {
+    static points2norm(pt1: Point, pt2: Point): Vector {
         if (pt1.equalTo(pt2)) {
             throw Errors.ILLEGAL_PARAMETERS;
         }
-        let vec = new Vector(pt1, pt2);
-        let unit = vec.normalize();
+        const vec = new Vector(pt1, pt2);
+        const unit = vec.normalize();
         return unit.rotate90CCW();
     }
 }
+
+/** Constructor of a Line subclass, as create() calls it */
+type LineConstructor<T> = new (pt: Point, norm: Vector) => T;

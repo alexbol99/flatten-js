@@ -27,3 +27,21 @@ export interface PointLike {
     x: number;
     y: number;
 }
+
+/**
+ * Call-back hook of a higher-ranked shape (Circle, Arc, Rect, Polygon, Multiline): a lower-ranked
+ * shape answers <code>distanceTo()</code> by calling it (ADR 0001, section 3). Internal, not public API.
+ * @internal
+ */
+export interface DistanceFromHook {
+    distanceFrom(shape: AnyShape): DistanceResult;
+}
+
+/**
+ * Call-back hook of a higher-ranked shape: a lower-ranked shape answers <code>intersect()</code>
+ * by calling the higher-ranked shape's own <code>intersect()</code> (ADR 0001, section 3).
+ * @internal
+ */
+export interface IntersectHook {
+    intersect(shape: AnyShape): Point[];
+}
