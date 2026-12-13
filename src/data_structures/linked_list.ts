@@ -1,32 +1,46 @@
 import {Errors} from '../utils/errors';
 
 /**
+ * Element of a linked list: an object of any type that has properties next and prev.
+ */
+export interface LinkedListElement<T> {
+    next?: T;
+    prev?: T;
+}
+
+/** Element type of a list whose element type is not given */
+export type AnyLinkedListElement = {next?: AnyLinkedListElement; prev?: AnyLinkedListElement};
+
+/**
  * Class implements bidirectional non-circular linked list. <br/>
  * LinkedListElement - object of any type that has properties next and prev.
  */
-class LinkedList {
-    constructor(first, last) {
+class LinkedList<T extends LinkedListElement<T> = AnyLinkedListElement> {
+    declare first: T | undefined;
+    declare last: T | undefined;
+
+    constructor(first?: T, last?: T) {
         this.first = first;
         this.last = last || this.first;
     }
 
-    [Symbol.iterator]() {
-        let value = undefined;
+    [Symbol.iterator](): Iterator<T> {
+        let value: T | undefined = undefined;
         return {
             next: () => {
                 value = value ? value.next : this.first;
-                return {value: value, done: value === undefined};
+                return {value: value, done: value === undefined} as IteratorResult<T>;
             }
         };
     }
 
     /**
      * Return number of elements in the list
-     * @returns {number}
      */
-    get size() {
+    get size(): number {
         let counter = 0;
-        for (let edge of this) {
+        // eslint-disable-next-line @typescript-eslint/no-unused-vars
+        for (const edge of this) {
             counter++;
         }
         return counter;
@@ -35,32 +49,30 @@ class LinkedList {
     /**
      * Return array of elements from start to end,
      * If start or end not defined, take first as start, last as end
-     * @returns {Array}
      */
-    toArray(start = undefined, end = undefined) {
-        let elements = [];
-        let from = start || this.first;
-        let to = end || this.last;
+    toArray(start: T | undefined = undefined, end: T | undefined = undefined): T[] {
+        const elements: T[] = [];
+        const from = start || this.first;
+        const to = (end || this.last) as T;
         let element = from;
         if (element === undefined) return elements;
         do {
             elements.push(element);
-            element = element.next;
+            element = element.next as T;
         } while (element !== to.next);
         return elements;
     }
 
     /**
      * Append new element to the end of the list
-     * @param {LinkedListElement} element
-     * @returns {LinkedList}
+     * @param element
      */
-    append(element) {
+    append(element: T): this {
         if (this.isEmpty()) {
             this.first = element;
         } else {
             element.prev = this.last;
-            this.last.next = element;
+            this.last!.next = element;
         }
 
         // update edge to be last
@@ -68,27 +80,26 @@ class LinkedList {
 
         // nullify non-circular links
         this.last.next = undefined;
-        this.first.prev = undefined;
+        this.first!.prev = undefined;
         return this;
     }
 
     /**
      * Insert new element to the list after elementBefore
-     * @param {LinkedListElement} newElement
-     * @param {LinkedListElement} elementBefore
-     * @returns {LinkedList}
+     * @param newElement
+     * @param elementBefore
      */
-    insert(newElement, elementBefore) {
+    insert(newElement: T, elementBefore?: T | null): this {
         if (this.isEmpty()) {
             this.first = newElement;
             this.last = newElement;
         } else if (elementBefore === null || elementBefore === undefined) {
             newElement.next = this.first;
-            this.first.prev = newElement;
+            this.first!.prev = newElement;
             this.first = newElement;
         } else {
             /* set links to new element */
-            let elementAfter = elementBefore.next;
+            const elementAfter = elementBefore.next;
             elementBefore.next = newElement;
             if (elementAfter) elementAfter.prev = newElement;
 
@@ -100,17 +111,16 @@ class LinkedList {
             if (this.last === elementBefore) this.last = newElement;
         }
         // nullify non-circular links
-        this.last.next = undefined;
-        this.first.prev = undefined;
+        this.last!.next = undefined;
+        this.first!.prev = undefined;
         return this;
     }
 
     /**
      * Remove element from the list
-     * @param {LinkedListElement} element
-     * @returns {LinkedList}
+     * @param element
      */
-    remove(element) {
+    remove(element: T): this {
         // special case if last edge removed
         if (element === this.first && element === this.last) {
             this.first = undefined;
@@ -133,26 +143,25 @@ class LinkedList {
 
     /**
      * Return true if list is empty
-     * @returns {boolean}
      */
-    isEmpty() {
+    isEmpty(): boolean {
         return this.first === undefined;
     }
 
     /**
      * Throw an error if circular loop detected in the linked list
-     * @param {LinkedListElement} first element to start iteration
+     * @param first element to start iteration
      * @throws {Errors.INFINITE_LOOP}
      */
-    static testInfiniteLoop(first) {
+    static testInfiniteLoop<T extends LinkedListElement<T>>(first: T): void {
         let edge = first;
         let controlEdge = first;
         do {
             if (edge != first && edge === controlEdge) {
                 throw Errors.INFINITE_LOOP; // new Error("Infinite loop")
             }
-            edge = edge.next;
-            controlEdge = controlEdge.next.next;
+            edge = edge.next!;
+            controlEdge = controlEdge.next!.next!;
         } while (edge != first);
     }
 }

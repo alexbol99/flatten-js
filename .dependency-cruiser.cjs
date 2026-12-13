@@ -5,37 +5,44 @@
  * return a Polygon.
  * The Flatten registry (src/flatten.js) is deleted (P3.7). The default Flatten object and the lowercase
  * factories live in the compat entry, src/compat/index.js, which nothing else imports.
+ * Module patterns match .js and .ts: the TypeScript port (P3.9 to P3.13) renames the groups one by one.
+ * Type-only imports (import type) are not dependencies (tsPreCompilationDeps: false): a module may
+ * name a type from a higher group, as ADR 0001, section 1 allows.
  */
 
-// Group 0: leaves
+// Group 0: leaves. src/types.ts holds types only (ADR 0001, section 7): its imports are erased.
 const LEAVES = [
-    '^src/utils/(utils|constants|errors|kind|attributes)\\.js$',
-    '^src/classes/(matrix|box)\\.js$',
-    '^src/data_structures/(linked_list|circular_linked_list|de9im|planar_set)\\.js$'
+    '^src/types\\.ts$',
+    '^src/utils/(utils|constants|errors|kind|attributes)\\.(js|ts)$',
+    '^src/classes/(matrix|box)\\.(js|ts)$',
+    '^src/data_structures/(linked_list|circular_linked_list|de9im|planar_set)\\.(js|ts)$'
 ];
 // Group 1: linear
 const LINEAR = [
-    '^src/classes/(shape|vector|point|segment|line|ray)\\.js$',
-    '^src/algorithms/(distance_linear|intersection_linear|split)\\.js$'
+    '^src/classes/(shape|vector|point|segment|line|ray)\\.(js|ts)$',
+    '^src/algorithms/(distance_linear|intersection_linear|split)\\.(js|ts)$'
 ];
 // Group 2: curves
-const CURVES = ['^src/classes/(circle|arc)\\.js$', '^src/algorithms/(distance_curves|intersection_curves)\\.js$'];
+const CURVES = [
+    '^src/classes/(circle|arc)\\.(js|ts)$',
+    '^src/algorithms/(distance_curves|intersection_curves)\\.(js|ts)$'
+];
 // Group 4: polygon. Rect is listed apart because it has a narrower rule (below).
-const RECT = '^src/classes/rect\\.js$';
+const RECT = '^src/classes/rect\\.(js|ts)$';
 const POLYGON = [
     RECT,
-    '^src/classes/(edge|face|polygon|multiline|inversion)\\.js$',
-    '^src/algorithms/(distance|distance_polygon|intersection|relation|boolean_op|ray_shooting)\\.js$',
-    '^src/data_structures/smart_intersections\\.js$',
-    '^src/utils/parseWKT\\.js$'
+    '^src/classes/(edge|face|polygon|multiline|inversion)\\.(js|ts)$',
+    '^src/algorithms/(distance|distance_polygon|intersection|relation|boolean_op|ray_shooting)\\.(js|ts)$',
+    '^src/data_structures/smart_intersections\\.(js|ts)$',
+    '^src/utils/parseWKT\\.(js|ts)$'
 ];
 // Rect builds a Polygon in rotate() and transform(); that is its only import from the polygon group
-const RECT_MAY_IMPORT = [...LEAVES, ...LINEAR, ...CURVES, RECT, '^src/classes/polygon\\.js$'];
+const RECT_MAY_IMPORT = [...LEAVES, ...LINEAR, ...CURVES, RECT, '^src/classes/polygon\\.(js|ts)$'];
 const GROUPS = [...LEAVES, ...LINEAR, ...CURVES, ...POLYGON];
 // Compat entry (@flatten-js/core/compat) and the 1.x Box of its default Flatten object
 const COMPAT = '^src/compat/';
 // Main entry (@flatten-js/core)
-const MAIN = '^index\\.js$';
+const MAIN = '^index\\.(js|ts)$';
 
 module.exports = {
     forbidden: [
