@@ -6,15 +6,22 @@ import IntervalTree from "@flatten-js/interval-tree";
 /// <reference types="@flatten-js/interval-tree" />
 
 declare namespace Flatten {
+    /**
+     * Attributes of the SVG element written by svg(). camelCase keys become
+     * kebab-case (strokeWidth -> stroke-width), except SVG's own camelCase names
+     * (viewBox...); className becomes class; xlinkHref becomes xlink:href.
+     * null writes a valueless attribute; stroke defaults to "black", stroke: null omits it.
+     */
     interface SVGAttributes {
         r?: number,
-        stroke?: string | number,
+        stroke?: string | number | null,
         strokeWidth?: number,
         fill?: string | number,
         fillRule?: "nonzero" | "evenodd",
         fillOpacity?: number,
         id? : string,
-        className?: string
+        className?: string,
+        [attribute: string]: string | number | null | undefined
     }
 
     type Comparable = any;      // any object that implements operators '<' and '==' and 'max'
