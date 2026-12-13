@@ -3,46 +3,50 @@
  */
 
 import {convertToString} from '../utils/attributes';
-import {Matrix} from './matrix';
+import type {Matrix} from './matrix';
 import {Shape} from './shape';
 import {Errors} from '../utils/errors';
 import {KIND, kindOf, isPoint} from '../utils/kind';
-import {EQ, EQ_0, GT, LT, getTolerance} from '../utils/utils';
+import {EQ, EQ_0, GT, LT} from '../utils/utils';
 import {Box} from './box';
 import {Segment} from './segment';
 import {point2line, point2segment, shape2planarSet} from '../algorithms/distance_linear';
 import {Vector} from './vector';
+import type {SVGAttributes} from '../utils/attributes';
+import type {Line} from './line';
+import type {PlanarSet} from '../data_structures/planar_set';
+import type {AnyShape, DistanceResult, DistanceFromHook, PointLike} from '../types';
 
 /**
  *
  * Class representing a point
- * @type {Point}
  */
 export class Point extends Shape {
+    /** x-coordinate (float number) */
+    declare x: number;
+    /** y-coordinate (float number) */
+    declare y: number;
+
     /**
      * Type brand, see src/utils/kind.js
      * @ignore
      */
-    get [KIND]() {
+    get [KIND](): 'point' {
         return 'point';
     }
 
     /**
      * Point may be constructed by two numbers, or by array of two numbers
-     * @param {number} x - x-coordinate (float number)
-     * @param {number} y - y-coordinate (float number)
+     * @param x - x-coordinate (float number)
+     * @param y - y-coordinate (float number)
      */
-    constructor(...args) {
+    constructor(x?: number, y?: number);
+    constructor(arr: [number, number]);
+    constructor(pt: Point);
+    // Constructor arguments are parsed at runtime, as in 1.x; the overloads above are the typed forms
+    constructor(...args: unknown[]) {
         super();
-        /**
-         * x-coordinate (float number)
-         * @type {number}
-         */
         this.x = 0;
-        /**
-         * y-coordinate (float number)
-         * @type {number}
-         */
         this.y = 0;
 
         if (args.length === 0) {
@@ -50,7 +54,7 @@ export class Point extends Shape {
         }
 
         if (args.length === 1 && args[0] instanceof Array && args[0].length === 2) {
-            let arr = args[0];
+            const arr = args[0];
             if (typeof arr[0] == 'number' && typeof arr[1] == 'number') {
                 this.x = arr[0];
                 this.y = arr[1];
@@ -58,8 +62,8 @@ export class Point extends Shape {
             }
         }
 
-        if (args.length === 1 && args[0] instanceof Object && args[0].name === 'point') {
-            let {x, y} = args[0];
+        if (args.length === 1 && args[0] instanceof Object && (args[0] as Point).name === 'point') {
+            const {x, y} = args[0] as Point;
             this.x = x;
             this.y = y;
             return;
@@ -77,40 +81,35 @@ export class Point extends Shape {
 
     /**
      * Returns bounding box of a point
-     * @returns {Box}
      */
-    get box() {
+    get box(): Box {
         return new Box(this.x, this.y, this.x, this.y);
     }
 
     /**
      * Builds a new Point of the same class as this one, see {@link Shape#create}.
      * Methods always call it with <code>(x, y)</code>.
-     * @protected
-     * @returns {Point}
      */
-    create(x, y) {
-        return new this.constructor(x, y);
+    protected create(x: number, y: number): this {
+        return new (this.constructor as PointConstructor<this>)(x, y);
     }
 
     /**
      * Return new cloned instance of point
-     * @returns {Point}
      */
-    clone() {
+    clone(): this {
         return this.create(this.x, this.y);
     }
 
-    get vertices() {
+    get vertices(): [this] {
         return [this.clone()];
     }
 
     /**
      * Returns true if points are equal up to [getTolerance()]{@link DP_TOL} tolerance
-     * @param {Point} pt Query point
-     * @returns {boolean}
+     * @param pt Query point
      */
-    equalTo(pt) {
+    equalTo(pt: PointLike): boolean {
         return EQ(this.x, pt.x) && EQ(this.y, pt.y);
     }
 
@@ -118,10 +117,9 @@ export class Point extends Shape {
      * Defines predicate "less than" between points. Returns true if the point is less than query points, false otherwise <br/>
      * By definition point1 < point2 if {point1.y < point2.y || point1.y == point2.y && point1.x < point2.x <br/>
      * Numeric values compared with [getTolerance()]{@link DP_TOL} tolerance
-     * @param {Point} pt Query point
-     * @returns {boolean}
+     * @param pt Query point
      */
-    lessThan(pt) {
+    lessThan(pt: PointLike): boolean {
         if (LT(this.y, pt.y)) return true;
         if (EQ(this.y, pt.y) && LT(this.x, pt.x)) return true;
         return false;
@@ -129,95 +127,95 @@ export class Point extends Shape {
 
     /**
      * Return new point transformed by affine transformation matrix
-     * @param {Matrix} m - affine transformation matrix (a,b,c,d,tx,ty)
-     * @returns {Point}
+     * @param m - affine transformation matrix (a,b,c,d,tx,ty)
      */
-    transform(m) {
+    transform(m: Matrix): this {
         const [x, y] = m.transform([this.x, this.y]);
         return this.create(x, y);
     }
 
     /**
      * Returns projection point on given line
-     * @param {Line} line Line this point be projected on
-     * @returns {Point}
+     * @param line Line this point be projected on
      */
-    projectionOn(line) {
+    projectionOn(line: Line): this {
         if (this.equalTo(line.pt))
             // this point equal to line anchor point
             return this.clone();
 
-        let vec = new Vector(this, line.pt);
+        const vec = new Vector(this, line.pt);
         if (EQ_0(vec.cross(line.norm)))
             // vector to point from anchor point collinear to normal vector
             return this.create(line.pt.x, line.pt.y);
 
-        let dist = vec.dot(line.norm); // signed distance
-        let proj_vec = line.norm.multiply(dist);
+        const dist = vec.dot(line.norm); // signed distance
+        const proj_vec = line.norm.multiply(dist);
         return this.translate(proj_vec);
     }
 
     /**
      * Returns true if point belongs to the "left" semi-plane, which means, point belongs to the same semi plane where line normal vector points to
      * Return false if point belongs to the "right" semi-plane or to the line itself
-     * @param {Line} line Query line
-     * @returns {boolean}
+     * @param line Query line
      */
-    leftTo(line) {
-        let vec = new Vector(line.pt, this);
-        let onLeftSemiPlane = GT(vec.dot(line.norm), 0);
+    leftTo(line: Line): boolean {
+        const vec = new Vector(line.pt, this);
+        const onLeftSemiPlane = GT(vec.dot(line.norm), 0);
         return onLeftSemiPlane;
     }
 
     /**
      * Calculate distance and shortest segment from point to shape and return as array [distance, shortest segment]
-     * @param {Shape} shape Shape of the one of supported types Point, Line, Circle, Segment, Arc, Rect, Polygon or Planar Set
-     * @returns {number} distance from point to shape
-     * @returns {Segment} shortest segment between point and shape (started at point, ended at shape)
+     * @param shape Shape of the one of supported types Point, Line, Circle, Segment, Arc, Rect, Polygon or Planar Set
+     * @returns [distance, shortest segment between point and shape (started at point, ended at shape)]
      */
-    distanceTo(shape) {
+    distanceTo(shape: AnyShape | PlanarSet): DistanceResult {
+        // kindOf() does not narrow its argument: each case casts to the class of its brand
         switch (kindOf(shape)) {
             case 'box':
                 throw Errors.BOX_IS_NOT_A_SHAPE;
             case 'point': {
-                let dx = shape.x - this.x;
-                let dy = shape.y - this.y;
-                return adoptDistance(this, [Math.sqrt(dx * dx + dy * dy), new Segment(this, shape)]);
+                const pt = shape as Point;
+                const dx = pt.x - this.x;
+                const dy = pt.y - this.y;
+                return adoptDistance(this, [Math.sqrt(dx * dx + dy * dy), new Segment(this, pt)]);
             }
             case 'line':
-                return adoptDistance(this, point2line(this, shape));
+                return adoptDistance(this, point2line(this, shape as Line));
             case 'segment':
-                return adoptDistance(this, point2segment(this, shape));
+                return adoptDistance(this, point2segment(this, shape as Segment));
             case 'planarset':
-                return adoptDistance(this, shape2planarSet(this, shape));
+                return adoptDistance(this, shape2planarSet(this, shape as PlanarSet));
             // Higher-ranked shapes answer by call-back (ADR 0001, section 3)
             case 'circle':
             case 'arc':
             case 'rect':
             case 'polygon':
             case 'multiline':
-                return adoptDistance(this, shape.distanceFrom(this));
+                return adoptDistance(this, (shape as unknown as DistanceFromHook).distanceFrom(this));
         }
+        // Other shapes are not supported: undefined, as in 1.x
+        return undefined as unknown as DistanceResult;
     }
 
     /**
      * Returns true if point is on a shape, false otherwise
-     * @param {Shape} shape
-     * @returns {boolean}
+     * @param shape
      */
-    on(shape) {
+    on(shape: AnyShape | Point): boolean {
         if (isPoint(shape)) {
             return this.equalTo(shape);
         }
 
-        if (shape.contains && shape.contains instanceof Function) {
-            return shape.contains(this);
+        const other = shape as {contains?: (pt: Point) => boolean};
+        if (other.contains && other.contains instanceof Function) {
+            return other.contains(this);
         }
 
         throw Errors.UNSUPPORTED_SHAPE_TYPE;
     }
 
-    get name() {
+    get name(): 'point' {
         return 'point';
     }
 
@@ -231,17 +229,17 @@ export class Point extends Shape {
      *    strokeWidth:"1",
      *    fill:"red"
      * }
-     * @param {Object} attrs - Any valid attributes of svg circle element, like "r", "stroke", "strokeWidth", "fill"
-     * @returns {String}
+     * @param attrs - Any valid attributes of svg circle element, like "r", "stroke", "strokeWidth", "fill"
      */
-    svg(attrs = {}) {
+    svg(attrs: SVGAttributes = {}): string {
         const r = attrs.r ?? 3; // default radius - 3
         return `\n<circle cx="${this.x}" cy="${this.y}" r="${r}"
             ${convertToString({fill: 'red', ...attrs})} />`;
     }
 }
 
-// export {Point};
+/** Constructor of a Point subclass, as create() calls it */
+type PointConstructor<T> = new (x: number, y: number) => T;
 
 // adopt() helpers (P3.8): pass results of another class through the receiver's adopt() hook.
 // Arrays and [distance, segment] results are new objects built for this call, so they are updated
@@ -249,9 +247,15 @@ export class Point extends Shape {
 // them unchanged. Each class module has its own copy on purpose: one shared helper sees every
 // class at the same property read, which turned megamorphic and slowed distanceTo() and boolean
 // operations by about 6% in mixed workloads.
-function adoptDistance(owner, result) {
-    if (result != null && result[1] != null && owner.adopt !== undefined) {
-        result[1] = owner.adopt(result[1]);
+// The owner is typed AdoptOwner: adopt() is protected on Shape, and missing on a borrowing owner.
+/** Receiver of the adopt() helpers */
+interface AdoptOwner {
+    adopt?<T>(shape: T): T;
+}
+
+function adoptDistance(owner: object, result: DistanceResult): DistanceResult {
+    if (result != null && result[1] != null && (owner as AdoptOwner).adopt !== undefined) {
+        result[1] = (owner as AdoptOwner).adopt!(result[1]);
     }
     return result;
 }
