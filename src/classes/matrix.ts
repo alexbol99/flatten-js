@@ -1,8 +1,10 @@
-'use strict';
-
 import {EQ} from '../utils/utils';
 import {Errors} from '../utils/errors';
 import {KIND} from '../utils/kind';
+import type {PointLike} from '../types';
+
+/** 3x3 affine transformation matrix, as rows; the last row is always [0, 0, 1] */
+export type AffineMatrix3x3 = [[number, number, number], [number, number, number], [0, 0, 1]];
 
 /**
  * Class representing an affine transformation 3x3 matrix:
@@ -10,27 +12,33 @@ import {KIND} from '../utils/kind';
  *      [ a  c  tx
  * A =    b  d  ty
  *        0  0  1  ]
- * </pre
- * @type {Matrix}
+ * </pre>
  */
 export class Matrix {
+    declare a: number;
+    declare b: number;
+    declare c: number;
+    declare d: number;
+    declare tx: number;
+    declare ty: number;
+
     /**
      * Type brand, see src/utils/kind.js
      * @ignore
      */
-    get [KIND]() {
+    get [KIND](): 'matrix' {
         return 'matrix';
     }
 
     /**
      * Construct new instance of affine transformation matrix <br/>
      * If parameters omitted, construct identity matrix a = 1, d = 1
-     * @param {number} a - position(0,0)   sx*cos(alpha)
-     * @param {number} c - position (1,0)  -sy*sin(alpha)
-     * @param {number} b - position (0,1)  sx*sin(alpha)
-     * @param {number} d - position (1,1)  sy*cos(alpha)
-     * @param {number} tx - position (2,0) translation by x
-     * @param {number} ty - position (2,1) translation by y
+     * @param a - position(0,0)   sx*cos(alpha)
+     * @param b - position (0,1)  sx*sin(alpha)
+     * @param c - position (1,0)  -sy*sin(alpha)
+     * @param d - position (1,1)  sy*cos(alpha)
+     * @param tx - position (2,0) translation by x
+     * @param ty - position (2,1) translation by y
      */
     constructor(a = 1, b = 0, c = 0, d = 1, tx = 0, ty = 0) {
         this.a = a;
@@ -43,10 +51,9 @@ export class Matrix {
 
     /**
      * Return new matrix from 3x3 affine transformation matrix
-     * @param {AffineMatrix3x3} matrix3x3
-     * @returns {Matrix}
+     * @param matrix3x3
      */
-    fromMatrix3x3(matrix3x3) {
+    fromMatrix3x3(matrix3x3: AffineMatrix3x3): this {
         const [a, c, tx] = matrix3x3[0];
         const [b, d, ty] = matrix3x3[1];
         return this.create(a, b, c, d, tx, ty);
@@ -54,9 +61,8 @@ export class Matrix {
 
     /**
      * Return 3x3 affine transformation matrix
-     * @returns {AffineMatrix3x3}
      */
-    toMatrix3x3() {
+    toMatrix3x3(): AffineMatrix3x3 {
         return [
             [this.a, this.c, this.tx],
             [this.b, this.d, this.ty],
@@ -69,18 +75,16 @@ export class Matrix {
      * Methods that return a matrix build it here, so a subclass gets instances of the subclass back.
      * Methods always call it with <code>(a, b, c, d, tx, ty)</code>.
      * Override it in a subclass whose constructor takes different arguments.
-     * @protected
-     * @returns {Matrix} new instance of this.constructor
+     * @returns new instance of this.constructor
      */
-    create(a, b, c, d, tx, ty) {
-        return new this.constructor(a, b, c, d, tx, ty);
+    protected create(a: number, b: number, c: number, d: number, tx: number, ty: number): this {
+        return new (this.constructor as MatrixConstructor<this>)(a, b, c, d, tx, ty);
     }
 
     /**
      * Return new cloned instance of matrix
-     * @return {Matrix}
      **/
-    clone() {
+    clone(): this {
         return this.create(this.a, this.b, this.c, this.d, this.tx, this.ty);
     }
 
@@ -93,19 +97,18 @@ export class Matrix {
      *  y'   =     bx + dy + ty
      *  1]                    1 ]
      * </code>
-     * @param {number[]} vector - array[2] of numbers
-     * @returns {number[]} transformation result - array[2] of numbers
+     * @param vector - array[2] of numbers
+     * @returns transformation result - array[2] of numbers
      */
-    transform(vector) {
+    transform(vector: readonly [number, number] | readonly number[]): [number, number] {
         return [vector[0] * this.a + vector[1] * this.c + this.tx, vector[0] * this.b + vector[1] * this.d + this.ty];
     }
 
     /**
      * Returns result of multiplication of this matrix by other matrix
-     * @param {Matrix} other_matrix - matrix to multiply by
-     * @returns {Matrix}
+     * @param other_matrix - matrix to multiply by
      */
-    multiply(other_matrix) {
+    multiply(other_matrix: Matrix): this {
         return this.create(
             this.a * other_matrix.a + this.c * other_matrix.b,
             this.b * other_matrix.a + this.d * other_matrix.b,
@@ -119,13 +122,14 @@ export class Matrix {
     /**
      * Return new matrix as a result of multiplication of the current matrix
      * by the matrix(1,0,0,1,tx,ty)
-     * @param {Vector} vector - Translation by vector or
-     * @param {number} tx - translation by x-axis
-     * @param {number} ty - translation by y-axis
-     * @returns {Matrix}
+     * @param vector - Translation by vector, or
+     * @param tx - translation by x-axis
+     * @param ty - translation by y-axis
      */
-    translate(...args) {
-        let tx, ty;
+    translate(vector: PointLike): this;
+    translate(tx: number, ty: number): this;
+    translate(...args: [PointLike] | [number, number]): this {
+        let tx: number, ty: number;
         if (args.length == 1 && !isNaN(args[0].x) && !isNaN(args[0].y)) {
             tx = args[0].x;
             ty = args[0].y;
@@ -142,14 +146,13 @@ export class Matrix {
      * Return new matrix as a result of multiplication of the current matrix
      * by the matrix that defines rotation by given angle (in radians) around
      * center of rotation (centerX,centerY) in counterclockwise direction
-     * @param {number} angle - angle in radians
-     * @param {number} centerX - center of rotation
-     * @param {number} centerY - center of rotation
-     * @returns {Matrix}
+     * @param angle - angle in radians
+     * @param centerX - center of rotation
+     * @param centerY - center of rotation
      */
-    rotate(angle, centerX = 0.0, centerY = 0.0) {
-        let cos = Math.cos(angle);
-        let sin = Math.sin(angle);
+    rotate(angle: number, centerX = 0.0, centerY = 0.0): this {
+        const cos = Math.cos(angle);
+        const sin = Math.sin(angle);
         return this.translate(centerX, centerY)
             .multiply(new Matrix(cos, sin, -sin, cos, 0, 0))
             .translate(-centerX, -centerY);
@@ -158,11 +161,10 @@ export class Matrix {
     /**
      * Return new matrix as a result of multiplication of the current matrix
      * by the matrix (sx,0,0,sy,0,0) that defines scaling
-     * @param {number} sx
-     * @param {number} sy
-     * @returns {Matrix}
+     * @param sx
+     * @param sy
      */
-    scale(sx, sy) {
+    scale(sx: number, sy: number): this {
         return this.multiply(new Matrix(sx, 0, 0, sy, 0, 0));
     }
 
@@ -172,18 +174,17 @@ export class Matrix {
      * Applied to the normal vector of a line, it gives the normal of the transformed line
      * (perpendicular of the transformed tangent), which is correct for rotations, shears,
      * non-uniform scales and reflections. Applying the matrix itself to a normal is not.
-     * @returns {Matrix}
      */
-    cofactor() {
+    cofactor(): this {
         return this.create(this.d, -this.c, -this.b, this.a, 0, 0);
     }
 
     /**
      * Returns true if two matrix are equal parameter by parameter
-     * @param {Matrix} matrix - other matrix
-     * @returns {boolean} true if equal, false otherwise
+     * @param matrix - other matrix
+     * @returns true if equal, false otherwise
      */
-    equalTo(matrix) {
+    equalTo(matrix: Matrix): boolean {
         if (!EQ(this.tx, matrix.tx)) return false;
         if (!EQ(this.ty, matrix.ty)) return false;
         if (!EQ(this.a, matrix.a)) return false;
@@ -193,3 +194,6 @@ export class Matrix {
         return true;
     }
 }
+
+/** Constructor of a Matrix subclass, as create() calls it */
+type MatrixConstructor<T> = new (a: number, b: number, c: number, d: number, tx: number, ty: number) => T;

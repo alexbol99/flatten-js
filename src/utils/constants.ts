@@ -1,21 +1,24 @@
 /**
- * Global constant CCW defines counterclockwise direction of arc
- * @type {boolean}
+ * Global constant CCW defines counterclockwise direction of arc.
+ * Not the same as {@link ORIENTATION}.CCW, which is the orientation of a face.
  */
 export const CCW = true;
 
 /**
- * Global constant CW defines clockwise direction of arc
- * @type {boolean}
+ * Global constant CW defines clockwise direction of arc.
+ * Not the same as {@link ORIENTATION}.CW, which is the orientation of a face.
  */
 export const CW = false;
 
 /**
  * Defines orientation for face of the polygon: clockwise, counterclockwise
- * or not orientable in the case of self-intersection
- * @type {{CW: number, CCW: number, NOT_ORIENTABLE: number}}
+ * or not orientable in the case of self-intersection.
+ * Not the same as the arc directions {@link CCW} and {@link CW}, which are booleans.
  */
-export const ORIENTATION = {CCW: -1, CW: 1, NOT_ORIENTABLE: 0};
+export const ORIENTATION = {CCW: -1, CW: 1, NOT_ORIENTABLE: 0} as const;
+
+/** Orientation of a face: one of the values of {@link ORIENTATION} */
+export type Orientation = (typeof ORIENTATION)[keyof typeof ORIENTATION];
 
 export const PIx2 = 2 * Math.PI;
 

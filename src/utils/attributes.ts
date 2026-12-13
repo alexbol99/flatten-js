@@ -76,17 +76,18 @@ const CAMEL_WORD = /^[A-Za-z][A-Za-z0-9]*$/;
 const NAMESPACED = /^(xmlns|xlink|xml)([A-Z].*)$/;
 const KEBAB_PARTS = /[A-Z]{2,}(?=[A-Z][a-z]+[0-9]*|\b)|[A-Z]?[a-z]+[0-9]*|[A-Z]|[0-9]+/g;
 
-const ESCAPES = {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'};
+const ESCAPES: Record<string, string> = {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'};
 
-function escapeValue(value) {
+function escapeValue(value: unknown): string {
     return String(value).replace(/[&<>"]/g, ch => ESCAPES[ch]);
 }
 
-function kebabCase(str) {
-    return str.match(KEBAB_PARTS).join('-').toLowerCase();
+function kebabCase(str: string): string {
+    // toSVGName passes only CAMEL_WORD keys, which always match
+    return str.match(KEBAB_PARTS)!.join('-').toLowerCase();
 }
 
-function toSVGName(key) {
+function toSVGName(key: string): string {
     if (key === 'className') return 'class';
     if (!CAMEL_WORD.test(key) || SVG_CAMEL_CASE.has(key)) return key;
     const ns = key.match(NAMESPACED);
@@ -94,17 +95,32 @@ function toSVGName(key) {
     return kebabCase(key);
 }
 
-function attrString(key, value) {
+function attrString(key: string, value: unknown): string {
     const name = toSVGName(key);
     return value === null ? `${name} ` : `${name}="${escapeValue(value)}" `;
 }
 
 /**
- * Converts an object of attributes into an SVG attribute string.
- * @param {Object} [attrs] - attributes, e.g. {stroke: "red", strokeWidth: 2}
- * @returns {string}
+ * Attributes of an SVG element, as accepted by the <code>svg()</code> methods.
+ * Same shape as <code>SVGAttributes</code> in the 1.x typings.
  */
-export function convertToString(attrs) {
+export interface SVGAttributes {
+    r?: number;
+    stroke?: string | number | null;
+    strokeWidth?: number;
+    fill?: string | number;
+    fillRule?: 'nonzero' | 'evenodd';
+    fillOpacity?: number;
+    id?: string;
+    className?: string;
+    [attribute: string]: string | number | null | undefined;
+}
+
+/**
+ * Converts an object of attributes into an SVG attribute string.
+ * @param [attrs] - attributes, e.g. {stroke: "red", strokeWidth: 2}
+ */
+export function convertToString(attrs?: SVGAttributes | null): string {
     let str = '';
     let hasStroke = false;
     if (attrs != null) {

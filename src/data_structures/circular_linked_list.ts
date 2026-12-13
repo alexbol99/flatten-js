@@ -1,39 +1,43 @@
 import LinkedList from './linked_list';
+import type {AnyLinkedListElement, LinkedListElement} from './linked_list';
 
 /**
  * Class implements circular bidirectional linked list <br/>
  * LinkedListElement - object of any type that has properties next and prev.
  */
-class CircularLinkedList extends LinkedList {
-    constructor(first, last) {
+class CircularLinkedList<T extends LinkedListElement<T> = AnyLinkedListElement> extends LinkedList<T> {
+    constructor(first?: T, last?: T) {
         super(first, last);
         this.setCircularLinks();
     }
 
-    setCircularLinks() {
+    /**
+     * Links the last element to the first, closing the list into a ring
+     * @internal Hidden from the public typings (ADR 0002, list A)
+     */
+    setCircularLinks(): void {
         if (this.isEmpty()) return;
-        this.last.next = this.first;
-        this.first.prev = this.last;
+        this.last!.next = this.first;
+        this.first!.prev = this.last;
     }
 
-    [Symbol.iterator]() {
-        let element = undefined;
+    [Symbol.iterator](): Iterator<T> {
+        let element: T | undefined = undefined;
         return {
             next: () => {
-                let value = element ? element : this.first;
-                let done = this.first ? (element ? element === this.first : false) : true;
+                const value = element ? element : this.first;
+                const done = this.first ? (element ? element === this.first : false) : true;
                 element = value ? value.next : undefined;
-                return {value: value, done: done};
+                return {value: value, done: done} as IteratorResult<T>;
             }
         };
     }
 
     /**
      * Append new element to the end of the list
-     * @param {LinkedListElement} element - new element to be appended
-     * @returns {CircularLinkedList}
+     * @param element - new element to be appended
      */
-    append(element) {
+    append(element: T): this {
         super.append(element);
         this.setCircularLinks();
         return this;
@@ -41,11 +45,10 @@ class CircularLinkedList extends LinkedList {
 
     /**
      * Insert new element to the list after elementBefore
-     * @param {LinkedListElement} newElement - new element to be inserted
-     * @param {LinkedListElement} elementBefore - element in the list to insert after it
-     * @returns {CircularLinkedList}
+     * @param newElement - new element to be inserted
+     * @param elementBefore - element in the list to insert after it
      */
-    insert(newElement, elementBefore) {
+    insert(newElement: T, elementBefore?: T | null): this {
         super.insert(newElement, elementBefore);
         this.setCircularLinks();
         return this;
@@ -53,10 +56,9 @@ class CircularLinkedList extends LinkedList {
 
     /**
      * Remove element from the list
-     * @param {LinkedListElement} element - element to be removed from the list
-     * @returns {CircularLinkedList}
+     * @param element - element to be removed from the list
      */
-    remove(element) {
+    remove(element: T): this {
         super.remove(element);
         // this.setCircularLinks();
         return this;
