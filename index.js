@@ -19,6 +19,7 @@ export {Line, line} from './src/classes/line';
 export {Circle, circle} from './src/classes/circle';
 export {Arc, arc} from './src/classes/arc';
 export {Box, box} from './src/classes/box';
+export {Rect} from './src/classes/rect';
 export {Edge} from './src/classes/edge';
 export {Face} from './src/classes/face';
 export {Ray, ray} from './src/classes/ray';
@@ -67,6 +68,10 @@ import {Line as LineClass, line as lineFactory} from './src/classes/line';
 import {Ray as RayClass, ray as rayFactory} from './src/classes/ray';
 import {Circle as CircleClass, circle as circleFactory} from './src/classes/circle';
 import {Arc as ArcClass, arc as arcFactory} from './src/classes/arc';
+import {Rect as RectClass} from './src/classes/rect';
+// Flatten.Box keeps the 1.x Box (a shape) for code written against 1.x; the named Box export is
+// the 2.0 bounding box, and Rect is the rectangle shape (ADR 0001, section 6)
+import {Box as CompatBox, box as compatBoxFactory} from './src/compat/box';
 Object.assign(Flatten, {
     Errors: ErrorsClass,
     Matrix: MatrixClass,
@@ -85,7 +90,10 @@ Object.assign(Flatten, {
     Circle: CircleClass,
     circle: circleFactory,
     Arc: ArcClass,
-    arc: arcFactory
+    arc: arcFactory,
+    Box: CompatBox,
+    box: compatBoxFactory,
+    Rect: RectClass
 });
 
 export default Flatten;

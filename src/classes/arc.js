@@ -278,7 +278,7 @@ export class Arc extends Shape {
                 return intersectArc2Circle(this, shape);
             case 'segment':
                 return intersectSegment2Arc(shape, this);
-            case 'box':
+            case 'rect':
                 return intersectArc2Box(this, shape);
             case 'arc':
                 return intersectArc2Arc(this, shape);
@@ -313,7 +313,7 @@ export class Arc extends Shape {
 
     /**
      * Calculate distance and shortest segment from arc to shape and return array [distance, shortest segment]
-     * @param {Shape} shape Shape of the one of supported types Point, Line, Circle, Segment, Arc, Box, Polygon or Planar Set
+     * @param {Shape} shape Shape of the one of supported types Point, Line, Circle, Segment, Arc, Rect, Polygon or Planar Set
      * @returns {number} distance from arc to shape
      * @returns {Segment} shortest segment between arc and shape (started at arc, ended at shape)
 
@@ -341,7 +341,7 @@ export class Arc extends Shape {
             case 'planarset':
                 return shape2planarSet(this, shape);
             // Higher-ranked shapes answer by call-back (ADR 0001, section 3)
-            case 'box':
+            case 'rect':
             case 'polygon':
             case 'multiline':
                 return shape.distanceFrom(this);

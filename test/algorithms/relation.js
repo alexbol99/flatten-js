@@ -1,7 +1,7 @@
 'use strict';
 
 import {expect} from 'chai';
-import Flatten from '../../index';
+import Flatten, {Rect} from '../../index';
 import {issue229Pair1, issue229Pair2} from './fixtures/issue_229_shapes';
 
 let {Polygon} = Flatten;
@@ -114,7 +114,7 @@ describe('#Algorithms.Relation', function () {
     describe('#Algorithms.Relation.Line2Box', function () {
         it('Intersection case', () => {
             let l = line(point(400, 120), vector(0.5, 1));
-            let b = circle(point(300, 150), 100).box;
+            let b = new Rect(circle(point(300, 150), 100).box);
 
             expect(equal(l, b)).to.be.false;
             expect(intersect(l, b)).to.be.true;

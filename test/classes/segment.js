@@ -4,7 +4,7 @@
 'use strict';
 
 import {expect} from 'chai';
-import Flatten, {Relations as to} from '../../index';
+import Flatten, {Relations as to, Rect} from '../../index';
 
 import {Point, Vector, Circle, Line, Segment, Arc, Box, Polygon, Edge, Face, Ray} from '../../index';
 import {point, vector, circle, line, segment, arc, ray} from '../../index';
@@ -98,7 +98,7 @@ describe('#Flatten.Segment', function () {
         let seg = segment(0, 0, 6, 0);
         let seg_plus_pi_2 = segment(3, -3, 3, 3);
         let seg_minus_pi_2 = segment(3, 3, 3, -3);
-        let center = seg.box.center;
+        let center = new Rect(seg.box).center;
         expect(seg.rotate(Math.PI / 2, center).equalTo(seg_plus_pi_2)).to.be.true;
         expect(seg.rotate(-Math.PI / 2, center).equalTo(seg_minus_pi_2)).to.be.true;
     });
@@ -204,7 +204,7 @@ describe('#Flatten.Segment', function () {
             let face = poly.addFace(points);
 
             let ip_expected = new Point(0, 2);
-            let ip = segment.intersect(poly.box);
+            let ip = segment.intersect(new Rect(poly.box));
             expect(ip.length).to.equal(2);
             expect(ip[0].equalTo(point(150, 20))).to.be.true;
             expect(ip[1].equalTo(point(150, 40))).to.be.true;

@@ -3,7 +3,7 @@
 import {expect} from 'chai';
 import Flatten from '../../index';
 
-import {Point, Vector, Circle, Line, Segment, Arc, Box, Polygon, Edge, Face, Ray} from '../../index';
+import {Point, Vector, Circle, Line, Segment, Arc, Polygon, Edge, Face, Ray, Rect} from '../../index';
 import {point, vector, circle, line, segment, arc, matrix, ray} from '../../index';
 
 describe('#Flatten.Arc', function () {
@@ -277,7 +277,7 @@ describe('#Flatten.Arc', function () {
             let polygon = new Polygon();
             polygon.addFace(points);
             let arc = new Arc(point(150, 50), 50, Math.PI / 3, (5 * Math.PI) / 3, Flatten.CCW);
-            expect(arc.intersect(polygon.box).length).to.equal(1);
+            expect(arc.intersect(new Rect(polygon.box)).length).to.equal(1);
         });
     });
     it('Calculate signed area under circular arc, full circle case, CCW', function () {
@@ -435,7 +435,7 @@ describe('#Flatten.Arc', function () {
         });
         it('distance to box', function () {
             const arc = new Arc(new Point(3, 0.5), 1, Math.PI / 2, (Math.PI * 3) / 2, true);
-            const [dist, shortest_segment] = arc.distanceTo(new Box(0, 0, 1, 1));
+            const [dist, shortest_segment] = arc.distanceTo(new Rect(0, 0, 1, 1));
 
             expect(dist).to.equal(1);
             expect(shortest_segment).to.deep.equal({ps: {x: 2, y: 0.5}, pe: {x: 1, y: 0.5}});

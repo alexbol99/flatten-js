@@ -84,7 +84,8 @@ You may also check out examples section in the code which illustrate different u
 * [Segment](https://alexbol99.github.io/flatten-js/Segment.html)
 * [Arc (circular)](https://alexbol99.github.io/flatten-js/Arc.html)
 * [Circle](https://alexbol99.github.io/flatten-js/Circle.html)
-* [Box (may be used as rectangle)](https://alexbol99.github.io/flatten-js/Box.html)
+* Rect (axis-aligned rectangle shape, new in 2.0)
+* [Box](https://alexbol99.github.io/flatten-js/Box.html) (bounding box only in 2.0; use Rect as a shape)
 
 ### Polygon
 
@@ -104,7 +105,7 @@ Constructor of the polygon object accept various inputs:
 * Array of shapes as json objects that represent closed chains 
 * Array of points (Flatten.Point) that represent vertices of the polygon
 * Array of numeric pairs [x,y] that represent vertices of the polygon
-* Instances of Circle or Box
+* Instances of Circle, Rect or Box
 
 Polygon provides various useful methods:
 * ```area``` - calculate area of a polygon
@@ -159,7 +160,7 @@ which may be chained.
 // Rotate segment by 45 deg around its center
 let {point,segment,matrix} = Flatten;
 let s = segment(point(20,30), point(60,70));
-let center = s.box.center;
+let center = new Flatten.Rect(s.box).center;
 let angle = 45.*Math.PI/180.;
 let rotated_segment = s.rotate(angle, center)
 ```
@@ -228,7 +229,7 @@ DE-9IM matrix describes any possible relationships between two shapes on the pla
 
 DE-9IM matrix is available via method ```relate``` under namespace ```Relations```.
 
-Relations are supported between shapes of types `Line`, `Segment`, `Arc`, `Circle`, `Box` and `Polygon`,
+Relations are supported between shapes of types `Line`, `Segment`, `Arc`, `Circle`, `Rect` and `Polygon`,
 in any combination and order. Other shapes (for example `Point`, `Ray` or `Multiline`) are not supported yet:
 ```relate``` and the predicates below throw `Operation is not supported` error for them.
 

@@ -3,6 +3,7 @@
  */
 'use strict';
 import Flatten from '../flatten';
+import {Box} from '../classes/box';
 import * as Utils from '../utils/utils';
 import * as Constants from '../utils/constants';
 /**
@@ -23,7 +24,7 @@ export function ray_shoot(polygon, point) {
     let line = new Flatten.Line(ray.pt, ray.norm);
 
     // 2. Locate relevant edges of the polygon
-    const searchBox = new Flatten.Box(
+    const searchBox = new Box(
         ray.box.xmin - Flatten.DP_TOL,
         ray.box.ymin - Flatten.DP_TOL,
         ray.box.xmax + Flatten.DP_TOL,

@@ -1,6 +1,6 @@
 # ADR 0001: Module layout without the global registry
 
-- Status: Accepted (2026-12-12), amended 2026-12-13 (P3.3: section 3a)
+- Status: Accepted (2026-12-12), amended 2026-12-13 (P3.3: section 3a; P3.5: sections 2 and 6)
 - Date: 2026-12-12
 - Milestone: P3.1 (2.0 working plan, phase 3)
 - Deciders: Alex Bol
@@ -61,8 +61,15 @@ lower** group, never a higher one.
 | 0 | Leaves | `utils` (tolerance, `EQ`...), `constants`, `errors`, `kind` (brand checks), `attributes` (SVG attribute helper), `Matrix`, `Box`, `LinkedList`, `CircularLinkedList`, `DE9IM`, `PlanarSet` (with the min-max distance tree) |
 | 1 | Linear | `Shape`, `Vector`, `Point`, `Segment`, `Line`, `Ray`, their pair functions, and the shared helpers `uniquePoints`, `snapToSegmentEndpoints`, `isPointInSegmentBox`, `createLineFromRay`, `rayExitPoint`, `splitShapeByPoints` |
 | 2 | Curves | `Circle`, `Arc` and their pair functions |
-| 3 | Rect | `Rect` |
-| 4 | Polygon | `Edge`, `Face`, `Polygon`, `Multiline`, `smart_intersections`, `boolean_op`, `relation`, `ray_shooting`, `Inversion`, `parseWKT` |
+| 4 | Polygon | `Rect`, `Edge`, `Face`, `Polygon`, `Multiline`, `smart_intersections`, `boolean_op`, `relation`, `ray_shooting`, `Inversion`, `parseWKT` |
+
+_Amended in P3.5 (2026-12-13)._ The accepted version had `Rect` alone in group 3. But
+`Rect.rotate()` and `Rect.transform()` return a `Polygon` (section 6), so `rect.js` imports
+`polygon.js`, and a static import pulls the polygon group into any bundle that uses `Rect`
+anyway. `Rect` therefore ranks with the polygon group, and group 3 is empty. Its pair code does
+not need `Polygon`: the box pair functions of groups 1 and 2 work on any object with
+`xmin..ymax`, and `Rect.distanceFrom()` walks the four sides. Only `rotate` and `transform`
+build a `Polygon`. `lint:deps` allows `rect.js` exactly that one import from group 4.
 
 Inside a group, modules may import each other, as long as the import is used
 only inside method bodies (never in `extends` or at top level). ESM resolves
@@ -75,7 +82,7 @@ What this buys:
 | --- | --- |
 | `{Point}`, `{Segment}`, `{Line}` | groups 0 and 1 |
 | `{Arc}`, `{Circle}` | groups 0 to 2 |
-| `{Polygon}`, `{BooleanOperations}` | everything |
+| `{Polygon}`, `{BooleanOperations}`, `{Rect}` | everything |
 | `{Box}`, `{Matrix}` | that module only |
 
 Known 1.x code that breaks the rule, fixed during P3.2 to P3.6:
@@ -90,7 +97,7 @@ Known 1.x code that breaks the rule, fixed during P3.2 to P3.6:
   still imports the `Multiline` module.
 - `Point`, `Segment`, `Line`, `Circle` and `Arc` handle a `Box` argument by
   building a `Polygon`. After the Box/Rect split (section 6) this case moves to
-  `Rect`, which calls back (section 3).
+  `Rect`, which calls back (section 3). Done in P3.5.
 
 The rule is enforced by a dependency-cruiser config in CI (`npm run
 lint:deps`) that fails on an upward import or a cycle across groups.
@@ -200,11 +207,36 @@ moves to group 0 and depends on nothing:
 - Removed: `center`, `contains(point)` and every shape method. `Box` no longer
   extends `Shape`.
 
-`Rect` (group 3) is the axis-aligned rectangle shape, `new Rect(x, y, width,
-height)`. It has `toPoints`, `toSegments`, `contains`, `intersect` (points),
-`distanceTo`, `svg`, relations and boolean operations. `translate` and `scale`
-return a `Rect`. `rotate` and `transform` always return a `Polygon`.
-`new Polygon(box)` and `new Polygon(rect)` both keep working.
+`Rect` (group 4, see section 2) is the axis-aligned rectangle shape, `new
+Rect(x, y, width, height)`. It has `toPoints`, `toSegments`, `contains`,
+`intersect` (points), `distanceTo`, `svg`, relations and boolean operations.
+`translate` and `scale` return a `Rect`. `rotate` and `transform` always return a
+`Polygon`. `new Polygon(box)` and `new Polygon(rect)` both keep working.
+
+_Added in P3.5 (2026-12-13)._
+
+- `Box` keeps a `box` getter (a copy of itself), so a `Box` can still be an
+  entry of a `PlanarSet`, and `toJSON()`, which returns the 1.x form
+  `{xmin, ymin, xmax, ymax, name: "box"}`. `less_than`, `equal_to` and
+  `comparable_less_than` compare the corners with the library tolerance, exactly
+  as the 1.x `Point` comparisons did.
+- Shapes no longer accept a `Box` where they accept a shape
+  (`segment.intersect(box)` and the like fall through to the "unsupported" result
+  of each method). `new Rect(box)` converts. The box pair functions
+  (`intersectLine2Box` and so on) still take any `xmin..ymax` object, so
+  `Line.svg(box)`, `Ray.svg(box)` and `Multiline.svg(box)` keep taking a `Box`
+  as the drawing area.
+- The default `Flatten` object keeps the 1.x class as `Flatten.Box` (and
+  `Flatten.box`): a subclass of `Box` with the 1.x shape surface (`center`,
+  `low`/`high` as `Point`s, `contains(shape)`, `distanceTo`, `toPoints`,
+  `toSegments`, `translate`/`scale`/`transform` returning a box, `rotate`
+  throwing). It carries the `rect` brand, so other shapes dispatch to it as to a
+  `Rect` and return the 1.x results. It lives in `src/compat/` and moves to the
+  compat entry with the rest of the default object (phase 4). The golden corpus
+  builds its `box` shapes through it.
+- What the compat class cannot restore: `shape.box` returns the 2.0 `Box`
+  everywhere, also through `Flatten`, so 1.x code such as `polygon.box.center`
+  breaks. The migration guide lists it.
 
 ### 7. Types
 

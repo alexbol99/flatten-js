@@ -4,7 +4,7 @@
 'use strict';
 
 import {expect} from 'chai';
-import Flatten from '../../index';
+import Flatten, {Rect} from '../../index';
 import {Errors} from '../../src/utils/errors';
 
 let {Point, Vector, Circle, Line, Segment, Arc, Box, Polygon, Edge, Face, Ray} = Flatten;
@@ -257,7 +257,7 @@ describe('#Flatten.Line', function () {
 
             let line = new Flatten.Line(point(100, 20), point(300, 200));
 
-            let ip = line.intersect(polygon.box);
+            let ip = line.intersect(new Rect(polygon.box));
             expect(ip.length).to.equal(2);
         });
     });
