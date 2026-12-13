@@ -22,7 +22,7 @@ import {intersectEdge2Edge} from '../algorithms/intersection';
 import {INSIDE, BOUNDARY, ORIENTATION} from '../utils/constants';
 import {convertToString} from '../utils/attributes';
 import {Matrix} from './matrix';
-import {KIND, isLine, isPoint, isSegment} from '../utils/kind';
+import {KIND, isArc, isCircle, isLine, isPoint, isSegment} from '../utils/kind';
 import {LT} from '../utils/utils';
 
 /**
@@ -601,10 +601,10 @@ export class Polygon {
     }
 
     /**
-     * Distance from a lower-ranked shape (Point, Segment, Line) to this shape, oriented from that shape:
+     * Distance from a lower-ranked shape (Point, Segment, Line, Circle, Arc) to this shape, oriented from that shape:
      * the same result as <code>shape.distanceTo(this)</code> in 1.x. Lets the lower-ranked classes answer
      * <code>distanceTo()</code> by calling back, without importing this class (ADR 0001, section 3).
-     * @param {Point|Segment|Line} shape
+     * @param {Point|Segment|Line|Circle|Arc} shape
      * @returns {Array} [distance, shortest segment from the shape to this shape]
      * @protected
      * @ignore
@@ -613,7 +613,7 @@ export class Polygon {
         if (isPoint(shape)) {
             return Flatten.Distance.point2polygon(shape, this);
         }
-        if (isSegment(shape) || isLine(shape)) {
+        if (isSegment(shape) || isLine(shape) || isCircle(shape) || isArc(shape)) {
             return Flatten.Distance.shape2polygon(shape, this);
         }
     }

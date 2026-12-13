@@ -4,14 +4,25 @@
 
 'use strict';
 
-import Flatten from '../flatten';
-import * as Intersection from '../algorithms/intersection';
 import {convertToString} from '../utils/attributes';
 import {Shape} from './shape';
+import {Point} from './point';
+import {Box} from './box';
+import {Arc} from './arc';
 import {Matrix} from './matrix';
 import {Errors} from '../utils/errors';
-import {KIND, isLine, isPoint, isSegment} from '../utils/kind';
+import {KIND, kindOf, isArc, isCircle, isLine, isPoint, isSegment} from '../utils/kind';
 import {LE} from '../utils/utils';
+import {shape2planarSet} from '../algorithms/distance_linear';
+import {point2circle, segment2circle, circle2circle, circle2line, arc2circle} from '../algorithms/distance_curves';
+import {
+    intersectLine2Circle,
+    intersectRay2Circle,
+    intersectSegment2Circle,
+    intersectCircle2Circle,
+    intersectCircle2Box,
+    intersectArc2Circle
+} from '../algorithms/intersection_curves';
 
 /**
  * Class representing a circle
@@ -42,7 +53,7 @@ export class Circle extends Shape {
          * Circle center
          * @type {Point}
          */
-        this.pc = new Flatten.Point();
+        this.pc = new Point();
         /**
          * Circle radius
          * @type {number}
@@ -51,11 +62,12 @@ export class Circle extends Shape {
 
         if (args.length === 1 && args[0] instanceof Object && args[0].name === 'circle') {
             let {pc, r} = args[0];
-            this.pc = new Flatten.Point(pc);
+            this.pc = new Point(pc);
             this.r = r;
         } else {
             let [pc, r] = [...args];
-            if (pc && pc instanceof Flatten.Point) this.pc = pc.clone();
+            // Brand read inline, as in the Segment and Line constructors (ADR 0001, section 4)
+            if (pc && pc[KIND] === 'point') this.pc = pc.clone();
             if (r !== undefined) this.r = r;
         }
         // throw Errors.ILLEGAL_PARAMETERS;    unreachable code
@@ -66,7 +78,7 @@ export class Circle extends Shape {
      * @returns {Circle}
      */
     clone() {
-        return new Flatten.Circle(this.pc.clone(), this.r);
+        return new Circle(this.pc.clone(), this.r);
     }
 
     /**
@@ -82,7 +94,7 @@ export class Circle extends Shape {
      * @returns {Box}
      */
     get box() {
-        return new Flatten.Box(this.pc.x - this.r, this.pc.y - this.r, this.pc.x + this.r, this.pc.y + this.r);
+        return new Box(this.pc.x - this.r, this.pc.y - this.r, this.pc.x + this.r, this.pc.y + this.r);
     }
 
     /**
@@ -91,17 +103,17 @@ export class Circle extends Shape {
      * @returns {boolean}
      */
     contains(shape) {
-        if (shape instanceof Flatten.Point) {
+        if (isPoint(shape)) {
             return LE(shape.distanceTo(this.center)[0], this.r);
         }
 
-        if (shape instanceof Flatten.Segment) {
+        if (isSegment(shape)) {
             return (
                 LE(shape.start.distanceTo(this.center)[0], this.r) && LE(shape.end.distanceTo(this.center)[0], this.r)
             );
         }
 
-        if (shape instanceof Flatten.Arc) {
+        if (isArc(shape)) {
             return (
                 this.intersect(shape).length === 0 &&
                 LE(shape.start.distanceTo(this.center)[0], this.r) &&
@@ -109,7 +121,7 @@ export class Circle extends Shape {
             );
         }
 
-        if (shape instanceof Flatten.Circle) {
+        if (isCircle(shape)) {
             return (
                 this.intersect(shape).length === 0 &&
                 LE(shape.r, this.r) &&
@@ -126,7 +138,7 @@ export class Circle extends Shape {
      * @returns {Arc}
      */
     toArc(counterclockwise = true) {
-        return new Flatten.Arc(this.center, this.r, Math.PI, -Math.PI, counterclockwise);
+        return new Arc(this.center, this.r, Math.PI, -Math.PI, counterclockwise);
     }
 
     /**
@@ -138,7 +150,7 @@ export class Circle extends Shape {
     scale(sx, sy) {
         if (sx !== sy) throw Errors.OPERATION_IS_NOT_SUPPORTED;
         if (!(this.pc.x === 0.0 && this.pc.y === 0.0)) throw Errors.OPERATION_IS_NOT_SUPPORTED;
-        return new Flatten.Circle(this.pc, this.r * sx);
+        return new Circle(this.pc, this.r * sx);
     }
 
     /**
@@ -147,7 +159,7 @@ export class Circle extends Shape {
      * @returns {Circle}
      */
     transform(matrix = new Matrix()) {
-        return new Flatten.Circle(this.pc.transform(matrix), this.r);
+        return new Circle(this.pc.transform(matrix), this.r);
     }
 
     /**
@@ -156,35 +168,25 @@ export class Circle extends Shape {
      * @returns {Point[]}
      */
     intersect(shape) {
-        if (shape instanceof Flatten.Point) {
-            return this.contains(shape) ? [shape] : [];
-        }
-        if (shape instanceof Flatten.Line) {
-            return Intersection.intersectLine2Circle(shape, this);
-        }
-        if (shape instanceof Flatten.Ray) {
-            return Intersection.intersectRay2Circle(shape, this);
-        }
-        if (shape instanceof Flatten.Segment) {
-            return Intersection.intersectSegment2Circle(shape, this);
-        }
-
-        if (shape instanceof Flatten.Circle) {
-            return Intersection.intersectCircle2Circle(shape, this);
-        }
-
-        if (shape instanceof Flatten.Box) {
-            return Intersection.intersectCircle2Box(this, shape);
-        }
-
-        if (shape instanceof Flatten.Arc) {
-            return Intersection.intersectArc2Circle(shape, this);
-        }
-        if (shape instanceof Flatten.Polygon) {
-            return Intersection.intersectCircle2Polygon(this, shape);
-        }
-        if (shape instanceof Flatten.Multiline) {
-            return Intersection.intersectShape2Multiline(this, shape);
+        switch (kindOf(shape)) {
+            case 'point':
+                return this.contains(shape) ? [shape] : [];
+            case 'line':
+                return intersectLine2Circle(shape, this);
+            case 'ray':
+                return intersectRay2Circle(shape, this);
+            case 'segment':
+                return intersectSegment2Circle(shape, this);
+            case 'circle':
+                return intersectCircle2Circle(shape, this);
+            case 'box':
+                return intersectCircle2Box(this, shape);
+            case 'arc':
+                return intersectArc2Circle(shape, this);
+            // Higher-ranked shapes answer by call-back (ADR 0001, section 3)
+            case 'polygon':
+            case 'multiline':
+                return shape.intersect(this);
         }
     }
 
@@ -199,13 +201,13 @@ export class Circle extends Shape {
      */
     distanceFrom(shape) {
         if (isPoint(shape)) {
-            return Flatten.Distance.point2circle(shape, this);
+            return point2circle(shape, this);
         }
         if (isSegment(shape)) {
-            return Flatten.Distance.segment2circle(shape, this);
+            return segment2circle(shape, this);
         }
         if (isLine(shape)) {
-            let [distance, shortest_segment] = Flatten.Distance.circle2line(this, shape);
+            let [distance, shortest_segment] = circle2line(this, shape);
             return [distance, shortest_segment.reverse()];
         }
     }
@@ -218,52 +220,30 @@ export class Circle extends Shape {
 
      */
     distanceTo(shape) {
-        if (shape instanceof Flatten.Point) {
-            let [distance, shortest_segment] = Flatten.Distance.point2circle(shape, this);
-            shortest_segment = shortest_segment.reverse();
-            return [distance, shortest_segment];
-        }
-
-        if (shape instanceof Flatten.Circle) {
-            let [distance, shortest_segment] = Flatten.Distance.circle2circle(this, shape);
-            return [distance, shortest_segment];
-        }
-
-        if (shape instanceof Flatten.Line) {
-            let [distance, shortest_segment] = Flatten.Distance.circle2line(this, shape);
-            return [distance, shortest_segment];
-        }
-
-        if (shape instanceof Flatten.Segment) {
-            let [distance, shortest_segment] = Flatten.Distance.segment2circle(shape, this);
-            shortest_segment = shortest_segment.reverse();
-            return [distance, shortest_segment];
-        }
-
-        if (shape instanceof Flatten.Arc) {
-            let [distance, shortest_segment] = Flatten.Distance.arc2circle(shape, this);
-            shortest_segment = shortest_segment.reverse();
-            return [distance, shortest_segment];
-        }
-
-        if (shape instanceof Flatten.Box) {
-            let [distance, shortest_segment] = Flatten.Distance.shape2polygon(this, new Flatten.Polygon(shape));
-            return [distance, shortest_segment];
-        }
-
-        if (shape instanceof Flatten.Polygon) {
-            let [distance, shortest_segment] = Flatten.Distance.shape2polygon(this, shape);
-            return [distance, shortest_segment];
-        }
-
-        if (shape instanceof Flatten.PlanarSet) {
-            let [dist, shortest_segment] = Flatten.Distance.shape2planarSet(this, shape);
-            return [dist, shortest_segment];
-        }
-
-        if (shape instanceof Flatten.Multiline) {
-            let [dist, shortest_segment] = Flatten.Distance.shape2multiline(this, shape);
-            return [dist, shortest_segment];
+        switch (kindOf(shape)) {
+            case 'point': {
+                let [distance, shortest_segment] = point2circle(shape, this);
+                return [distance, shortest_segment.reverse()];
+            }
+            case 'circle':
+                return circle2circle(this, shape);
+            case 'line':
+                return circle2line(this, shape);
+            case 'segment': {
+                let [distance, shortest_segment] = segment2circle(shape, this);
+                return [distance, shortest_segment.reverse()];
+            }
+            case 'arc': {
+                let [distance, shortest_segment] = arc2circle(shape, this);
+                return [distance, shortest_segment.reverse()];
+            }
+            case 'planarset':
+                return shape2planarSet(this, shape);
+            // Higher-ranked shapes answer by call-back (ADR 0001, section 3)
+            case 'box':
+            case 'polygon':
+            case 'multiline':
+                return shape.distanceFrom(this);
         }
     }
 
@@ -282,10 +262,8 @@ export class Circle extends Shape {
     }
 }
 
-Flatten.Circle = Circle;
 /**
  * Shortcut to create new circle
  * @param args
  */
-export const circle = (...args) => new Flatten.Circle(...args);
-Flatten.circle = circle;
+export const circle = (...args) => new Circle(...args);

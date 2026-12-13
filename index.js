@@ -65,6 +65,8 @@ import {Vector as VectorClass, vector as vectorFactory} from './src/classes/vect
 import {Segment as SegmentClass, segment as segmentFactory} from './src/classes/segment';
 import {Line as LineClass, line as lineFactory} from './src/classes/line';
 import {Ray as RayClass, ray as rayFactory} from './src/classes/ray';
+import {Circle as CircleClass, circle as circleFactory} from './src/classes/circle';
+import {Arc as ArcClass, arc as arcFactory} from './src/classes/arc';
 Object.assign(Flatten, {
     Errors: ErrorsClass,
     Matrix: MatrixClass,
@@ -79,7 +81,11 @@ Object.assign(Flatten, {
     Line: LineClass,
     line: lineFactory,
     Ray: RayClass,
-    ray: rayFactory
+    ray: rayFactory,
+    Circle: CircleClass,
+    circle: circleFactory,
+    Arc: ArcClass,
+    arc: arcFactory
 });
 
 export default Flatten;
