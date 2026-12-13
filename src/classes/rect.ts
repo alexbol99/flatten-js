@@ -1,5 +1,6 @@
 import {convertToString} from '../utils/attributes';
 import {Shape} from './shape';
+import type {ShapeJSON} from './shape';
 import {Point} from './point';
 import {Segment} from './segment';
 import {Box} from './box';
@@ -29,15 +30,33 @@ import type {AnyShape, DistanceResult, PointLike} from '../types';
 const inRange = (v: number, min: number, max: number) => v >= min && v <= max;
 
 /**
+ * Public members Rect inherits from Shape, without <code>rotate()</code> and <code>transform()</code>: Rect
+ * overrides both to return a Polygon, which does not fit the <code>this</code> return type of Shape's
+ * methods.
+ */
+interface ShapeWithoutRotate {
+    get name(): string;
+    get box(): Box;
+    clone(): this;
+    translate(...args: [PointLike] | [number, number]): this;
+    scale(sx: number, sy: number): this;
+    toJSON(): ShapeJSON;
+    svg(attrs?: unknown): string;
+}
+
+/**
  * Class Rect represents an axis-aligned rectangle shape, given by its corner <code>(x, y)</code>,
  * <code>width</code> and <code>height</code>. <br/>
  * It replaces the 1.x use of {@link Box} as a shape: Box is now only a bounding box.
  * <code>translate</code> and <code>scale</code> return a Rect; <code>rotate</code> and <code>transform</code>
  * may turn the rectangle, so they return a {@link Polygon}.
  */
-export class Rect extends Shape {
+// The base is Shape, typed as ShapeWithoutRotate: the emitted code is `extends Shape`, so the runtime
+// class chain and `rect instanceof Shape` are unchanged; only the type differs (P3.14: the published
+// declarations cannot carry the @ts-expect-error the two overrides needed before).
+export class Rect extends (Shape as unknown as abstract new () => ShapeWithoutRotate) {
     /**
-     * Type brand, see src/utils/kind.js
+     * Type brand, see src/utils/kind.ts
      * @ignore
      */
     get [KIND](): 'rect' {
@@ -329,8 +348,8 @@ export class Rect extends Shape {
      * @param angle - angle in radians, positive is counterclockwise
      * @param [center=(0,0)] center
      */
-    // @ts-expect-error -- returns a Polygon, not a Rect (ADR 0001, section 6): a rotated rectangle is
-    // not axis-aligned, so this override does not keep the `this` return type of Shape.rotate()
+    // Returns a Polygon, not a Rect (ADR 0001, section 6): a rotated rectangle is not axis-aligned,
+    // so this override does not keep the `this` return type of Shape.rotate() (see ShapeWithoutRotate)
     rotate(angle = 0, center: PointLike | undefined = undefined): Polygon {
         return new Polygon(this).rotate(angle, center);
     }
@@ -339,7 +358,7 @@ export class Rect extends Shape {
      * Return new polygon: the rectangle transformed by an affine matrix
      * @param [m] - affine transformation matrix
      */
-    // @ts-expect-error -- returns a Polygon, not a Rect, as rotate() does
+    // Returns a Polygon, not a Rect, as rotate() does
     transform(m: Matrix = new Matrix()): Polygon {
         return new Polygon(this).transform(m);
     }

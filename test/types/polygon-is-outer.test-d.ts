@@ -1,5 +1,5 @@
 import {test, expectTypeOf} from 'vitest';
-import Flatten = require('../../compat');
+import Flatten = require('@flatten-js/core/compat');
 
 declare const polygon: Flatten.Polygon;
 declare const face: Flatten.Face;

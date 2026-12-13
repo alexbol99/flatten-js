@@ -267,7 +267,7 @@ _Added in P3.5 (2026-12-13)._
   constructor stopped V8 inlining it (2.2x slower vector arithmetic). `Face` and
   `Edge` stay internal (polygons still build library faces and edges), and
   static factories (`Arc.arcSE`) still return the library class.
-- Generated declarations replace `index.d.ts` (P3.14). Internal members are
+- Generated declarations replace `index.d.ts` (done in P3.14). Internal members are
   `protected` and tagged `@internal`, and `stripInternal` removes them from the
   published `.d.ts`. The list of hidden members is a separate decision (ADR
   0002).

@@ -11,11 +11,11 @@ export default defineConfig({
         typecheck: {
             enabled: true,
             include: ['test/types/**/*.test-d.ts'],
-            tsconfig: './tsconfig.json'
+            tsconfig: './test/types/tsconfig.json'
         },
         coverage: {
             provider: 'v8',
-            include: ['index.js', 'src/**'],
+            include: ['index.ts', 'src/**'],
             reporter: ['text-summary', 'html', 'json-summary'],
             // Floor from the 1.7.1 baseline (86% lines under nyc; 92% under V8); the port must not drop below it.
             thresholds: {lines: 86}

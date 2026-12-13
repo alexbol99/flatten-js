@@ -2,8 +2,8 @@
 
 // ADR 0001, section 2: the polygon group (Rect, Edge, Face, Polygon, Multiline, the boolean operations,
 // relations, ray shooting, Inversion, parseWKT) works when its modules are imported directly, without
-// index.js (the Flatten registry is gone since P3.7).
-// This file must not import index.js.
+// index.ts (the Flatten registry is gone since P3.7).
+// This file must not import index.ts.
 
 import {expect} from 'chai';
 import {Point} from '../../src/classes/point';

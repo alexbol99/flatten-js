@@ -1,7 +1,7 @@
 {
   "source": {
     "include": ["./src", "README.md"],
-    "exclude": ["./docs", "./dist", "./node_modules", "./coverage", "./test", "./index.js"],
+    "exclude": ["./docs", "./dist", "./node_modules", "./coverage", "./test", "./index.ts"],
     "includePattern": ".js$"
   },
   "opts": {

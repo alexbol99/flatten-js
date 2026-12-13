@@ -16,7 +16,7 @@ affine transformations, performing boolean operations and more.
 Packages are distributed in 3 formats: commonjs, umd and es6 modules. Package.json file
 provides various entry points suitable for different targets.
 
-TypeScript users may take advantage of static type checking with the type definitions included in the package (index.d.ts for the main entry, compat.d.ts for `@flatten-js/core/compat`).
+TypeScript users may take advantage of static type checking with the type definitions included in the package. They are generated from the TypeScript sources (`dist/types`), for the main entry and for `@flatten-js/core/compat`.
 
 **flatten-js** does not concern too much about visualization.
 Anyway, all classes implement svg() method, that returns a string which may be inserted into SVG container. 

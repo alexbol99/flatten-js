@@ -1,8 +1,8 @@
 'use strict';
 
 // ADR 0001, section 2: the curves group (Circle, Arc) works when its modules are imported
-// directly, without index.js (the Flatten registry is gone since P3.7).
-// This file must not import index.js or any module of a higher group. Box is a group 0 leaf since
+// directly, without index.ts (the Flatten registry is gone since P3.7).
+// This file must not import index.ts or any module of a higher group. Box is a group 0 leaf since
 // the Box/Rect split (ADR 0001, section 6), so it is used here too.
 
 import {expect} from 'chai';
