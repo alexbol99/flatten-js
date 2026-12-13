@@ -8,7 +8,6 @@
  */
 'use strict';
 
-import Flatten from '../flatten';
 import DE9IM from '../data_structures/de9im';
 import {
     intersectLine2Arc,
@@ -30,10 +29,10 @@ import {vector} from '../classes/vector';
 import {ray} from '../classes/ray';
 import {segment} from '../classes/segment';
 import {arc} from '../classes/arc';
-import {polygon} from '../classes/polygon';
+import {Polygon, polygon} from '../classes/polygon';
 import {multiline} from '../classes/multiline';
 import {EQ_0} from '../utils/utils';
-import {isBox, isRect} from '../utils/kind';
+import {isArc, isBox, isCircle, isLine, isPolygon, isRay, isRect, isSegment} from '../utils/kind';
 import {Errors} from '../utils/errors';
 
 /**
@@ -158,41 +157,29 @@ export function relate(shape1, shape2) {
  * @private
  */
 function relateOrdered(shape1, shape2) {
-    if (shape1 instanceof Flatten.Line && shape2 instanceof Flatten.Line) {
+    if (isLine(shape1) && isLine(shape2)) {
         return relateLine2Line(shape1, shape2);
-    } else if (shape1 instanceof Flatten.Line && shape2 instanceof Flatten.Circle) {
+    } else if (isLine(shape1) && isCircle(shape2)) {
         return relateLine2Circle(shape1, shape2);
-    } else if (shape1 instanceof Flatten.Line && isRect(shape2)) {
+    } else if (isLine(shape1) && isRect(shape2)) {
         return relateLine2Box(shape1, shape2);
-    } else if (shape1 instanceof Flatten.Line && shape2 instanceof Flatten.Polygon) {
+    } else if (isLine(shape1) && isPolygon(shape2)) {
         return relateLine2Polygon(shape1, shape2);
-    } else if (
-        (shape1 instanceof Flatten.Segment || shape1 instanceof Flatten.Arc) &&
-        shape2 instanceof Flatten.Polygon
-    ) {
+    } else if ((isSegment(shape1) || isArc(shape1)) && isPolygon(shape2)) {
         return relateShape2Polygon(shape1, shape2);
-    } else if (
-        (shape1 instanceof Flatten.Segment || shape1 instanceof Flatten.Arc) &&
-        (shape2 instanceof Flatten.Circle || isRect(shape2))
-    ) {
-        return relateShape2Polygon(shape1, new Flatten.Polygon(shape2));
-    } else if (
-        (shape1 instanceof Flatten.Segment || shape1 instanceof Flatten.Arc) &&
-        (shape2 instanceof Flatten.Segment || shape2 instanceof Flatten.Arc || shape2 instanceof Flatten.Line)
-    ) {
+    } else if ((isSegment(shape1) || isArc(shape1)) && (isCircle(shape2) || isRect(shape2))) {
+        return relateShape2Polygon(shape1, new Polygon(shape2));
+    } else if ((isSegment(shape1) || isArc(shape1)) && (isSegment(shape2) || isArc(shape2) || isLine(shape2))) {
         // Issue #241: one-dimensional shapes, e.g. segment with segment
         return relateCurve2Curve(shape1, shape2);
-    } else if (shape1 instanceof Flatten.Polygon && shape2 instanceof Flatten.Polygon) {
+    } else if (isPolygon(shape1) && isPolygon(shape2)) {
         return relatePolygon2Polygon(shape1, shape2);
-    } else if (
-        (shape1 instanceof Flatten.Circle || isRect(shape1)) &&
-        (shape2 instanceof Flatten.Circle || isRect(shape2))
-    ) {
-        return relatePolygon2Polygon(new Flatten.Polygon(shape1), new Flatten.Polygon(shape2));
-    } else if ((shape1 instanceof Flatten.Circle || isRect(shape1)) && shape2 instanceof Flatten.Polygon) {
-        return relatePolygon2Polygon(new Flatten.Polygon(shape1), shape2);
-    } else if (shape1 instanceof Flatten.Polygon && (shape2 instanceof Flatten.Circle || isRect(shape2))) {
-        return relatePolygon2Polygon(shape1, new Flatten.Polygon(shape2));
+    } else if ((isCircle(shape1) || isRect(shape1)) && (isCircle(shape2) || isRect(shape2))) {
+        return relatePolygon2Polygon(new Polygon(shape1), new Polygon(shape2));
+    } else if ((isCircle(shape1) || isRect(shape1)) && isPolygon(shape2)) {
+        return relatePolygon2Polygon(new Polygon(shape1), shape2);
+    } else if (isPolygon(shape1) && (isCircle(shape2) || isRect(shape2))) {
+        return relatePolygon2Polygon(shape1, new Polygon(shape2));
     }
     return undefined;
 }
@@ -221,8 +208,8 @@ function transpose(denim) {
  * @private
  */
 function isDegenerateCurve(shape) {
-    if (shape instanceof Flatten.Segment) return shape.isZeroLength();
-    if (shape instanceof Flatten.Arc) return EQ_0(shape.length);
+    if (isSegment(shape)) return shape.isZeroLength();
+    if (isArc(shape)) return EQ_0(shape.length);
     return false;
 }
 
@@ -235,9 +222,9 @@ function isDegenerateCurve(shape) {
  * @private
  */
 function curveBoundary(shape) {
-    if (shape instanceof Flatten.Line) return [];
+    if (isLine(shape)) return [];
     if (isDegenerateCurve(shape)) return [];
-    if (shape instanceof Flatten.Arc && shape.start.equalTo(shape.end)) return [];
+    if (isArc(shape) && shape.start.equalTo(shape.end)) return [];
     return [shape.start, shape.end];
 }
 
@@ -265,7 +252,7 @@ function splitCurve(shape, points) {
  * @private
  */
 function partLiesOn(part, other) {
-    if (part instanceof Flatten.Ray || part instanceof Flatten.Line) return false;
+    if (isRay(part) || isLine(part)) return false;
     return part.middle().on(other);
 }
 
@@ -389,7 +376,7 @@ function relateLine2Circle(line, circle) {
         denim.I2B = ip_sorted;
         denim.I2E = [splitShapes[0], splitShapes[2]];
 
-        denim.E2I = new Flatten.Polygon([circle.toArc()]).cutWithLine(line);
+        denim.E2I = new Polygon([circle.toArc()]).cutWithLine(line);
     }
 
     return denim;
@@ -430,7 +417,7 @@ function relateLine2Box(line, box) {
             denim.I2B = ip_sorted;
             denim.I2E = [splitShapes[0], splitShapes[2]];
 
-            denim.E2I = new Flatten.Polygon(box.toSegments()).cutWithLine(line);
+            denim.E2I = new Polygon(box.toSegments()).cutWithLine(line);
         }
     }
     return denim;

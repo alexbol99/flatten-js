@@ -5,7 +5,8 @@
  * @module BooleanOperations
  */
 'use strict';
-import Flatten from '../flatten';
+import {Polygon} from '../classes/polygon';
+import {isArc, isSegment} from '../utils/kind';
 import {Errors} from '../utils/errors';
 import * as Constants from '../utils/constants';
 import LinkedList from '../data_structures/linked_list';
@@ -19,7 +20,7 @@ import {
     intPointsPoolCount,
     splitByIntersections
 } from '../data_structures/smart_intersections';
-import {EQ} from '../utils/utils';
+import {EQ, getTolerance} from '../utils/utils';
 
 const {INSIDE, OUTSIDE, BOUNDARY, OVERLAP_SAME, OVERLAP_OPPOSITE} = Constants;
 const {NOT_VERTEX, START_VERTEX, END_VERTEX} = Constants;
@@ -244,7 +245,7 @@ function mergeAdjacentFaces(polygon) {
         const [face1, face2] = pair;
         // Each temporary operand has one face, so this cannot recursively merge
         // faces. Union removes the shared edge and joins the remaining boundaries.
-        const merged = unify(new Flatten.Polygon(face1.shapes), new Flatten.Polygon(face2.shapes));
+        const merged = unify(new Polygon(face1.shapes), new Polygon(face2.shapes));
         polygon.deleteFace(face1);
         polygon.deleteFace(face2);
         for (const face of merged.faces) polygon.addFace(face.shapes);
@@ -257,7 +258,7 @@ function findAdjacentFaces(polygon) {
     for (const edge of polygon.edges) {
         visited.add(edge);
         // Extend by the tolerance so that a seam whose edges differ by rounding noise is found (issue #207)
-        for (const other of polygon.edges.search(edge.box.extend(Flatten.DP_TOL))) {
+        for (const other of polygon.edges.search(edge.box.extend(getTolerance()))) {
             if (visited.has(other) || edge.face === other.face) continue;
             const orientation = edge.face.orientation();
             if (orientation === Constants.ORIENTATION.NOT_ORIENTABLE || orientation !== other.face.orientation())
@@ -269,7 +270,7 @@ function findAdjacentFaces(polygon) {
 }
 
 function oppositeBoundaryOverlap(shape1, shape2) {
-    if (shape1 instanceof Flatten.Segment && shape2 instanceof Flatten.Segment) {
+    if (isSegment(shape1) && isSegment(shape2)) {
         const points = shape1.intersect(shape2);
         return (
             points.length === 2 &&
@@ -278,8 +279,8 @@ function oppositeBoundaryOverlap(shape1, shape2) {
         );
     }
     if (
-        shape1 instanceof Flatten.Arc &&
-        shape2 instanceof Flatten.Arc &&
+        isArc(shape1) &&
+        isArc(shape2) &&
         shape1.counterClockwise !== shape2.counterClockwise &&
         shape1.pc.equalTo(shape2.pc) &&
         EQ(shape1.r, shape2.r)
@@ -305,7 +306,7 @@ function getIntersections(polygon1, polygon2) {
         // Request edges of polygon2 in the box of edge1, extended by the tolerance:
         // box search is exact, and an axis-aligned edge has a flat box, so edges that
         // coincide within DP_TOL would otherwise never be compared (issue #207)
-        let resp = polygon2.edges.search(edge1.box.extend(Flatten.DP_TOL));
+        let resp = polygon2.edges.search(edge1.box.extend(getTolerance()));
 
         // for each edge2 in response
         for (let edge2 of resp) {
@@ -454,7 +455,7 @@ function fixBoundaryConflicts(poly1, poly2, int_points1, int_points1_sorted, int
             while (edge_tmp != edge_to1) {
                 if (edge_tmp.bvStart === edge_from1.bv && edge_tmp.bvEnd === edge_to1.bv) {
                     let [dist, segment] = edge_tmp.shape.distanceTo(poly2);
-                    if (dist < 10 * Flatten.DP_TOL) {
+                    if (dist < 10 * getTolerance()) {
                         // it should be very close
                         // let pt = edge_tmp.end;
                         // add to the list of intersections of poly1

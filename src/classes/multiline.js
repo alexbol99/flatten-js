@@ -1,19 +1,25 @@
 'use strict';
 
-import Flatten from '../flatten';
 import LinkedList from '../data_structures/linked_list';
 import {convertToString} from '../utils/attributes';
 import * as Intersection from '../algorithms/intersection';
 import {INSIDE} from '../utils/constants';
-import {KIND, isArc, isBox, isCircle, isPoint, isRect, isSegment} from '../utils/kind';
+import {KIND, isArc, isBox, isCircle, isLine, isMultiline, isPoint, isRay, isRect, isSegment} from '../utils/kind';
 import {Box} from './box';
+import {Point} from './point';
+import {Segment} from './segment';
+import {Line} from './line';
+import {Ray} from './ray';
+import {Edge} from './edge';
+import {Polygon} from './polygon';
+import {shape2multiline, multiline2multiline} from '../algorithms/distance_linear';
 import {Errors} from '../utils/errors';
 import {Matrix} from './matrix';
 import {splitShapeByPoints} from '../algorithms/split';
 
 /**
- * Class Multiline represent connected path of [edges]{@link Flatten.Edge}, where each edge may be
- * [segment]{@link Flatten.Segment}, [arc]{@link Flatten.Arc}, [line]{@link Flatten.Line} or [ray]{@link Flatten.Ray}
+ * Class Multiline represent connected path of [edges]{@link Edge}, where each edge may be
+ * [segment]{@link Segment}, [arc]{@link Arc}, [line]{@link Line} or [ray]{@link Ray}
  */
 export class Multiline extends LinkedList {
     /**
@@ -33,14 +39,9 @@ export class Multiline extends LinkedList {
             // only first and last may be rays
             const shapes = args[0];
             const L = shapes.length;
-            const anyShape = s =>
-                s instanceof Flatten.Segment ||
-                s instanceof Flatten.Arc ||
-                s instanceof Flatten.Ray ||
-                s instanceof Flatten.Line;
-            const anyShapeExceptLine = s =>
-                s instanceof Flatten.Segment || s instanceof Flatten.Arc || s instanceof Flatten.Ray;
-            const shapeSegmentOrArc = s => s instanceof Flatten.Segment || s instanceof Flatten.Arc;
+            const anyShape = s => isSegment(s) || isArc(s) || isRay(s) || isLine(s);
+            const anyShapeExceptLine = s => isSegment(s) || isArc(s) || isRay(s);
+            const shapeSegmentOrArc = s => isSegment(s) || isArc(s);
             const validShapes =
                 (L === 1 && anyShape(shapes[0])) ||
                 (L > 1 &&
@@ -49,10 +50,10 @@ export class Multiline extends LinkedList {
                     shapes.slice(1, L - 1).every(shapeSegmentOrArc));
 
             if (validShapes) {
-                this.isInfinite = shapes.some(shape => shape instanceof Flatten.Ray || shape instanceof Flatten.Line);
+                this.isInfinite = shapes.some(shape => isRay(shape) || isLine(shape));
 
                 for (let shape of shapes) {
-                    let edge = new Flatten.Edge(shape);
+                    let edge = new Edge(shape);
                     this.append(edge);
                 }
 
@@ -125,7 +126,7 @@ export class Multiline extends LinkedList {
     setOneEdgeArcLength(edge) {
         if (edge === this.first) {
             edge.arc_length = 0.0;
-        } else if (edge.prev === this.first && edge.prev.shape instanceof Flatten.Ray) {
+        } else if (edge.prev === this.first && isRay(edge.prev.shape)) {
             // The leading ray has infinite length, so arc length is measured from its origin
             // (the start of this edge); points on the leading ray get negative arc length
             edge.arc_length = 0.0;
@@ -173,7 +174,7 @@ export class Multiline extends LinkedList {
             // point incident to edge end vertex, return edge itself
             return edge;
 
-        let newEdge = new Flatten.Edge(shapes[0]);
+        let newEdge = new Edge(shapes[0]);
         let edgeBefore = edge.prev;
 
         /* Insert first split edge into linked list after edgeBefore */
@@ -196,8 +197,8 @@ export class Multiline extends LinkedList {
     /**
      * Split multiline. The method has two forms, chosen by the type of the argument:<br/>
      * <ul>
-     * <li><b>split(pt: Point)</b> - works like [Segment.split]{@link Flatten.Segment#split} and
-     * [Arc.split]{@link Flatten.Arc#split}: returns array of two new multilines <code>[before, after]</code>,
+     * <li><b>split(pt: Point)</b> - works like [Segment.split]{@link Segment#split} and
+     * [Arc.split]{@link Arc#split}: returns array of two new multilines <code>[before, after]</code>,
      * this multiline is not changed. If the point is incident to the start of the multiline, returns
      * <code>[null, clone]</code>, if it is incident to the end, returns <code>[clone, null]</code>.
      * Returns empty array if the point does not belong to the multiline.
@@ -213,7 +214,7 @@ export class Multiline extends LinkedList {
      */
     split(ip) {
         // New form (issue #196): split by a single point into two multilines, like other shapes do
-        if (ip instanceof Flatten.Point) {
+        if (isPoint(ip)) {
             return this.splitByPoint(ip);
         }
 
@@ -267,24 +268,24 @@ export class Multiline extends LinkedList {
     splitEdgeShape(edge, pt) {
         const shape = edge.shape;
 
-        if (shape instanceof Flatten.Line) {
+        if (isLine(shape)) {
             // A line may only be the single edge of the multiline. Line.split(pt) returns two opposite rays:
             // the first one goes from the point back to infinity, the second one goes forward
             return shape.split(pt);
         }
 
-        if (shape instanceof Flatten.Ray) {
+        if (isRay(shape)) {
             if (edge === this.first && edge !== this.last) {
                 // The first ray of the multiline is traversed from infinity towards its origin,
                 // which is the start of the next edge. So its origin is the end of the edge,
                 // the part before the point remains a ray and the part after the point is a segment
                 if (shape.pt.equalTo(pt)) return [shape.clone(), null];
-                return [new Flatten.Ray(pt, shape.norm), new Flatten.Segment(pt, shape.pt)];
+                return [new Ray(pt, shape.norm), new Segment(pt, shape.pt)];
             }
             // The last ray (or the single ray) is traversed from its origin to infinity.
             // Unlike Ray.split(), return null for the empty part to be consistent with segments and arcs
             if (shape.pt.equalTo(pt)) return [null, shape.clone()];
-            return [new Flatten.Segment(shape.pt, pt), new Flatten.Ray(pt, shape.norm)];
+            return [new Segment(shape.pt, pt), new Ray(pt, shape.norm)];
         }
 
         // Segment or arc: split() already returns [head, tail] with null for empty part
@@ -323,7 +324,7 @@ export class Multiline extends LinkedList {
         for (let edge of this) {
             const ip = Intersection.intersectEdge2Polygon(edge, polygon);
             let pieces = splitShapeByPoints(edge.shape, ip);
-            if (edge.shape instanceof Flatten.Ray && edge === this.first && edge !== this.last) {
+            if (isRay(edge.shape) && edge === this.first && edge !== this.last) {
                 // splitShapeByPoints() returns pieces of a ray from its origin to infinity, but the first ray
                 // of the multiline is traversed from infinity to its origin (see splitEdgeShape()).
                 // Reverse the order of the pieces and the direction of each segment to keep
@@ -333,7 +334,7 @@ export class Multiline extends LinkedList {
             for (let piece of pieces) {
                 // null marks an unbounded piece (tail of a ray or line), always outside a polygon.
                 // setInclusion() uses ray shooting with library tolerance
-                if (piece !== null && new Flatten.Edge(piece).setInclusion(polygon) === INSIDE) {
+                if (piece !== null && new Edge(piece).setInclusion(polygon) === INSIDE) {
                     chain.push(piece);
                 } else {
                     closeChain();
@@ -371,38 +372,38 @@ export class Multiline extends LinkedList {
      */
     distanceFrom(shape) {
         if (isPoint(shape) || isSegment(shape) || isCircle(shape) || isArc(shape)) {
-            return Flatten.Distance.shape2multiline(shape, this);
+            return shape2multiline(shape, this);
         }
     }
 
     /**
      * Calculate distance and shortest segment from any shape to multiline
      * @param shape
-     * @returns {[number,Flatten.Segment]}
+     * @returns {[number,Segment]}
      */
     distanceTo(shape) {
-        if (shape instanceof Flatten.Point) {
-            const [dist, shortest_segment] = Flatten.Distance.shape2multiline(shape, this);
+        if (isPoint(shape)) {
+            const [dist, shortest_segment] = shape2multiline(shape, this);
             return [dist, shortest_segment.reverse()];
         }
 
-        if (shape instanceof Flatten.Line) {
-            const [dist, shortest_segment] = Flatten.Distance.shape2multiline(shape, this);
+        if (isLine(shape)) {
+            const [dist, shortest_segment] = shape2multiline(shape, this);
             return [dist, shortest_segment.reverse()];
         }
 
-        if (shape instanceof Flatten.Circle) {
-            const [dist, shortest_segment] = Flatten.Distance.shape2multiline(shape, this);
+        if (isCircle(shape)) {
+            const [dist, shortest_segment] = shape2multiline(shape, this);
             return [dist, shortest_segment.reverse()];
         }
 
-        if (shape instanceof Flatten.Segment) {
-            const [dist, shortest_segment] = Flatten.Distance.shape2multiline(shape, this);
+        if (isSegment(shape)) {
+            const [dist, shortest_segment] = shape2multiline(shape, this);
             return [dist, shortest_segment.reverse()];
         }
 
-        if (shape instanceof Flatten.Arc) {
-            const [dist, shortest_segment] = Flatten.Distance.shape2multiline(shape, this);
+        if (isArc(shape)) {
+            const [dist, shortest_segment] = shape2multiline(shape, this);
             return [dist, shortest_segment.reverse()];
         }
 
@@ -411,12 +412,12 @@ export class Multiline extends LinkedList {
         }
 
         if (isRect(shape)) {
-            const [dist, shortest_segment] = Flatten.Distance.shape2multiline(new Flatten.Polygon(shape), this);
+            const [dist, shortest_segment] = shape2multiline(new Polygon(shape), this);
             return [dist, shortest_segment.reverse()];
         }
 
-        if (shape instanceof Flatten.Multiline) {
-            return Flatten.Distance.multiline2multiline(this, shape);
+        if (isMultiline(shape)) {
+            return multiline2multiline(this, shape);
         }
 
         throw Errors.UNSUPPORTED_SHAPE_TYPE;
@@ -431,7 +432,7 @@ export class Multiline extends LinkedList {
         if (isBox(shape)) {
             throw Errors.BOX_IS_NOT_A_SHAPE;
         }
-        if (shape instanceof Flatten.Multiline) {
+        if (isMultiline(shape)) {
             return Intersection.intersectMultiline2Multiline(this, shape);
         } else {
             return Intersection.intersectShape2Multiline(shape, this);
@@ -444,7 +445,7 @@ export class Multiline extends LinkedList {
      * @returns {boolean}
      */
     contains(shape) {
-        if (shape instanceof Flatten.Point) {
+        if (isPoint(shape)) {
             return this.edges.some(edge => edge.shape.contains(shape));
         }
 
@@ -468,7 +469,7 @@ export class Multiline extends LinkedList {
      * @param {Point} center - rotation center, default is (0,0)
      * @returns {Multiline} - new rotated polygon
      */
-    rotate(angle = 0, center = new Flatten.Point()) {
+    rotate(angle = 0, center = new Point()) {
         return new Multiline(this.edges.map(edge => edge.shape.rotate(angle, center)));
     }
 
@@ -509,8 +510,8 @@ export class Multiline extends LinkedList {
 
     /**
      * Return string to be assigned to 'd' attribute of <path> element.<br/>
-     * A multiline may start or end with a [ray]{@link Flatten.Ray} or consist of a single
-     * [line]{@link Flatten.Line}. These infinite parts cannot be drawn as is, so they are clipped
+     * A multiline may start or end with a [ray]{@link Ray} or consist of a single
+     * [line]{@link Line}. These infinite parts cannot be drawn as is, so they are clipped
      * by the given box (usually the drawing area). If box is omitted, infinite parts are skipped:
      * a ray contributes only its origin vertex and a line produces an empty string.
      * @param {Box} [box] - drawing area used to clip infinite edges
@@ -520,7 +521,7 @@ export class Multiline extends LinkedList {
         if (this.isEmpty()) return '';
 
         // Infinite multiline made of a single line: draw the chord of the line inside the box
-        if (this.first.shape instanceof Flatten.Line) {
+        if (isLine(this.first.shape)) {
             if (box === undefined) return '';
             const ips = Intersection.intersectLine2Box(this.first.shape, box);
             if (ips.length < 2) return ''; // line misses the box or only touches its corner
@@ -530,7 +531,7 @@ export class Multiline extends LinkedList {
         let dPathStr = '';
         for (let edge of this) {
             const shape = edge.shape;
-            if (shape instanceof Flatten.Ray) {
+            if (isRay(shape)) {
                 // Only the first and the last edges may be rays (checked in the constructor).
                 // Point where the ray leaves the box, undefined if the ray does not reach the box
                 const exitPoint = box === undefined ? undefined : rayExitPoint(shape, box);
@@ -578,7 +579,7 @@ export class Multiline extends LinkedList {
  * @returns {Point|undefined}
  */
 function rayExitPoint(ray, box) {
-    const line = new Flatten.Line(ray.pt, ray.norm);
+    const line = new Line(ray.pt, ray.norm);
     // Intersect the supporting line with the box and keep points on the ray (Ray.contains uses library tolerance)
     const ips = Intersection.intersectLine2Box(line, box).filter(pt => ray.contains(pt));
     let exitPoint;
@@ -593,11 +594,8 @@ function rayExitPoint(ray, box) {
     return exitPoint;
 }
 
-Flatten.Multiline = Multiline;
-
 /**
  * Shortcut function to create multiline
  * @param args
  */
-export const multiline = (...args) => new Flatten.Multiline(...args);
-Flatten.multiline = multiline;
+export const multiline = (...args) => new Multiline(...args);

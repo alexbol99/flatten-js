@@ -2,7 +2,7 @@
     Smart intersections describe intersection points that refers to the edges they intersect
     This function are supposed for internal usage by morphing and relation methods between
  */
-import Flatten from '../flatten';
+import {isLine, isRay} from '../utils/kind';
 import * as Utils from '../utils/utils';
 import * as Constants from '../utils/constants';
 import {Multiline} from '../classes/multiline';
@@ -16,7 +16,7 @@ import {Edge} from '../classes/edge';
  * @returns {boolean}
  */
 function isLeadingRay(edge) {
-    return edge.shape instanceof Flatten.Ray && edge.prev === undefined && edge.next !== undefined;
+    return isRay(edge.shape) && edge.prev === undefined && edge.next !== undefined;
 }
 
 export function addToIntPoints(edge, pt, int_points) {
@@ -50,7 +50,7 @@ export function addToIntPoints(edge, pt, int_points) {
     }
     // Fix intersection point which is end point of the last edge
     let arc_length;
-    if (edge.shape instanceof Flatten.Line) {
+    if (isLine(edge.shape)) {
         // A line is the single edge of a multiline: sort points by their coordinate along the line itself.
         // Do not use coord() of the split rays: the leading ray has the opposite normal (issue #267)
         // and would reverse the order
