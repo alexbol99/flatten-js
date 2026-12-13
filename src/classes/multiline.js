@@ -5,9 +5,10 @@ import LinkedList from '../data_structures/linked_list';
 import {convertToString} from '../utils/attributes';
 import * as Intersection from '../algorithms/intersection';
 import {INSIDE} from '../utils/constants';
-import {KIND} from '../utils/kind';
+import {KIND, isPoint, isSegment} from '../utils/kind';
 import {Errors} from '../utils/errors';
 import {Matrix} from './matrix';
+import {splitShapeByPoints} from '../algorithms/split';
 
 /**
  * Class Multiline represent connected path of [edges]{@link Flatten.Edge}, where each edge may be
@@ -359,6 +360,21 @@ export class Multiline extends LinkedList {
     }
 
     /**
+     * Distance from a lower-ranked shape (Point, Segment, Line) to this shape, oriented from that shape:
+     * the same result as <code>shape.distanceTo(this)</code> in 1.x. Lets the lower-ranked classes answer
+     * <code>distanceTo()</code> by calling back, without importing this class (ADR 0001, section 3).
+     * @param {Point|Segment|Line} shape
+     * @returns {Array} [distance, shortest segment from the shape to this shape]
+     * @protected
+     * @ignore
+     */
+    distanceFrom(shape) {
+        if (isPoint(shape) || isSegment(shape)) {
+            return Flatten.Distance.shape2multiline(shape, this);
+        }
+    }
+
+    /**
      * Calculate distance and shortest segment from any shape to multiline
      * @param shape
      * @returns {[number,Flatten.Segment]}
@@ -544,69 +560,6 @@ export class Multiline extends LinkedList {
         const attrs = (box ? args[1] : args[0]) || {};
         return `\n<path ${convertToString({fill: 'none', ...attrs})} d="\n${this.dpath(box)}" >\n</path>`;
     }
-}
-
-/**
- * Split a multiline edge shape at given points and return its pieces in the order
- * they appear along the shape. Points are sorted by position along the shape and
- * points equal (within library tolerance) to a previous point are dropped.
- * Bounded shapes (segment, arc) are split into pieces that cover the whole shape.
- * For unbounded shapes (ray, line) the finite pieces are returned as segments,
- * and each unbounded part is represented by null.
- * @param {Segment|Arc|Ray|Line} shape
- * @param {Point[]} points - points lying on the shape
- * @returns {Array<Segment|Arc|null>}
- */
-function splitShapeByPoints(shape, points) {
-    // position of a point along the shape, measured from its start
-    // (for a line - its coordinate along the line direction)
-    const position = pt => {
-        if (shape instanceof Flatten.Line) return shape.coord(pt);
-        if (shape instanceof Flatten.Arc) {
-            const [before] = shape.split(pt);
-            return before ? before.length : 0;
-        }
-        return shape.start.distanceTo(pt)[0]; // segment or ray
-    };
-
-    const sorted = points
-        .map(pt => ({pt, pos: position(pt)}))
-        .sort((a, b) => a.pos - b.pos)
-        .map(item => item.pt);
-    const unique = [];
-    for (let pt of sorted) {
-        if (unique.length === 0 || !unique[unique.length - 1].equalTo(pt)) {
-            unique.push(pt);
-        }
-    }
-
-    if (shape instanceof Flatten.Line || shape instanceof Flatten.Ray) {
-        // a ray starts at its origin; a line starts at infinity
-        const vertices =
-            shape instanceof Flatten.Ray ? [shape.start, ...unique.filter(pt => !pt.equalTo(shape.start))] : unique;
-        const pieces = shape instanceof Flatten.Line ? [null] : [];
-        for (let i = 0; i < vertices.length - 1; i++) {
-            pieces.push(new Flatten.Segment(vertices[i], vertices[i + 1]));
-        }
-        pieces.push(null);
-        return pieces;
-    }
-
-    // Segment or arc: split the remaining tail at each point in turn.
-    // split() returns null for the part of zero length when the point is at an end.
-    const pieces = [];
-    let rest = shape.clone();
-    for (let pt of unique) {
-        const [before, after] = rest.split(pt);
-        if (before) pieces.push(before);
-        if (!after) {
-            rest = null;
-            break;
-        }
-        rest = after;
-    }
-    if (rest) pieces.push(rest);
-    return pieces;
 }
 
 /**
