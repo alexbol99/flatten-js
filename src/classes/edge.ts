@@ -7,141 +7,140 @@ import {Arc} from './arc';
 import {PIx2, INSIDE, OUTSIDE, OVERLAP_SAME, OVERLAP_OPPOSITE} from '../utils/constants';
 import {KIND, isArc, isLine, isRay, isSegment} from '../utils/kind';
 import {EQ} from '../utils/utils';
+import type {Inclusion, Overlap} from '../utils/constants';
+import type {Box} from './box';
+import type {Point} from './point';
+import type {Segment} from './segment';
+import type {Line} from './line';
+import type {Ray} from './ray';
+import type {Face} from './face';
+import type {Polygon} from './polygon';
+import type {ShapeJSON} from './shape';
+
+/** Shape of a polygon edge */
+export type EdgeShape = Segment | Arc;
+
+/** Shape of a multiline edge: only the first and the last edges may be rays, and a line may only be the single edge */
+export type MultilineEdgeShape = Segment | Arc | Ray | Line;
 
 /**
  * Class representing an edge of polygon. Edge shape may be Segment or Arc.
  * Each edge contains references to the next and previous edges in the face of the polygon.
- *
- * @type {Edge}
+ * An edge of a [multiline]{@link Multiline} may also be a Ray or a Line, see {@link MultilineEdge}.
+ * @typeParam S - shape of the edge, Segment or Arc for an edge of a polygon
  */
-export class Edge {
+export class Edge<S extends MultilineEdgeShape = EdgeShape> {
     /**
      * Type brand, see src/utils/kind.js
      * @ignore
      */
-    get [KIND]() {
+    get [KIND](): 'edge' {
         return 'edge';
     }
 
+    /** Shape of the edge: Segment or Arc */
+    declare shape: S;
+    /** Pointer to the next edge in the face */
+    declare next: Edge<S>;
+    /** Pointer to the previous edge in the face */
+    declare prev: Edge<S>;
+    /** Pointer to the face containing this edge */
+    declare face: Face;
+    /** "Arc distance" from the face start */
+    declare arc_length: number;
+    /** Start inclusion flag (inside/outside/boundary) */
+    declare bvStart: Inclusion | undefined;
+    /** End inclusion flag (inside/outside/boundary) */
+    declare bvEnd: Inclusion | undefined;
+    /** Edge inclusion flag (INSIDE, OUTSIDE, BOUNDARY) */
+    declare bv: Inclusion | undefined;
+    /** Overlap flag for boundary edge (OVERLAP_SAME/OVERLAP_OPPOSITE) */
+    declare overlap: Overlap | undefined;
+
     /**
      * Construct new instance of edge
-     * @param {Shape} shape Shape of type Segment or Arc
+     * @param shape Shape of type Segment or Arc
      */
-    constructor(shape) {
-        /**
-         * Shape of the edge: Segment or Arc
-         * @type {Segment|Arc}
-         */
+    constructor(shape: S) {
         this.shape = shape;
-        /**
-         * Pointer to the next edge in the face
-         * @type {Edge}
-         */
-        this.next = undefined;
-        /**
-         * Pointer to the previous edge in the face
-         * @type {Edge}
-         */
-        this.prev = undefined;
-        /**
-         * Pointer to the face containing this edge
-         * @type {Face}
-         */
-        this.face = undefined;
-        /**
-         * "Arc distance" from the face start
-         * @type {number}
-         */
+        // next, prev and face are typed as set (as in the 1.x typings): an edge gets them when it is
+        // added to a face or a multiline
+        this.next = undefined as unknown as Edge<S>;
+        this.prev = undefined as unknown as Edge<S>;
+        this.face = undefined as unknown as Face;
         this.arc_length = 0;
-        /**
-         * Start inclusion flag (inside/outside/boundary)
-         * @type {*}
-         */
         this.bvStart = undefined;
-        /**
-         * End inclusion flag (inside/outside/boundary)
-         * @type {*}
-         */
         this.bvEnd = undefined;
-        /**
-         * Edge inclusion flag (INSIDE, OUTSIDE, BOUNDARY)
-         * @type {*}
-         */
         this.bv = undefined;
-        /**
-         * Overlap flag for boundary edge (OVERLAP_SAME/OVERLAP_OPPOSITE)
-         * @type {*}
-         */
         this.overlap = undefined;
     }
 
     /**
      * Get edge start point
      */
-    get start() {
+    get start(): S['start'] {
         return this.shape.start;
     }
 
     /**
      * Get edge end point
      */
-    get end() {
+    get end(): S['end'] {
         return this.shape.end;
     }
 
     /**
      * Get edge length
      */
-    get length() {
+    get length(): number {
         return this.shape.length;
     }
 
     /**
      * Get bounding box of the edge
-     * @returns {Box}
      */
-    get box() {
+    get box(): Box {
         return this.shape.box;
     }
 
-    get isSegment() {
+    get isSegment(): boolean {
         return isSegment(this.shape);
     }
 
-    get isArc() {
+    get isArc(): boolean {
         return isArc(this.shape);
     }
 
-    get isLine() {
+    get isLine(): boolean {
         return isLine(this.shape);
     }
 
-    get isRay() {
+    get isRay(): boolean {
         return isRay(this.shape);
     }
 
     /**
      * Get middle point of the edge
-     * @returns {Point}
      */
-    middle() {
-        return this.shape.middle();
+    middle(): Point {
+        // Segment or Arc: Line and Ray have no middle() (a call throws TypeError, as in 1.x)
+        return (this.shape as EdgeShape).middle();
     }
 
     /**
      * Get point at given length
-     * @param {number} length - The length along the edge
-     * @returns {Point}
+     * @param length - The length along the edge
      */
-    pointAtLength(length) {
-        return this.shape.pointAtLength(length);
+    pointAtLength(length: number): Point | null {
+        // Segment or Arc, as middle()
+        return (this.shape as EdgeShape).pointAtLength(length);
     }
 
     /**
      * Returns true if point belongs to the edge, false otherwise
-     * @param {Point} pt - test point
+     * @param pt - test point
      */
-    contains(pt) {
+    contains(pt: Point): boolean {
         return this.shape.contains(pt);
     }
 
@@ -150,7 +149,7 @@ export class Edge {
      * Inclusion flag is one of INSIDE, OUTSIDE, BOUNDARY
      * @param polygon
      */
-    setInclusion(polygon) {
+    setInclusion(polygon: Polygon): Inclusion {
         if (this.bv !== undefined) return this.bv;
 
         if (isLine(this.shape) || isRay(this.shape)) {
@@ -159,10 +158,10 @@ export class Edge {
         }
 
         if (this.bvStart === undefined) {
-            this.bvStart = ray_shoot(polygon, this.start);
+            this.bvStart = ray_shoot(polygon, this.start) as Inclusion;
         }
         if (this.bvEnd === undefined) {
-            this.bvEnd = ray_shoot(polygon, this.end);
+            this.bvEnd = ray_shoot(polygon, this.end) as Inclusion;
         }
         /* At least one end outside - the whole edge outside */
         if (this.bvStart === OUTSIDE || this.bvEnd == OUTSIDE) {
@@ -174,7 +173,7 @@ export class Edge {
         }
         /* Both are boundary - check the middle point */
         else {
-            let bvMiddle = ray_shoot(polygon, this.middle());
+            const bvMiddle = ray_shoot(polygon, this.middle()) as Inclusion;
             // let boundary = this.middle().distanceTo(polygon)[0] < 10*getTolerance();
             // let bvMiddle = boundary ? BOUNDARY : ray_shoot(polygon, this.middle());
             this.bv = bvMiddle;
@@ -184,34 +183,38 @@ export class Edge {
 
     /**
      * Return the overlap direction of two coincident shapes without changing edges.
-     * @param {Segment|Arc} shape1
-     * @param {Segment|Arc} shape2
-     * @returns {number|undefined} OVERLAP_SAME, OVERLAP_OPPOSITE, or undefined
+     * @param shape1
+     * @param shape2
+     * @returns OVERLAP_SAME, OVERLAP_OPPOSITE, or undefined
      */
-    static getOverlap(shape1, shape2) {
+    static getOverlap(shape1: MultilineEdgeShape, shape2: MultilineEdgeShape): Overlap | undefined {
         const segment1 = isSegment(shape1);
         const segment2 = isSegment(shape2);
         const arc1 = isArc(shape1);
         const arc2 = isArc(shape2);
         if (!(segment1 || arc1) || !(segment2 || arc2)) return undefined;
 
-        // Matching endpoints determine a segment, but arcs can take different paths.
-        if (!(segment1 && segment2) && !shape1.middle().equalTo(shape2.middle())) return undefined;
+        // Both are segments or arcs here: the checks above are kept in booleans, which do not narrow
+        const s1 = shape1 as EdgeShape;
+        const s2 = shape2 as EdgeShape;
 
-        if (shape1.start.equalTo(shape2.start) && shape1.end.equalTo(shape2.end)) {
+        // Matching endpoints determine a segment, but arcs can take different paths.
+        if (!(segment1 && segment2) && !s1.middle().equalTo(s2.middle())) return undefined;
+
+        if (s1.start.equalTo(s2.start) && s1.end.equalTo(s2.end)) {
             // Full circles have identical endpoints and midpoints in either direction.
             if (
                 arc1 &&
                 arc2 &&
-                EQ(shape1.sweep, PIx2) &&
-                EQ(shape2.sweep, PIx2) &&
-                shape1.counterClockwise !== shape2.counterClockwise
+                EQ((s1 as Arc).sweep, PIx2) &&
+                EQ((s2 as Arc).sweep, PIx2) &&
+                (s1 as Arc).counterClockwise !== (s2 as Arc).counterClockwise
             ) {
                 return OVERLAP_OPPOSITE;
             }
             return OVERLAP_SAME;
         }
-        if (shape1.start.equalTo(shape2.end) && shape1.end.equalTo(shape2.start)) {
+        if (s1.start.equalTo(s2.end) && s1.end.equalTo(s2.start)) {
             return OVERLAP_OPPOSITE;
         }
         return undefined;
@@ -222,7 +225,7 @@ export class Edge {
      * Overlapping flag is one of OVERLAP_SAME or OVERLAP_OPPOSITE
      * @param edge
      */
-    setOverlap(edge) {
+    setOverlap(edge: Edge<MultilineEdgeShape>): void {
         const flag = Edge.getOverlap(this.shape, edge.shape);
 
         /* Do not update overlap flag if already set on previous chain */
@@ -230,25 +233,29 @@ export class Edge {
         if (edge.overlap === undefined) edge.overlap = flag;
     }
 
-    svg() {
+    /**
+     * Returns string to be added to the "d" attribute of a path: the edge from its start, which is the
+     * current point of the path
+     */
+    svg(): string {
         if (isSegment(this.shape)) {
             return ` L${this.shape.end.x},${this.shape.end.y}`;
         } else if (isArc(this.shape)) {
-            let arc = this.shape;
+            const arc = this.shape;
             let largeArcFlag;
-            let sweepFlag = arc.counterClockwise ? '1' : '0';
+            const sweepFlag = arc.counterClockwise ? '1' : '0';
 
             // Draw full circe arc as special case: split it into two half-circles
             if (EQ(arc.sweep, 2 * Math.PI)) {
-                let sign = arc.counterClockwise ? 1 : -1;
-                let halfArc1 = new Arc(
+                const sign = arc.counterClockwise ? 1 : -1;
+                const halfArc1 = new Arc(
                     arc.pc,
                     arc.r,
                     arc.startAngle,
                     arc.startAngle + sign * Math.PI,
                     arc.counterClockwise
                 );
-                let halfArc2 = new Arc(
+                const halfArc2 = new Arc(
                     arc.pc,
                     arc.r,
                     arc.startAngle + sign * Math.PI,
@@ -266,9 +273,14 @@ export class Edge {
                 return ` A${arc.r},${arc.r} 0 ${largeArcFlag},${sweepFlag} ${arc.end.x},${arc.end.y}`;
             }
         }
+        // Lines and rays are not drawn here (Multiline.dpath() clips them): undefined, as in 1.x
+        return undefined as unknown as string;
     }
 
-    toJSON() {
+    toJSON(): ShapeJSON {
         return this.shape.toJSON();
     }
 }
+
+/** Edge of a [multiline]{@link Multiline}: its shape may also be a Ray or a Line */
+export type MultilineEdge = Edge<MultilineEdgeShape>;
