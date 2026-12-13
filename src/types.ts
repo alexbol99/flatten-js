@@ -4,6 +4,8 @@
  */
 import type {Arc} from './classes/arc';
 import type {Circle} from './classes/circle';
+import type {Edge, MultilineEdgeShape} from './classes/edge';
+import type {Face} from './classes/face';
 import type {Line} from './classes/line';
 import type {Multiline} from './classes/multiline';
 import type {Point} from './classes/point';
@@ -44,4 +46,27 @@ export interface DistanceFromHook {
  */
 export interface IntersectHook {
     intersect(shape: AnyShape): Point[];
+}
+
+/**
+ * Smart intersection point of boolean operations and <code>Polygon.cut()</code>: an intersection
+ * point that refers to the edges it lies on (src/data_structures/smart_intersections).
+ * Internal, not public API.
+ * @internal
+ */
+export interface IntersectionPoint {
+    /** Index of the point in its array; -1 marks a point to be filtered out */
+    id: number;
+    pt: Point;
+    /** Arc length of the point from the start of its face or multiline */
+    arc_length: number;
+    /** Edge ending at the point (after the split) */
+    edge_before: Edge<MultilineEdgeShape>;
+    /** Edge starting at the point (after the split) */
+    edge_after: Edge<MultilineEdgeShape> | undefined;
+    face: Face | undefined;
+    /** NOT_VERTEX, or START_VERTEX and END_VERTEX bits */
+    is_vertex: number;
+    /** Index of the face, set when the points are sorted */
+    faceId?: number;
 }

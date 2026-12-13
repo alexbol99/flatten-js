@@ -28,8 +28,14 @@ export const BOUNDARY = 2;
 export const CONTAINS = 3;
 export const INTERLACE = 4;
 
+/** Inclusion of an edge or a point in a polygon: {@link INSIDE}, {@link OUTSIDE} or {@link BOUNDARY} */
+export type Inclusion = typeof INSIDE | typeof OUTSIDE | typeof BOUNDARY;
+
 export const OVERLAP_SAME = 1;
 export const OVERLAP_OPPOSITE = 2;
+
+/** Overlap of two coincident boundary edges: {@link OVERLAP_SAME} or {@link OVERLAP_OPPOSITE} */
+export type Overlap = typeof OVERLAP_SAME | typeof OVERLAP_OPPOSITE;
 
 export const NOT_VERTEX = 0;
 export const START_VERTEX = 1;
