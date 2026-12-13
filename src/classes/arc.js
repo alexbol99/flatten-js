@@ -98,11 +98,21 @@ export class Arc extends Shape {
     }
 
     /**
+     * Builds a new Arc of the same class as this one, see {@link Shape#create}.
+     * Methods always call it with <code>(pc, r, startAngle, endAngle, counterClockwise)</code>.
+     * @protected
+     * @returns {Arc}
+     */
+    create(pc, r, startAngle, endAngle, counterClockwise) {
+        return new this.constructor(pc, r, startAngle, endAngle, counterClockwise);
+    }
+
+    /**
      * Return new cloned instance of arc
      * @returns {Arc}
      */
     clone() {
-        return new Arc(this.pc.clone(), this.r, this.startAngle, this.endAngle, this.counterClockwise);
+        return this.create(this.pc.clone(), this.r, this.startAngle, this.endAngle, this.counterClockwise);
     }
 
     /**
@@ -222,8 +232,8 @@ export class Arc extends Shape {
         let angle = new Vector(this.pc, pt).slope;
 
         return [
-            new Arc(this.pc, this.r, this.startAngle, angle, this.counterClockwise),
-            new Arc(this.pc, this.r, angle, this.endAngle, this.counterClockwise)
+            this.create(this.pc, this.r, this.startAngle, angle, this.counterClockwise),
+            this.create(this.pc, this.r, angle, this.endAngle, this.counterClockwise)
         ];
     }
 
@@ -408,7 +418,7 @@ export class Arc extends Shape {
             if (incrementalSweep > this.sweep) {
                 break;
             }
-            func_arcs_array.push(new Arc(this.pc, this.r, prev, next, this.counterClockwise));
+            func_arcs_array.push(this.create(this.pc, this.r, prev, next, this.counterClockwise));
             prev = next;
         }
 
@@ -421,7 +431,7 @@ export class Arc extends Shape {
         // add the last arc
         next = endAngle;
         if (prev !== next) {
-            func_arcs_array.push(new Arc(this.pc, this.r, prev, next, this.counterClockwise));
+            func_arcs_array.push(this.create(this.pc, this.r, prev, next, this.counterClockwise));
         }
 
         return func_arcs_array;
@@ -452,7 +462,7 @@ export class Arc extends Shape {
      * @returns {Arc}
      */
     reverse() {
-        return new Arc(this.pc, this.r, this.endAngle, this.startAngle, !this.counterClockwise);
+        return this.create(this.pc, this.r, this.endAngle, this.startAngle, !this.counterClockwise);
     }
 
     /**
@@ -468,19 +478,11 @@ export class Arc extends Shape {
         if (matrix.a * matrix.d < 0) {
             newDirection = !newDirection;
         }
-        return Arc.arcSE(newCenter, newStart, newEnd, newDirection);
+        return arcSE(this, newCenter, newStart, newEnd, newDirection);
     }
 
     static arcSE(center, start, end, counterClockwise) {
-        let startAngle = new Vector(center, start).slope;
-        let endAngle = new Vector(center, end).slope;
-        if (EQ(startAngle, endAngle)) {
-            endAngle += 2 * Math.PI;
-            counterClockwise = true;
-        }
-        let r = new Vector(center, start).length;
-
-        return new Arc(center, r, startAngle, endAngle, counterClockwise);
+        return arcSE(Arc.prototype, center, start, end, counterClockwise);
     }
 
     definiteIntegral(ymin = 0) {
@@ -542,4 +544,23 @@ export class Arc extends Shape {
                     ${convertToString({fill: 'none', ...attrs})} />`;
         }
     }
+}
+
+/**
+ * Arc by center, start point, end point and direction, built by <code>owner.create()</code>
+ * so that Arc.transform() returns the receiver's class and Arc.arcSE() returns an Arc.
+ * @param {Arc} owner - arc (or Arc.prototype) whose create() builds the result
+ * @returns {Arc}
+ * @ignore
+ */
+function arcSE(owner, center, start, end, counterClockwise) {
+    let startAngle = new Vector(center, start).slope;
+    let endAngle = new Vector(center, end).slope;
+    if (EQ(startAngle, endAngle)) {
+        endAngle += 2 * Math.PI;
+        counterClockwise = true;
+    }
+    let r = new Vector(center, start).length;
+
+    return owner.create(center, r, startAngle, endAngle, counterClockwise);
 }

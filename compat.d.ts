@@ -115,6 +115,8 @@ declare namespace Flatten {
     const PIx2: number;
 
     class Shape {
+        /** Builds a new instance of this.constructor; override in a subclass whose constructor differs (P3.8). */
+        protected create(...args: any[]): this;
         translate(vec: Vector): Shape;
         translate(x:number, y:number): Shape;
         rotate(angle: number, center?: Point): Shape;
@@ -148,23 +150,23 @@ declare namespace Flatten {
         readonly box: Box;
 
         // public methods
-        clone(): Arc;
+        clone(): this;
         contains(pt: Point): boolean;
-        split(pt: Point): [Arc | undefined, Arc | undefined];
+        split(pt: Point): [this | undefined, this | undefined];
         middle(): Point;
         pointAtLength(length: number): Point|null;
         chordHeight(): number;
         intersect(shape: AnyShape): Array<Point>;
         distanceTo(geom: AnyShape | PlanarSet): [number, Segment];
-        breakToFunctional(): Array<Arc>;
+        breakToFunctional(): Array<this>;
         tangentInEnd(): Vector;
         tangentInStart(): Vector;
-        reverse(): Arc;
-        translate(vec: Vector): Arc;
-        translate(x:number, y:number): Arc;
-        rotate(angle: number, center?: Point): Arc;
-        scale(scaleX: number, scaleY: number) : Arc;
-        transform(matrix: Matrix): Arc;
+        reverse(): this;
+        translate(vec: Vector): this;
+        translate(x:number, y:number): this;
+        rotate(angle: number, center?: Point): this;
+        scale(scaleX: number, scaleY: number) : this;
+        transform(matrix: Matrix): this;
         sortPoints(pts: Array<Point>): Array<Point>;
         toJSON() : Object;
         svg(attrs?: SVGAttributes): string;
@@ -175,6 +177,8 @@ declare namespace Flatten {
      * Not a shape: use Rect for an axis-aligned rectangle shape.
      */
     class Box implements Interval {
+        /** Builds a new instance of this.constructor; override in a subclass whose constructor differs (P3.8). */
+        protected create(...args: any[]): this;
         constructor(xmin?: number, ymin?: number, xmax?: number, ymax?: number);
 
         //members
@@ -194,16 +198,16 @@ declare namespace Flatten {
         readonly name: "box";
 
         // public methods
-        clone(): Box;
+        clone(): this;
         not_intersect(box: Box): boolean;
         intersect(box: Box): boolean;
         contains(box: Box | Rect): boolean;
-        merge(box: Box): Box;
+        merge(box: Box): this;
         less_than(box: Box): boolean;
         equal_to(box: Box): boolean;
         set(xmin: number, ymin: number, xmax: number, ymax: number): void;
-        extend(extension: number): Box;
-        transform(matrix?: Matrix): Box;
+        extend(extension: number): this;
+        transform(matrix?: Matrix): this;
         output(): Box;         // required by base type Interval
         toJSON(): {xmin: number, ymin: number, xmax: number, ymax: number, name: "box"};
         svg(attrs?: SVGAttributes): string;
@@ -237,15 +241,15 @@ declare namespace Flatten {
         readonly name: "rect";
 
         // public methods
-        clone(): Rect;
+        clone(): this;
         toPoints(): Array<Point>;
         toSegments(): Array<Segment>;
         contains(shape: AnyShape | Box): boolean;
         intersect(shape: AnyShape): Array<Point>;
         distanceTo(shape: AnyShape | PlanarSet): [number, Segment];
-        translate(vec: Vector): Rect;
-        translate(x:number, y:number): Rect;
-        scale(scaleX: number, scaleY: number): Rect;
+        translate(vec: Vector): this;
+        translate(x:number, y:number): this;
+        scale(scaleX: number, scaleY: number): this;
         rotate(angle: number, center?: Point): Polygon;
         transform(matrix?: Matrix): Polygon;
         toJSON(): {x: number, y: number, width: number, height: number, name: "rect"};
@@ -264,16 +268,16 @@ declare namespace Flatten {
         readonly center: Point;
 
         // public methods
-        clone(): Circle;
+        clone(): this;
         contains(shape: AnyShape): boolean;
         toArc(counterclockwise?: boolean): Arc;
         intersect(shape: AnyShape): Array<Point>;
         distanceTo(geom: AnyShape | PlanarSet): [number, Segment];
-        translate(vec: Vector): Circle;
-        translate(x:number, y:number): Circle;
-        rotate(angle: number, center?: Point): Circle;
-        scale(scaleX: number, scaleY: number) : Circle | never;
-        transform(matrix: Matrix): Circle;
+        translate(vec: Vector): this;
+        translate(x:number, y:number): this;
+        rotate(angle: number, center?: Point): this;
+        scale(scaleX: number, scaleY: number) : this | never;
+        transform(matrix: Matrix): this;
         toJSON() : Object;
         svg(attrs?: SVGAttributes): string;
     }
@@ -296,7 +300,7 @@ declare namespace Flatten {
         readonly standard: [number, number, number];
 
         // public methods
-        clone(): Line;
+        clone(): this;
         parallelTo(line: Line): boolean;
         incidentTo(line: Line): boolean;
         contains(pt: Point): boolean;
@@ -305,11 +309,11 @@ declare namespace Flatten {
         distanceTo(shape: AnyShape): [number, Segment];
         split(pt: Point | Point[]): AnyShape[];
         sortPoints(points: Point[]): Point[];
-        translate(vec: Vector): Line;
-        translate(x:number, y:number): Line;
-        rotate(angle: number, center?: Point): Line;
-        scale(scaleX: number, scaleY: number) : Line;
-        transform(matrix: Matrix): Line;
+        translate(vec: Vector): this;
+        translate(x:number, y:number): this;
+        rotate(angle: number, center?: Point): this;
+        scale(scaleX: number, scaleY: number) : this;
+        transform(matrix: Matrix): this;
         toJSON() : Object;
         svg(box: Box, attrs?: SVGAttributes): string;
     }
@@ -327,15 +331,15 @@ declare namespace Flatten {
         readonly vertices: [Point];
 
         // public methods
-        clone(): Point;
+        clone(): this;
         equalTo(pt: Point): boolean;
         lessThan(pt: Point): boolean;
-        translate(vec: Vector): Point;
-        translate(x: number, y: number): Point;
-        rotate(angle: number, center?: Point): Point;
-        scale(scaleX: number, scaleY: number) : Point;
-        transform(matrix: Matrix): Point;
-        projectionOn(line: Line): Point;
+        translate(vec: Vector): this;
+        translate(x: number, y: number): this;
+        rotate(angle: number, center?: Point): this;
+        scale(scaleX: number, scaleY: number) : this;
+        transform(matrix: Matrix): this;
+        projectionOn(line: Line): this;
         distanceTo(geom: AnyShape | PlanarSet): [number, Segment];
         leftTo(line: Line): boolean;
         on(shape: Point | AnyShape): boolean;
@@ -356,15 +360,15 @@ declare namespace Flatten {
         constructor(pt?: Point, norm?: Vector);
 
         // public methods
-        clone(): Ray;
+        clone(): this;
         contains(pt: Point): boolean;
         split(pt: Point): AnyShape[];
         intersect(shape: AnyShape): Point[];
-        translate(vec: Vector): Ray;
-        translate(x:number, y:number): Ray;
-        rotate(angle: number, center?: Point): Ray;
-        scale(scaleX: number, scaleY: number) : Ray;
-        transform(matrix: Matrix): Ray;
+        translate(vec: Vector): this;
+        translate(x:number, y:number): this;
+        rotate(angle: number, center?: Point): this;
+        scale(scaleX: number, scaleY: number) : this;
+        transform(matrix: Matrix): this;
         svg(box: Box, attrs?: SVGAttributes): string;
     }
 
@@ -384,22 +388,22 @@ declare namespace Flatten {
         readonly vertices: [Point, Point];
 
         // public methods
-        clone(): Segment;
+        clone(): this;
         equalTo(seg: Segment): boolean;
         contains(pt: Point): boolean;
         intersect(shape: AnyShape): Point[];
         distanceTo(shape: AnyShape): [number, Segment];
         tangentInStart(): Vector;
         tangentInEnd(): Vector;
-        reverse(): Segment;
-        split(pt: Point): [Segment|null,Segment|null];
+        reverse(): this;
+        split(pt: Point): [this|null,this|null];
         middle(): Point;
         pointAtLength(length: number): Point|null;
-        translate(vec: Vector): Segment;
-        translate(x:number, y:number): Segment;
-        rotate(angle: number, center?: Point): Segment;
-        scale(scaleX: number, scaleY: number) : Segment;
-        transform(matrix: Matrix): Segment;
+        translate(vec: Vector): this;
+        translate(x:number, y:number): this;
+        rotate(angle: number, center?: Point): this;
+        scale(scaleX: number, scaleY: number) : this;
+        transform(matrix: Matrix): this;
         isZeroLength(): boolean;
         sortPoints(points: Array<Point>) : Array<Point>;
         toJSON() : Object;
@@ -421,26 +425,26 @@ declare namespace Flatten {
         readonly slope: number;
 
         // public methods
-        clone(): Vector;
+        clone(): this;
         isZeroLength(): boolean;
         equalTo(v: Vector): boolean;
-        multiply(scalar: number): Vector;
+        multiply(scalar: number): this;
         dot(v: Vector): number;
         cross(v: Vector): number;
-        normalize(): Vector;
-        rotate(angle: number): Vector;
-        rotate90CCW(): Vector;
-        rotate90CW(): Vector;
-        translate(vec: Vector): Vector;
-        translate(x:number, y:number): Vector;
-        rotate(angle: number, center?: Point): Vector;
-        scale(scaleX: number, scaleY: number) : Vector;
-        transform(matrix: Matrix): Vector;
-        invert(): Vector;
-        add(v: Vector): Vector;
-        subtract(v: Vector): Vector;
+        normalize(): this;
+        rotate(angle: number): this;
+        rotate90CCW(): this;
+        rotate90CW(): this;
+        translate(vec: Vector): this;
+        translate(x:number, y:number): this;
+        rotate(angle: number, center?: Point): this;
+        scale(scaleX: number, scaleY: number) : this;
+        transform(matrix: Matrix): this;
+        invert(): this;
+        add(v: Vector): this;
+        subtract(v: Vector): this;
         angleTo(v: Vector): number;
-        projectionOn(v: Vector): Vector;
+        projectionOn(v: Vector): this;
         toJSON() : Object;
     }
 
@@ -451,6 +455,8 @@ declare namespace Flatten {
     ]
 
     class Matrix {
+        /** Builds a new instance of this.constructor; override in a subclass whose constructor differs (P3.8). */
+        protected create(...args: any[]): this;
         constructor(a?: number, b?: number, c?: number, d?: number, tx?: number, ty?: number);
 
         // members
@@ -462,17 +468,17 @@ declare namespace Flatten {
         ty: number;
 
         // public methods
-        clone(): Matrix;
-        fromMatrix3x3(matrix: AffineMatrix3x3): Matrix;
+        clone(): this;
+        fromMatrix3x3(matrix: AffineMatrix3x3): this;
         toMatrix3x3(): AffineMatrix3x3;
-        cofactor(): Matrix;
+        cofactor(): this;
         equalTo(matrix: Matrix): boolean;
-        multiply(matrix: Matrix): Matrix;
-        rotate(angle: number, centerX?: number, centerY?: number): Matrix;
-        scale(sx: number, sy: number): Matrix;
+        multiply(matrix: Matrix): this;
+        rotate(angle: number, centerX?: number, centerY?: number): this;
+        scale(sx: number, sy: number): this;
         transform(vector: [number,number]): [number, number];
-        translate(tx: number, ty: number): Matrix;
-        translate(vector: Vector) : Matrix;
+        translate(tx: number, ty: number): this;
+        translate(vector: Vector) : this;
     }
 
     type PlanarSetEntry = AnyShape | {key: Box, value: AnyShape}
@@ -583,6 +589,8 @@ declare namespace Flatten {
     type MultiLoopOfShapes = Array<LoopOfShapes | Circle | Box | Rect>;
 
     class Polygon {
+        /** Builds a new instance of this.constructor; override in a subclass whose constructor differs (P3.8). */
+        protected create(...args: any[]): this;
         constructor(args?: LoopOfShapes | Circle | Box | Rect | MultiLoopOfShapes);
 
         // members
@@ -594,7 +602,7 @@ declare namespace Flatten {
         readonly vertices: Point[];
 
         // public methods
-        clone(): Polygon;
+        clone(): this;
         isEmpty(): boolean;
         isValid(): boolean;
         area(): number;
@@ -606,24 +614,24 @@ declare namespace Flatten {
         removeChain(face: Face, edgeFrom: PolygonEdge, edgeTo: PolygonEdge): void;
         addVertex(pt: Point, edge: PolygonEdge): PolygonEdge;
         removeEndVertex(edge: Edge): void;
-        cut(multiline: Multiline): Polygon;
-        cutWithLine(line: Line): Polygon;
+        cut(multiline: Multiline): this;
+        cutWithLine(line: Line): this;
         findEdgeByPoint(pt: Point): PolygonEdge | undefined;
-        splitToIslands() : Polygon[];
-        rearrange() : Polygon;
+        splitToIslands() : this[];
+        rearrange() : this;
         orientation(): Flatten.ORIENTATION.PolygonOrientationType;
         isOuter(face: Face): boolean;
         isMultiPolygon(): boolean;
-        reverse(): Polygon;
+        reverse(): this;
         contains(shape: AnyShape): boolean;
         distanceTo(shape: AnyShape): [number, Segment];
         intersect(shape: AnyShape): Point[];
-        rotate(angle?: number, center?: Point): Polygon;
-        scale(sx: number, sy: number): Polygon;
-        transform(matrix?: Matrix): Polygon;
-        translate(vec: Vector): Polygon;
+        rotate(angle?: number, center?: Point): this;
+        scale(sx: number, sy: number): this;
+        transform(matrix?: Matrix): this;
+        translate(vec: Vector): this;
         toJSON() : Object;
-        toArray() : Polygon[];
+        toArray() : this[];
         svg(attrs?: SVGAttributes): string;
         dpath(): string;
     }
@@ -637,6 +645,8 @@ declare namespace Flatten {
     }
 
     class Multiline extends LinkedList {
+        /** Builds a new instance of this.constructor; override in a subclass whose constructor differs (P3.8). */
+        protected create(...args: any[]): this;
         constructor(args?: MultilineShapes);
 
         // getters
@@ -645,19 +655,19 @@ declare namespace Flatten {
         get box(): Box;
         get length(): number;
 
-        clone(): Multiline;
+        clone(): this;
         addVertex(pt: Point, edge: MultilineEdge): MultilineEdge;
-        split(pt: Point) : [Multiline | null, Multiline | null] | [];
-        split(ip: Point[]) : Multiline;
-        clip(polygon: Polygon): Multiline[];
+        split(pt: Point) : [this | null, this | null] | [];
+        split(ip: Point[]) : this;
+        clip(polygon: Polygon): this[];
         pointAtLength(length: number): Point|null;
         findEdgeByPoint(pt: Point): MultilineEdge | undefined;
         contains(shape: AnyShape): boolean;
         distanceTo(shape: AnyShape): [number, Segment];
         intersect(shape: AnyShape): Point[];
-        rotate(angle?: number, center?: Point): Multiline;
-        transform(matrix?: Matrix): Multiline;
-        translate(vec: Vector): Multiline;
+        rotate(angle?: number, center?: Point): this;
+        transform(matrix?: Matrix): this;
+        translate(vec: Vector): this;
         toShapes(): MultilineShapes;
         toJSON() : Object;
         svg(attrs?: SVGAttributes): string;
@@ -728,9 +738,9 @@ declare namespace Flatten.Utils {
 }
 
 declare namespace Flatten.BooleanOperations {
-    function unify(polygon1: Polygon, polygon2: Polygon): Polygon;
-    function subtract(polygon1: Polygon, polygon2: Polygon): Polygon;
-    function intersect(polygon1: Polygon, polygon2: Polygon): Polygon;
+    function unify<T extends Polygon>(polygon1: T, polygon2: Polygon): T;
+    function subtract<T extends Polygon>(polygon1: T, polygon2: Polygon): T;
+    function intersect<T extends Polygon>(polygon1: T, polygon2: Polygon): T;
     function innerClip(polygon1: Polygon, polygon2: Polygon): [AnyShape[], AnyShape[]];
     function outerClip(polygon1: Polygon, polygon2: Polygon): AnyShape[];
     function calculateIntersections(polygon1: Polygon, polygon2: Polygon): [Point[],Point[]];

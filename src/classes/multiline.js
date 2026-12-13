@@ -107,11 +107,23 @@ export class Multiline extends LinkedList {
     }
 
     /**
+     * Builds a new Multiline of the same class as this one, passing the arguments to its constructor.
+     * Methods that return a multiline build it here, so a subclass gets instances of the subclass back.
+     * Methods always call it with one argument, an array of shapes. Override it in a subclass whose
+     * constructor takes different arguments.
+     * @protected
+     * @returns {Multiline} new instance of this.constructor
+     */
+    create(shapes) {
+        return new this.constructor(shapes);
+    }
+
+    /**
      * Return new cloned instance of Multiline
      * @returns {Multiline}
      */
     clone() {
-        return new Multiline(this.toShapes());
+        return this.create(this.toShapes());
     }
 
     /**
@@ -253,7 +265,7 @@ export class Multiline extends LinkedList {
         if (head) before.push(head);
         if (tail) after.unshift(tail);
 
-        return [before.length > 0 ? new Multiline(before) : null, after.length > 0 ? new Multiline(after) : null];
+        return [before.length > 0 ? this.create(before) : null, after.length > 0 ? this.create(after) : null];
     }
 
     /**
@@ -317,7 +329,7 @@ export class Multiline extends LinkedList {
         let chain = [];
         const closeChain = () => {
             if (chain.length > 0) {
-                result.push(new Multiline(chain));
+                result.push(this.create(chain));
                 chain = [];
             }
         };
@@ -459,7 +471,7 @@ export class Multiline extends LinkedList {
      * @returns {Multiline}
      */
     translate(vec) {
-        return new Multiline(this.edges.map(edge => edge.shape.translate(vec)));
+        return this.create(this.edges.map(edge => edge.shape.translate(vec)));
     }
 
     /**
@@ -471,7 +483,7 @@ export class Multiline extends LinkedList {
      * @returns {Multiline} - new rotated polygon
      */
     rotate(angle = 0, center = new Point()) {
-        return new Multiline(this.edges.map(edge => edge.shape.rotate(angle, center)));
+        return this.create(this.edges.map(edge => edge.shape.rotate(angle, center)));
     }
 
     /**
@@ -481,7 +493,7 @@ export class Multiline extends LinkedList {
      * @returns {Multiline} - new multiline
      */
     transform(matrix = new Matrix()) {
-        return new Multiline(this.edges.map(edge => edge.shape.transform(matrix)));
+        return this.create(this.edges.map(edge => edge.shape.transform(matrix)));
     }
 
     /**

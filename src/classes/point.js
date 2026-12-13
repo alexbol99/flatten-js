@@ -84,11 +84,21 @@ export class Point extends Shape {
     }
 
     /**
+     * Builds a new Point of the same class as this one, see {@link Shape#create}.
+     * Methods always call it with <code>(x, y)</code>.
+     * @protected
+     * @returns {Point}
+     */
+    create(x, y) {
+        return new this.constructor(x, y);
+    }
+
+    /**
      * Return new cloned instance of point
      * @returns {Point}
      */
     clone() {
-        return new Point(this.x, this.y);
+        return this.create(this.x, this.y);
     }
 
     get vertices() {
@@ -123,7 +133,8 @@ export class Point extends Shape {
      * @returns {Point}
      */
     transform(m) {
-        return new Point(m.transform([this.x, this.y]));
+        const [x, y] = m.transform([this.x, this.y]);
+        return this.create(x, y);
     }
 
     /**
@@ -139,7 +150,7 @@ export class Point extends Shape {
         let vec = new Vector(this, line.pt);
         if (EQ_0(vec.cross(line.norm)))
             // vector to point from anchor point collinear to normal vector
-            return line.pt.clone();
+            return this.create(line.pt.x, line.pt.y);
 
         let dist = vec.dot(line.norm); // signed distance
         let proj_vec = line.norm.multiply(dist);

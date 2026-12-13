@@ -262,7 +262,16 @@ _Added in P3.5 (2026-12-13)._
   shared argument types, imported with `import type` everywhere.
 - Methods that return a shape of the receiver's class use `this`-typed helpers
   (P3.8: protected `create()` built on `this.constructor`), so subclasses get
-  their own type back.
+  their own type back. Done in P3.8: every shape class, `Vector`, `Box`,
+  `Matrix`, `Polygon` and `Multiline` has its own fixed-arity `create()`
+  (`new this.constructor(...)`, one monomorphic construct site per class; the
+  rest-parameter `create` on `Shape` is only the fallback), every such method builds its result with it, and each
+  class always passes the same constructor arguments, so a subclass with
+  another constructor overrides `create()` alone. Constructors keep their
+  `arg.name === 'point'` checks: adding brand checks to the `Vector`
+  constructor stopped V8 inlining it (2.2x slower vector arithmetic). `Face` and
+  `Edge` stay internal (polygons still build library faces and edges), and
+  static factories (`Arc.arcSE`) still return the library class.
 - Generated declarations replace `index.d.ts` (P3.14). Internal members are
   `protected` and tagged `@internal`, and `stripInternal` removes them from the
   published `.d.ts`. The list of hidden members is a separate decision (ADR

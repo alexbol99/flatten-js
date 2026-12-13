@@ -19,6 +19,26 @@ export class Shape {
     }
 
     /**
+     * Builds a new shape of the same class as this one, passing the arguments to its constructor.
+     * Every method that returns a shape of the receiver's class builds it here, so a subclass gets
+     * instances of the subclass back from clone(), translate(), rotate(), split() and so on. <br/>
+     * Override it in a subclass whose constructor takes different arguments, or that carries
+     * extra data the copy should keep. <br/>
+     * Methods always call it with the same arguments for a given class:
+     * Point and Vector <code>(x, y)</code> numbers, Segment <code>(start, end)</code> points,
+     * Line and Ray <code>(pt, norm)</code>, Circle <code>(pc, r)</code>,
+     * Arc <code>(pc, r, startAngle, endAngle, counterClockwise)</code>,
+     * Rect <code>(x, y, width, height)</code> numbers. Each of these classes declares its own
+     * fixed-arity create(), so each class keeps its own (monomorphic) construct site.
+     * @protected
+     * @param {...*} args - arguments of the base class constructor
+     * @returns {Shape} new instance of this.constructor
+     */
+    create(...args) {
+        return new this.constructor(...args);
+    }
+
+    /**
      * Returns new shape translated by given vector.
      * Translation vector may be also defined by a pair of numbers.
      * @param {Vector | (number, number) } args - Translation vector

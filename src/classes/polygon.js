@@ -158,11 +158,23 @@ export class Polygon {
     }
 
     /**
+     * Builds a new Polygon of the same class as this one, passing the arguments to its constructor.
+     * Methods that return a polygon build it here, so a subclass gets instances of the subclass back.
+     * Methods always call it with no arguments and then add faces. Override it in a subclass whose
+     * constructor takes different arguments.
+     * @protected
+     * @returns {Polygon} new instance of this.constructor
+     */
+    create() {
+        return new this.constructor();
+    }
+
+    /**
      * Create new cloned instance of the polygon
      * @returns {Polygon}
      */
     clone() {
-        let polygon = new Polygon();
+        let polygon = this.create();
         for (let face of this.faces) {
             polygon.addFace(face.shapes);
         }
@@ -175,7 +187,7 @@ export class Polygon {
      * @returns {Polygon}
      */
     createFromArray(polygons) {
-        const newPolygon = new Polygon();
+        const newPolygon = this.create();
         polygons.forEach(polygon => [...polygon.faces].forEach(face => newPolygon.addFace(face.shapes)));
         return newPolygon;
     }
@@ -554,7 +566,7 @@ export class Polygon {
     rearrange() {
         if (this.faces.size <= 1) return this.clone();
         const islands = this.splitToIslands();
-        const newPolygon = new Polygon();
+        const newPolygon = this.create();
         islands.forEach(island => {
             island.faces.forEach(face => newPolygon.addFace(face.shapes));
         });
@@ -728,7 +740,7 @@ export class Polygon {
      * @returns {Polygon}
      */
     translate(vec) {
-        let newPolygon = new Polygon();
+        let newPolygon = this.create();
         for (let face of this.faces) {
             newPolygon.addFace(face.shapes.map(shape => shape.translate(vec)));
         }
@@ -744,7 +756,7 @@ export class Polygon {
      * @returns {Polygon} - new rotated polygon
      */
     rotate(angle = 0, center = new Point()) {
-        let newPolygon = new Polygon();
+        let newPolygon = this.create();
         for (let face of this.faces) {
             newPolygon.addFace(face.shapes.map(shape => shape.rotate(angle, center)));
         }
@@ -758,7 +770,7 @@ export class Polygon {
      * @returns {Polygon}
      */
     scale(sx, sy) {
-        let newPolygon = new Polygon();
+        let newPolygon = this.create();
         for (let face of this.faces) {
             newPolygon.addFace(face.shapes.map(shape => shape.scale(sx, sy)));
         }
@@ -771,7 +783,7 @@ export class Polygon {
      * @returns {Polygon} - new polygon
      */
     transform(matrix = new Matrix()) {
-        let newPolygon = new Polygon();
+        let newPolygon = this.create();
         for (let face of this.faces) {
             newPolygon.addFace(face.shapes.map(shape => shape.transform(matrix)));
         }
@@ -792,7 +804,11 @@ export class Polygon {
      * @returns {Polygon[]}
      */
     toArray() {
-        return [...this.faces].map(face => face.toPolygon());
+        return [...this.faces].map(face => {
+            const polygon = this.create();
+            polygon.addFace(face.shapes);
+            return polygon;
+        });
     }
 
     /**
