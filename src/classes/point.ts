@@ -6,7 +6,7 @@ import {convertToString} from '../utils/attributes';
 import type {Matrix} from './matrix';
 import {Shape} from './shape';
 import {Errors} from '../utils/errors';
-import {KIND, kindOf, isPoint} from '../utils/kind';
+import {KIND, kindOf} from '../utils/kind';
 import {EQ, EQ_0, GT, LT} from '../utils/utils';
 import {Box} from './box';
 import {Segment} from './segment';
@@ -203,8 +203,9 @@ export class Point extends Shape {
      * @param shape
      */
     on(shape: AnyShape | Point): boolean {
-        if (isPoint(shape)) {
-            return this.equalTo(shape);
+        // Brand read inline, not through the shared (megamorphic) isPoint(), see ADR 0001 section 4
+        if (shape != null && (shape as Point)[KIND] === 'point') {
+            return this.equalTo(shape as Point);
         }
 
         const other = shape as {contains?: (pt: Point) => boolean};
