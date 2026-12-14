@@ -40,6 +40,25 @@ node bench/aggregate.mjs --ref ref --cur cur --out result.json
 npm run bench:compare -- bench/baseline-1.7.1.json result.json
 ```
 
+## Local A/B in one process
+
+Separate local runs differ by 30-90%, too much to decide anything. `bench/ab.mjs` loads two
+builds into one process and times every case in alternating order for several rounds, then
+reports the median of the per-round ratios `cur / ref`:
+
+```
+npm pack @flatten-js/core@1.7.1 && tar xzf flatten-js-core-1.7.1.tgz -C /tmp
+(cd /tmp/package && npm i --omit=dev --ignore-scripts)        # for its interval-tree dependency
+npm run build && node bench/ab.mjs --ref /tmp/package          # all cases, about 4 minutes
+node bench/ab.mjs --ref /tmp/package --suite micro --filter matrix --rounds 9 --cur-first
+```
+
+Besides the CI cases it runs the micro cases of `bench/micro.mjs` (single-shape methods, Matrix,
+Multiline, polygons with arcs, PlanarSet updates), which have no baseline and are for local use.
+V8's inline caches depend on what ran before (a shared helper slows down once it has seen many
+shape types), so confirm a suspected regression with the whole suite as well as with `--filter`,
+and with `--cur-first`.
+
 ## Why runs are paired
 
 GitHub-hosted `ubuntu-latest` runners come with several CPU models (AMD EPYC 7763, 9V74, 9V45,
