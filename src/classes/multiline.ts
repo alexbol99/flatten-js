@@ -54,9 +54,21 @@ export class Multiline extends LinkedList<MultilineEdge> {
             // only first and last may be rays
             const shapes = args[0] as MultilineEdgeShape[];
             const L = shapes.length;
-            const anyShape = (s: unknown) => isSegment(s) || isArc(s) || isRay(s) || isLine(s);
-            const anyShapeExceptLine = (s: unknown) => isSegment(s) || isArc(s) || isRay(s);
-            const shapeSegmentOrArc = (s: unknown) => isSegment(s) || isArc(s);
+            // One brand read per shape, at read sites of their own: the shared isSegment()/isArc()/..
+            // helpers are megamorphic in mixed workloads, see ADR 0001 section 4
+            const kind = (s: unknown) => (s == null ? undefined : (s as {[KIND]?: string})[KIND]);
+            const anyShape = (s: unknown) => {
+                const k = kind(s);
+                return k === 'segment' || k === 'arc' || k === 'ray' || k === 'line';
+            };
+            const anyShapeExceptLine = (s: unknown) => {
+                const k = kind(s);
+                return k === 'segment' || k === 'arc' || k === 'ray';
+            };
+            const shapeSegmentOrArc = (s: unknown) => {
+                const k = kind(s);
+                return k === 'segment' || k === 'arc';
+            };
             const validShapes =
                 (L === 1 && anyShape(shapes[0])) ||
                 (L > 1 &&
@@ -65,7 +77,10 @@ export class Multiline extends LinkedList<MultilineEdge> {
                     shapes.slice(1, L - 1).every(shapeSegmentOrArc));
 
             if (validShapes) {
-                this.isInfinite = shapes.some(shape => isRay(shape) || isLine(shape));
+                this.isInfinite = shapes.some(shape => {
+                    const k = kind(shape);
+                    return k === 'ray' || k === 'line';
+                });
 
                 for (const shape of shapes) {
                     const edge = new Edge(shape);

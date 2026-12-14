@@ -153,9 +153,27 @@ export class Matrix {
     rotate(angle: number, centerX = 0.0, centerY = 0.0): this {
         const cos = Math.cos(angle);
         const sin = Math.sin(angle);
-        return this.translate(centerX, centerY)
-            .multiply(new Matrix(cos, sin, -sin, cos, 0, 0))
-            .translate(-centerX, -centerY);
+        // Same floating-point steps as this.translate(centerX, centerY).multiply(rotation)
+        // .translate(-centerX, -centerY), without building the intermediate matrices (P3.15).
+        // x * 1 is exactly x, so the terms of the identity part are written without it.
+        if (typeof centerX != 'number' || typeof centerY != 'number') throw Errors.ILLEGAL_PARAMETERS;
+        const {a, b, c, d} = this;
+        const a1 = a + c * 0,
+            b1 = b + d * 0,
+            c1 = a * 0 + c,
+            d1 = b * 0 + d;
+        const a2 = a1 * cos + c1 * sin,
+            b2 = b1 * cos + d1 * sin,
+            c2 = a1 * -sin + c1 * cos,
+            d2 = b1 * -sin + d1 * cos;
+        return this.create(
+            a2 + c2 * 0,
+            b2 + d2 * 0,
+            a2 * 0 + c2,
+            b2 * 0 + d2,
+            a2 * -centerX + c2 * -centerY + (a1 * 0 + c1 * 0 + (a * centerX + c * centerY + this.tx)),
+            b2 * -centerX + d2 * -centerY + (b1 * 0 + d1 * 0 + (b * centerX + d * centerY + this.ty))
+        );
     }
 
     /**
