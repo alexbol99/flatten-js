@@ -1,7 +1,7 @@
 /**
  * Module groups of ADR 0001 (adr/0001-module-layout.md, section 2).
  * A runtime import may point to the same or a lower group, never a higher one.
- * Groups 2 to 4 (curves, Rect, polygon) are added as their modules leave the registry (P3.4 to P3.6).
+ * Groups 3 and 4 (Rect, polygon) are added as their modules leave the registry (P3.5, P3.6).
  */
 
 // Group 0: leaves
@@ -15,6 +15,8 @@ const LINEAR = [
     '^src/classes/(shape|vector|point|segment|line|ray)\\.js$',
     '^src/algorithms/(distance_linear|intersection_linear|split)\\.js$'
 ];
+// Group 2: curves
+const CURVES = ['^src/classes/(circle|arc)\\.js$', '^src/algorithms/(distance_curves|intersection_curves)\\.js$'];
 
 // Box still extends Shape and reads the registry until the Box/Rect split (ADR 0001, section 6)
 const BOX_UNTIL_RECT_SPLIT = '^src/classes/box\\.js$';
@@ -35,6 +37,14 @@ module.exports = {
             severity: 'error',
             from: {path: LINEAR},
             to: {path: '^src/', pathNot: [...LEAVES, ...LINEAR]}
+        },
+        {
+            name: 'curves-import-only-curves-and-lower',
+            comment:
+                'Group 2 modules may import only groups 0 to 2, and not the Flatten registry (ADR 0001, section 2).',
+            severity: 'error',
+            from: {path: CURVES},
+            to: {path: '^src/', pathNot: [...LEAVES, ...LINEAR, ...CURVES]}
         }
     ],
     options: {

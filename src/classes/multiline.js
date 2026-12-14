@@ -5,7 +5,7 @@ import LinkedList from '../data_structures/linked_list';
 import {convertToString} from '../utils/attributes';
 import * as Intersection from '../algorithms/intersection';
 import {INSIDE} from '../utils/constants';
-import {KIND, isPoint, isSegment} from '../utils/kind';
+import {KIND, isArc, isCircle, isPoint, isSegment} from '../utils/kind';
 import {Errors} from '../utils/errors';
 import {Matrix} from './matrix';
 import {splitShapeByPoints} from '../algorithms/split';
@@ -360,16 +360,16 @@ export class Multiline extends LinkedList {
     }
 
     /**
-     * Distance from a lower-ranked shape (Point, Segment, Line) to this shape, oriented from that shape:
+     * Distance from a lower-ranked shape (Point, Segment, Line, Circle, Arc) to this shape, oriented from that shape:
      * the same result as <code>shape.distanceTo(this)</code> in 1.x. Lets the lower-ranked classes answer
      * <code>distanceTo()</code> by calling back, without importing this class (ADR 0001, section 3).
-     * @param {Point|Segment|Line} shape
+     * @param {Point|Segment|Line|Circle|Arc} shape
      * @returns {Array} [distance, shortest segment from the shape to this shape]
      * @protected
      * @ignore
      */
     distanceFrom(shape) {
-        if (isPoint(shape) || isSegment(shape)) {
+        if (isPoint(shape) || isSegment(shape) || isCircle(shape) || isArc(shape)) {
             return Flatten.Distance.shape2multiline(shape, this);
         }
     }

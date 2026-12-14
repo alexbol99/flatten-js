@@ -3,15 +3,27 @@
  */
 
 'use strict';
-import Flatten from '../flatten';
-import * as Intersection from '../algorithms/intersection';
 import {convertToString} from '../utils/attributes';
 import {Shape} from './shape';
-import {PIx2} from '../utils/constants';
-import {KIND, isLine, isPoint, isSegment} from '../utils/kind';
-import {EQ, LE} from '../utils/utils';
-import {Errors} from '../utils/errors';
+import {Point} from './point';
+import {Vector} from './vector';
+import {Segment} from './segment';
+import {Box} from './box';
+import {Circle} from './circle';
 import {Matrix} from './matrix';
+import {PIx2} from '../utils/constants';
+import {KIND, kindOf, isPoint} from '../utils/kind';
+import {EQ, LE} from '../utils/utils';
+import {shape2planarSet} from '../algorithms/distance_linear';
+import {point2arc, segment2arc, arc2line, arc2circle, arc2arc} from '../algorithms/distance_curves';
+import {
+    intersectLine2Arc,
+    intersectRay2Arc,
+    intersectSegment2Arc,
+    intersectArc2Circle,
+    intersectArc2Box,
+    intersectArc2Arc
+} from '../algorithms/intersection_curves';
 
 /**
  * Class representing a circular arc
@@ -40,7 +52,7 @@ export class Arc extends Shape {
          * Arc center
          * @type {Point}
          */
-        this.pc = new Flatten.Point();
+        this.pc = new Point();
         /**
          * Arc radius
          * @type {number}
@@ -66,14 +78,15 @@ export class Arc extends Shape {
 
         if (args.length === 1 && args[0] instanceof Object && args[0].name === 'arc') {
             let {pc, r, startAngle, endAngle, counterClockwise} = args[0];
-            this.pc = new Flatten.Point(pc.x, pc.y);
+            this.pc = new Point(pc.x, pc.y);
             this.r = r;
             this.startAngle = startAngle;
             this.endAngle = endAngle;
             this.counterClockwise = counterClockwise;
         } else {
             let [pc, r, startAngle, endAngle, counterClockwise] = [...args];
-            if (pc && pc instanceof Flatten.Point) this.pc = pc.clone();
+            // Brand read inline, as in the Segment and Line constructors (ADR 0001, section 4)
+            if (pc && pc[KIND] === 'point') this.pc = pc.clone();
             if (r !== undefined) this.r = r;
             if (startAngle !== undefined) this.startAngle = startAngle;
             if (endAngle !== undefined) this.endAngle = endAngle;
@@ -88,7 +101,7 @@ export class Arc extends Shape {
      * @returns {Arc}
      */
     clone() {
-        return new Flatten.Arc(this.pc.clone(), this.r, this.startAngle, this.endAngle, this.counterClockwise);
+        return new Arc(this.pc.clone(), this.r, this.startAngle, this.endAngle, this.counterClockwise);
     }
 
     /**
@@ -131,7 +144,7 @@ export class Arc extends Shape {
      * @returns {Point}
      */
     get start() {
-        let p0 = new Flatten.Point(this.pc.x + this.r, this.pc.y);
+        let p0 = new Point(this.pc.x + this.r, this.pc.y);
         return p0.rotate(this.startAngle, this.pc);
     }
 
@@ -140,7 +153,7 @@ export class Arc extends Shape {
      * @returns {Point}
      */
     get end() {
-        let p0 = new Flatten.Point(this.pc.x + this.r, this.pc.y);
+        let p0 = new Point(this.pc.x + this.r, this.pc.y);
         return p0.rotate(this.endAngle, this.pc);
     }
 
@@ -170,7 +183,7 @@ export class Arc extends Shape {
      */
     get box() {
         let func_arcs = this.breakToFunctional();
-        let box = func_arcs.reduce((acc, arc) => acc.merge(arc.start.box), new Flatten.Box());
+        let box = func_arcs.reduce((acc, arc) => acc.merge(arc.start.box), new Box());
         box = box.merge(this.end.box);
         return box;
     }
@@ -188,8 +201,8 @@ export class Arc extends Shape {
 
         if (pt.equalTo(this.start)) return true;
 
-        let angle = new Flatten.Vector(this.pc, pt).slope;
-        let test_arc = new Flatten.Arc(this.pc, this.r, this.startAngle, angle, this.counterClockwise);
+        let angle = new Vector(this.pc, pt).slope;
+        let test_arc = new Arc(this.pc, this.r, this.startAngle, angle, this.counterClockwise);
         return LE(test_arc.length, this.length);
     }
 
@@ -205,11 +218,11 @@ export class Arc extends Shape {
 
         if (this.end.equalTo(pt)) return [this.clone(), null];
 
-        let angle = new Flatten.Vector(this.pc, pt).slope;
+        let angle = new Vector(this.pc, pt).slope;
 
         return [
-            new Flatten.Arc(this.pc, this.r, this.startAngle, angle, this.counterClockwise),
-            new Flatten.Arc(this.pc, this.r, angle, this.endAngle, this.counterClockwise)
+            new Arc(this.pc, this.r, this.startAngle, angle, this.counterClockwise),
+            new Arc(this.pc, this.r, angle, this.endAngle, this.counterClockwise)
         ];
     }
 
@@ -219,7 +232,7 @@ export class Arc extends Shape {
      */
     middle() {
         let endAngle = this.counterClockwise ? this.startAngle + this.sweep / 2 : this.startAngle - this.sweep / 2;
-        let arc = new Flatten.Arc(this.pc, this.r, this.startAngle, endAngle, this.counterClockwise);
+        let arc = new Arc(this.pc, this.r, this.startAngle, endAngle, this.counterClockwise);
         return arc.end;
     }
 
@@ -236,7 +249,7 @@ export class Arc extends Shape {
         let endAngle = this.counterClockwise
             ? this.startAngle + this.sweep * factor
             : this.startAngle - this.sweep * factor;
-        let arc = new Flatten.Arc(this.pc, this.r, this.startAngle, endAngle, this.counterClockwise);
+        let arc = new Arc(this.pc, this.r, this.startAngle, endAngle, this.counterClockwise);
         return arc.end;
     }
 
@@ -254,32 +267,25 @@ export class Arc extends Shape {
      * @returns {Point[]}
      */
     intersect(shape) {
-        if (shape instanceof Flatten.Point) {
-            return this.contains(shape) ? [shape] : [];
-        }
-        if (shape instanceof Flatten.Line) {
-            return Intersection.intersectLine2Arc(shape, this);
-        }
-        if (shape instanceof Flatten.Ray) {
-            return Intersection.intersectRay2Arc(shape, this);
-        }
-        if (shape instanceof Flatten.Circle) {
-            return Intersection.intersectArc2Circle(this, shape);
-        }
-        if (shape instanceof Flatten.Segment) {
-            return Intersection.intersectSegment2Arc(shape, this);
-        }
-        if (shape instanceof Flatten.Box) {
-            return Intersection.intersectArc2Box(this, shape);
-        }
-        if (shape instanceof Flatten.Arc) {
-            return Intersection.intersectArc2Arc(this, shape);
-        }
-        if (shape instanceof Flatten.Polygon) {
-            return Intersection.intersectArc2Polygon(this, shape);
-        }
-        if (shape instanceof Flatten.Multiline) {
-            return Intersection.intersectShape2Multiline(this, shape);
+        switch (kindOf(shape)) {
+            case 'point':
+                return this.contains(shape) ? [shape] : [];
+            case 'line':
+                return intersectLine2Arc(shape, this);
+            case 'ray':
+                return intersectRay2Arc(shape, this);
+            case 'circle':
+                return intersectArc2Circle(this, shape);
+            case 'segment':
+                return intersectSegment2Arc(shape, this);
+            case 'box':
+                return intersectArc2Box(this, shape);
+            case 'arc':
+                return intersectArc2Arc(this, shape);
+            // Higher-ranked shapes answer by call-back (ADR 0001, section 3)
+            case 'polygon':
+            case 'multiline':
+                return shape.intersect(this);
         }
     }
 
@@ -293,15 +299,15 @@ export class Arc extends Shape {
      * @ignore
      */
     distanceFrom(shape) {
-        if (isPoint(shape)) {
-            return Flatten.Distance.point2arc(shape, this);
-        }
-        if (isSegment(shape)) {
-            return Flatten.Distance.segment2arc(shape, this);
-        }
-        if (isLine(shape)) {
-            let [distance, shortest_segment] = Flatten.Distance.arc2line(this, shape);
-            return [distance, shortest_segment.reverse()];
+        switch (kindOf(shape)) {
+            case 'point':
+                return point2arc(shape, this);
+            case 'segment':
+                return segment2arc(shape, this);
+            case 'line': {
+                let [distance, shortest_segment] = arc2line(this, shape);
+                return [distance, shortest_segment.reverse()];
+            }
         }
     }
 
@@ -313,50 +319,32 @@ export class Arc extends Shape {
 
      */
     distanceTo(shape) {
-        if (shape instanceof Flatten.Point) {
-            let [dist, shortest_segment] = Flatten.Distance.point2arc(shape, this);
-            shortest_segment = shortest_segment.reverse();
-            return [dist, shortest_segment];
-        }
-
-        if (shape instanceof Flatten.Circle) {
-            let [dist, shortest_segment] = Flatten.Distance.arc2circle(this, shape);
-            return [dist, shortest_segment];
-        }
-
-        if (shape instanceof Flatten.Line) {
-            let [dist, shortest_segment] = Flatten.Distance.arc2line(this, shape);
-            return [dist, shortest_segment];
-        }
-
-        if (shape instanceof Flatten.Segment) {
-            let [dist, shortest_segment] = Flatten.Distance.segment2arc(shape, this);
-            shortest_segment = shortest_segment.reverse();
-            return [dist, shortest_segment];
-        }
-
-        if (shape instanceof Flatten.Arc) {
-            let [dist, shortest_segment] = Flatten.Distance.arc2arc(this, shape);
-            return [dist, shortest_segment];
-        }
-
-        if (shape instanceof Flatten.Box) {
-            let [dist, shortest_segment] = Flatten.Distance.shape2polygon(this, new Flatten.Polygon(shape));
-            return [dist, shortest_segment];
-        }
-
-        if (shape instanceof Flatten.Polygon) {
-            let [dist, shortest_segment] = Flatten.Distance.shape2polygon(this, shape);
-            return [dist, shortest_segment];
-        }
-
-        if (shape instanceof Flatten.PlanarSet) {
-            let [dist, shortest_segment] = Flatten.Distance.shape2planarSet(this, shape);
-            return [dist, shortest_segment];
-        }
-
-        if (shape instanceof Flatten.Multiline) {
-            return Flatten.Distance.shape2multiline(this, shape);
+        switch (kindOf(shape)) {
+            case 'point': {
+                let [dist, shortest_segment] = point2arc(shape, this);
+                return [dist, shortest_segment.reverse()];
+            }
+            case 'circle':
+                return arc2circle(this, shape);
+            case 'line': {
+                // Destructured as in 1.x: arc2line can return undefined (an arc whose nearest circle point
+                // to the line lies outside the arc), and 1.x then throws a TypeError here
+                let [dist, shortest_segment] = arc2line(this, shape);
+                return [dist, shortest_segment];
+            }
+            case 'segment': {
+                let [dist, shortest_segment] = segment2arc(shape, this);
+                return [dist, shortest_segment.reverse()];
+            }
+            case 'arc':
+                return arc2arc(this, shape);
+            case 'planarset':
+                return shape2planarSet(this, shape);
+            // Higher-ranked shapes answer by call-back (ADR 0001, section 3)
+            case 'box':
+            case 'polygon':
+            case 'multiline':
+                return shape.distanceFrom(this);
         }
     }
 
@@ -415,7 +403,7 @@ export class Arc extends Shape {
             if (incrementalSweep > this.sweep) {
                 break;
             }
-            func_arcs_array.push(new Flatten.Arc(this.pc, this.r, prev, next, this.counterClockwise));
+            func_arcs_array.push(new Arc(this.pc, this.r, prev, next, this.counterClockwise));
             prev = next;
         }
 
@@ -428,7 +416,7 @@ export class Arc extends Shape {
         // add the last arc
         next = endAngle;
         if (prev !== next) {
-            func_arcs_array.push(new Flatten.Arc(this.pc, this.r, prev, next, this.counterClockwise));
+            func_arcs_array.push(new Arc(this.pc, this.r, prev, next, this.counterClockwise));
         }
 
         return func_arcs_array;
@@ -439,7 +427,7 @@ export class Arc extends Shape {
      * @returns {Vector}
      */
     tangentInStart() {
-        let vec = new Flatten.Vector(this.pc, this.start);
+        let vec = new Vector(this.pc, this.start);
         let angle = this.counterClockwise ? Math.PI / 2 : -Math.PI / 2;
         return vec.rotate(angle).normalize();
     }
@@ -449,7 +437,7 @@ export class Arc extends Shape {
      * @returns {Vector}
      */
     tangentInEnd() {
-        let vec = new Flatten.Vector(this.pc, this.end);
+        let vec = new Vector(this.pc, this.end);
         let angle = this.counterClockwise ? -Math.PI / 2 : Math.PI / 2;
         return vec.rotate(angle).normalize();
     }
@@ -459,7 +447,7 @@ export class Arc extends Shape {
      * @returns {Arc}
      */
     reverse() {
-        return new Flatten.Arc(this.pc, this.r, this.endAngle, this.startAngle, !this.counterClockwise);
+        return new Arc(this.pc, this.r, this.endAngle, this.startAngle, !this.counterClockwise);
     }
 
     /**
@@ -475,20 +463,19 @@ export class Arc extends Shape {
         if (matrix.a * matrix.d < 0) {
             newDirection = !newDirection;
         }
-        return Flatten.Arc.arcSE(newCenter, newStart, newEnd, newDirection);
+        return Arc.arcSE(newCenter, newStart, newEnd, newDirection);
     }
 
     static arcSE(center, start, end, counterClockwise) {
-        let {vector} = Flatten;
-        let startAngle = vector(center, start).slope;
-        let endAngle = vector(center, end).slope;
+        let startAngle = new Vector(center, start).slope;
+        let endAngle = new Vector(center, end).slope;
         if (EQ(startAngle, endAngle)) {
             endAngle += 2 * Math.PI;
             counterClockwise = true;
         }
-        let r = vector(center, start).length;
+        let r = new Vector(center, start).length;
 
-        return new Flatten.Arc(center, r, startAngle, endAngle, counterClockwise);
+        return new Arc(center, r, startAngle, endAngle, counterClockwise);
     }
 
     definiteIntegral(ymin = 0) {
@@ -498,7 +485,7 @@ export class Arc extends Shape {
     }
 
     circularSegmentDefiniteIntegral(ymin) {
-        let segment = new Flatten.Segment(this.start, this.end);
+        let segment = new Segment(this.start, this.end);
         let areaTrapez = segment.definiteIntegral(ymin);
         // can't be full circle after breakToFunctional, consider zero-arc
         let areaCircularSegment = EQ(this.sweep, PIx2) ? 0 : this.circularSegmentArea();
@@ -515,10 +502,9 @@ export class Arc extends Shape {
      * @returns {Point[]} new array sorted
      */
     sortPoints(pts) {
-        let {vector} = Flatten;
         return pts.slice().sort((pt1, pt2) => {
-            let slope1 = vector(this.pc, pt1).slope;
-            let slope2 = vector(this.pc, pt2).slope;
+            let slope1 = new Vector(this.pc, pt1).slope;
+            let slope2 = new Vector(this.pc, pt2).slope;
             if (slope1 < slope2) {
                 return -1;
             }
@@ -543,7 +529,7 @@ export class Arc extends Shape {
         let sweepFlag = this.counterClockwise ? '1' : '0';
 
         if (EQ(this.sweep, 2 * Math.PI)) {
-            let circle = new Flatten.Circle(this.pc, this.r);
+            let circle = new Circle(this.pc, this.r);
             return circle.svg(attrs);
         } else {
             return `\n<path d="M${this.start.x},${this.start.y}
@@ -553,10 +539,8 @@ export class Arc extends Shape {
     }
 }
 
-Flatten.Arc = Arc;
 /**
  * Function to create arc equivalent to "new" constructor
  * @param args
  */
-export const arc = (...args) => new Flatten.Arc(...args);
-Flatten.arc = arc;
+export const arc = (...args) => new Arc(...args);

@@ -7,7 +7,7 @@ import Flatten from '../flatten';
 import {convertToString} from '../utils/attributes';
 import {Shape} from './shape';
 import {Errors} from '../utils/errors';
-import {KIND, isLine, isPoint, isSegment} from '../utils/kind';
+import {KIND, isArc, isCircle, isLine, isPoint, isSegment} from '../utils/kind';
 import {Matrix} from './matrix';
 
 /**
@@ -301,10 +301,10 @@ export class Box extends Shape {
     }
 
     /**
-     * Distance from a lower-ranked shape (Point, Segment, Line) to this shape, oriented from that shape:
+     * Distance from a lower-ranked shape (Point, Segment, Line, Circle, Arc) to this shape, oriented from that shape:
      * the same result as <code>shape.distanceTo(this)</code> in 1.x. Lets the lower-ranked classes answer
      * <code>distanceTo()</code> by calling back, without importing this class (ADR 0001, section 3).
-     * @param {Point|Segment|Line} shape
+     * @param {Point|Segment|Line|Circle|Arc} shape
      * @returns {Array} [distance, shortest segment from the shape to this shape]
      * @protected
      * @ignore
@@ -313,7 +313,7 @@ export class Box extends Shape {
         if (isPoint(shape)) {
             return Flatten.Distance.point2polygon(shape, new Flatten.Polygon(this));
         }
-        if (isSegment(shape) || isLine(shape)) {
+        if (isSegment(shape) || isLine(shape) || isCircle(shape) || isArc(shape)) {
             return Flatten.Distance.shape2polygon(shape, new Flatten.Polygon(this));
         }
     }
