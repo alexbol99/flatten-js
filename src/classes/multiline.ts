@@ -1,5 +1,3 @@
-'use strict';
-
 import LinkedList from '../data_structures/linked_list';
 import {convertToString} from '../utils/attributes';
 import * as Intersection from '../algorithms/intersection';
@@ -17,32 +15,49 @@ import {shape2multiline, multiline2multiline} from '../algorithms/distance_linea
 import {Errors} from '../utils/errors';
 import {Matrix} from './matrix';
 import {splitShapeByPoints} from '../algorithms/split';
+import type {SVGAttributes} from '../utils/attributes';
+import type {Arc} from './arc';
+import type {Rect} from './rect';
+import type {Vector} from './vector';
+import type {ShapeJSON} from './shape';
+import type {MultilineEdge, MultilineEdgeShape} from './edge';
+import type {AnyShape, DistanceResult, PointLike} from '../types';
 
 /**
  * Class Multiline represent connected path of [edges]{@link Edge}, where each edge may be
  * [segment]{@link Segment}, [arc]{@link Arc}, [line]{@link Line} or [ray]{@link Ray}
  */
-export class Multiline extends LinkedList {
+export class Multiline extends LinkedList<MultilineEdge> {
     /**
      * Type brand, see src/utils/kind.js
      * @ignore
      */
-    get [KIND]() {
+    get [KIND](): 'multiline' {
         return 'multiline';
     }
 
-    constructor(...args) {
+    /** True if the multiline has a ray or a line edge */
+    declare isInfinite: boolean;
+
+    /**
+     * Multiline is constructed from an array of shapes, each one starting where the previous one ends:
+     * segments and arcs, a ray as the first and as the last shape, or a single line
+     * @param shapes - array of shapes
+     */
+    constructor(shapes?: MultilineEdgeShape[]);
+    // Constructor arguments are parsed at runtime, as in 1.x; the overload above is the typed form
+    constructor(...args: unknown[]) {
         super();
         this.isInfinite = false;
 
         if (args.length === 1 && args[0] instanceof Array && args[0].length > 0) {
             // there may be only one line and
             // only first and last may be rays
-            const shapes = args[0];
+            const shapes = args[0] as MultilineEdgeShape[];
             const L = shapes.length;
-            const anyShape = s => isSegment(s) || isArc(s) || isRay(s) || isLine(s);
-            const anyShapeExceptLine = s => isSegment(s) || isArc(s) || isRay(s);
-            const shapeSegmentOrArc = s => isSegment(s) || isArc(s);
+            const anyShape = (s: unknown) => isSegment(s) || isArc(s) || isRay(s) || isLine(s);
+            const anyShapeExceptLine = (s: unknown) => isSegment(s) || isArc(s) || isRay(s);
+            const shapeSegmentOrArc = (s: unknown) => isSegment(s) || isArc(s);
             const validShapes =
                 (L === 1 && anyShape(shapes[0])) ||
                 (L > 1 &&
@@ -53,8 +68,8 @@ export class Multiline extends LinkedList {
             if (validShapes) {
                 this.isInfinite = shapes.some(shape => isRay(shape) || isLine(shape));
 
-                for (let shape of shapes) {
-                    let edge = new Edge(shape);
+                for (const shape of shapes) {
+                    const edge = new Edge(shape);
                     this.append(edge);
                 }
 
@@ -67,40 +82,37 @@ export class Multiline extends LinkedList {
 
     /**
      * (Getter) Return array of edges
-     * @returns {Edge[]}
      */
-    get edges() {
+    get edges(): MultilineEdge[] {
         return [...this];
     }
 
     /**
      * (Getter) Return bounding box of the multiline
-     * @returns {Box}
      */
-    get box() {
+    get box(): Box {
         return this.edges.reduce((acc, edge) => acc.merge(edge.box), new Box());
     }
 
     /**
      * (Getter) Returns array of vertices
-     * @returns {Point[]}
      */
-    get vertices() {
-        let v = this.edges.map(edge => edge.start);
-        v.push(this.last.end);
+    get vertices(): Point[] {
+        // A line has no start, the last ray has no end: undefined vertices, as in 1.x
+        const v = this.edges.map(edge => edge.start) as Point[];
+        v.push(this.last!.end as Point);
         return v;
     }
 
     /**
      * (Getter) Returns length of the multiline, return POSITIVE_INFINITY if multiline is infinite
-     * @returns {number}
      */
-    get length() {
+    get length(): number {
         if (this.isEmpty()) return 0;
         if (this.isInfinite) return Number.POSITIVE_INFINITY;
 
         let len = 0;
-        for (let edge of this) {
+        for (const edge of this) {
             len += edge.length;
         }
         return len;
@@ -124,11 +136,10 @@ export class Multiline extends LinkedList {
      * (segment.intersect(polygon) asks the polygon), the argument's adopt() applies first.
      * Results of this object's own class are built by create(), not passed here. Getters
      * (start, end, center, box, vertices) and edges and faces of polygons are not passed here.
-     * @protected
-     * @param {Object} shape - result built by the library
-     * @returns {Object} the shape to return to the caller
+     * @param shape - result built by the library
+     * @returns the shape to return to the caller
      */
-    adopt(shape) {
+    protected adopt<T>(shape: T): T {
         return shape;
     }
 
@@ -137,18 +148,16 @@ export class Multiline extends LinkedList {
      * Methods that return a multiline build it here, so a subclass gets instances of the subclass back.
      * Methods always call it with one argument, an array of shapes. Override it in a subclass whose
      * constructor takes different arguments.
-     * @protected
-     * @returns {Multiline} new instance of this.constructor
+     * @returns new instance of this.constructor
      */
-    create(shapes) {
-        return new this.constructor(shapes);
+    protected create(shapes: MultilineEdgeShape[]): this {
+        return new (this.constructor as MultilineConstructor<this>)(shapes);
     }
 
     /**
      * Return new cloned instance of Multiline
-     * @returns {Multiline}
      */
-    clone() {
+    clone(): this {
         return this.create(this.toShapes());
     }
 
@@ -156,13 +165,13 @@ export class Multiline extends LinkedList {
      * Set arc_length property for each of the edges in the multiline.
      * Arc_length of the edge is the arc length from the multiline start vertex to the edge start vertex
      */
-    setArcLength() {
-        for (let edge of this) {
+    setArcLength(): void {
+        for (const edge of this) {
             this.setOneEdgeArcLength(edge);
         }
     }
 
-    setOneEdgeArcLength(edge) {
+    setOneEdgeArcLength(edge: MultilineEdge): void {
         if (edge === this.first) {
             edge.arc_length = 0.0;
         } else if (edge.prev === this.first && isRay(edge.prev.shape)) {
@@ -177,14 +186,13 @@ export class Multiline extends LinkedList {
     /**
      * Return point on multiline at given length from the start of the multiline
      * @param length
-     * @returns {Point | null}
      */
-    pointAtLength(length) {
+    pointAtLength(length: number): Point | null {
         if (length > this.length || length < 0) return null;
         if (this.isInfinite) return null;
 
         let point = null;
-        for (let edge of this) {
+        for (const edge of this) {
             if (length >= edge.arc_length && (edge === this.last || length < edge.next.arc_length)) {
                 point = edge.pointAtLength(length - edge.arc_length);
                 break;
@@ -195,15 +203,14 @@ export class Multiline extends LinkedList {
 
     /**
      * Split edge and add new vertex, return new edge inserted
-     * @param {Point} pt - point on edge that will be added as new vertex
-     * @param {Edge} edge - edge to split
-     * @returns {Edge}
+     * @param pt - point on edge that will be added as new vertex
+     * @param edge - edge to split
      */
-    addVertex(pt, edge) {
+    addVertex(pt: Point, edge: MultilineEdge): MultilineEdge {
         // Issue #267: split the edge with respect to the direction of the multiline.
         // Plain shape.split() does not know that the first ray is traversed from infinity to its origin,
         // and Ray.split() returns a single ray when the point is its origin
-        let shapes = this.splitEdgeShape(edge, pt);
+        const shapes = this.splitEdgeShape(edge, pt);
 
         if (shapes[0] === null)
             // point incident to edge start vertex, return previous edge
@@ -213,20 +220,25 @@ export class Multiline extends LinkedList {
             // point incident to edge end vertex, return edge itself
             return edge;
 
-        let newEdge = new Edge(shapes[0]);
-        let edgeBefore = edge.prev;
+        const newEdge: MultilineEdge = new Edge(shapes[0]!);
+        const edgeBefore = edge.prev;
 
         /* Insert first split edge into linked list after edgeBefore */
         this.insert(newEdge, edgeBefore); // edge.face ?
 
         // Update edge shape with second split edge keeping links
-        edge.shape = shapes[1];
+        edge.shape = shapes[1]!;
 
         return newEdge;
     }
 
-    getChain(edgeFrom, edgeTo) {
-        let edges = [];
+    /**
+     * Returns array of edges from edgeFrom to edgeTo, following the links
+     * @param edgeFrom - first edge of the chain
+     * @param edgeTo - last edge of the chain
+     */
+    getChain(edgeFrom: MultilineEdge, edgeTo: MultilineEdge): MultilineEdge[] {
+        const edges = [];
         for (let edge = edgeFrom; edge !== edgeTo.next; edge = edge.next) {
             edges.push(edge);
         }
@@ -248,18 +260,20 @@ export class Multiline extends LinkedList {
      * </ul>
      * The original multiline may be restored from the parts with
      * <code>new Multiline([...before.toShapes(), ...after.toShapes()])</code>
-     * @param {Point|Point[]} ip - split point, or array of points to be added as new vertices
-     * @returns {Array<Multiline|null>|Multiline}
+     * @param ip - split point, or array of points to be added as new vertices
      */
-    split(ip) {
+    split(ip: Point): [this | null, this | null] | [];
+    split(ip: Point[]): this;
+    split(ip: Point | Point[]): [this | null, this | null] | [] | this {
         // New form (issue #196): split by a single point into two multilines, like other shapes do
         if (isPoint(ip)) {
             return this.splitByPoint(ip);
         }
 
         // Original form: add points as vertices and return mutated multiline
-        for (let pt of ip) {
-            let edge = this.findEdgeByPoint(pt);
+        for (const pt of ip as Point[]) {
+            // A point off the multiline gives undefined, and addVertex() throws TypeError, as in 1.x
+            const edge = this.findEdgeByPoint(pt) as MultilineEdge;
             this.addVertex(pt, edge);
         }
         return this;
@@ -267,11 +281,11 @@ export class Multiline extends LinkedList {
 
     /**
      * Split multiline by a point into two new multilines, see {@link Multiline#split}
-     * @param {Point} pt - split point
-     * @returns {Array<Multiline|null>} [before, after], or empty array if point does not belong to multiline
-     * @private
+     * @param pt - split point
+     * @returns [before, after], or empty array if point does not belong to multiline
+     * @internal Helper of split()
      */
-    splitByPoint(pt) {
+    splitByPoint(pt: Point): [this | null, this | null] | [] {
         const edge = this.findEdgeByPoint(pt);
         if (edge === undefined) return [];
 
@@ -279,11 +293,11 @@ export class Multiline extends LinkedList {
         const [head, tail] = this.splitEdgeShape(edge, pt);
 
         // Edges before and after the split edge are copied without changes
-        const before = [];
-        for (let e = this.first; e !== edge; e = e.next) {
+        const before: MultilineEdgeShape[] = [];
+        for (let e = this.first!; e !== edge; e = e.next) {
             before.push(e.shape.clone());
         }
-        const after = [];
+        const after: MultilineEdgeShape[] = [];
         for (let e = edge.next; e !== undefined; e = e.next) {
             after.push(e.shape.clone());
         }
@@ -299,18 +313,17 @@ export class Multiline extends LinkedList {
      * of the multiline. Returns pair [head, tail], where head is the part between the start of the edge
      * and the point and tail is the part between the point and the end of the edge.
      * Part is null when the point is incident to the start or to the end of the edge.
-     * @param {Edge} edge - edge of this multiline that contains the point
-     * @param {Point} pt - split point
-     * @returns {Array<Shape|null>}
-     * @private
+     * @param edge - edge of this multiline that contains the point
+     * @param pt - split point
+     * @internal Helper of split() and addVertex()
      */
-    splitEdgeShape(edge, pt) {
+    splitEdgeShape(edge: MultilineEdge, pt: Point): [MultilineEdgeShape | null, MultilineEdgeShape | null] {
         const shape = edge.shape;
 
         if (isLine(shape)) {
             // A line may only be the single edge of the multiline. Line.split(pt) returns two opposite rays:
             // the first one goes from the point back to infinity, the second one goes forward
-            return shape.split(pt);
+            return shape.split(pt) as [Ray, Ray];
         }
 
         if (isRay(shape)) {
@@ -328,7 +341,7 @@ export class Multiline extends LinkedList {
         }
 
         // Segment or arc: split() already returns [head, tail] with null for empty part
-        return shape.split(pt);
+        return (shape as Segment | Arc).split(pt);
     }
 
     /**
@@ -342,17 +355,17 @@ export class Multiline extends LinkedList {
      * Holes are respected, so a multiline crossing a hole is split into several parts.
      * Resulting multilines keep the direction of the original multiline and are
      * returned in the order they appear along it. The original multiline is not mutated.
-     * @param {Polygon} polygon - clipping polygon
-     * @returns {Multiline[]} - array of multilines inside the polygon, empty if there are none
+     * @param polygon - clipping polygon
+     * @returns array of multilines inside the polygon, empty if there are none
      */
-    clip(polygon) {
+    clip(polygon: Polygon): this[] {
         if (this.isEmpty() || polygon.isEmpty()) return [];
 
         // Intersections are computed and applied per edge rather than collected into one
         // list for split(): split() looks up the edge by point, which picks the wrong edge
         // when the path revisits the same boundary point.
-        const result = [];
-        let chain = [];
+        const result: this[] = [];
+        let chain: MultilineEdgeShape[] = [];
         const closeChain = () => {
             if (chain.length > 0) {
                 result.push(this.create(chain));
@@ -360,17 +373,18 @@ export class Multiline extends LinkedList {
             }
         };
 
-        for (let edge of this) {
-            const ip = Intersection.intersectEdge2Polygon(edge, polygon);
+        for (const edge of this) {
+            const ip: Point[] = Intersection.intersectEdge2Polygon(edge, polygon);
             let pieces = splitShapeByPoints(edge.shape, ip);
             if (isRay(edge.shape) && edge === this.first && edge !== this.last) {
                 // splitShapeByPoints() returns pieces of a ray from its origin to infinity, but the first ray
                 // of the multiline is traversed from infinity to its origin (see splitEdgeShape()).
                 // Reverse the order of the pieces and the direction of each segment to keep
                 // the direction of the multiline
-                pieces = pieces.reverse().map(piece => (piece === null ? null : piece.reverse()));
+                // Pieces of a ray are segments and a ray; only the segments are reversed here
+                pieces = pieces.reverse().map(piece => (piece === null ? null : (piece as Segment).reverse()));
             }
-            for (let piece of pieces) {
+            for (const piece of pieces) {
                 // null marks an unbounded piece (tail of a ray or line), always outside a polygon.
                 // setEdgeInclusion() uses ray shooting with library tolerance
                 if (piece !== null && setEdgeInclusion(new Edge(piece), polygon) === INSIDE) {
@@ -386,12 +400,11 @@ export class Multiline extends LinkedList {
 
     /**
      * Returns edge which contains given point
-     * @param {Point} pt
-     * @returns {Edge}
+     * @param pt
      */
-    findEdgeByPoint(pt) {
+    findEdgeByPoint(pt: Point): MultilineEdge | undefined {
         let edgeFound;
-        for (let edge of this) {
+        for (const edge of this) {
             if (edge.shape.contains(pt)) {
                 edgeFound = edge;
                 break;
@@ -404,23 +417,24 @@ export class Multiline extends LinkedList {
      * Distance from a lower-ranked shape (Point, Segment, Line, Circle, Arc) to this shape, oriented from that shape:
      * the same result as <code>shape.distanceTo(this)</code> in 1.x. Lets the lower-ranked classes answer
      * <code>distanceTo()</code> by calling back, without importing this class (ADR 0001, section 3).
-     * @param {Point|Segment|Line|Circle|Arc} shape
-     * @returns {Array} [distance, shortest segment from the shape to this shape]
-     * @protected
-     * @ignore
+     * @param shape
+     * @returns [distance, shortest segment from the shape to this shape]
+     * @internal
      */
-    distanceFrom(shape) {
+    distanceFrom(shape: AnyShape): DistanceResult {
         if (isPoint(shape) || isSegment(shape) || isCircle(shape) || isArc(shape)) {
             return shape2multiline(shape, this);
         }
+        // Other shapes are not supported: undefined, as in 1.x
+        return undefined as unknown as DistanceResult;
     }
 
     /**
      * Calculate distance and shortest segment from any shape to multiline
      * @param shape
-     * @returns {[number,Segment]}
+     * @returns [distance, shortest segment from this multiline to the shape]
      */
-    distanceTo(shape) {
+    distanceTo(shape: AnyShape): DistanceResult {
         if (isPoint(shape)) {
             const [dist, shortest_segment] = shape2multiline(shape, this);
             return adoptDistance(this, [dist, shortest_segment.reverse()]);
@@ -464,10 +478,9 @@ export class Multiline extends LinkedList {
 
     /**
      * Calculate intersection of multiline with other shape
-     * @param {Shape} shape
-     * @returns {Point[]}
+     * @param shape
      */
-    intersect(shape) {
+    intersect(shape: AnyShape): Point[] {
         if (isBox(shape)) {
             throw Errors.BOX_IS_NOT_A_SHAPE;
         }
@@ -481,9 +494,8 @@ export class Multiline extends LinkedList {
     /**
      * Return true if multiline contains the shape: no point of shape lies outside
      * @param shape
-     * @returns {boolean}
      */
-    contains(shape) {
+    contains(shape: AnyShape): boolean {
         if (isPoint(shape)) {
             return this.edges.some(edge => edge.shape.contains(shape));
         }
@@ -493,10 +505,9 @@ export class Multiline extends LinkedList {
 
     /**
      * Returns new multiline translated by vector vec
-     * @param {Vector} vec
-     * @returns {Multiline}
+     * @param vec
      */
-    translate(vec) {
+    translate(vec: Vector | PointLike): this {
         return this.create(this.edges.map(edge => edge.shape.translate(vec)));
     }
 
@@ -504,54 +515,50 @@ export class Multiline extends LinkedList {
      * Return new multiline rotated by given angle around given point
      * If point omitted, rotate around origin (0,0)
      * Positive value of angle defines rotation counterclockwise, negative - clockwise
-     * @param {number} angle - rotation angle in radians
-     * @param {Point} center - rotation center, default is (0,0)
-     * @returns {Multiline} - new rotated polygon
+     * @param angle - rotation angle in radians
+     * @param center - rotation center, default is (0,0)
+     * @returns new rotated multiline
      */
-    rotate(angle = 0, center = new Point()) {
+    rotate(angle = 0, center: PointLike = new Point()): this {
         return this.create(this.edges.map(edge => edge.shape.rotate(angle, center)));
     }
 
     /**
      * Return new multiline transformed using affine transformation matrix
      * Method does not support unbounded shapes
-     * @param {Matrix} matrix - affine transformation matrix
-     * @returns {Multiline} - new multiline
+     * @param matrix - affine transformation matrix
+     * @returns new multiline
      */
-    transform(matrix = new Matrix()) {
+    transform(matrix: Matrix = new Matrix()): this {
         return this.create(this.edges.map(edge => edge.shape.transform(matrix)));
     }
 
     /**
      * Transform multiline into array of shapes
-     * @returns {Shape[]}
      */
-    toShapes() {
+    toShapes(): MultilineEdgeShape[] {
         return this.edges.map(edge => edge.shape.clone());
     }
 
     /**
      * Name of the class, as the name getter of the other shapes
-     * @returns {string}
      */
-    get name() {
+    get name(): 'multiline' {
         return 'multiline';
     }
 
     /**
      * This method returns an object that defines how data will be
      * serialized when called JSON.stringify() method
-     * @returns {Object}
      */
-    toJSON() {
+    toJSON(): ShapeJSON[] {
         return this.edges.map(edge => edge.toJSON());
     }
 
     /**
      * Return string to be inserted into 'points' attribute of <polyline> element
-     * @returns {string}
      */
-    svgPoints() {
+    svgPoints(): string {
         return this.vertices.map(p => `${p.x},${p.y}`).join(' ');
     }
 
@@ -561,22 +568,21 @@ export class Multiline extends LinkedList {
      * [line]{@link Line}. These infinite parts cannot be drawn as is, so they are clipped
      * by the given box (usually the drawing area). If box is omitted, infinite parts are skipped:
      * a ray contributes only its origin vertex and a line produces an empty string.
-     * @param {Box} [box] - drawing area used to clip infinite edges
-     * @returns {string}
+     * @param [box] - drawing area used to clip infinite edges
      */
-    dpath(box) {
+    dpath(box?: Box | Rect): string {
         if (this.isEmpty()) return '';
 
         // Infinite multiline made of a single line: draw the chord of the line inside the box
-        if (isLine(this.first.shape)) {
+        if (isLine(this.first!.shape)) {
             if (box === undefined) return '';
-            const ips = Intersection.intersectLine2Box(this.first.shape, box);
+            const ips = Intersection.intersectLine2Box(this.first!.shape, box);
             if (ips.length < 2) return ''; // line misses the box or only touches its corner
             return `M${ips[0].x},${ips[0].y} L${ips[1].x},${ips[1].y}`;
         }
 
         let dPathStr = '';
-        for (let edge of this) {
+        for (const edge of this) {
             const shape = edge.shape;
             if (isRay(shape)) {
                 // Only the first and the last edges may be rays (checked in the constructor).
@@ -594,7 +600,8 @@ export class Multiline extends LinkedList {
                 }
             } else {
                 if (edge === this.first) {
-                    dPathStr += `M${edge.start.x},${edge.start.y}`;
+                    // Segment or arc here: they have a start
+                    dPathStr += `M${edge.start!.x},${edge.start!.y}`;
                 }
                 dPathStr += edge.svg();
             }
@@ -606,14 +613,15 @@ export class Multiline extends LinkedList {
      * Return string to draw multiline in svg.<br/>
      * Infinite parts of the multiline (rays or line) are clipped by the given box,
      * see {@link Multiline#dpath}. Calling svg(attrs) without a box is still supported.
-     * @param {Box} [box] - drawing area used to clip infinite edges
-     * @param {Object} [attrs] - an object with attributes for svg path element
-     * @returns {string}
+     * @param [box] - drawing area used to clip infinite edges
+     * @param [attrs] - an object with attributes for svg path element
      */
-    svg(...args) {
+    svg(attrs?: SVGAttributes): string;
+    svg(box: Box | Rect, attrs?: SVGAttributes): string;
+    svg(...args: unknown[]): string {
         // Backward compatible signature: svg(attrs) or svg(box, attrs)
         const box = isBox(args[0]) || isRect(args[0]) ? args[0] : undefined;
-        const attrs = (box ? args[1] : args[0]) || {};
+        const attrs = ((box ? args[1] : args[0]) || {}) as SVGAttributes;
         return `\n<path ${convertToString({fill: 'none', ...attrs})} d="\n${this.dpath(box)}" >\n</path>`;
     }
 }
@@ -621,17 +629,16 @@ export class Multiline extends LinkedList {
 /**
  * Return the point where the ray leaves the box, i.e. the farthest point of the ray inside the box,
  * or undefined if the ray does not intersect the box
- * @param {Ray} ray
- * @param {Box} box
- * @returns {Point|undefined}
+ * @param ray
+ * @param box
  */
-function rayExitPoint(ray, box) {
+function rayExitPoint(ray: Ray, box: Box | Rect): Point | undefined {
     const line = new Line(ray.pt, ray.norm);
     // Intersect the supporting line with the box and keep points on the ray (Ray.contains uses library tolerance)
-    const ips = Intersection.intersectLine2Box(line, box).filter(pt => ray.contains(pt));
+    const ips = (Intersection.intersectLine2Box(line, box) as Point[]).filter(pt => ray.contains(pt));
     let exitPoint;
     let maxDist = -1;
-    for (let pt of ips) {
+    for (const pt of ips) {
         const dist = ray.pt.distanceTo(pt)[0];
         if (dist > maxDist) {
             maxDist = dist;
@@ -647,23 +654,32 @@ function rayExitPoint(ray, box) {
 // them unchanged. Each class module has its own copy on purpose: one shared helper sees every
 // class at the same property read, which turned megamorphic and slowed distanceTo() and boolean
 // operations by about 6% in mixed workloads.
-function adoptDistance(owner, result) {
-    if (result != null && result[1] != null && owner.adopt !== undefined) {
-        result[1] = owner.adopt(result[1]);
+// The owner is typed AdoptOwner: adopt() is protected on Shape, and missing on a borrowing owner.
+/** Receiver of the adopt() helpers */
+interface AdoptOwner {
+    adopt?<T>(shape: T): T;
+}
+
+function adoptDistance(owner: object, result: DistanceResult): DistanceResult {
+    if (result != null && result[1] != null && (owner as AdoptOwner).adopt !== undefined) {
+        result[1] = (owner as AdoptOwner).adopt!(result[1]);
     }
     return result;
 }
 
-function adoptEach(owner, list) {
-    if (list != null && owner.adopt !== undefined) {
+function adoptEach<T>(owner: object, list: T[]): T[] {
+    if (list != null && (owner as AdoptOwner).adopt !== undefined) {
         for (let i = 0; i < list.length; i++) {
             const shape = list[i];
-            if (shape != null) list[i] = owner.adopt(shape);
+            if (shape != null) list[i] = (owner as AdoptOwner).adopt!(shape);
         }
     }
     return list;
 }
 
-function adoptOne(owner, shape) {
-    return shape == null || owner.adopt === undefined ? shape : owner.adopt(shape);
+function adoptOne<T>(owner: object, shape: T): T {
+    return shape == null || (owner as AdoptOwner).adopt === undefined ? shape : (owner as AdoptOwner).adopt!(shape);
 }
+
+/** Constructor of a Multiline subclass, as create() calls it */
+type MultilineConstructor<T> = new (shapes: MultilineEdgeShape[]) => T;
