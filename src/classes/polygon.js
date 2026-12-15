@@ -158,11 +158,49 @@ export class Polygon {
     }
 
     /**
+     * Hook for results of another class than this one. Every method that returns such a shape
+     * (intersection points, the shortest segment of distanceTo(), toArc(), middle(), split pieces
+     * of another class...) passes each one through this method. The default returns it unchanged.
+     * Override it in a subclass to return your own classes, typically with one shared function
+     * for a whole family of subclasses:
+     * <pre>
+     * const toMyShape = s => {
+     *     if (s instanceof Point) return s instanceof MyPoint ? s : new MyPoint(s);
+     *     if (s instanceof Segment) return s instanceof MySegment ? s : new MySegment(s);
+     *     return s;
+     * };
+     * class MyCircle extends Circle { adopt(shape) { return toMyShape(shape); } }
+     * </pre>
+     * The receiver's adopt() applies. When the receiver hands a pair to a higher-ranked argument
+     * (segment.intersect(polygon) asks the polygon), the argument's adopt() applies first.
+     * Results of this object's own class are built by create(), not passed here. Getters
+     * (start, end, center, box, vertices) and edges and faces of polygons are not passed here.
+     * @protected
+     * @param {Object} shape - result built by the library
+     * @returns {Object} the shape to return to the caller
+     */
+    adopt(shape) {
+        return shape;
+    }
+
+    /**
+     * Builds a new Polygon of the same class as this one, passing the arguments to its constructor.
+     * Methods that return a polygon build it here, so a subclass gets instances of the subclass back.
+     * Methods always call it with no arguments and then add faces. Override it in a subclass whose
+     * constructor takes different arguments.
+     * @protected
+     * @returns {Polygon} new instance of this.constructor
+     */
+    create() {
+        return new this.constructor();
+    }
+
+    /**
      * Create new cloned instance of the polygon
      * @returns {Polygon}
      */
     clone() {
-        let polygon = new Polygon();
+        let polygon = this.create();
         for (let face of this.faces) {
             polygon.addFace(face.shapes);
         }
@@ -175,7 +213,7 @@ export class Polygon {
      * @returns {Polygon}
      */
     createFromArray(polygons) {
-        const newPolygon = new Polygon();
+        const newPolygon = this.create();
         polygons.forEach(polygon => [...polygon.faces].forEach(face => newPolygon.addFace(face.shapes)));
         return newPolygon;
     }
@@ -554,7 +592,7 @@ export class Polygon {
     rearrange() {
         if (this.faces.size <= 1) return this.clone();
         const islands = this.splitToIslands();
-        const newPolygon = new Polygon();
+        const newPolygon = this.create();
         islands.forEach(island => {
             island.faces.forEach(face => newPolygon.addFace(face.shapes));
         });
@@ -645,13 +683,13 @@ export class Polygon {
         if (isPoint(shape)) {
             let [dist, shortest_segment] = point2polygon(shape, this);
             shortest_segment = shortest_segment.reverse();
-            return [dist, shortest_segment];
+            return adoptDistance(this, [dist, shortest_segment]);
         }
 
         if (isCircle(shape) || isLine(shape) || isSegment(shape) || isArc(shape)) {
             let [dist, shortest_segment] = shape2polygon(shape, this);
             shortest_segment = shortest_segment.reverse();
-            return [dist, shortest_segment];
+            return adoptDistance(this, [dist, shortest_segment]);
         }
 
         if (isBox(shape)) {
@@ -675,7 +713,7 @@ export class Polygon {
                     min_dist_and_segment = [dist, shortest_segment];
                 }
             }
-            return min_dist_and_segment;
+            return adoptDistance(this, min_dist_and_segment);
         }
     }
 
@@ -686,35 +724,35 @@ export class Polygon {
      */
     intersect(shape) {
         if (isPoint(shape)) {
-            return this.contains(shape) ? [shape] : [];
+            return adoptEach(this, this.contains(shape) ? [shape] : []);
         }
 
         if (isLine(shape)) {
-            return Intersection.intersectLine2Polygon(shape, this);
+            return adoptEach(this, Intersection.intersectLine2Polygon(shape, this));
         }
 
         if (isRay(shape)) {
-            return Intersection.intersectRay2Polygon(shape, this);
+            return adoptEach(this, Intersection.intersectRay2Polygon(shape, this));
         }
 
         if (isCircle(shape)) {
-            return Intersection.intersectCircle2Polygon(shape, this);
+            return adoptEach(this, Intersection.intersectCircle2Polygon(shape, this));
         }
 
         if (isSegment(shape)) {
-            return Intersection.intersectSegment2Polygon(shape, this);
+            return adoptEach(this, Intersection.intersectSegment2Polygon(shape, this));
         }
 
         if (isArc(shape)) {
-            return Intersection.intersectArc2Polygon(shape, this);
+            return adoptEach(this, Intersection.intersectArc2Polygon(shape, this));
         }
 
         if (isPolygon(shape)) {
-            return Intersection.intersectPolygon2Polygon(shape, this);
+            return adoptEach(this, Intersection.intersectPolygon2Polygon(shape, this));
         }
 
         if (isMultiline(shape)) {
-            return Intersection.intersectMultiline2Polygon(shape, this);
+            return adoptEach(this, Intersection.intersectMultiline2Polygon(shape, this));
         }
 
         if (isBox(shape)) {
@@ -728,7 +766,7 @@ export class Polygon {
      * @returns {Polygon}
      */
     translate(vec) {
-        let newPolygon = new Polygon();
+        let newPolygon = this.create();
         for (let face of this.faces) {
             newPolygon.addFace(face.shapes.map(shape => shape.translate(vec)));
         }
@@ -744,7 +782,7 @@ export class Polygon {
      * @returns {Polygon} - new rotated polygon
      */
     rotate(angle = 0, center = new Point()) {
-        let newPolygon = new Polygon();
+        let newPolygon = this.create();
         for (let face of this.faces) {
             newPolygon.addFace(face.shapes.map(shape => shape.rotate(angle, center)));
         }
@@ -758,7 +796,7 @@ export class Polygon {
      * @returns {Polygon}
      */
     scale(sx, sy) {
-        let newPolygon = new Polygon();
+        let newPolygon = this.create();
         for (let face of this.faces) {
             newPolygon.addFace(face.shapes.map(shape => shape.scale(sx, sy)));
         }
@@ -771,11 +809,19 @@ export class Polygon {
      * @returns {Polygon} - new polygon
      */
     transform(matrix = new Matrix()) {
-        let newPolygon = new Polygon();
+        let newPolygon = this.create();
         for (let face of this.faces) {
             newPolygon.addFace(face.shapes.map(shape => shape.transform(matrix)));
         }
         return newPolygon;
+    }
+
+    /**
+     * Name of the class, as the name getter of the other shapes
+     * @returns {string}
+     */
+    get name() {
+        return 'polygon';
     }
 
     /**
@@ -792,7 +838,11 @@ export class Polygon {
      * @returns {Polygon[]}
      */
     toArray() {
-        return [...this.faces].map(face => face.toPolygon());
+        return [...this.faces].map(face => {
+            const polygon = this.create();
+            polygon.addFace(face.shapes);
+            return polygon;
+        });
     }
 
     /**
@@ -816,4 +866,27 @@ export class Polygon {
         svgStr += `" >\n</path>`;
         return svgStr;
     }
+}
+
+// adopt() helpers (P3.8): pass results of another class through the receiver's adopt() hook.
+// Arrays and [distance, segment] results are new objects built for this call, so they are updated
+// in place. An owner without adopt() (a method borrowed with call(), as the compat Box does) keeps
+// them unchanged. Each class module has its own copy on purpose: one shared helper sees every
+// class at the same property read, which turned megamorphic and slowed distanceTo() and boolean
+// operations by about 6% in mixed workloads.
+function adoptDistance(owner, result) {
+    if (result != null && result[1] != null && owner.adopt !== undefined) {
+        result[1] = owner.adopt(result[1]);
+    }
+    return result;
+}
+
+function adoptEach(owner, list) {
+    if (list != null && owner.adopt !== undefined) {
+        for (let i = 0; i < list.length; i++) {
+            const shape = list[i];
+            if (shape != null) list[i] = owner.adopt(shape);
+        }
+    }
+    return list;
 }

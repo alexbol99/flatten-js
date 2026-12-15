@@ -3,19 +3,19 @@
     "name": "import { Point }",
     "path": "dist/main.mjs",
     "import": "{ Point }",
-    "limit": "5.8 kB"
+    "limit": "6 kB"
   },
   {
     "name": "import { Segment }",
     "path": "dist/main.mjs",
     "import": "{ Segment }",
-    "limit": "5.8 kB"
+    "limit": "6 kB"
   },
   {
     "name": "import { Arc }",
     "path": "dist/main.mjs",
     "import": "{ Arc }",
-    "limit": "8.2 kB"
+    "limit": "8.5 kB"
   },
   {
     "name": "import { Matrix }",
@@ -57,6 +57,6 @@
     "name": "compat: import { point }",
     "path": "dist/compat.mjs",
     "import": "{ point }",
-    "limit": "5.8 kB"
+    "limit": "6 kB"
   }
 ]

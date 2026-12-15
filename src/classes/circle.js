@@ -74,11 +74,21 @@ export class Circle extends Shape {
     }
 
     /**
+     * Builds a new Circle of the same class as this one, see {@link Shape#create}.
+     * Methods always call it with <code>(pc, r)</code>.
+     * @protected
+     * @returns {Circle}
+     */
+    create(pc, r) {
+        return new this.constructor(pc, r);
+    }
+
+    /**
      * Return new cloned instance of circle
      * @returns {Circle}
      */
     clone() {
-        return new Circle(this.pc.clone(), this.r);
+        return this.create(this.pc.clone(), this.r);
     }
 
     /**
@@ -138,7 +148,7 @@ export class Circle extends Shape {
      * @returns {Arc}
      */
     toArc(counterclockwise = true) {
-        return new Arc(this.center, this.r, Math.PI, -Math.PI, counterclockwise);
+        return adoptOne(this, new Arc(this.center, this.r, Math.PI, -Math.PI, counterclockwise));
     }
 
     /**
@@ -150,7 +160,7 @@ export class Circle extends Shape {
     scale(sx, sy) {
         if (sx !== sy) throw Errors.OPERATION_IS_NOT_SUPPORTED;
         if (!(this.pc.x === 0.0 && this.pc.y === 0.0)) throw Errors.OPERATION_IS_NOT_SUPPORTED;
-        return new Circle(this.pc, this.r * sx);
+        return this.create(this.pc, this.r * sx);
     }
 
     /**
@@ -159,7 +169,7 @@ export class Circle extends Shape {
      * @returns {Circle}
      */
     transform(matrix = new Matrix()) {
-        return new Circle(this.pc.transform(matrix), this.r);
+        return this.create(this.pc.transform(matrix), this.r);
     }
 
     /**
@@ -172,23 +182,23 @@ export class Circle extends Shape {
             case 'box':
                 throw Errors.BOX_IS_NOT_A_SHAPE;
             case 'point':
-                return this.contains(shape) ? [shape] : [];
+                return adoptEach(this, this.contains(shape) ? [shape] : []);
             case 'line':
-                return intersectLine2Circle(shape, this);
+                return adoptEach(this, intersectLine2Circle(shape, this));
             case 'ray':
-                return intersectRay2Circle(shape, this);
+                return adoptEach(this, intersectRay2Circle(shape, this));
             case 'segment':
-                return intersectSegment2Circle(shape, this);
+                return adoptEach(this, intersectSegment2Circle(shape, this));
             case 'circle':
-                return intersectCircle2Circle(shape, this);
+                return adoptEach(this, intersectCircle2Circle(shape, this));
             case 'rect':
-                return intersectCircle2Box(this, shape);
+                return adoptEach(this, intersectCircle2Box(this, shape));
             case 'arc':
-                return intersectArc2Circle(shape, this);
+                return adoptEach(this, intersectArc2Circle(shape, this));
             // Higher-ranked shapes answer by call-back (ADR 0001, section 3)
             case 'polygon':
             case 'multiline':
-                return shape.intersect(this);
+                return adoptEach(this, shape.intersect(this));
         }
     }
 
@@ -227,27 +237,27 @@ export class Circle extends Shape {
                 throw Errors.BOX_IS_NOT_A_SHAPE;
             case 'point': {
                 let [distance, shortest_segment] = point2circle(shape, this);
-                return [distance, shortest_segment.reverse()];
+                return adoptDistance(this, [distance, shortest_segment.reverse()]);
             }
             case 'circle':
-                return circle2circle(this, shape);
+                return adoptDistance(this, circle2circle(this, shape));
             case 'line':
-                return circle2line(this, shape);
+                return adoptDistance(this, circle2line(this, shape));
             case 'segment': {
                 let [distance, shortest_segment] = segment2circle(shape, this);
-                return [distance, shortest_segment.reverse()];
+                return adoptDistance(this, [distance, shortest_segment.reverse()]);
             }
             case 'arc': {
                 let [distance, shortest_segment] = arc2circle(shape, this);
-                return [distance, shortest_segment.reverse()];
+                return adoptDistance(this, [distance, shortest_segment.reverse()]);
             }
             case 'planarset':
-                return shape2planarSet(this, shape);
+                return adoptDistance(this, shape2planarSet(this, shape));
             // Higher-ranked shapes answer by call-back (ADR 0001, section 3)
             case 'rect':
             case 'polygon':
             case 'multiline':
-                return shape.distanceFrom(this);
+                return adoptDistance(this, shape.distanceFrom(this));
         }
     }
 
@@ -264,4 +274,31 @@ export class Circle extends Shape {
         return `\n<circle cx="${this.pc.x}" cy="${this.pc.y}" r="${this.r}"
                 ${convertToString({fill: 'none', ...attrs})} />`;
     }
+}
+
+// adopt() helpers (P3.8): pass results of another class through the receiver's adopt() hook.
+// Arrays and [distance, segment] results are new objects built for this call, so they are updated
+// in place. An owner without adopt() (a method borrowed with call(), as the compat Box does) keeps
+// them unchanged. Each class module has its own copy on purpose: one shared helper sees every
+// class at the same property read, which turned megamorphic and slowed distanceTo() and boolean
+// operations by about 6% in mixed workloads.
+function adoptDistance(owner, result) {
+    if (result != null && result[1] != null && owner.adopt !== undefined) {
+        result[1] = owner.adopt(result[1]);
+    }
+    return result;
+}
+
+function adoptEach(owner, list) {
+    if (list != null && owner.adopt !== undefined) {
+        for (let i = 0; i < list.length; i++) {
+            const shape = list[i];
+            if (shape != null) list[i] = owner.adopt(shape);
+        }
+    }
+    return list;
+}
+
+function adoptOne(owner, shape) {
+    return shape == null || owner.adopt === undefined ? shape : owner.adopt(shape);
 }

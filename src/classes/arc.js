@@ -98,11 +98,21 @@ export class Arc extends Shape {
     }
 
     /**
+     * Builds a new Arc of the same class as this one, see {@link Shape#create}.
+     * Methods always call it with <code>(pc, r, startAngle, endAngle, counterClockwise)</code>.
+     * @protected
+     * @returns {Arc}
+     */
+    create(pc, r, startAngle, endAngle, counterClockwise) {
+        return new this.constructor(pc, r, startAngle, endAngle, counterClockwise);
+    }
+
+    /**
      * Return new cloned instance of arc
      * @returns {Arc}
      */
     clone() {
-        return new Arc(this.pc.clone(), this.r, this.startAngle, this.endAngle, this.counterClockwise);
+        return this.create(this.pc.clone(), this.r, this.startAngle, this.endAngle, this.counterClockwise);
     }
 
     /**
@@ -222,8 +232,8 @@ export class Arc extends Shape {
         let angle = new Vector(this.pc, pt).slope;
 
         return [
-            new Arc(this.pc, this.r, this.startAngle, angle, this.counterClockwise),
-            new Arc(this.pc, this.r, angle, this.endAngle, this.counterClockwise)
+            this.create(this.pc, this.r, this.startAngle, angle, this.counterClockwise),
+            this.create(this.pc, this.r, angle, this.endAngle, this.counterClockwise)
         ];
     }
 
@@ -234,7 +244,7 @@ export class Arc extends Shape {
     middle() {
         let endAngle = this.counterClockwise ? this.startAngle + this.sweep / 2 : this.startAngle - this.sweep / 2;
         let arc = new Arc(this.pc, this.r, this.startAngle, endAngle, this.counterClockwise);
-        return arc.end;
+        return adoptOne(this, arc.end);
     }
 
     /**
@@ -244,14 +254,14 @@ export class Arc extends Shape {
      */
     pointAtLength(length) {
         if (length > this.length || length < 0) return null;
-        if (length === 0) return this.start;
-        if (length === this.length) return this.end;
+        if (length === 0) return adoptOne(this, this.start);
+        if (length === this.length) return adoptOne(this, this.end);
         let factor = length / this.length;
         let endAngle = this.counterClockwise
             ? this.startAngle + this.sweep * factor
             : this.startAngle - this.sweep * factor;
         let arc = new Arc(this.pc, this.r, this.startAngle, endAngle, this.counterClockwise);
-        return arc.end;
+        return adoptOne(this, arc.end);
     }
 
     /**
@@ -272,23 +282,23 @@ export class Arc extends Shape {
             case 'box':
                 throw Errors.BOX_IS_NOT_A_SHAPE;
             case 'point':
-                return this.contains(shape) ? [shape] : [];
+                return adoptEach(this, this.contains(shape) ? [shape] : []);
             case 'line':
-                return intersectLine2Arc(shape, this);
+                return adoptEach(this, intersectLine2Arc(shape, this));
             case 'ray':
-                return intersectRay2Arc(shape, this);
+                return adoptEach(this, intersectRay2Arc(shape, this));
             case 'circle':
-                return intersectArc2Circle(this, shape);
+                return adoptEach(this, intersectArc2Circle(this, shape));
             case 'segment':
-                return intersectSegment2Arc(shape, this);
+                return adoptEach(this, intersectSegment2Arc(shape, this));
             case 'rect':
-                return intersectArc2Box(this, shape);
+                return adoptEach(this, intersectArc2Box(this, shape));
             case 'arc':
-                return intersectArc2Arc(this, shape);
+                return adoptEach(this, intersectArc2Arc(this, shape));
             // Higher-ranked shapes answer by call-back (ADR 0001, section 3)
             case 'polygon':
             case 'multiline':
-                return shape.intersect(this);
+                return adoptEach(this, shape.intersect(this));
         }
     }
 
@@ -327,29 +337,29 @@ export class Arc extends Shape {
                 throw Errors.BOX_IS_NOT_A_SHAPE;
             case 'point': {
                 let [dist, shortest_segment] = point2arc(shape, this);
-                return [dist, shortest_segment.reverse()];
+                return adoptDistance(this, [dist, shortest_segment.reverse()]);
             }
             case 'circle':
-                return arc2circle(this, shape);
+                return adoptDistance(this, arc2circle(this, shape));
             case 'line': {
                 // Destructured as in 1.x: arc2line can return undefined (an arc whose nearest circle point
                 // to the line lies outside the arc), and 1.x then throws a TypeError here
                 let [dist, shortest_segment] = arc2line(this, shape);
-                return [dist, shortest_segment];
+                return adoptDistance(this, [dist, shortest_segment]);
             }
             case 'segment': {
                 let [dist, shortest_segment] = segment2arc(shape, this);
-                return [dist, shortest_segment.reverse()];
+                return adoptDistance(this, [dist, shortest_segment.reverse()]);
             }
             case 'arc':
-                return arc2arc(this, shape);
+                return adoptDistance(this, arc2arc(this, shape));
             case 'planarset':
-                return shape2planarSet(this, shape);
+                return adoptDistance(this, shape2planarSet(this, shape));
             // Higher-ranked shapes answer by call-back (ADR 0001, section 3)
             case 'rect':
             case 'polygon':
             case 'multiline':
-                return shape.distanceFrom(this);
+                return adoptDistance(this, shape.distanceFrom(this));
         }
     }
 
@@ -408,7 +418,7 @@ export class Arc extends Shape {
             if (incrementalSweep > this.sweep) {
                 break;
             }
-            func_arcs_array.push(new Arc(this.pc, this.r, prev, next, this.counterClockwise));
+            func_arcs_array.push(this.create(this.pc, this.r, prev, next, this.counterClockwise));
             prev = next;
         }
 
@@ -421,7 +431,7 @@ export class Arc extends Shape {
         // add the last arc
         next = endAngle;
         if (prev !== next) {
-            func_arcs_array.push(new Arc(this.pc, this.r, prev, next, this.counterClockwise));
+            func_arcs_array.push(this.create(this.pc, this.r, prev, next, this.counterClockwise));
         }
 
         return func_arcs_array;
@@ -434,7 +444,7 @@ export class Arc extends Shape {
     tangentInStart() {
         let vec = new Vector(this.pc, this.start);
         let angle = this.counterClockwise ? Math.PI / 2 : -Math.PI / 2;
-        return vec.rotate(angle).normalize();
+        return adoptOne(this, vec.rotate(angle).normalize());
     }
 
     /**
@@ -444,7 +454,7 @@ export class Arc extends Shape {
     tangentInEnd() {
         let vec = new Vector(this.pc, this.end);
         let angle = this.counterClockwise ? -Math.PI / 2 : Math.PI / 2;
-        return vec.rotate(angle).normalize();
+        return adoptOne(this, vec.rotate(angle).normalize());
     }
 
     /**
@@ -452,7 +462,7 @@ export class Arc extends Shape {
      * @returns {Arc}
      */
     reverse() {
-        return new Arc(this.pc, this.r, this.endAngle, this.startAngle, !this.counterClockwise);
+        return this.create(this.pc, this.r, this.endAngle, this.startAngle, !this.counterClockwise);
     }
 
     /**
@@ -468,19 +478,22 @@ export class Arc extends Shape {
         if (matrix.a * matrix.d < 0) {
             newDirection = !newDirection;
         }
-        return Arc.arcSE(newCenter, newStart, newEnd, newDirection);
+        return arcSE(this, newCenter, newStart, newEnd, newDirection);
     }
 
+    /**
+     * Returns new arc by center, start point, end point and direction.
+     * Called on a subclass (<code>MyArc.arcSE(...)</code>) it returns that subclass, built by its
+     * <code>create()</code>; called detached from a class it returns an Arc.
+     * @param {Point} center - arc center
+     * @param {Point} start - start point
+     * @param {Point} end - end point
+     * @param {boolean} counterClockwise - arc direction
+     * @returns {Arc}
+     */
     static arcSE(center, start, end, counterClockwise) {
-        let startAngle = new Vector(center, start).slope;
-        let endAngle = new Vector(center, end).slope;
-        if (EQ(startAngle, endAngle)) {
-            endAngle += 2 * Math.PI;
-            counterClockwise = true;
-        }
-        let r = new Vector(center, start).length;
-
-        return new Arc(center, r, startAngle, endAngle, counterClockwise);
+        const owner = typeof this === 'function' ? this.prototype : Arc.prototype;
+        return arcSE(owner, center, start, end, counterClockwise);
     }
 
     definiteIntegral(ymin = 0) {
@@ -542,4 +555,50 @@ export class Arc extends Shape {
                     ${convertToString({fill: 'none', ...attrs})} />`;
         }
     }
+}
+
+/**
+ * Arc by center, start point, end point and direction, built by <code>owner.create()</code>
+ * so that Arc.transform() returns the receiver's class and Arc.arcSE() returns an Arc.
+ * @param {Arc} owner - arc (or Arc.prototype) whose create() builds the result
+ * @returns {Arc}
+ * @ignore
+ */
+function arcSE(owner, center, start, end, counterClockwise) {
+    let startAngle = new Vector(center, start).slope;
+    let endAngle = new Vector(center, end).slope;
+    if (EQ(startAngle, endAngle)) {
+        endAngle += 2 * Math.PI;
+        counterClockwise = true;
+    }
+    let r = new Vector(center, start).length;
+
+    return owner.create(center, r, startAngle, endAngle, counterClockwise);
+}
+
+// adopt() helpers (P3.8): pass results of another class through the receiver's adopt() hook.
+// Arrays and [distance, segment] results are new objects built for this call, so they are updated
+// in place. An owner without adopt() (a method borrowed with call(), as the compat Box does) keeps
+// them unchanged. Each class module has its own copy on purpose: one shared helper sees every
+// class at the same property read, which turned megamorphic and slowed distanceTo() and boolean
+// operations by about 6% in mixed workloads.
+function adoptDistance(owner, result) {
+    if (result != null && result[1] != null && owner.adopt !== undefined) {
+        result[1] = owner.adopt(result[1]);
+    }
+    return result;
+}
+
+function adoptEach(owner, list) {
+    if (list != null && owner.adopt !== undefined) {
+        for (let i = 0; i < list.length; i++) {
+            const shape = list[i];
+            if (shape != null) list[i] = owner.adopt(shape);
+        }
+    }
+    return list;
+}
+
+function adoptOne(owner, shape) {
+    return shape == null || owner.adopt === undefined ? shape : owner.adopt(shape);
 }

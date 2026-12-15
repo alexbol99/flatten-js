@@ -84,11 +84,21 @@ export class Point extends Shape {
     }
 
     /**
+     * Builds a new Point of the same class as this one, see {@link Shape#create}.
+     * Methods always call it with <code>(x, y)</code>.
+     * @protected
+     * @returns {Point}
+     */
+    create(x, y) {
+        return new this.constructor(x, y);
+    }
+
+    /**
      * Return new cloned instance of point
      * @returns {Point}
      */
     clone() {
-        return new Point(this.x, this.y);
+        return this.create(this.x, this.y);
     }
 
     get vertices() {
@@ -123,7 +133,8 @@ export class Point extends Shape {
      * @returns {Point}
      */
     transform(m) {
-        return new Point(m.transform([this.x, this.y]));
+        const [x, y] = m.transform([this.x, this.y]);
+        return this.create(x, y);
     }
 
     /**
@@ -139,7 +150,7 @@ export class Point extends Shape {
         let vec = new Vector(this, line.pt);
         if (EQ_0(vec.cross(line.norm)))
             // vector to point from anchor point collinear to normal vector
-            return line.pt.clone();
+            return this.create(line.pt.x, line.pt.y);
 
         let dist = vec.dot(line.norm); // signed distance
         let proj_vec = line.norm.multiply(dist);
@@ -171,21 +182,21 @@ export class Point extends Shape {
             case 'point': {
                 let dx = shape.x - this.x;
                 let dy = shape.y - this.y;
-                return [Math.sqrt(dx * dx + dy * dy), new Segment(this, shape)];
+                return adoptDistance(this, [Math.sqrt(dx * dx + dy * dy), new Segment(this, shape)]);
             }
             case 'line':
-                return point2line(this, shape);
+                return adoptDistance(this, point2line(this, shape));
             case 'segment':
-                return point2segment(this, shape);
+                return adoptDistance(this, point2segment(this, shape));
             case 'planarset':
-                return shape2planarSet(this, shape);
+                return adoptDistance(this, shape2planarSet(this, shape));
             // Higher-ranked shapes answer by call-back (ADR 0001, section 3)
             case 'circle':
             case 'arc':
             case 'rect':
             case 'polygon':
             case 'multiline':
-                return shape.distanceFrom(this);
+                return adoptDistance(this, shape.distanceFrom(this));
         }
     }
 
@@ -231,3 +242,16 @@ export class Point extends Shape {
 }
 
 // export {Point};
+
+// adopt() helpers (P3.8): pass results of another class through the receiver's adopt() hook.
+// Arrays and [distance, segment] results are new objects built for this call, so they are updated
+// in place. An owner without adopt() (a method borrowed with call(), as the compat Box does) keeps
+// them unchanged. Each class module has its own copy on purpose: one shared helper sees every
+// class at the same property read, which turned megamorphic and slowed distanceTo() and boolean
+// operations by about 6% in mixed workloads.
+function adoptDistance(owner, result) {
+    if (result != null && result[1] != null && owner.adopt !== undefined) {
+        result[1] = owner.adopt(result[1]);
+    }
+    return result;
+}

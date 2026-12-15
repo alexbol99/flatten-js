@@ -81,11 +81,21 @@ export class Ray extends Shape {
     }
 
     /**
+     * Builds a new Ray of the same class as this one, see {@link Shape#create}.
+     * Methods always call it with <code>(pt, norm)</code>.
+     * @protected
+     * @returns {Ray}
+     */
+    create(pt, norm) {
+        return new this.constructor(pt, norm);
+    }
+
+    /**
      * Return new cloned instance of ray
      * @returns {Ray}
      */
     clone() {
-        return new Ray(this.pt, this.norm);
+        return this.create(this.pt, this.norm);
     }
 
     /**
@@ -174,7 +184,7 @@ export class Ray extends Shape {
             return [this];
         }
 
-        return [new Segment(this.pt, pt), new Ray(pt, this.norm)];
+        return [adoptOne(this, new Segment(this.pt, pt)), this.create(pt, this.norm)];
     }
 
     /**
@@ -184,19 +194,19 @@ export class Ray extends Shape {
      */
     intersect(shape) {
         if (isPoint(shape)) {
-            return this.contains(shape) ? [shape] : [];
+            return adoptEach(this, this.contains(shape) ? [shape] : []);
         }
 
         if (isSegment(shape)) {
-            return intersectRay2Segment(this, shape);
+            return adoptEach(this, intersectRay2Segment(this, shape));
         }
 
         if (isLine(shape)) {
-            return intersectRay2Line(this, shape);
+            return adoptEach(this, intersectRay2Line(this, shape));
         }
 
         if (isRay(shape)) {
-            return intersectRay2Ray(this, shape);
+            return adoptEach(this, intersectRay2Ray(this, shape));
         }
 
         if (isBox(shape)) {
@@ -204,12 +214,12 @@ export class Ray extends Shape {
         }
 
         if (isRect(shape)) {
-            return intersectRay2Box(this, shape);
+            return adoptEach(this, intersectRay2Box(this, shape));
         }
 
         // Higher-ranked shapes answer by call-back (ADR 0001, section 3)
         if (isCircle(shape) || isArc(shape) || isPolygon(shape) || isMultiline(shape)) {
-            return shape.intersect(this);
+            return adoptEach(this, shape.intersect(this));
         }
     }
 
@@ -219,7 +229,7 @@ export class Ray extends Shape {
      * @param {Point} center - center of rotation
      */
     rotate(angle, center = new Point()) {
-        return new Ray(this.pt.rotate(angle, center), this.norm.rotate(angle));
+        return this.create(this.pt.rotate(angle, center), this.norm.rotate(angle));
     }
 
     /**
@@ -238,7 +248,7 @@ export class Ray extends Shape {
         }
         // Ray keeps the length of its original normal (it is not required to be a unit vector).
         // Rescaling by length ratio leaves the normal unchanged for identity and translation
-        return new Ray(this.pt.transform(m), norm.multiply(this.norm.length / norm.length));
+        return this.create(this.pt.transform(m), norm.multiply(this.norm.length / norm.length));
     }
 
     get name() {
@@ -258,4 +268,24 @@ export class Ray extends Shape {
         let segment = new Segment(this.pt, ip[0]);
         return segment.svg(attrs);
     }
+}
+
+// adopt() helpers (P3.8): pass results of another class through the receiver's adopt() hook.
+// Arrays and [distance, segment] results are new objects built for this call, so they are updated
+// in place. An owner without adopt() (a method borrowed with call(), as the compat Box does) keeps
+// them unchanged. Each class module has its own copy on purpose: one shared helper sees every
+// class at the same property read, which turned megamorphic and slowed distanceTo() and boolean
+// operations by about 6% in mixed workloads.
+function adoptEach(owner, list) {
+    if (list != null && owner.adopt !== undefined) {
+        for (let i = 0; i < list.length; i++) {
+            const shape = list[i];
+            if (shape != null) list[i] = owner.adopt(shape);
+        }
+    }
+    return list;
+}
+
+function adoptOne(owner, shape) {
+    return shape == null || owner.adopt === undefined ? shape : owner.adopt(shape);
 }

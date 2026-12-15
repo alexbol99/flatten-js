@@ -133,11 +133,21 @@ export class Rect extends Shape {
     }
 
     /**
+     * Builds a new Rect of the same class as this one, see {@link Shape#create}.
+     * Methods always call it with <code>(x, y, width, height)</code>.
+     * @protected
+     * @returns {Rect}
+     */
+    create(x, y, width, height) {
+        return new this.constructor(x, y, width, height);
+    }
+
+    /**
      * Return new cloned instance of rectangle
      * @returns {Rect}
      */
     clone() {
-        return new Rect(this.x, this.y, this.width, this.height);
+        return this.create(this.x, this.y, this.width, this.height);
     }
 
     /**
@@ -161,12 +171,12 @@ export class Rect extends Shape {
      * @returns {Point[]}
      */
     toPoints() {
-        return [
+        return adoptEach(this, [
             new Point(this.xmin, this.ymin),
             new Point(this.xmax, this.ymin),
             new Point(this.xmax, this.ymax),
             new Point(this.xmin, this.ymax)
-        ];
+        ]);
     }
 
     /**
@@ -174,7 +184,7 @@ export class Rect extends Shape {
      * @returns {Segment[]}
      */
     toSegments() {
-        return boxToSegments(this);
+        return adoptEach(this, boxToSegments(this));
     }
 
     /**
@@ -233,23 +243,23 @@ export class Rect extends Shape {
             case 'box':
                 throw Errors.BOX_IS_NOT_A_SHAPE;
             case 'point':
-                return this.contains(shape) ? [shape] : [];
+                return adoptEach(this, this.contains(shape) ? [shape] : []);
             case 'segment':
-                return intersectSegment2Box(shape, this);
+                return adoptEach(this, intersectSegment2Box(shape, this));
             case 'line':
-                return intersectLine2Box(shape, this);
+                return adoptEach(this, intersectLine2Box(shape, this));
             case 'ray':
-                return intersectRay2Box(shape, this);
+                return adoptEach(this, intersectRay2Box(shape, this));
             case 'circle':
-                return intersectCircle2Box(shape, this);
+                return adoptEach(this, intersectCircle2Box(shape, this));
             case 'arc':
-                return intersectArc2Box(shape, this);
+                return adoptEach(this, intersectArc2Box(shape, this));
             case 'rect':
-                return intersectBox2Box(this, shape);
+                return adoptEach(this, intersectBox2Box(this, shape));
             // Higher-ranked shapes answer by call-back (ADR 0001, section 3)
             case 'polygon':
             case 'multiline':
-                return shape.intersect(this);
+                return adoptEach(this, shape.intersect(this));
         }
     }
 
@@ -291,7 +301,7 @@ export class Rect extends Shape {
                 shortestDistanceInfo = distanceInfo;
             }
         }
-        return shortestDistanceInfo;
+        return adoptDistance(this, shortestDistanceInfo);
     }
 
     /**
@@ -301,7 +311,7 @@ export class Rect extends Shape {
      */
     translate(...args) {
         const {tx, ty} = new Matrix().translate(...args);
-        return new Rect(this.x + tx, this.y + ty, this.width, this.height);
+        return this.create(this.x + tx, this.y + ty, this.width, this.height);
     }
 
     /**
@@ -311,7 +321,8 @@ export class Rect extends Shape {
      * @returns {Rect}
      */
     scale(sx, sy) {
-        return new Rect(this.box.transform(new Matrix().scale(sx, sy)));
+        const {xmin, ymin, xmax, ymax} = this.box.transform(new Matrix().scale(sx, sy));
+        return this.create(xmin, ymin, xmax - xmin, ymax - ymin);
     }
 
     /**
@@ -321,7 +332,7 @@ export class Rect extends Shape {
      * @returns {Polygon}
      */
     rotate(angle = 0, center = undefined) {
-        return new Polygon(this).rotate(angle, center);
+        return adoptOne(this, new Polygon(this).rotate(angle, center));
     }
 
     /**
@@ -330,7 +341,7 @@ export class Rect extends Shape {
      * @returns {Polygon}
      */
     transform(m = new Matrix()) {
-        return new Polygon(this).transform(m);
+        return adoptOne(this, new Polygon(this).transform(m));
     }
 
     get name() {
@@ -346,4 +357,31 @@ export class Rect extends Shape {
         return `\n<rect x="${this.xmin}" y="${this.ymin}" width="${this.xmax - this.xmin}" height="${this.ymax - this.ymin}"
                 ${convertToString({fill: 'none', ...attrs})} />`;
     }
+}
+
+// adopt() helpers (P3.8): pass results of another class through the receiver's adopt() hook.
+// Arrays and [distance, segment] results are new objects built for this call, so they are updated
+// in place. An owner without adopt() (a method borrowed with call(), as the compat Box does) keeps
+// them unchanged. Each class module has its own copy on purpose: one shared helper sees every
+// class at the same property read, which turned megamorphic and slowed distanceTo() and boolean
+// operations by about 6% in mixed workloads.
+function adoptDistance(owner, result) {
+    if (result != null && result[1] != null && owner.adopt !== undefined) {
+        result[1] = owner.adopt(result[1]);
+    }
+    return result;
+}
+
+function adoptEach(owner, list) {
+    if (list != null && owner.adopt !== undefined) {
+        for (let i = 0; i < list.length; i++) {
+            const shape = list[i];
+            if (shape != null) list[i] = owner.adopt(shape);
+        }
+    }
+    return list;
+}
+
+function adoptOne(owner, shape) {
+    return shape == null || owner.adopt === undefined ? shape : owner.adopt(shape);
 }

@@ -5,6 +5,7 @@ import {Line} from './line';
 import {Point} from './point';
 import {Vector} from './vector';
 import * as Utils from '../utils/utils';
+import {isCircle, isLine, isPoint} from '../utils/kind';
 /**
  * Class Inversion represent operator of inversion in circle
  * Inversion is a transformation of the Euclidean plane that maps generalized circles
@@ -73,11 +74,11 @@ export class Inversion {
     }
 
     inverse(shape) {
-        if (shape instanceof Point) {
+        if (isPoint(shape)) {
             return Inversion.inversePoint(this.circle, shape);
-        } else if (shape instanceof Circle) {
+        } else if (isCircle(shape)) {
             return Inversion.inverseCircle(this.circle, shape);
-        } else if (shape instanceof Line) {
+        } else if (isLine(shape)) {
             return Inversion.inverseLine(this.circle, shape);
         }
     }
