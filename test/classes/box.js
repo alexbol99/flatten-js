@@ -47,6 +47,24 @@ describe('#Flatten.Box', function () {
     it('Method merge of an empty box returns the other box', function () {
         expect(new Box().merge(new Box(1, 2, 3, 4))).to.deep.equal({xmin: 1, ymin: 2, xmax: 3, ymax: 4});
     });
+    it('new Box() is empty: +Infinity/-Infinity bounds, isEmpty, width and height 0', function () {
+        const e = new Box();
+        expect([e.xmin, e.ymin, e.xmax, e.ymax]).to.deep.equal([Infinity, Infinity, -Infinity, -Infinity]);
+        expect(e.isEmpty).to.equal(true);
+        expect(e.width).to.equal(0);
+        expect(e.height).to.equal(0);
+        expect(new Box(1, 2, 3, 4).isEmpty).to.equal(false);
+        expect(new Box(1, 1, 1, 1).isEmpty).to.equal(false);
+    });
+    it('An empty box is neutral for merge, intersects nothing and stays empty when transformed', function () {
+        const b = new Box(1, 2, 3, 4);
+        expect(b.merge(new Box())).to.deep.equal({xmin: 1, ymin: 2, xmax: 3, ymax: 4});
+        expect(new Box().merge(new Box()).isEmpty).to.equal(true);
+        expect(new Box().intersect(b)).to.equal(false);
+        expect(b.intersect(new Box())).to.equal(false);
+        expect(new Box().transform(new Matrix().rotate(1)).isEmpty).to.equal(true);
+        expect(new Box().extend(1).isEmpty).to.equal(true);
+    });
     it('Method extend returns a bigger box, and a copy for a non-positive extension', function () {
         expect(new Box(0, 0, 1, 1).extend(1)).to.deep.equal({xmin: -1, ymin: -1, xmax: 2, ymax: 2});
         expect(new Box(0, 0, 1, 1).extend(0)).to.deep.equal({xmin: 0, ymin: 0, xmax: 1, ymax: 1});

@@ -45,6 +45,7 @@ In 1.x, `Box` was both the bounding box of every shape and a rectangle shape. In
 | `box.translate(v)`, `box.scale(sx, sy)`, `box.transform(m)` return a box | `box.transform(m)` still returns the bounding box. `rect.translate` and `rect.scale` return a `Rect`; `rect.rotate` and `rect.transform` return a `Polygon` |
 | `box.rotate()` throws | `new Rect(box).rotate(angle, center)` returns a `Polygon` |
 | `new Polygon(box)` | unchanged, and `new Polygon(rect)` works too |
+| `new Box()` (and the `box` of an empty polygon) has `undefined` coordinates | It is an empty box: `xmin = ymin = Infinity`, `xmax = ymax = -Infinity`, `box.isEmpty` is `true`, `width`/`height` are 0. Test `box.isEmpty` instead of `box.xmin === undefined`. In JSON, Infinity becomes `null` |
 
 `shape.box` (for example `polygon.box`) always returns the 2.0 `Box`, also when you use the default
 `Flatten` object. The default object keeps the 1.x class only as `Flatten.Box` / `Flatten.box`, for

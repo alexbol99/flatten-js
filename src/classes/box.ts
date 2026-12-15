@@ -35,8 +35,9 @@ const inRange = (v: number, min: number, max: number): boolean => v >= min && v 
  * Box is not a shape and depends on no other class. To draw, transform, intersect or measure
  * an axis-aligned rectangle as a shape, use {@link Rect}.
  * <br/>
- * A box built with no arguments is empty: its coordinates are <code>undefined</code> until it is
- * merged with another box. They are typed <code>number</code>, as in the 1.x typings.
+ * A box built with no arguments is empty: <code>xmin = ymin = +Infinity</code> and
+ * <code>xmax = ymax = -Infinity</code>, so merging it with any box gives that box, and
+ * <code>isEmpty</code> is true. (In 1.x its coordinates were <code>undefined</code>.)
  */
 export class Box {
     /** Minimal x coordinate */
@@ -63,17 +64,20 @@ export class Box {
      * @param xmax - maximal x coordinate
      * @param ymax - maximal y coordinate
      */
-    // Defaults of undefined, not optional parameters: they keep Box.length at 0, as in 1.x
-    constructor(
-        xmin: number | undefined = undefined,
-        ymin: number | undefined = undefined,
-        xmax: number | undefined = undefined,
-        ymax: number | undefined = undefined
-    ) {
-        this.xmin = xmin as number;
-        this.ymin = ymin as number;
-        this.xmax = xmax as number;
-        this.ymax = ymax as number;
+    // The defaults make an empty box. Default values also keep Box.length at 0, as in 1.x.
+    constructor(xmin = Infinity, ymin = Infinity, xmax = -Infinity, ymax = -Infinity) {
+        this.xmin = xmin;
+        this.ymin = ymin;
+        this.xmax = xmax;
+        this.ymax = ymax;
+    }
+
+    /**
+     * True if the box is empty: it contains no point (<code>xmin > xmax</code> or <code>ymin > ymax</code>).
+     * <code>new Box()</code> is empty.
+     */
+    get isEmpty(): boolean {
+        return this.xmin > this.xmax || this.ymin > this.ymax;
     }
 
     /**
@@ -123,16 +127,18 @@ export class Box {
     }
 
     /**
-     * Return the width of the box
+     * Return the width of the box, 0 for an empty box
      */
     get width(): number {
+        if (this.isEmpty) return 0;
         return Math.abs(this.xmax - this.xmin);
     }
 
     /**
-     * Return the height of the box
+     * Return the height of the box, 0 for an empty box
      */
     get height(): number {
+        if (this.isEmpty) return 0;
         return Math.abs(this.ymax - this.ymin);
     }
 
@@ -170,10 +176,10 @@ export class Box {
      */
     merge(other_box: Box): this {
         return this.create(
-            this.xmin === undefined ? other_box.xmin : Math.min(this.xmin, other_box.xmin),
-            this.ymin === undefined ? other_box.ymin : Math.min(this.ymin, other_box.ymin),
-            this.xmax === undefined ? other_box.xmax : Math.max(this.xmax, other_box.xmax),
-            this.ymax === undefined ? other_box.ymax : Math.max(this.ymax, other_box.ymax)
+            Math.min(this.xmin, other_box.xmin),
+            Math.min(this.ymin, other_box.ymin),
+            Math.max(this.xmax, other_box.xmax),
+            Math.max(this.ymax, other_box.ymax)
         );
     }
 
@@ -253,6 +259,7 @@ export class Box {
      * @param [m] - affine transformation matrix, identity if omitted
      */
     transform(m: Matrix | undefined = undefined): this {
+        if (this.isEmpty) return this.clone();
         const corners = [
             [this.xmin, this.ymin],
             [this.xmax, this.ymin],
