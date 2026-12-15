@@ -817,6 +817,14 @@ export class Polygon {
     }
 
     /**
+     * Name of the class, as the name getter of the other shapes
+     * @returns {string}
+     */
+    get name() {
+        return 'polygon';
+    }
+
+    /**
      * This method returns an object that defines how data will be
      * serialized when called JSON.stringify() method
      * @returns {Object}

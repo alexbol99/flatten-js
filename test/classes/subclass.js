@@ -482,6 +482,13 @@ describe('#Subclasses adopt() hook', function () {
         expect(new Circle(new Point(0, 0), 1).toArc().constructor).to.equal(Arc);
     });
 
+    it('Polygon and Multiline have a name, as the other shapes', function () {
+        expect(new Polygon().name).to.equal('polygon');
+        expect(new Room().name).to.equal('polygon');
+        expect(new Multiline().name).to.equal('multiline');
+        expect(JSON.stringify(square)).to.not.include('"name":"polygon"');
+    });
+
     it('library classes return the same results as before (adopt is identity)', function () {
         const seg = new Segment(new Point(-5, 5), new Point(15, 5));
         expect(Point.prototype.adopt).to.equal(Segment.prototype.adopt);

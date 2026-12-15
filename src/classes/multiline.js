@@ -531,6 +531,14 @@ export class Multiline extends LinkedList {
     }
 
     /**
+     * Name of the class, as the name getter of the other shapes
+     * @returns {string}
+     */
+    get name() {
+        return 'multiline';
+    }
+
+    /**
      * This method returns an object that defines how data will be
      * serialized when called JSON.stringify() method
      * @returns {Object}

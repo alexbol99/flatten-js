@@ -600,6 +600,7 @@ declare namespace Flatten {
     type MultiLoopOfShapes = Array<LoopOfShapes | Circle | Box | Rect>;
 
     class Polygon {
+        readonly name: "polygon";
         /** Builds a new instance of this.constructor; override in a subclass whose constructor differs (P3.8). */
         protected create(...args: any[]): this;
         /** Hook for results of another class (intersection points, shortest segments...); identity by default (P3.8). */
@@ -658,6 +659,7 @@ declare namespace Flatten {
     }
 
     class Multiline extends LinkedList {
+        readonly name: "multiline";
         /** Builds a new instance of this.constructor; override in a subclass whose constructor differs (P3.8). */
         protected create(...args: any[]): this;
         /** Hook for results of another class (intersection points, shortest segments...); identity by default (P3.8). */
