@@ -33,7 +33,7 @@ import {arc} from '../classes/arc';
 import {polygon} from '../classes/polygon';
 import {multiline} from '../classes/multiline';
 import {EQ_0} from '../utils/utils';
-import {isRect} from '../utils/kind';
+import {isBox, isRect} from '../utils/kind';
 import {Errors} from '../utils/errors';
 
 /**
@@ -136,6 +136,10 @@ export function relate(shape1, shape2) {
     // pairs, e.g. two segments, so relate(...).intersect() failed with an obscure TypeError.
     // Now pairs that are supported in the opposite order are computed by transposing the matrix,
     // and any pair that is still unknown throws an explicit error.
+    if (isBox(shape1) || isBox(shape2)) {
+        throw Errors.BOX_IS_NOT_A_SHAPE;
+    }
+
     let denim = relateOrdered(shape1, shape2);
     if (denim) return denim;
 

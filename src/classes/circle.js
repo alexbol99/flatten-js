@@ -169,6 +169,8 @@ export class Circle extends Shape {
      */
     intersect(shape) {
         switch (kindOf(shape)) {
+            case 'box':
+                throw Errors.BOX_IS_NOT_A_SHAPE;
             case 'point':
                 return this.contains(shape) ? [shape] : [];
             case 'line':
@@ -221,6 +223,8 @@ export class Circle extends Shape {
      */
     distanceTo(shape) {
         switch (kindOf(shape)) {
+            case 'box':
+                throw Errors.BOX_IS_NOT_A_SHAPE;
             case 'point': {
                 let [distance, shortest_segment] = point2circle(shape, this);
                 return [distance, shortest_segment.reverse()];

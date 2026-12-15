@@ -166,6 +166,8 @@ export class Point extends Shape {
      */
     distanceTo(shape) {
         switch (kindOf(shape)) {
+            case 'box':
+                throw Errors.BOX_IS_NOT_A_SHAPE;
             case 'point': {
                 let dx = shape.x - this.x;
                 let dy = shape.y - this.y;

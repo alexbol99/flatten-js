@@ -406,6 +406,10 @@ export class Multiline extends LinkedList {
             return [dist, shortest_segment.reverse()];
         }
 
+        if (isBox(shape)) {
+            throw Errors.BOX_IS_NOT_A_SHAPE;
+        }
+
         if (isRect(shape)) {
             const [dist, shortest_segment] = Flatten.Distance.shape2multiline(new Flatten.Polygon(shape), this);
             return [dist, shortest_segment.reverse()];
@@ -424,6 +428,9 @@ export class Multiline extends LinkedList {
      * @returns {Point[]}
      */
     intersect(shape) {
+        if (isBox(shape)) {
+            throw Errors.BOX_IS_NOT_A_SHAPE;
+        }
         if (shape instanceof Flatten.Multiline) {
             return Intersection.intersectMultiline2Multiline(this, shape);
         } else {

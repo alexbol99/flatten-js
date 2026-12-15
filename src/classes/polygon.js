@@ -25,6 +25,7 @@ import {Matrix} from './matrix';
 import {KIND, isArc, isBox, isCircle, isLine, isPoint, isRect, isSegment} from '../utils/kind';
 import {Box} from './box';
 import {LT} from '../utils/utils';
+import {Errors} from '../utils/errors';
 
 /**
  * Class representing a polygon.<br/>
@@ -645,6 +646,10 @@ export class Polygon {
             return [dist, shortest_segment];
         }
 
+        if (isBox(shape)) {
+            throw Errors.BOX_IS_NOT_A_SHAPE;
+        }
+
         if (isRect(shape)) {
             return this.distanceTo(new Polygon(shape));
         }
@@ -702,6 +707,10 @@ export class Polygon {
 
         if (shape instanceof Flatten.Multiline) {
             return Intersection.intersectMultiline2Polygon(shape, this);
+        }
+
+        if (isBox(shape)) {
+            throw Errors.BOX_IS_NOT_A_SHAPE;
         }
     }
 

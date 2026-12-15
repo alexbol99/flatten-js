@@ -17,6 +17,7 @@ import {
     KIND,
     kindOf,
     isArc,
+    isBox,
     isRect,
     isCircle,
     isLine,
@@ -214,6 +215,10 @@ export class Segment extends Shape {
             return intersectSegment2Segment(this, shape);
         }
 
+        if (isBox(shape)) {
+            throw Errors.BOX_IS_NOT_A_SHAPE;
+        }
+
         if (isRect(shape)) {
             return intersectSegment2Box(this, shape);
         }
@@ -231,6 +236,8 @@ export class Segment extends Shape {
      */
     distanceTo(shape) {
         switch (kindOf(shape)) {
+            case 'box':
+                throw Errors.BOX_IS_NOT_A_SHAPE;
             case 'point': {
                 let [dist, shortest_segment] = point2segment(shape, this);
                 return [dist, shortest_segment.reverse()];

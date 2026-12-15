@@ -4,7 +4,23 @@
 'use strict';
 
 import {expect} from 'chai';
-import {Box, box, Matrix, Point, Polygon, PlanarSet, Rect, Segment} from '../../index';
+import {
+    Arc,
+    Box,
+    box,
+    Circle,
+    Line,
+    Matrix,
+    Multiline,
+    Point,
+    Polygon,
+    PlanarSet,
+    Ray,
+    Rect,
+    Relations,
+    Segment,
+    Vector
+} from '../../index';
 
 describe('#Flatten.Box', function () {
     it('May create new instance of Box', function () {
@@ -73,21 +89,49 @@ describe('#Flatten.Box', function () {
         expect(b.transform()).to.deep.equal({xmin: 0, ymin: 0, xmax: 2, ymax: 1});
         expect(b.transform()).to.be.an.instanceof(Box);
     });
-    it('Box is not a shape: no center, no shape methods', function () {
+    it('center is a plain {x, y} object', function () {
+        const b = new Box(0, 0, 2, 4);
+        expect(b.center).to.deep.equal({x: 1, y: 2});
+        expect(b.center).not.to.be.an.instanceof(Point);
+    });
+    it('Box is not a shape: no shape methods', function () {
         const b = new Box(0, 0, 1, 1);
-        expect(b.center).to.equal(undefined);
         expect(b.distanceTo).to.equal(undefined);
         expect(b.toSegments).to.equal(undefined);
         expect(b.rotate).to.equal(undefined);
         expect(b.translate).to.equal(undefined);
     });
-    it('Shapes do not take a Box as a shape argument; a Rect made from it works', function () {
+    it('Shapes throw on a Box passed as a shape; a Rect made from it works', function () {
         const b = new Box(0, 0, 1, 1);
         const pt = new Point(2, 0.5);
-        expect(pt.distanceTo(b)).to.equal(undefined);
+        expect(() => pt.distanceTo(b)).to.throw('Box is not a shape, use new Rect(box) instead');
         expect(pt.distanceTo(new Rect(b))[0]).to.equal(1);
         const seg = new Segment(new Point(0.5, -1), new Point(0.5, 2));
         expect(seg.intersect(new Rect(b)).length).to.equal(2);
+    });
+    it('Every shape method throws the same error for a Box argument', function () {
+        const b = new Box(0, 0, 1, 1);
+        const message = 'Box is not a shape, use new Rect(box) instead';
+        const shapes = [
+            new Point(2, 0.5),
+            new Segment(new Point(0.5, -1), new Point(0.5, 2)),
+            new Line(new Point(0, 0), new Vector(0, 1)),
+            new Ray(new Point(0, 0)),
+            new Circle(new Point(0, 0), 1),
+            new Arc(new Point(0, 0), 1, 0, Math.PI, true),
+            new Rect(0, 0, 1, 1),
+            new Polygon(new Box(2, 2, 3, 3)),
+            new Multiline([new Segment(new Point(2, 2), new Point(3, 3))])
+        ];
+        for (const shape of shapes) {
+            if (shape.distanceTo) expect(() => shape.distanceTo(b), shape.name + '.distanceTo').to.throw(message);
+            if (shape.intersect) expect(() => shape.intersect(b), shape.name + '.intersect').to.throw(message);
+        }
+        expect(() => Relations.relate(shapes[1], b)).to.throw(message);
+        expect(() => Relations.relate(b, shapes[1])).to.throw(message);
+        expect(() => shapes[7].contains(b)).to.throw(message);
+        // Rect.contains takes a Box: it is a containment test of extents
+        expect(shapes[6].contains(new Box(0.2, 0.2, 0.8, 0.8))).to.equal(true);
     });
     it('Polygon can be constructed from a Box', function () {
         const polygon = new Polygon(new Box(0, 0, 2, 1));

@@ -19,6 +19,7 @@ import {
     KIND,
     kindOf,
     isArc,
+    isBox,
     isRect,
     isCircle,
     isLine,
@@ -262,6 +263,10 @@ export class Line extends Shape {
             return intersectRay2Line(shape, this);
         }
 
+        if (isBox(shape)) {
+            throw Errors.BOX_IS_NOT_A_SHAPE;
+        }
+
         if (isRect(shape)) {
             return intersectLine2Box(this, shape);
         }
@@ -283,6 +288,8 @@ export class Line extends Shape {
      */
     distanceTo(shape) {
         switch (kindOf(shape)) {
+            case 'box':
+                throw Errors.BOX_IS_NOT_A_SHAPE;
             case 'point': {
                 let [distance, shortest_segment] = point2line(shape, this);
                 return [distance, shortest_segment.reverse()];

@@ -230,6 +230,8 @@ export class Rect extends Shape {
      */
     intersect(shape) {
         switch (kindOf(shape)) {
+            case 'box':
+                throw Errors.BOX_IS_NOT_A_SHAPE;
             case 'point':
                 return this.contains(shape) ? [shape] : [];
             case 'segment':

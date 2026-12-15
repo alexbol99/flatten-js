@@ -54,4 +54,13 @@ export class Errors {
     static get UNSUPPORTED_SHAPE_TYPE() {
         return new Error('Unsupported shape type');
     }
+
+    /**
+     * Thrown when a Box is passed where a shape is expected. Since 2.0 Box is a bounding box only;
+     * the rectangle shape is Rect, e.g. new Rect(box)
+     * @returns {Error}
+     */
+    static get BOX_IS_NOT_A_SHAPE() {
+        return new Error('Box is not a shape, use new Rect(box) instead');
+    }
 }

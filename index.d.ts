@@ -186,6 +186,7 @@ declare namespace Flatten {
         // getters
         readonly high: {x: number, y: number};
         readonly low: {x: number, y: number};
+        readonly center: {x: number, y: number};
         readonly max: Box;
         readonly box: Box;
         readonly width: number;

@@ -160,7 +160,7 @@ which may be chained.
 // Rotate segment by 45 deg around its center
 let {point,segment,matrix} = Flatten;
 let s = segment(point(20,30), point(60,70));
-let center = new Flatten.Rect(s.box).center;
+let center = s.box.center;
 let angle = 45.*Math.PI/180.;
 let rotated_segment = s.rotate(angle, center)
 ```

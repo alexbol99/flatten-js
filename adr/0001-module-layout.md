@@ -204,8 +204,8 @@ moves to group 0 and depends on nothing:
   `comparable_less_than`, `output`).
 - `low`/`high` return plain `{x, y}` objects, and the comparisons run on
   numbers.
-- Removed: `center`, `contains(point)` and every shape method. `Box` no longer
-  extends `Shape`.
+- Removed: `contains(point)` and every shape method. `Box` no longer
+  extends `Shape`. (`center` stays as a plain `{x, y}`, see below.)
 
 `Rect` (group 4, see section 2) is the axis-aligned rectangle shape, `new
 Rect(x, y, width, height)`. It has `toPoints`, `toSegments`, `contains`,
@@ -220,9 +220,13 @@ _Added in P3.5 (2026-12-13)._
   `{xmin, ymin, xmax, ymax, name: "box"}`. `less_than`, `equal_to` and
   `comparable_less_than` compare the corners with the library tolerance, exactly
   as the 1.x `Point` comparisons did.
-- Shapes no longer accept a `Box` where they accept a shape
-  (`segment.intersect(box)` and the like fall through to the "unsupported" result
-  of each method). `new Rect(box)` converts. The box pair functions
+- `center` stays on `Box` and returns a plain `{x, y}` (decided 2026-12-15), so
+  1.x code such as `polygon.box.center` keeps working where it only reads `x`
+  and `y`.
+- Shapes no longer accept a `Box` where they accept a shape. `distanceTo`,
+  `intersect` and `Relations` throw `Errors.BOX_IS_NOT_A_SHAPE` ("Box is not a
+  shape, use new Rect(box) instead"), decided 2026-12-15. `Rect.contains(box)`
+  still takes a `Box`, as an extent test. The box pair functions
   (`intersectLine2Box` and so on) still take any `xmin..ymax` object, so
   `Line.svg(box)`, `Ray.svg(box)` and `Multiline.svg(box)` keep taking a `Box`
   as the drawing area.
@@ -235,8 +239,9 @@ _Added in P3.5 (2026-12-13)._
   compat entry with the rest of the default object (phase 4). The golden corpus
   builds its `box` shapes through it.
 - What the compat class cannot restore: `shape.box` returns the 2.0 `Box`
-  everywhere, also through `Flatten`, so 1.x code such as `polygon.box.center`
-  breaks. The migration guide lists it.
+  everywhere, also through `Flatten`. Its `center`, `low` and `high` are plain
+  `{x, y}` objects, not `Point`s, and it has no shape methods. The migration
+  guide lists it.
 
 ### 7. Types
 

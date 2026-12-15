@@ -113,6 +113,14 @@ export class Box {
     }
 
     /**
+     * Center of the box, as a plain <code>{x, y}</code> object (not a Point: Box depends on no shape class)
+     * @returns {{x: number, y: number}}
+     */
+    get center() {
+        return {x: (this.xmin + this.xmax) / 2, y: (this.ymin + this.ymax) / 2};
+    }
+
+    /**
      * Return the width of the box
      * @returns {number}
      */
