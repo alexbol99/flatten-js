@@ -53,7 +53,9 @@ export class Line extends Shape {
     /**
      * Normal vector to a line <br/>
      * Vector is normalized (length == 1)<br/>
-     * Direction of the vector is chosen to satisfy inequality norm * p >= 0
+     * Its direction is kept as given (or, for two points, the direction from the first to the second
+     * rotated 90 degrees counterclockwise), so it sets the direction of the line: split(), sortPoints()
+     * and coord() follow it. (1.x documented norm * p >= 0 here, which was never enforced.)
      */
     declare norm: Vector;
 
@@ -94,9 +96,6 @@ export class Line extends Shape {
             if (a1 != null && a1[KIND] === 'point' && a2 != null && a2[KIND] === 'point') {
                 this.pt = a1;
                 this.norm = Line.points2norm(a1, a2);
-                if (this.norm.dot(new Vector(this.pt.x, this.pt.y)) >= 0) {
-                    this.norm.invert();
-                }
                 return;
             }
 
@@ -107,9 +106,6 @@ export class Line extends Shape {
                 this.pt = a1.clone();
                 this.norm = a2.clone();
                 this.norm = this.norm.normalize();
-                if (this.norm.dot(new Vector(this.pt.x, this.pt.y)) >= 0) {
-                    this.norm.invert();
-                }
                 return;
             }
 
@@ -120,9 +116,6 @@ export class Line extends Shape {
                 this.pt = a2.clone();
                 this.norm = a1.clone();
                 this.norm = this.norm.normalize();
-                if (this.norm.dot(new Vector(this.pt.x, this.pt.y)) >= 0) {
-                    this.norm.invert();
-                }
                 return;
             }
         }
