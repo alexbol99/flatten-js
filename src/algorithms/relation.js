@@ -22,6 +22,7 @@ import {
 } from './intersection';
 import {Multiline} from '../classes/multiline';
 import {ray_shoot} from './ray_shooting';
+import {setEdgeInclusion} from '../data_structures/smart_intersections';
 import * as BooleanOperations from './boolean_op';
 import {INSIDE, OUTSIDE, BOUNDARY} from '../utils/constants';
 
@@ -431,7 +432,7 @@ function relateLine2Polygon(line, polygon) {
 
     multiline.split(ip_sorted);
 
-    [...multiline].forEach(edge => edge.setInclusion(polygon));
+    [...multiline].forEach(edge => setEdgeInclusion(edge, polygon));
 
     denim.I2I = [...multiline].filter(edge => edge.bv === INSIDE).map(edge => edge.shape);
     denim.I2B = [...multiline].slice(1).map(edge => (edge.bv === BOUNDARY ? edge.shape : edge.shape.start));
@@ -450,7 +451,7 @@ function relateShape2Polygon(shape, polygon) {
     let multiline = new Multiline([shape]);
     multiline.split(ip_sorted);
 
-    [...multiline].forEach(edge => edge.setInclusion(polygon));
+    [...multiline].forEach(edge => setEdgeInclusion(edge, polygon));
 
     denim.I2I = [...multiline].filter(edge => edge.bv === INSIDE).map(edge => edge.shape);
     denim.I2B = [...multiline].slice(1).map(edge => (edge.bv === BOUNDARY ? edge.shape : edge.shape.start));

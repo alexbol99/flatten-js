@@ -2,9 +2,8 @@
  * Created by Alex Bol on 3/17/2017.
  */
 
-import {ray_shoot} from '../algorithms/ray_shooting';
 import {Arc} from './arc';
-import {PIx2, INSIDE, OUTSIDE, OVERLAP_SAME, OVERLAP_OPPOSITE} from '../utils/constants';
+import {PIx2, OVERLAP_SAME, OVERLAP_OPPOSITE} from '../utils/constants';
 import {KIND, isArc, isLine, isRay, isSegment} from '../utils/kind';
 import {EQ} from '../utils/utils';
 
@@ -146,43 +145,6 @@ export class Edge {
     }
 
     /**
-     * Set inclusion flag of the edge with respect to another polygon
-     * Inclusion flag is one of INSIDE, OUTSIDE, BOUNDARY
-     * @param polygon
-     */
-    setInclusion(polygon) {
-        if (this.bv !== undefined) return this.bv;
-
-        if (isLine(this.shape) || isRay(this.shape)) {
-            this.bv = OUTSIDE;
-            return this.bv;
-        }
-
-        if (this.bvStart === undefined) {
-            this.bvStart = ray_shoot(polygon, this.start);
-        }
-        if (this.bvEnd === undefined) {
-            this.bvEnd = ray_shoot(polygon, this.end);
-        }
-        /* At least one end outside - the whole edge outside */
-        if (this.bvStart === OUTSIDE || this.bvEnd == OUTSIDE) {
-            this.bv = OUTSIDE;
-        }
-        /* At least one end inside - the whole edge inside */
-        else if (this.bvStart === INSIDE || this.bvEnd == INSIDE) {
-            this.bv = INSIDE;
-        }
-        /* Both are boundary - check the middle point */
-        else {
-            let bvMiddle = ray_shoot(polygon, this.middle());
-            // let boundary = this.middle().distanceTo(polygon)[0] < 10*getTolerance();
-            // let bvMiddle = boundary ? BOUNDARY : ray_shoot(polygon, this.middle());
-            this.bv = bvMiddle;
-        }
-        return this.bv;
-    }
-
-    /**
      * Return the overlap direction of two coincident shapes without changing edges.
      * @param {Segment|Arc} shape1
      * @param {Segment|Arc} shape2
@@ -215,19 +177,6 @@ export class Edge {
             return OVERLAP_OPPOSITE;
         }
         return undefined;
-    }
-
-    /**
-     * Set overlapping between two coincident boundary edges
-     * Overlapping flag is one of OVERLAP_SAME or OVERLAP_OPPOSITE
-     * @param edge
-     */
-    setOverlap(edge) {
-        const flag = Edge.getOverlap(this.shape, edge.shape);
-
-        /* Do not update overlap flag if already set on previous chain */
-        if (this.overlap === undefined) this.overlap = flag;
-        if (edge.overlap === undefined) edge.overlap = flag;
     }
 
     svg() {

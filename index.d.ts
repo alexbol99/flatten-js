@@ -537,9 +537,7 @@ declare namespace Flatten {
         contains(pt: Point): boolean;
         middle(): Point;
         pointAtLength(length: number): Point|null;
-        setInclusion(polygon: Polygon): EdgeRelationType;
         static getOverlap(shape1: Segment | Arc, shape2: Segment | Arc): EdgeOverlappingType | undefined;
-        setOverlap(edge: Edge) : EdgeOverlappingType;
     }
 
     class PolygonEdge extends Edge {

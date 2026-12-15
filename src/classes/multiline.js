@@ -11,6 +11,7 @@ import {Segment} from './segment';
 import {Line} from './line';
 import {Ray} from './ray';
 import {Edge} from './edge';
+import {setEdgeInclusion} from '../data_structures/smart_intersections';
 import {Polygon} from './polygon';
 import {shape2multiline, multiline2multiline} from '../algorithms/distance_linear';
 import {Errors} from '../utils/errors';
@@ -333,8 +334,8 @@ export class Multiline extends LinkedList {
             }
             for (let piece of pieces) {
                 // null marks an unbounded piece (tail of a ray or line), always outside a polygon.
-                // setInclusion() uses ray shooting with library tolerance
-                if (piece !== null && new Edge(piece).setInclusion(polygon) === INSIDE) {
+                // setEdgeInclusion() uses ray shooting with library tolerance
+                if (piece !== null && setEdgeInclusion(new Edge(piece), polygon) === INSIDE) {
                     chain.push(piece);
                 } else {
                     closeChain();
