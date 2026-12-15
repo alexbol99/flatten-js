@@ -6,7 +6,7 @@
 import {expect} from 'chai';
 
 import {Point, Vector, Circle, Line, Segment, Arc, Rect, Polygon, Edge, Face, Ray} from '../../index';
-import {point, vector, circle, line, segment, arc, ray, matrix} from '../../index';
+import {point, vector, circle, line, segment, arc, ray, matrix} from '../../src/compat/index';
 import {Errors} from '../../src/utils/errors';
 
 describe('#Flatten.Point', function () {

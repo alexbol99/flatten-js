@@ -4,10 +4,10 @@
 'use strict';
 
 import {expect} from 'chai';
-// import Flatten from '../../index';
+// import Flatten from '../../src/compat/index';
 
 import {Point, Circle, Line, Inversion} from '../../index';
-import {point, circle, line, vector} from '../../index';
+import {point, circle, line, vector} from '../../src/compat/index';
 
 describe('#Flatten.Inversion', function () {
     it('May create new instance of Inversion object', function () {

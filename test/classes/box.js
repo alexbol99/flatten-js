@@ -20,7 +20,7 @@ import {
     Relations,
     Segment,
     Vector
-} from '../../index';
+} from '../../src/compat/index';
 
 describe('#Flatten.Box', function () {
     it('May create new instance of Box', function () {

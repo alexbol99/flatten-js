@@ -1,10 +1,10 @@
 'use strict';
 
 import {expect} from 'chai';
-import Flatten from '../../index';
+import Flatten from '../../src/compat/index';
 
 import {Point, Vector, Circle, Line, Segment, Arc, Polygon, Edge, Face, Ray, Rect} from '../../index';
-import {point, vector, circle, line, segment, arc, matrix, ray} from '../../index';
+import {point, vector, circle, line, segment, arc, matrix, ray} from '../../src/compat/index';
 
 describe('#Flatten.Arc', function () {
     it('May create new instance of Arc', function () {

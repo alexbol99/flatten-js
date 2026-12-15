@@ -4,10 +4,10 @@
 'use strict';
 
 import {expect} from 'chai';
-import Flatten, {Relations as to, Rect} from '../../index';
+import Flatten, {Relations as to, Rect} from '../../src/compat/index';
 
 import {Point, Vector, Circle, Line, Segment, Arc, Box, Polygon, Edge, Face, Ray} from '../../index';
-import {point, vector, circle, line, segment, arc, ray} from '../../index';
+import {point, vector, circle, line, segment, arc, ray} from '../../src/compat/index';
 import {Errors} from '../../src/utils/errors';
 
 describe('#Flatten.Segment', function () {

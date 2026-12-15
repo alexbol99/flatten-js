@@ -8,16 +8,27 @@
   "module": "dist/main.mjs",
   "types": "index.d.ts",
   "exports": {
-    "types": "./index.d.ts",
-    "require": "./dist/main.cjs",
-    "import": "./dist/main.mjs",
-    "default": "./dist/main.umd.js"
+    ".": {
+      "types": "./index.d.ts",
+      "require": "./dist/main.cjs",
+      "import": "./dist/main.mjs",
+      "default": "./dist/main.umd.js"
+    },
+    "./compat": {
+      "types": "./compat.d.ts",
+      "require": "./dist/compat.cjs",
+      "import": "./dist/compat.mjs",
+      "default": "./dist/main.umd.js"
+    },
+    "./package.json": "./package.json"
   },
+  "sideEffects": false,
   "files": [
     "dist",
     "src",
     "index.js",
-    "index.d.ts"
+    "index.d.ts",
+    "compat.d.ts"
   ],
   "scripts": {
     "test": "vitest run --coverage",
@@ -37,7 +48,7 @@
     "typecheck": "tsc -p tsconfig.json",
     "test:watch": "vitest",
     "lint": "eslint .",
-    "lint:deps": "depcruise src --config .dependency-cruiser.cjs",
+    "lint:deps": "depcruise index.js src --config .dependency-cruiser.cjs",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "lint:package": "publint && attw --pack ."

@@ -1,8 +1,8 @@
 'use strict';
 
 import {expect} from 'chai';
-import Flatten from '../../index';
-import {Polygon, point, circle, segment, arc} from '../../index';
+import Flatten from '../../src/compat/index';
+import {Polygon, point, circle, segment, arc} from '../../src/compat/index';
 import {issue229Pair1} from './fixtures/issue_229_shapes';
 import {ray_shoot} from '../../src/algorithms/ray_shooting';
 

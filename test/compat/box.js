@@ -4,7 +4,7 @@
 // The golden suite builds its "box" shapes through Flatten.Box and checks every 1.x result.
 
 import {expect} from 'chai';
-import Flatten, {Box, Point, Polygon, Rect, Segment, Matrix} from '../../index';
+import Flatten, {Box, Point, Polygon, Rect, Segment, Matrix} from '../../src/compat/index';
 
 describe('#Compat Flatten.Box (1.x surface)', function () {
     it('is the 1.x box: a Box with shape methods, not the named Box', function () {

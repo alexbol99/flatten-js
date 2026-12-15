@@ -20,7 +20,7 @@ import Flatten, {
     Polygon,
     Matrix,
     parseWKT
-} from '../../../index';
+} from '../../../src/compat/index';
 
 export const GOLDEN_DIR = path.resolve(__dirname, '..');
 export const FIXTURES_DIR = path.join(GOLDEN_DIR, 'fixtures');

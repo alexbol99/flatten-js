@@ -377,8 +377,3 @@ export class Segment extends Shape {
         return `\n<line x1="${this.start.x}" y1="${this.start.y}" x2="${this.end.x}" y2="${this.end.y}" ${convertToString(attrs)} />`;
     }
 }
-
-/**
- * Shortcut method to create new segment
- */
-export const segment = (...args) => new Segment(...args);

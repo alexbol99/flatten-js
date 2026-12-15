@@ -1,6 +1,6 @@
 # ADR 0001: Module layout without the global registry
 
-- Status: Accepted (2026-12-12), amended 2026-12-13 (P3.3: section 3a; P3.5: sections 2 and 6; P3.6: section 2)
+- Status: Accepted (2026-12-12), amended 2026-12-13 (P3.3: section 3a; P3.5: sections 2 and 6; P3.6: section 2; P3.7: section 1)
 - Date: 2026-12-12
 - Milestone: P3.1 (2.0 working plan, phase 3)
 - Deciders: Alex Bol
@@ -42,6 +42,12 @@ to TypeScript (P3.9 to P3.14). This ADR fixes the rules both steps follow.
 - `src/flatten.js` and every `Flatten.X = X` assignment are deleted (P3.7).
   `index.ts` only re-exports. No module has top-level side effects, and
   `package.json` declares `"sideEffects": false`.
+
+_Amended in P3.7 (2026-12-13)._ Done: `src/flatten.js` is gone, `index.js` only re-exports, and
+`package.json` declares `"sideEffects": false`. The default `Flatten` object and the lowercase
+factories moved to the compat entry, `src/compat/index.js` (`@flatten-js/core/compat`), which
+re-exports the main entry's classes. It is outside the groups: nothing in `src` and not
+`index.js` may import it (`lint:deps`). The surface of both entries is ADR 0002.
 - A base class never imports a subclass at runtime. Today `Shape.rotate`
   defaults `center` to `new Flatten.Point()`. Without the registry that becomes
   a load-time cycle (`point.js` extends `Shape`, `shape.js` imports `Point`).
@@ -75,8 +81,8 @@ _Amended in P3.6 (2026-12-13)._ Group 4 also holds the aggregating modules `dist
 `Distance` object) and `intersection` (the polygon and edge pair functions, re-exporting the lower
 ones), and `distance_polygon`, the polygon pair functions of `Distance` (`point2edge`,
 `point2polygon`, `shape2polygon`, `polygon2polygon`) that `Polygon` calls directly. Since P3.6 no
-module in `src` reads the registry; `index.js` fills the default `Flatten` object until P3.7
-deletes it. `lint:deps` checks that every module in `src` belongs to a group.
+module in `src` reads the registry; `index.js` filled the default `Flatten` object until P3.7
+deleted it. `lint:deps` checks that every module in `src` belongs to a group.
 
 Inside a group, modules may import each other, as long as the import is used
 only inside method bodies (never in `extends` or at top level). ESM resolves
@@ -311,7 +317,8 @@ class, and kept a temporary registration shim in `index.js` for the rest. It is
 not merged; the patch is kept with the 2.0 project files.
 
 - **Tests:** all 1,591 tests and the fast golden tier pass unchanged.
-- **Size** (esbuild, minified, importing the class module directly):
+- **Size** (esbuild, minified, importing the class module directly; the P3.7 sizes with
+  size-limit are in `scripts/size/README.md`):
 
   | Import | 1.7.1 | Spike |
   | --- | --- | --- |
@@ -333,3 +340,9 @@ not merged; the patch is kept with the 2.0 project files.
 
 P3.7 budgets, to confirm once the Box split lands: `{Point}` under 5 kB brotli,
 `{Matrix}` under 1 kB, full bundle no larger than 1.7.1.
+
+_P3.7 result (2026-12-15, after rebasing on #303, size-limit, brotli):_ `{Matrix}` 0.96 kB meets its budget. `{Point}` is
+5.61 kB, over the 5 kB target: `Point` carries `Segment` (`distanceTo`), the linear pair functions
+and the brand checks. The full bundle is 21.66 kB against 21.19 kB for 1.7.1 (+2.2%, code added in P3.3 to P3.6:
+`Rect`, the brand checks, the call-back hooks). The enforced limits sit about 3% above the P3.7 sizes; getting
+`{Point}` under 5 kB is left for P3.15 if it matters.

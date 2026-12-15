@@ -300,10 +300,3 @@ export class Box {
                 ${convertToString({fill: 'none', ...attrs})} />`;
     }
 }
-
-/**
- * Shortcut to create new box
- * @param args
- * @returns {Box}
- */
-export const box = (...args) => new Box(...args);

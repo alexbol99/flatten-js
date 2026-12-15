@@ -1,5 +1,5 @@
 import {test, expectTypeOf} from 'vitest';
-import Flatten = require('../../index');
+import Flatten = require('../../compat');
 
 declare const segment: Flatten.Segment;
 declare const arc: Flatten.Arc;

@@ -11,6 +11,6 @@ api/*.json
 bench/*.json
 scripts/size/baseline.json
 # Hand-written 1.x typings, replaced by generated declarations in P3.14
-index.d.ts
+compat.d.ts
 # Markdown keeps its hand formatting
 *.md
