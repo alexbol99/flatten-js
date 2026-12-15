@@ -186,11 +186,9 @@ export function circle2line(circle: Circle, line: Line): DistanceResult {
  * Calculate distance and shortest segment between arc and line
  * @param arc
  * @param line
- * @returns distance and shortest segment, or undefined when the arc and the line do not intersect,
- * the arc's circle lies on one side of the line and the point of the circle nearest to the line
- * is outside the arc (as in 1.x)
+ * @returns distance and shortest segment (started at arc, ended at line)
  */
-export function arc2line(arc: Arc, line: Line): DistanceResult | undefined {
+export function arc2line(arc: Arc, line: Line): DistanceResult {
     /* Case 1 Line and arc intersected. Return the first point and zero distance */
     const ip = line.intersect(arc);
     if (ip.length > 0) {
@@ -199,10 +197,9 @@ export function arc2line(arc: Arc, line: Line): DistanceResult | undefined {
 
     const circle = new Circle(arc.center, arc.r);
 
-    /* Case 2. Distance to projection of center point to line bigger than radius AND
-     * projection point belongs to segment AND
-     * distance from projection point to circle belongs to arc  =>
-     * return this distance from projection to circle */
+    /* Case 2. Circle lies on one side of the line AND
+     * the point of the circle nearest to the line belongs to the arc =>
+     * return the distance from this point to the line */
     const [dist_from_center, shortest_segment_from_center] = point2line(circle.pc, line);
     if (GE(dist_from_center, circle.r)) {
         const [dist_from_projection, shortest_segment_from_projection] = point2circle(
@@ -210,18 +207,19 @@ export function arc2line(arc: Arc, line: Line): DistanceResult | undefined {
             circle
         );
         if (shortest_segment_from_projection.end.on(arc)) {
-            return [dist_from_projection, shortest_segment_from_projection];
+            return [dist_from_projection, shortest_segment_from_projection.reverse()];
         }
-    } else {
-        const dist_and_segment: DistanceResult[] = [];
-        dist_and_segment.push(point2line(arc.start, line));
-        dist_and_segment.push(point2line(arc.end, line));
-
-        sort(dist_and_segment);
-        return dist_and_segment[0];
     }
-    // Nearest point of the circle is outside the arc: undefined, as in 1.x (end points not tried)
-    return undefined;
+
+    /* Case 3. Otherwise the closest point is one of the end points of the arc.
+     * In 1.x this case was missed when the circle lies on one side of the line (it returned undefined,
+     * and arc.distanceTo(line) threw a TypeError) */
+    const dist_and_segment: DistanceResult[] = [];
+    dist_and_segment.push(point2line(arc.start, line));
+    dist_and_segment.push(point2line(arc.end, line));
+
+    sort(dist_and_segment);
+    return dist_and_segment[0];
 }
 
 /**

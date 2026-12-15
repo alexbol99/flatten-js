@@ -312,8 +312,7 @@ export class Arc extends Shape {
             case 'segment':
                 return segment2arc(shape as Segment, this);
             case 'line': {
-                // arc2line can return undefined, then this throws a TypeError, as in 1.x (see distanceTo)
-                const [distance, shortest_segment] = arc2line(this, shape as Line) as DistanceResult;
+                const [distance, shortest_segment] = arc2line(this, shape as Line);
                 return [distance, shortest_segment.reverse()];
             }
         }
@@ -337,12 +336,8 @@ export class Arc extends Shape {
             }
             case 'circle':
                 return adoptDistance(this, arc2circle(this, shape as Circle));
-            case 'line': {
-                // Destructured as in 1.x: arc2line can return undefined (an arc whose nearest circle point
-                // to the line lies outside the arc), and 1.x then throws a TypeError here
-                const [dist, shortest_segment] = arc2line(this, shape as Line) as DistanceResult;
-                return adoptDistance(this, [dist, shortest_segment]);
-            }
+            case 'line':
+                return adoptDistance(this, arc2line(this, shape as Line));
             case 'segment': {
                 const [dist, shortest_segment] = segment2arc(shape as Segment, this);
                 return adoptDistance(this, [dist, shortest_segment.reverse()]);

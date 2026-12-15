@@ -383,6 +383,33 @@ describe('#Flatten.Arc', function () {
     });
 
     describe('#Flatten.Arc.distanceTo', function () {
+        it('distance to a line when the nearest point of the circle is outside the arc', function () {
+            // Upper half of the unit circle, line y = -3: the circle point nearest to the line is (0,-1),
+            // outside the arc, so the nearest points are the arc ends. 1.x threw a TypeError here.
+            let arc = new Arc(new Point(0, 0), 1, 0, Math.PI, true);
+            let line = new Line(new Point(0, -3), new Vector(0, 1));
+            let [dist, shortest] = arc.distanceTo(line);
+            expect(dist).to.be.closeTo(3, 1e-9);
+            expect(shortest.start.equalTo(new Point(1, 0)) || shortest.start.equalTo(new Point(-1, 0))).to.be.true;
+            expect(shortest.end.y).to.be.closeTo(-3, 1e-9);
+            let [dist2, shortest2] = line.distanceTo(arc);
+            expect(dist2).to.be.closeTo(3, 1e-9);
+            expect(shortest2.start.y).to.be.closeTo(-3, 1e-9);
+            expect(shortest2.end.equalTo(shortest.start)).to.be.true;
+        });
+        it('distance to a line starts at the arc and ends at the line', function () {
+            // Lower half of the unit circle, line y = -5: nearest points (0,-1) and (0,-5).
+            // 1.x returned this segment reversed.
+            let arc = new Arc(new Point(0, 0), 1, Math.PI, 2 * Math.PI, true);
+            let line = new Line(new Point(0, -5), new Vector(0, 1));
+            let [dist, shortest] = arc.distanceTo(line);
+            expect(dist).to.be.closeTo(4, 1e-9);
+            expect(shortest.start.equalTo(new Point(0, -1))).to.be.true;
+            expect(shortest.end.equalTo(new Point(0, -5))).to.be.true;
+            let [, shortest2] = line.distanceTo(arc);
+            expect(shortest2.start.equalTo(new Point(0, -5))).to.be.true;
+            expect(shortest2.end.equalTo(new Point(0, -1))).to.be.true;
+        });
         /**
          *         ---X---
          *    -----       -----
