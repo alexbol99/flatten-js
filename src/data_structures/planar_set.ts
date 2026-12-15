@@ -8,7 +8,7 @@ import {KIND, isEdge} from '../utils/kind';
 import {LE, LT} from '../utils/utils';
 import {Box} from '../classes/box';
 import type {Point} from '../classes/point';
-import type {DistanceResult} from '../types';
+import type {AnyShape, DistanceResult} from '../types';
 
 /**
  * What a planar set stores: any object with a bounding box (shapes, and the edges and faces of a
@@ -126,8 +126,8 @@ export class PlanarSet<T extends PlanarSetShape = PlanarSetShape> extends Set<T>
     hit(point: Point): T[] {
         const box = new Box(point.x - 1, point.y - 1, point.x + 1, point.y + 1);
         const resp = this.index.search(asInterval(box));
-        // Point.on() is still typed from its JSDoc (Shape); it takes any shape of the set
-        return resp.filter(shape => point.on(shape as unknown as Parameters<Point['on']>[0]));
+        // The set holds any PlanarSetShape; Point.on() is typed with the library shapes
+        return resp.filter(shape => point.on(shape as unknown as AnyShape));
     }
 
     /**

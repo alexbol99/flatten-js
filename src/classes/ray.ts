@@ -1,5 +1,3 @@
-'use strict';
-
 import {
     intersectLine2Box,
     intersectRay2Box,
@@ -28,19 +26,27 @@ import {Box} from './box';
 import {Line} from './line';
 import {Segment} from './segment';
 import {Vector} from './vector';
+import type {Matrix} from './matrix';
+import type {BoxLike} from '../algorithms/intersection_linear';
+import type {SVGAttributes} from '../utils/attributes';
+import type {AnyShape, IntersectHook, PointLike} from '../types';
 
 /**
  * Class representing a ray (a half-infinite line).
- * @type {Ray}
  */
 export class Ray extends Shape {
     /**
      * Type brand, see src/utils/kind.js
      * @ignore
      */
-    get [KIND]() {
+    get [KIND](): 'ray' {
         return 'ray';
     }
+
+    /** Start point of the ray */
+    declare pt: Point;
+    /** Normal vector of the ray, orthogonal to its direction (not required to be a unit vector) */
+    declare norm: Vector;
 
     /**
      * Ray may be constructed by setting an <b>origin</b> point and a <b>normal</b> vector, so that any point <b>x</b>
@@ -49,10 +55,12 @@ export class Ray extends Shape {
      * Ray defined by constructor is a right semi-infinite line with respect to the normal vector <br/>
      * If normal vector is omitted ray is considered horizontal (normal vector is (0,1)). <br/>
      * Don't be confused: direction of the normal vector is orthogonal to the ray <br/>
-     * @param {Point} pt - start point
-     * @param {Vector} norm - normal vector
+     * @param pt - start point
+     * @param norm - normal vector
      */
-    constructor(...args) {
+    constructor(pt?: Point, norm?: Vector);
+    // Constructor arguments are parsed at runtime, as in 1.x; the overload above is the typed form
+    constructor(...args: unknown[]) {
         super();
         // Brand checks are read inline here, not through isPoint()/isVector(): this read site sees
         // only points and vectors and stays monomorphic, while the shared helpers see every shape
@@ -64,16 +72,16 @@ export class Ray extends Shape {
             return;
         }
 
-        if (args.length >= 1 && args[0] != null && args[0][KIND] === 'point') {
-            this.pt = args[0].clone();
+        if (args.length >= 1 && args[0] != null && (args[0] as Point)[KIND] === 'point') {
+            this.pt = (args[0] as Point).clone();
         }
 
         if (args.length === 1) {
             return;
         }
 
-        if (args.length === 2 && args[1] != null && args[1][KIND] === 'vector') {
-            this.norm = args[1].clone();
+        if (args.length === 2 && args[1] != null && (args[1] as Vector)[KIND] === 'vector') {
+            this.norm = (args[1] as Vector).clone();
             return;
         }
 
@@ -83,36 +91,33 @@ export class Ray extends Shape {
     /**
      * Builds a new Ray of the same class as this one, see {@link Shape#create}.
      * Methods always call it with <code>(pt, norm)</code>.
-     * @protected
-     * @returns {Ray}
      */
-    create(pt, norm) {
-        return new this.constructor(pt, norm);
+    protected create(pt: Point, norm: Vector): this {
+        return new (this.constructor as RayConstructor<this>)(pt, norm);
     }
 
     /**
      * Return new cloned instance of ray
-     * @returns {Ray}
      */
-    clone() {
+    clone(): this {
         return this.create(this.pt, this.norm);
     }
 
     /**
      * Slope of the ray - angle in radians between ray and axe x from 0 to 2PI
-     * @returns {number} - slope of the line
+     * @returns slope of the line
      */
-    get slope() {
-        let vec = new Vector(this.norm.y, -this.norm.x);
+    get slope(): number {
+        const vec = new Vector(this.norm.y, -this.norm.x);
         return vec.slope;
     }
 
     /**
      * Returns half-infinite bounding box of the ray
-     * @returns {Box} - bounding box
+     * @returns bounding box
      */
-    get box() {
-        let slope = this.slope;
+    get box(): Box {
+        const slope = this.slope;
         return new Box(
             slope > Math.PI / 2 && slope < (3 * Math.PI) / 2 ? Number.NEGATIVE_INFINITY : this.pt.x,
             slope >= 0 && slope <= Math.PI ? this.pt.y : Number.NEGATIVE_INFINITY,
@@ -123,40 +128,37 @@ export class Ray extends Shape {
 
     /**
      * Return ray start point
-     * @returns {Point} - ray start point
+     * @returns ray start point
      */
-    get start() {
+    get start(): Point {
         return this.pt;
     }
 
     /**
      * Ray has no end point?
-     * @returns {undefined}
      */
-    get end() {
+    get end(): undefined {
         return undefined;
     }
 
     /**
      * Return positive infinity number as length
-     * @returns {number}
      */
-    get length() {
+    get length(): number {
         return Number.POSITIVE_INFINITY;
     }
 
     /**
      * Returns true if point belongs to ray
-     * @param {Point} pt Query point
-     * @returns {boolean}
+     * @param pt Query point
      */
-    contains(pt) {
+    contains(pt: Point): boolean {
         if (this.pt.equalTo(pt)) {
             return true;
         }
         /* Ray contains point if vector to point is orthogonal to the ray normal vector
             and cross product from vector to point is positive */
-        let vec = new Vector(this.pt, pt);
+        const vec = new Vector(this.pt, pt);
         return EQ_0(this.norm.dot(vec)) && GE(vec.cross(this.norm), 0);
     }
 
@@ -165,23 +167,22 @@ export class Ray extends Shape {
      * coordinate system where center is the projection of the point(0,0) to
      * the line containing this ray and axe y is collinear to the normal vector. <br/>
      * This method assumes that point lies on the ray
-     * @param {Point} pt - point on a ray
-     * @returns {number}
+     * @param pt - point on a ray
      */
-    coord(pt) {
+    coord(pt: PointLike): number {
         return new Vector(pt.x, pt.y).cross(this.norm);
     }
 
     /**
      * Split ray with point and return array of segment and new ray
-     * @param {Point} pt
-     * @returns [Segment,Ray]
+     * @param pt
      */
-    split(pt) {
+    split(pt: Point): [] | [this] | [Segment, this] {
         if (!this.contains(pt)) return [];
 
+        // A copy, not the ray itself, like the other pieces (2.0; 1.x returned this ray)
         if (this.pt.equalTo(pt)) {
-            return [this];
+            return [this.clone()];
         }
 
         return [adoptOne(this, new Segment(this.pt, pt)), this.create(pt, this.norm)];
@@ -189,10 +190,10 @@ export class Ray extends Shape {
 
     /**
      * Returns array of intersection points between ray and another shape
-     * @param {Shape} shape - Shape to intersect with ray
-     * @returns {Point[]} array of intersection points
+     * @param shape - Shape to intersect with ray
+     * @returns array of intersection points
      */
-    intersect(shape) {
+    intersect(shape: AnyShape): Point[] {
         if (isPoint(shape)) {
             return adoptEach(this, this.contains(shape) ? [shape] : []);
         }
@@ -219,26 +220,27 @@ export class Ray extends Shape {
 
         // Higher-ranked shapes answer by call-back (ADR 0001, section 3)
         if (isCircle(shape) || isArc(shape) || isPolygon(shape) || isMultiline(shape)) {
-            return adoptEach(this, shape.intersect(this));
+            return adoptEach(this, (shape as unknown as IntersectHook).intersect(this));
         }
+        // Other shapes are not supported: undefined, as in 1.x
+        return undefined as unknown as Point[];
     }
 
     /**
      * Return new line rotated by angle
-     * @param {number} angle - angle in radians
-     * @param {Point} center - center of rotation
+     * @param angle - angle in radians
+     * @param center - center of rotation
      */
-    rotate(angle, center = new Point()) {
+    rotate(angle: number, center: PointLike = new Point()): this {
         return this.create(this.pt.rotate(angle, center), this.norm.rotate(angle));
     }
 
     /**
      * Return new ray transformed by affine transformation matrix
-     * @param {Matrix} m - affine transformation matrix (a,b,c,d,tx,ty)
-     * @returns {Ray}
+     * @param m - affine transformation matrix (a,b,c,d,tx,ty)
      * @throws {ReferenceError} If the transformation collapses the ray to a point
      */
-    transform(m) {
+    transform(m: Matrix): this {
         // The normal is not a tangent vector: use the cofactor matrix to get the perpendicular
         // of the transformed tangent, which keeps the ray direction right under reflection too.
         const norm = this.norm.transform(m.cofactor());
@@ -251,24 +253,27 @@ export class Ray extends Shape {
         return this.create(this.pt.transform(m), norm.multiply(this.norm.length / norm.length));
     }
 
-    get name() {
+    get name(): 'ray' {
         return 'ray';
     }
 
     /**
      * Return string to draw svg segment representing ray inside given box
-     * @param {Box} box Box representing drawing area
-     * @param {Object} attrs - an object with attributes of svg segment element
+     * @param box Box representing drawing area
+     * @param attrs - an object with attributes of svg segment element
      */
-    svg(box, attrs = {}) {
-        let line = new Line(this.pt, this.norm);
+    svg(box: BoxLike, attrs: SVGAttributes = {}): string {
+        const line = new Line(this.pt, this.norm);
         let ip = intersectLine2Box(line, box);
         ip = ip.filter(pt => this.contains(pt));
         if (ip.length === 0 || ip.length === 2) return '';
-        let segment = new Segment(this.pt, ip[0]);
+        const segment = new Segment(this.pt, ip[0]);
         return segment.svg(attrs);
     }
 }
+
+/** Constructor of a Ray subclass, as create() calls it */
+type RayConstructor<T> = new (pt: Point, norm: Vector) => T;
 
 // adopt() helpers (P3.8): pass results of another class through the receiver's adopt() hook.
 // Arrays and [distance, segment] results are new objects built for this call, so they are updated
@@ -276,16 +281,22 @@ export class Ray extends Shape {
 // them unchanged. Each class module has its own copy on purpose: one shared helper sees every
 // class at the same property read, which turned megamorphic and slowed distanceTo() and boolean
 // operations by about 6% in mixed workloads.
-function adoptEach(owner, list) {
-    if (list != null && owner.adopt !== undefined) {
+// The owner is typed AdoptOwner: adopt() is protected on Shape, and missing on a borrowing owner.
+/** Receiver of the adopt() helpers */
+interface AdoptOwner {
+    adopt?<T>(shape: T): T;
+}
+
+function adoptEach<T>(owner: object, list: T[]): T[] {
+    if (list != null && (owner as AdoptOwner).adopt !== undefined) {
         for (let i = 0; i < list.length; i++) {
             const shape = list[i];
-            if (shape != null) list[i] = owner.adopt(shape);
+            if (shape != null) list[i] = (owner as AdoptOwner).adopt!(shape);
         }
     }
     return list;
 }
 
-function adoptOne(owner, shape) {
-    return shape == null || owner.adopt === undefined ? shape : owner.adopt(shape);
+function adoptOne<T>(owner: object, shape: T): T {
+    return shape == null || (owner as AdoptOwner).adopt === undefined ? shape : (owner as AdoptOwner).adopt!(shape);
 }

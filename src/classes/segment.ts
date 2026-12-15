@@ -2,7 +2,6 @@
  * Created by Alex Bol on 3/10/2017.
  */
 
-'use strict';
 import {
     intersectRay2Segment,
     intersectSegment2Box,
@@ -33,39 +32,44 @@ import {Box} from './box';
 import {Line} from './line';
 import {Point} from './point';
 import {Vector} from './vector';
+import type {SVGAttributes} from '../utils/attributes';
+import type {PlanarSet} from '../data_structures/planar_set';
+import type {AnyShape, DistanceResult, DistanceFromHook, IntersectHook} from '../types';
 
 /**
  * Class representing a segment
- * @type {Segment}
  */
 export class Segment extends Shape {
     /**
      * Type brand, see src/utils/kind.js
      * @ignore
      */
-    get [KIND]() {
+    get [KIND](): 'segment' {
         return 'segment';
     }
 
+    /** Start point */
+    declare ps: Point;
+    /** End point */
+    declare pe: Point;
+
     /**
-     *
-     * @param {Point} ps - start point
-     * @param {Point} pe - end point
+     * Segment may be constructed by two points, by four numbers (x1, y1, x2, y2),
+     * by an array of four numbers, or by a segment-like object <code>{ps, pe}</code>
+     * @param ps - start point
+     * @param pe - end point
      */
-    constructor(...args) {
+    constructor(ps?: Point, pe?: Point);
+    constructor(coords: [number, number, number, number]);
+    constructor(x1: number, y1: number, x2: number, y2: number);
+    constructor(seg: Segment);
+    // Constructor arguments are parsed at runtime, as in 1.x; the overloads above are the typed forms
+    constructor(...args: unknown[]) {
         super();
         // Brand checks are read inline here, not through isPoint()/isVector(): this read site sees
         // only points and vectors and stays monomorphic, while the shared helpers see every shape
         // type and are megamorphic in mixed workloads (ADR 0001, section 4)
-        /**
-         * Start point
-         * @type {Point}
-         */
         this.ps = new Point();
-        /**
-         * End Point
-         * @type {Point}
-         */
         this.pe = new Point();
 
         if (args.length === 0) {
@@ -73,40 +77,40 @@ export class Segment extends Shape {
         }
 
         if (args.length === 1 && args[0] instanceof Array && args[0].length === 4) {
-            let coords = args[0];
+            const coords = args[0];
             this.ps = new Point(coords[0], coords[1]);
             this.pe = new Point(coords[2], coords[3]);
             return;
         }
 
-        if (args.length === 1 && args[0] instanceof Object && args[0].name === 'segment') {
-            let {ps, pe} = args[0];
+        if (args.length === 1 && args[0] instanceof Object && (args[0] as Segment).name === 'segment') {
+            const {ps, pe} = args[0] as Segment;
             this.ps = new Point(ps.x, ps.y);
             this.pe = new Point(pe.x, pe.y);
             return;
         }
 
         // second point omitted issue #84
-        if (args.length === 1 && args[0] != null && args[0][KIND] === 'point') {
-            this.ps = args[0].clone();
+        if (args.length === 1 && args[0] != null && (args[0] as Point)[KIND] === 'point') {
+            this.ps = (args[0] as Point).clone();
             return;
         }
 
         if (
             args.length === 2 &&
             args[0] != null &&
-            args[0][KIND] === 'point' &&
+            (args[0] as Point)[KIND] === 'point' &&
             args[1] != null &&
-            args[1][KIND] === 'point'
+            (args[1] as Point)[KIND] === 'point'
         ) {
-            this.ps = args[0].clone();
-            this.pe = args[1].clone();
+            this.ps = (args[0] as Point).clone();
+            this.pe = (args[1] as Point).clone();
             return;
         }
 
         if (args.length === 4) {
-            this.ps = new Point(args[0], args[1]);
-            this.pe = new Point(args[2], args[3]);
+            this.ps = new Point(args[0] as number, args[1] as number);
+            this.pe = new Point(args[2] as number, args[3] as number);
             return;
         }
 
@@ -116,67 +120,58 @@ export class Segment extends Shape {
     /**
      * Builds a new Segment of the same class as this one, see {@link Shape#create}.
      * Methods always call it with <code>(start, end)</code>.
-     * @protected
-     * @returns {Segment}
      */
-    create(start, end) {
-        return new this.constructor(start, end);
+    protected create(start: Point, end: Point): this {
+        return new (this.constructor as SegmentConstructor<this>)(start, end);
     }
 
     /**
      * Return new cloned instance of segment
-     * @returns {Segment}
      */
-    clone() {
+    clone(): this {
         return this.create(this.start, this.end);
     }
 
     /**
      * Start point
-     * @returns {Point}
      */
-    get start() {
+    get start(): Point {
         return this.ps;
     }
 
     /**
      * End point
-     * @returns {Point}
      */
-    get end() {
+    get end(): Point {
         return this.pe;
     }
 
     /**
      * Returns array of start and end point
-     * @returns [Point,Point]
      */
-    get vertices() {
+    get vertices(): [Point, Point] {
         return [this.ps.clone(), this.pe.clone()];
     }
 
     /**
      * Length of a segment
-     * @returns {number}
      */
-    get length() {
+    get length(): number {
         return this.start.distanceTo(this.end)[0];
     }
 
     /**
      * Slope of the line - angle to axe x in radians from 0 to 2PI
-     * @returns {number}
      */
-    get slope() {
-        let vec = new Vector(this.start, this.end);
+    get slope(): number {
+        const vec = new Vector(this.start, this.end);
         return vec.slope;
     }
 
     /**
      * Bounding box
-     * @returns {Box}
      */
-    get box() {
+    get box(): Box {
         return new Box(
             Math.min(this.start.x, this.end.x),
             Math.min(this.start.y, this.end.y),
@@ -187,28 +182,25 @@ export class Segment extends Shape {
 
     /**
      * Returns true if equals to query segment, false otherwise
-     * @param {Segment} seg - query segment
-     * @returns {boolean}
+     * @param seg - query segment
      */
-    equalTo(seg) {
+    equalTo(seg: Segment): boolean {
         return this.ps.equalTo(seg.ps) && this.pe.equalTo(seg.pe);
     }
 
     /**
      * Returns true if segment contains point
-     * @param {Point} pt Query point
-     * @returns {boolean}
+     * @param pt Query point
      */
-    contains(pt) {
+    contains(pt: Point): boolean {
         return EQ_0(this.distanceToPoint(pt));
     }
 
     /**
      * Returns array of intersection points between segment and other shape
-     * @param {Shape} shape - Shape of the one of supported types <br/>
-     * @returns {Point[]}
+     * @param shape - Shape of the one of supported types <br/>
      */
-    intersect(shape) {
+    intersect(shape: AnyShape): Point[] {
         if (isPoint(shape)) {
             return adoptEach(this, this.contains(shape) ? [shape] : []);
         }
@@ -235,62 +227,64 @@ export class Segment extends Shape {
 
         // Higher-ranked shapes answer by call-back (ADR 0001, section 3)
         if (isCircle(shape) || isArc(shape) || isPolygon(shape) || isMultiline(shape)) {
-            return adoptEach(this, shape.intersect(this));
+            return adoptEach(this, (shape as unknown as IntersectHook).intersect(this));
         }
+        // Other shapes are not supported: undefined, as in 1.x
+        return undefined as unknown as Point[];
     }
 
     /**
      * Calculate distance and shortest segment from segment to shape and return as array [distance, shortest segment]
-     * @param {Shape} shape Shape of the one of supported types Point, Line, Circle, Segment, Arc, Rect, Polygon or Planar Set
-     * @returns {[number, Segment]} shortest segment between segment and shape (started at segment, ended at shape)
+     * @param shape Shape of the one of supported types Point, Line, Circle, Segment, Arc, Rect, Polygon or Planar Set
+     * @returns [distance, shortest segment between segment and shape (started at segment, ended at shape)]
      */
-    distanceTo(shape) {
+    distanceTo(shape: AnyShape | PlanarSet): DistanceResult {
+        // kindOf() does not narrow its argument: each case casts to the class of its brand
         switch (kindOf(shape)) {
             case 'box':
                 throw Errors.BOX_IS_NOT_A_SHAPE;
             case 'point': {
-                let [dist, shortest_segment] = point2segment(shape, this);
+                const [dist, shortest_segment] = point2segment(shape as Point, this);
                 return adoptDistance(this, [dist, shortest_segment.reverse()]);
             }
             case 'line':
-                return adoptDistance(this, segment2line(this, shape));
+                return adoptDistance(this, segment2line(this, shape as Line));
             case 'segment':
-                return adoptDistance(this, segment2segment(this, shape));
+                return adoptDistance(this, segment2segment(this, shape as Segment));
             case 'planarset':
-                return adoptDistance(this, shape2planarSet(this, shape));
+                return adoptDistance(this, shape2planarSet(this, shape as PlanarSet));
             // Higher-ranked shapes answer by call-back (ADR 0001, section 3)
             case 'circle':
             case 'arc':
             case 'rect':
             case 'polygon':
             case 'multiline':
-                return adoptDistance(this, shape.distanceFrom(this));
+                return adoptDistance(this, (shape as unknown as DistanceFromHook).distanceFrom(this));
         }
+        // Other shapes are not supported: undefined, as in 1.x
+        return undefined as unknown as DistanceResult;
     }
 
     /**
      * Returns unit vector in the direction from start to end
-     * @returns {Vector}
      */
-    tangentInStart() {
-        let vec = new Vector(this.start, this.end);
+    tangentInStart(): Vector {
+        const vec = new Vector(this.start, this.end);
         return adoptOne(this, vec.normalize());
     }
 
     /**
      * Return unit vector in the direction from end to start
-     * @returns {Vector}
      */
-    tangentInEnd() {
-        let vec = new Vector(this.end, this.start);
+    tangentInEnd(): Vector {
+        const vec = new Vector(this.end, this.start);
         return adoptOne(this, vec.normalize());
     }
 
     /**
      * Returns new segment with swapped start and end points
-     * @returns {Segment}
      */
-    reverse() {
+    reverse(): this {
         return this.create(this.end, this.start);
     }
 
@@ -298,10 +292,9 @@ export class Segment extends Shape {
      * When point belongs to segment, return array of two segments split by given point,
      * if point is inside segment. Returns clone of this segment if query point is incident
      * to start or end point of the segment. Returns empty array if point does not belong to segment
-     * @param {Point} pt Query point
-     * @returns {Segment[]}
+     * @param pt Query point
      */
-    split(pt) {
+    split(pt: Point): [this | null, this | null] {
         if (this.start.equalTo(pt)) return [null, this.clone()];
 
         if (this.end.equalTo(pt)) return [this.clone(), null];
@@ -311,22 +304,20 @@ export class Segment extends Shape {
 
     /**
      * Return middle point of the segment
-     * @returns {Point}
      */
-    middle() {
+    middle(): Point {
         return adoptOne(this, new Point((this.start.x + this.end.x) / 2, (this.start.y + this.end.y) / 2));
     }
 
     /**
      * Get point at given length
-     * @param {number} length - The length along the segment
-     * @returns {Point}
+     * @param length - The length along the segment
      */
-    pointAtLength(length) {
+    pointAtLength(length: number): Point | null {
         if (length > this.length || length < 0) return null;
         if (length == 0) return adoptOne(this, this.start);
         if (length == this.length) return adoptOne(this, this.end);
-        let factor = length / this.length;
+        const factor = length / this.length;
         return adoptOne(
             this,
             new Point(
@@ -336,60 +327,61 @@ export class Segment extends Shape {
         );
     }
 
-    distanceToPoint(pt) {
-        let [dist, ...rest] = point2segment(pt, this);
+    distanceToPoint(pt: Point): number {
+        const [dist] = point2segment(pt, this);
         return dist;
     }
 
-    definiteIntegral(ymin = 0.0) {
-        let dx = this.end.x - this.start.x;
-        let dy1 = this.start.y - ymin;
-        let dy2 = this.end.y - ymin;
+    definiteIntegral(ymin = 0.0): number {
+        const dx = this.end.x - this.start.x;
+        const dy1 = this.start.y - ymin;
+        const dy2 = this.end.y - ymin;
         return (dx * (dy1 + dy2)) / 2;
     }
 
     /**
      * Return new segment transformed using affine transformation matrix
-     * @param {Matrix} matrix - affine transformation matrix
-     * @returns {Segment} - transformed segment
+     * @param matrix - affine transformation matrix
+     * @returns transformed segment
      */
-    transform(matrix = new Matrix()) {
+    transform(matrix: Matrix = new Matrix()): this {
         return this.create(this.ps.transform(matrix), this.pe.transform(matrix));
     }
 
     /**
      * Returns true if segment start is equal to segment end up to DP_TOL
-     * @returns {boolean}
      */
-    isZeroLength() {
+    isZeroLength(): boolean {
         return this.ps.equalTo(this.pe);
     }
 
     /**
      * Sort given array of points from segment start to end, assuming all points lay on the segment
-     * @param {Point[]} - array of points
-     * @returns {Point[]} new array sorted
+     * @param pts - array of points
+     * @returns new array sorted
      */
-    sortPoints(pts) {
-        let line = new Line(this.start, this.end);
+    sortPoints(pts: Point[]): Point[] {
+        const line = new Line(this.start, this.end);
         return line.sortPoints(pts);
     }
 
-    get name() {
+    get name(): 'segment' {
         return 'segment';
     }
 
     /**
      * Return string to draw segment in svg
-     * @param {Object} attrs - an object with attributes for svg path element,
+     * @param attrs - an object with attributes for svg path element,
      * like "stroke", "strokeWidth" <br/>
      * Defaults are stroke:"black", strokeWidth:"1"
-     * @returns {string}
      */
-    svg(attrs = {}) {
+    svg(attrs: SVGAttributes = {}): string {
         return `\n<line x1="${this.start.x}" y1="${this.start.y}" x2="${this.end.x}" y2="${this.end.y}" ${convertToString(attrs)} />`;
     }
 }
+
+/** Constructor of a Segment subclass, as create() calls it */
+type SegmentConstructor<T> = new (start: Point, end: Point) => T;
 
 // adopt() helpers (P3.8): pass results of another class through the receiver's adopt() hook.
 // Arrays and [distance, segment] results are new objects built for this call, so they are updated
@@ -397,23 +389,29 @@ export class Segment extends Shape {
 // them unchanged. Each class module has its own copy on purpose: one shared helper sees every
 // class at the same property read, which turned megamorphic and slowed distanceTo() and boolean
 // operations by about 6% in mixed workloads.
-function adoptDistance(owner, result) {
-    if (result != null && result[1] != null && owner.adopt !== undefined) {
-        result[1] = owner.adopt(result[1]);
+// The owner is typed AdoptOwner: adopt() is protected on Shape, and missing on a borrowing owner.
+/** Receiver of the adopt() helpers */
+interface AdoptOwner {
+    adopt?<T>(shape: T): T;
+}
+
+function adoptDistance(owner: object, result: DistanceResult): DistanceResult {
+    if (result != null && result[1] != null && (owner as AdoptOwner).adopt !== undefined) {
+        result[1] = (owner as AdoptOwner).adopt!(result[1]);
     }
     return result;
 }
 
-function adoptEach(owner, list) {
-    if (list != null && owner.adopt !== undefined) {
+function adoptEach<T>(owner: object, list: T[]): T[] {
+    if (list != null && (owner as AdoptOwner).adopt !== undefined) {
         for (let i = 0; i < list.length; i++) {
             const shape = list[i];
-            if (shape != null) list[i] = owner.adopt(shape);
+            if (shape != null) list[i] = (owner as AdoptOwner).adopt!(shape);
         }
     }
     return list;
 }
 
-function adoptOne(owner, shape) {
-    return shape == null || owner.adopt === undefined ? shape : owner.adopt(shape);
+function adoptOne<T>(owner: object, shape: T): T {
+    return shape == null || (owner as AdoptOwner).adopt === undefined ? shape : (owner as AdoptOwner).adopt!(shape);
 }

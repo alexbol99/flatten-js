@@ -205,4 +205,13 @@ describe('#Flatten.Ray', function () {
         expect(r.contains(point(5, -5))).to.be.true;
         expect(r.intersect(seg)[0].equalTo(point(5, -5))).to.be.true;
     });
+    it('Split at its start point returns a copy of the ray, not the ray itself', function () {
+        const r = new Ray(new Point(1, 2), new Vector(0, 1));
+        const pieces = r.split(new Point(1, 2));
+        expect(pieces.length).to.equal(1);
+        expect(pieces[0]).to.not.equal(r);
+        expect(pieces[0]).to.be.an.instanceof(Ray);
+        expect(pieces[0].start.equalTo(r.start)).to.be.true;
+        expect(pieces[0].norm.equalTo(r.norm)).to.be.true;
+    });
 });

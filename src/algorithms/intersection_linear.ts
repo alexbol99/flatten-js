@@ -1,24 +1,34 @@
-'use strict';
-
 import {Line} from '../classes/line';
 import {Point} from '../classes/point';
 import {Segment} from '../classes/segment';
 import {Vector} from '../classes/vector';
 import {EQ_0, GE, LE} from '../utils/utils';
+import type {Ray} from '../classes/ray';
 
-export function intersectLine2Line(line1, line2) {
-    let ip = [];
+/**
+ * Anything with <code>xmin..ymax</code>: a {@link Box}, a {@link Rect} or a plain object.
+ * The box pair functions take it, so a bounding box (a drawing area) works as well as a rectangle shape.
+ */
+export interface BoxLike {
+    xmin: number;
+    ymin: number;
+    xmax: number;
+    ymax: number;
+}
 
-    let [A1, B1, C1] = line1.standard;
-    let [A2, B2, C2] = line2.standard;
+export function intersectLine2Line(line1: Line, line2: Line): Point[] {
+    const ip: Point[] = [];
+
+    const [A1, B1, C1] = line1.standard;
+    const [A2, B2, C2] = line2.standard;
 
     /* Cramer's rule */
-    let det = A1 * B2 - B1 * A2;
-    let detX = C1 * B2 - B1 * C2;
-    let detY = A1 * C2 - C1 * A2;
+    const det = A1 * B2 - B1 * A2;
+    const detX = C1 * B2 - B1 * C2;
+    const detY = A1 * C2 - C1 * A2;
 
     if (!EQ_0(det)) {
-        let x, y;
+        let x: number, y: number;
 
         if (B1 === 0) {
             // vertical line x  = C1/A1, where A1 == +1 or -1
@@ -52,10 +62,9 @@ export function intersectLine2Line(line1, line2) {
  * (the order of 1.x <code>Box.toSegments()</code>). Works on anything with <code>xmin..ymax</code>:
  * a {@link Box}, a {@link Rect} or a plain object, so the box pair functions accept a bounding box
  * (a drawing area in <code>Line.svg(box)</code>) as well as a rectangle shape.
- * @param {{xmin: number, ymin: number, xmax: number, ymax: number}} box
- * @returns {Segment[]}
+ * @param box
  */
-export function boxToSegments(box) {
+export function boxToSegments(box: BoxLike): [Segment, Segment, Segment, Segment] {
     const p0 = new Point(box.xmin, box.ymin);
     const p1 = new Point(box.xmax, box.ymin);
     const p2 = new Point(box.xmax, box.ymax);
@@ -63,17 +72,17 @@ export function boxToSegments(box) {
     return [new Segment(p0, p1), new Segment(p1, p2), new Segment(p2, p3), new Segment(p3, p0)];
 }
 
-export function intersectLine2Box(line, box) {
-    let ips = [];
-    for (let seg of boxToSegments(box)) {
+export function intersectLine2Box(line: Line, box: BoxLike): Point[] {
+    const ips: Point[] = [];
+    for (const seg of boxToSegments(box)) {
         ips.push(...intersectSegment2Line(seg, line));
     }
     // A line through a box corner hits two adjacent sides at the same point
     return uniquePoints(ips);
 }
 
-export function intersectSegment2Line(seg, line) {
-    let ip = [];
+export function intersectSegment2Line(seg: Segment, line: Line): Point[] {
+    const ip: Point[] = [];
 
     // Boundary cases
     if (seg.ps.on(line)) {
@@ -100,12 +109,12 @@ export function intersectSegment2Line(seg, line) {
     }
 
     // Calculate intersection between lines
-    let line1 = new Line(seg.ps, seg.pe);
+    const line1 = new Line(seg.ps, seg.pe);
     return intersectLine2Line(line1, line);
 }
 
-export function intersectSegment2Segment(seg1, seg2) {
-    let ip = [];
+export function intersectSegment2Segment(seg1: Segment, seg2: Segment): Point[] {
+    const ip: Point[] = [];
 
     // Special case of seg1 zero length
     if (seg1.isZeroLength()) {
@@ -124,8 +133,8 @@ export function intersectSegment2Segment(seg1, seg2) {
     }
 
     // Neither seg1 nor seg2 is zero length
-    let line1 = new Line(seg1.ps, seg1.pe);
-    let line2 = new Line(seg2.ps, seg2.pe);
+    const line1 = new Line(seg1.ps, seg1.pe);
+    const line2 = new Line(seg2.ps, seg2.pe);
 
     // Check overlapping between segments in case of incidence.
     // If segments touching, add one point. If overlapping, add two points
@@ -159,7 +168,7 @@ export function intersectSegment2Segment(seg1, seg2) {
     } else {
         /* not incident and not parallel - potential intersection */
         // Calculate intersection between lines
-        let new_ip = intersectLine2Line(line1, line2);
+        const new_ip = intersectLine2Line(line1, line2);
         if (new_ip.length > 0) {
             if (isPointInSegmentBox(new_ip[0], seg1) && isPointInSegmentBox(new_ip[0], seg2)) {
                 ip.push(snapToSegmentEndpoints(new_ip[0], seg1, seg2));
@@ -169,7 +178,7 @@ export function intersectSegment2Segment(seg1, seg2) {
     return ip;
 }
 
-export function snapToSegmentEndpoints(pt, seg1, seg2) {
+export function snapToSegmentEndpoints(pt: Point, seg1: Segment, seg2: Segment): Point {
     for (const endpoint of [seg1.ps, seg1.pe, seg2.ps, seg2.pe]) {
         if (pt.equalTo(endpoint)) {
             return endpoint;
@@ -178,25 +187,25 @@ export function snapToSegmentEndpoints(pt, seg1, seg2) {
     return pt;
 }
 
-export function isPointInSegmentBox(point, segment) {
+export function isPointInSegmentBox(point: Point, segment: Segment): boolean {
     const box = segment.box;
     return LE(point.x, box.xmax) && GE(point.x, box.xmin) && LE(point.y, box.ymax) && GE(point.y, box.ymin);
 }
 
-export function intersectSegment2Box(segment, box) {
-    let ips = [];
-    for (let seg of boxToSegments(box)) {
+export function intersectSegment2Box(segment: Segment, box: BoxLike): Point[] {
+    const ips: Point[] = [];
+    for (const seg of boxToSegments(box)) {
         ips.push(...intersectSegment2Segment(seg, segment));
     }
     // Adjacent sides share a corner, so an intersection at a corner is found twice
     return uniquePoints(ips);
 }
 
-export function intersectBox2Box(box1, box2) {
-    let ip = [];
+export function intersectBox2Box(box1: BoxLike, box2: BoxLike): Point[] {
+    const ip: Point[] = [];
     const sides2 = boxToSegments(box2);
-    for (let segment1 of boxToSegments(box1)) {
-        for (let segment2 of sides2) {
+    for (const segment1 of boxToSegments(box1)) {
+        for (const segment2 of sides2) {
             ip.push(...intersectSegment2Segment(segment1, segment2));
         }
     }
@@ -209,12 +218,12 @@ export function intersectBox2Box(box1, box2) {
  * Points are equal up to library tolerance (Point.equalTo). Composite shapes are
  * intersected edge by edge, so a hit at a shared vertex is otherwise reported twice (#200).
  * Simple O(n^2) loop: results are small, and it is faster than bucketing for them.
- * @param {Point[]} points
- * @returns {Point[]} new array of unique points
+ * @param points
+ * @returns new array of unique points
  */
-export function uniquePoints(points) {
-    const unique = [];
-    for (let pt of points) {
+export function uniquePoints(points: Point[]): Point[] {
+    const unique: Point[] = [];
+    for (const pt of points) {
         if (!unique.some(kept => kept.equalTo(pt))) {
             unique.push(pt);
         }
@@ -222,23 +231,23 @@ export function uniquePoints(points) {
     return unique;
 }
 
-export function createLineFromRay(ray) {
+export function createLineFromRay(ray: Ray): Line {
     return new Line(ray.start, ray.norm);
 }
 
-export function intersectRay2Segment(ray, segment) {
+export function intersectRay2Segment(ray: Ray, segment: Segment): Point[] {
     return intersectSegment2Line(segment, createLineFromRay(ray)).filter(pt => ray.contains(pt));
 }
 
-export function intersectRay2Box(ray, box) {
+export function intersectRay2Box(ray: Ray, box: BoxLike): Point[] {
     return intersectLine2Box(createLineFromRay(ray), box).filter(pt => ray.contains(pt));
 }
 
-export function intersectRay2Line(ray, line) {
+export function intersectRay2Line(ray: Ray, line: Line): Point[] {
     return intersectLine2Line(createLineFromRay(ray), line).filter(pt => ray.contains(pt));
 }
 
-export function intersectRay2Ray(ray1, ray2) {
+export function intersectRay2Ray(ray1: Ray, ray2: Ray): Point[] {
     return intersectLine2Line(createLineFromRay(ray1), createLineFromRay(ray2))
         .filter(pt => ray1.contains(pt))
         .filter(pt => ray2.contains(pt));

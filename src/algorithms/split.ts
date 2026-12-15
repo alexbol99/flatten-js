@@ -5,6 +5,13 @@
 
 import {Segment} from '../classes/segment';
 import {isArc, isLine, isRay} from '../utils/kind';
+import type {Arc} from '../classes/arc';
+import type {Line} from '../classes/line';
+import type {Point} from '../classes/point';
+import type {Ray} from '../classes/ray';
+
+/** Piece of a split shape: a bounded piece, or null for an unbounded end of a ray or a line */
+export type SplitPiece = Segment | Arc | null;
 
 /**
  * Split a shape at given points and return its pieces in the order
@@ -13,28 +20,27 @@ import {isArc, isLine, isRay} from '../utils/kind';
  * Bounded shapes (segment, arc) are split into pieces that cover the whole shape.
  * For unbounded shapes (ray, line) the finite pieces are returned as segments,
  * and each unbounded part is represented by null.
- * @param {Segment|Arc|Ray|Line} shape
- * @param {Point[]} points - points lying on the shape
- * @returns {Array<Segment|Arc|null>}
+ * @param shape
+ * @param points - points lying on the shape
  */
-export function splitShapeByPoints(shape, points) {
+export function splitShapeByPoints(shape: Segment | Arc | Ray | Line, points: Point[]): SplitPiece[] {
     // position of a point along the shape, measured from its start
     // (for a line - its coordinate along the line direction)
-    const position = pt => {
+    const position = (pt: Point): number => {
         if (isLine(shape)) return shape.coord(pt);
         if (isArc(shape)) {
             const [before] = shape.split(pt);
             return before ? before.length : 0;
         }
-        return shape.start.distanceTo(pt)[0]; // segment or ray
+        return (shape as Segment | Ray).start.distanceTo(pt)[0]; // segment or ray
     };
 
     const sorted = points
         .map(pt => ({pt, pos: position(pt)}))
         .sort((a, b) => a.pos - b.pos)
         .map(item => item.pt);
-    const unique = [];
-    for (let pt of sorted) {
+    const unique: Point[] = [];
+    for (const pt of sorted) {
         if (unique.length === 0 || !unique[unique.length - 1].equalTo(pt)) {
             unique.push(pt);
         }
@@ -43,7 +49,7 @@ export function splitShapeByPoints(shape, points) {
     if (isLine(shape) || isRay(shape)) {
         // a ray starts at its origin; a line starts at infinity
         const vertices = isRay(shape) ? [shape.start, ...unique.filter(pt => !pt.equalTo(shape.start))] : unique;
-        const pieces = isLine(shape) ? [null] : [];
+        const pieces: SplitPiece[] = isLine(shape) ? [null] : [];
         for (let i = 0; i < vertices.length - 1; i++) {
             pieces.push(new Segment(vertices[i], vertices[i + 1]));
         }
@@ -53,10 +59,11 @@ export function splitShapeByPoints(shape, points) {
 
     // Segment or arc: split the remaining tail at each point in turn.
     // split() returns null for the part of zero length when the point is at an end.
-    const pieces = [];
-    let rest = shape.clone();
-    for (let pt of unique) {
-        const [before, after] = rest.split(pt);
+    const pieces: SplitPiece[] = [];
+    // split() of Segment and Arc returns [before | null, after | null]
+    let rest: Segment | Arc | null = shape.clone();
+    for (const pt of unique) {
+        const [before, after] = rest.split(pt) as [Segment | Arc | null, Segment | Arc | null];
         if (before) pieces.push(before);
         if (!after) {
             rest = null;

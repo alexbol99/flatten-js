@@ -1,20 +1,33 @@
 import {Matrix} from './matrix';
+import type {Box} from './box';
 import {Errors} from '../utils/errors';
+import type {PointLike} from '../types';
+
+/** Constructor of a Shape subclass, as the generic create() calls it */
+type ShapeConstructor<T> = new (...args: unknown[]) => T;
+
+/** Result of <code>Shape.toJSON()</code>: the own fields of the shape, and its name */
+export interface ShapeJSON {
+    name: string;
+    [key: string]: unknown;
+}
 
 /**
  * Base class representing shape
- * Implement common methods of affine transformations
+ * Implement common methods of affine transformations.
+ * Abstract: only its subclasses are instantiated. The methods a subclass must provide
+ * (name, box, clone, transform, svg) throw here, as in 1.x, so JavaScript subclasses keep working.
  */
-export class Shape {
-    get name() {
+export abstract class Shape {
+    get name(): string {
         throw Errors.CANNOT_INVOKE_ABSTRACT_METHOD;
     }
 
-    get box() {
+    get box(): Box {
         throw Errors.CANNOT_INVOKE_ABSTRACT_METHOD;
     }
 
-    clone() {
+    clone(): this {
         throw Errors.CANNOT_INVOKE_ABSTRACT_METHOD;
     }
 
@@ -36,11 +49,10 @@ export class Shape {
      * (segment.intersect(polygon) asks the polygon), the argument's adopt() applies first.
      * Results of this object's own class are built by create(), not passed here. Getters
      * (start, end, center, box, vertices) and edges and faces of polygons are not passed here.
-     * @protected
-     * @param {Object} shape - result built by the library
-     * @returns {Object} the shape to return to the caller
+     * @param shape - result built by the library
+     * @returns the shape to return to the caller
      */
-    adopt(shape) {
+    protected adopt<T>(shape: T): T {
         return shape;
     }
 
@@ -56,23 +68,21 @@ export class Shape {
      * Arc <code>(pc, r, startAngle, endAngle, counterClockwise)</code>,
      * Rect <code>(x, y, width, height)</code> numbers. Each of these classes declares its own
      * fixed-arity create(), so each class keeps its own (monomorphic) construct site.
-     * @protected
-     * @param {...*} args - arguments of the base class constructor
-     * @returns {Shape} new instance of this.constructor
+     * @param args - arguments of the base class constructor
+     * @returns new instance of this.constructor
      */
-    create(...args) {
-        return new this.constructor(...args);
+    protected create(...args: unknown[]): this {
+        return new (this.constructor as ShapeConstructor<this>)(...args);
     }
 
     /**
      * Returns new shape translated by given vector.
      * Translation vector may be also defined by a pair of numbers.
-     * @param {Vector | (number, number) } args - Translation vector
-     * or tuple of numbers
-     * @returns {Shape}
+     * @param args - Translation vector or tuple of numbers
      */
-    translate(...args) {
-        return this.transform(new Matrix().translate(...args));
+    translate(...args: [PointLike] | [number, number]): this {
+        // Cast: TypeScript cannot spread a union of tuples into a rest parameter typed with the same union
+        return this.transform(new Matrix().translate(...(args as [number, number])));
     }
 
     /**
@@ -80,38 +90,40 @@ export class Shape {
      * If center point is omitted, rotates around zero point (0,0).
      * Positive value of angle defines rotation in counterclockwise direction,
      * negative angle defines rotation in clockwise direction
-     * @param {number} angle - angle in radians
-     * @param {Point} [center=(0,0)] center
-     * @returns {Shape}
+     * @param angle - angle in radians
+     * @param [center=(0,0)] center
      */
-    rotate(angle, center = {x: 0, y: 0}) {
+    rotate(angle: number, center: PointLike = {x: 0, y: 0}): this {
         return this.transform(new Matrix().rotate(angle, center.x, center.y));
     }
 
     /**
      * Return new shape with coordinates multiplied by scaling factor
-     * @param {number} sx - x-axis scaling factor
-     * @param {number} sy - y-axis scaling factor
-     * @returns {Shape}
+     * @param sx - x-axis scaling factor
+     * @param sy - y-axis scaling factor
      */
-    scale(sx, sy) {
+    scale(sx: number, sy: number): this {
         return this.transform(new Matrix().scale(sx, sy));
     }
 
-    transform(...args) {
+    // Rest parameter, not (m: Matrix): keeps Shape.prototype.transform.length at 0, as in 1.x
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    transform(...args: unknown[]): this {
         throw Errors.CANNOT_INVOKE_ABSTRACT_METHOD;
     }
 
     /**
      * This method returns an object that defines how data will be
      * serialized when called JSON.stringify() method
-     * @returns {Object}
      */
-    toJSON() {
-        return Object.assign({}, this, {name: this.name});
+    toJSON(): ShapeJSON {
+        // Own fields of the shape, plus its name
+        return Object.assign({}, this, {name: this.name}) as unknown as ShapeJSON;
     }
 
-    svg(attrs = {}) {
+    // Parameter typed unknown: Line and Ray take (box, attrs), the other shapes (attrs)
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    svg(attrs: unknown = {}): string {
         throw Errors.CANNOT_INVOKE_ABSTRACT_METHOD;
     }
 }
