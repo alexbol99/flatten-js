@@ -5,7 +5,8 @@
  * @module BooleanOperations
  */
 'use strict';
-import Flatten from '../flatten';
+import {Polygon} from '../classes/polygon';
+import {isArc, isSegment} from '../utils/kind';
 import {Errors} from '../utils/errors';
 import * as Constants from '../utils/constants';
 import LinkedList from '../data_structures/linked_list';
@@ -17,9 +18,10 @@ import {
     calculateInclusionFlags,
     setOverlappingFlags,
     intPointsPoolCount,
-    splitByIntersections
+    splitByIntersections,
+    setEdgeInclusion
 } from '../data_structures/smart_intersections';
-import {EQ} from '../utils/utils';
+import {EQ, getTolerance} from '../utils/utils';
 
 const {INSIDE, OUTSIDE, BOUNDARY, OVERLAP_SAME, OVERLAP_OPPOSITE} = Constants;
 const {NOT_VERTEX, START_VERTEX, END_VERTEX} = Constants;
@@ -244,7 +246,7 @@ function mergeAdjacentFaces(polygon) {
         const [face1, face2] = pair;
         // Each temporary operand has one face, so this cannot recursively merge
         // faces. Union removes the shared edge and joins the remaining boundaries.
-        const merged = unify(new Flatten.Polygon(face1.shapes), new Flatten.Polygon(face2.shapes));
+        const merged = unify(new Polygon(face1.shapes), new Polygon(face2.shapes));
         polygon.deleteFace(face1);
         polygon.deleteFace(face2);
         for (const face of merged.faces) polygon.addFace(face.shapes);
@@ -257,7 +259,7 @@ function findAdjacentFaces(polygon) {
     for (const edge of polygon.edges) {
         visited.add(edge);
         // Extend by the tolerance so that a seam whose edges differ by rounding noise is found (issue #207)
-        for (const other of polygon.edges.search(edge.box.extend(Flatten.DP_TOL))) {
+        for (const other of polygon.edges.search(edge.box.extend(getTolerance()))) {
             if (visited.has(other) || edge.face === other.face) continue;
             const orientation = edge.face.orientation();
             if (orientation === Constants.ORIENTATION.NOT_ORIENTABLE || orientation !== other.face.orientation())
@@ -269,7 +271,7 @@ function findAdjacentFaces(polygon) {
 }
 
 function oppositeBoundaryOverlap(shape1, shape2) {
-    if (shape1 instanceof Flatten.Segment && shape2 instanceof Flatten.Segment) {
+    if (isSegment(shape1) && isSegment(shape2)) {
         const points = shape1.intersect(shape2);
         return (
             points.length === 2 &&
@@ -278,8 +280,8 @@ function oppositeBoundaryOverlap(shape1, shape2) {
         );
     }
     if (
-        shape1 instanceof Flatten.Arc &&
-        shape2 instanceof Flatten.Arc &&
+        isArc(shape1) &&
+        isArc(shape2) &&
         shape1.counterClockwise !== shape2.counterClockwise &&
         shape1.pc.equalTo(shape2.pc) &&
         EQ(shape1.r, shape2.r)
@@ -305,7 +307,7 @@ function getIntersections(polygon1, polygon2) {
         // Request edges of polygon2 in the box of edge1, extended by the tolerance:
         // box search is exact, and an axis-aligned edge has a flat box, so edges that
         // coincide within DP_TOL would otherwise never be compared (issue #207)
-        let resp = polygon2.edges.search(edge1.box.extend(Flatten.DP_TOL));
+        let resp = polygon2.edges.search(edge1.box.extend(getTolerance()));
 
         // for each edge2 in response
         for (let edge2 of resp) {
@@ -335,7 +337,7 @@ function getNotIntersectedFaces(poly, int_points) {
 function calcInclusionForNotIntersectedFaces(notIntersectedFaces, poly2) {
     for (let face of notIntersectedFaces) {
         face.first.bv = face.first.bvStart = face.first.bvEnd = undefined;
-        face.first.setInclusion(poly2);
+        setEdgeInclusion(face.first, poly2);
     }
 }
 
@@ -411,7 +413,7 @@ function fixBoundaryConflicts(poly1, poly2, int_points1, int_points1_sorted, int
                 edge_tmp.bvStart = undefined;
                 edge_tmp.bvEnd = undefined;
                 edge_tmp.bv = undefined;
-                edge_tmp.setInclusion(poly2);
+                setEdgeInclusion(edge_tmp, poly2);
                 edge_tmp = edge_tmp.next;
             }
         }
@@ -454,7 +456,7 @@ function fixBoundaryConflicts(poly1, poly2, int_points1, int_points1_sorted, int
             while (edge_tmp != edge_to1) {
                 if (edge_tmp.bvStart === edge_from1.bv && edge_tmp.bvEnd === edge_to1.bv) {
                     let [dist, segment] = edge_tmp.shape.distanceTo(poly2);
-                    if (dist < 10 * Flatten.DP_TOL) {
+                    if (dist < 10 * getTolerance()) {
                         // it should be very close
                         // let pt = edge_tmp.end;
                         // add to the list of intersections of poly1
@@ -468,25 +470,25 @@ function fixBoundaryConflicts(poly1, poly2, int_points1, int_points1_sorted, int
                             int_point1.edge_before = edge_tmp.prev;
                             edge_tmp.bvStart = BOUNDARY;
                             edge_tmp.bv = undefined;
-                            edge_tmp.setInclusion(poly2);
+                            setEdgeInclusion(edge_tmp, poly2);
                         } else if (int_point1.is_vertex & END_VERTEX) {
                             // nothing to split
                             int_point1.edge_after = edge_tmp.next;
                             edge_tmp.bvEnd = BOUNDARY;
                             edge_tmp.bv = undefined;
-                            edge_tmp.setInclusion(poly2);
+                            setEdgeInclusion(edge_tmp, poly2);
                         } else {
                             // split edge here
                             let newEdge1 = poly2.addVertex(int_point1.pt, edge_tmp);
                             int_point1.edge_before = newEdge1;
                             int_point1.edge_after = newEdge1.next;
 
-                            newEdge1.setInclusion(poly2);
+                            setEdgeInclusion(newEdge1, poly2);
 
                             newEdge1.next.bvStart = BOUNDARY;
                             newEdge1.next.bvEnd = undefined;
                             newEdge1.next.bv = undefined;
-                            newEdge1.next.setInclusion(poly2);
+                            setEdgeInclusion(newEdge1.next, poly2);
                         }
 
                         // add to the list of intersections of poly2
@@ -516,12 +518,12 @@ function fixBoundaryConflicts(poly1, poly2, int_points1, int_points1_sorted, int
                             newEdge2.bvStart = undefined;
                             newEdge2.bvEnd = BOUNDARY;
                             newEdge2.bv = undefined;
-                            newEdge2.setInclusion(poly1);
+                            setEdgeInclusion(newEdge2, poly1);
 
                             newEdge2.next.bvStart = BOUNDARY;
                             newEdge2.next.bvEnd = undefined;
                             newEdge2.next.bv = undefined;
-                            newEdge2.next.setInclusion(poly1);
+                            setEdgeInclusion(newEdge2.next, poly1);
                         }
 
                         sortIntersections(intersections);

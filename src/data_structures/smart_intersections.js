@@ -2,7 +2,8 @@
     Smart intersections describe intersection points that refers to the edges they intersect
     This function are supposed for internal usage by morphing and relation methods between
  */
-import Flatten from '../flatten';
+import {isLine, isRay} from '../utils/kind';
+import {ray_shoot} from '../algorithms/ray_shooting';
 import * as Utils from '../utils/utils';
 import * as Constants from '../utils/constants';
 import {Multiline} from '../classes/multiline';
@@ -16,7 +17,7 @@ import {Edge} from '../classes/edge';
  * @returns {boolean}
  */
 function isLeadingRay(edge) {
-    return edge.shape instanceof Flatten.Ray && edge.prev === undefined && edge.next !== undefined;
+    return isRay(edge.shape) && edge.prev === undefined && edge.next !== undefined;
 }
 
 export function addToIntPoints(edge, pt, int_points) {
@@ -50,7 +51,7 @@ export function addToIntPoints(edge, pt, int_points) {
     }
     // Fix intersection point which is end point of the last edge
     let arc_length;
-    if (edge.shape instanceof Flatten.Line) {
+    if (isLine(edge.shape)) {
         // A line is the single edge of a multiline: sort points by their coordinate along the line itself.
         // Do not use coord() of the split rays: the leading ray has the opposite normal (issue #267)
         // and would reverse the order
@@ -222,10 +223,62 @@ export function initializeInclusionFlags(int_points) {
     }
 }
 
+/**
+ * Set the inclusion flag of an edge with respect to a polygon and return it.
+ * The flag is one of INSIDE, OUTSIDE, BOUNDARY. It is cached in <code>edge.bv</code>; the flags of the
+ * edge ends are cached in <code>edge.bvStart</code> and <code>edge.bvEnd</code>.
+ * (1.x <code>Edge.setInclusion</code>.)
+ * @param {Edge} edge
+ * @param {Polygon} polygon
+ * @returns {number}
+ */
+export function setEdgeInclusion(edge, polygon) {
+    if (edge.bv !== undefined) return edge.bv;
+
+    if (isLine(edge.shape) || isRay(edge.shape)) {
+        edge.bv = Constants.OUTSIDE;
+        return edge.bv;
+    }
+
+    if (edge.bvStart === undefined) {
+        edge.bvStart = ray_shoot(polygon, edge.start);
+    }
+    if (edge.bvEnd === undefined) {
+        edge.bvEnd = ray_shoot(polygon, edge.end);
+    }
+    /* At least one end outside - the whole edge outside */
+    if (edge.bvStart === Constants.OUTSIDE || edge.bvEnd == Constants.OUTSIDE) {
+        edge.bv = Constants.OUTSIDE;
+    }
+    /* At least one end inside - the whole edge inside */
+    else if (edge.bvStart === Constants.INSIDE || edge.bvEnd == Constants.INSIDE) {
+        edge.bv = Constants.INSIDE;
+    }
+    /* Both are boundary - check the middle point */
+    else {
+        edge.bv = ray_shoot(polygon, edge.middle());
+    }
+    return edge.bv;
+}
+
+/**
+ * Set the overlap flag of two coincident boundary edges: OVERLAP_SAME or OVERLAP_OPPOSITE.
+ * A flag already set by a previous chain is kept. (1.x <code>Edge.setOverlap</code>.)
+ * @param {Edge} edge1
+ * @param {Edge} edge2
+ */
+export function setEdgeOverlap(edge1, edge2) {
+    const flag = Edge.getOverlap(edge1.shape, edge2.shape);
+
+    /* Do not update overlap flag if already set on previous chain */
+    if (edge1.overlap === undefined) edge1.overlap = flag;
+    if (edge2.overlap === undefined) edge2.overlap = flag;
+}
+
 export function calculateInclusionFlags(int_points, polygon) {
     for (let int_point of int_points) {
-        if (int_point.edge_before) int_point.edge_before.setInclusion(polygon);
-        if (int_point.edge_after) int_point.edge_after.setInclusion(polygon);
+        if (int_point.edge_before) setEdgeInclusion(int_point.edge_before, polygon);
+        if (int_point.edge_after) setEdgeInclusion(int_point.edge_after, polygon);
     }
 }
 
@@ -375,7 +428,7 @@ function matchingBoundaryChains(chain1, chain2, reverse) {
 
 function markOverlappingChains(chain1, chain2, flag) {
     if (chain1.length === 1 && chain2.length === 1) {
-        chain1[0].setOverlap(chain2[0]);
+        setEdgeOverlap(chain1[0], chain2[0]);
         return;
     }
     // Removal still operates between all intersection points, so every edge in

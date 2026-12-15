@@ -1,6 +1,5 @@
 'use strict';
 
-import Flatten from '../flatten';
 import {Circle} from './circle';
 import {Line} from './line';
 import {Point} from './point';
@@ -84,12 +83,9 @@ export class Inversion {
     }
 }
 
-Flatten.Inversion = Inversion;
-
 /**
  * Shortcut to create inversion operator
  * @param circle
  * @returns {Inversion}
  */
-export const inversion = circle => new Flatten.Inversion(circle);
-Flatten.inversion = inversion;
+export const inversion = circle => new Inversion(circle);

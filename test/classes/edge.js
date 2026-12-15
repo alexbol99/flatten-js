@@ -1,5 +1,6 @@
 import {expect} from 'chai';
 import {Edge, Utils, point, segment, arc, circle, OVERLAP_SAME, OVERLAP_OPPOSITE} from '../../index';
+import {setEdgeOverlap} from '../../src/data_structures/smart_intersections';
 
 describe('Edge overlap classification', function () {
     let tolerance;
@@ -39,7 +40,7 @@ describe('Edge overlap classification', function () {
             expect(Edge.getOverlap(b.shape, a.shape)).to.equal(expected);
             expect(a.overlap).to.equal(undefined);
             expect(b.overlap).to.equal(undefined);
-            a.setOverlap(b);
+            setEdgeOverlap(a, b);
             expect(a.overlap).to.equal(expected);
             expect(b.overlap).to.equal(expected);
             expect([JSON.stringify(a.shape), JSON.stringify(b.shape)]).to.deep.equal(shapes);
@@ -50,7 +51,7 @@ describe('Edge overlap classification', function () {
         const a = new Edge(diagonal()),
             b = new Edge(diagonal());
         a.overlap = OVERLAP_OPPOSITE;
-        a.setOverlap(b);
+        setEdgeOverlap(a, b);
         expect(a.overlap).to.equal(OVERLAP_OPPOSITE);
         expect(b.overlap).to.equal(OVERLAP_SAME);
     });

@@ -9,7 +9,7 @@ import {Point, Circle, Line, Segment, Arc, Box, Polygon, Edge, PlanarSet, Multil
 import {point, vector, circle, line, segment, box, multiline} from '../../index';
 import {intersectPolygon2Polygon, intersectMultiline2Polygon} from '../../src/algorithms/intersection';
 import * as BooleanOperations from '../../src/algorithms/boolean_op';
-import {addToIntPoints} from '../../src/data_structures/smart_intersections';
+import {addToIntPoints, setEdgeInclusion} from '../../src/data_structures/smart_intersections';
 let {unify} = BooleanOperations;
 
 describe('#Flatten.Polygon', function () {
@@ -543,11 +543,11 @@ describe('#Flatten.Polygon', function () {
         let poly = new Polygon();
         poly.addFace(points);
 
-        let bv1 = new Edge(segment(point(120, 30), point(130, 35))).setInclusion(poly); // fully inside
-        let bv2 = new Edge(segment(point(120, 50), point(130, 55))).setInclusion(poly); // fully outside
-        let bv3 = new Edge(segment(point(100, 30), point(200, 30))).setInclusion(poly); // middle inside
-        let bv4 = new Edge(segment(point(150, 30), point(200, 40))).setInclusion(poly); // start inside
-        let bv5 = new Edge(segment(point(120, 20), point(130, 20))).setInclusion(poly); // boundary
+        let bv1 = setEdgeInclusion(new Edge(segment(point(120, 30), point(130, 35))), poly); // fully inside
+        let bv2 = setEdgeInclusion(new Edge(segment(point(120, 50), point(130, 55))), poly); // fully outside
+        let bv3 = setEdgeInclusion(new Edge(segment(point(100, 30), point(200, 30))), poly); // middle inside
+        let bv4 = setEdgeInclusion(new Edge(segment(point(150, 30), point(200, 40))), poly); // start inside
+        let bv5 = setEdgeInclusion(new Edge(segment(point(120, 20), point(130, 20))), poly); // boundary
 
         expect(bv1).to.equal(Flatten.INSIDE);
         expect(bv2).to.equal(Flatten.OUTSIDE);
