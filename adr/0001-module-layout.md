@@ -270,8 +270,19 @@ _Added in P3.5 (2026-12-13)._
   another constructor overrides `create()` alone. Constructors keep their
   `arg.name === 'point'` checks: adding brand checks to the `Vector`
   constructor stopped V8 inlining it (2.2x slower vector arithmetic). `Face` and
-  `Edge` stay internal (polygons still build library faces and edges), and
-  the static `Arc.arcSE` returns the class it is called on.
+  `Edge` stay library classes (decided), and the static `Arc.arcSE` returns
+  the class it is called on.
+- Results of another class (intersection points, the shortest segment of
+  `distanceTo()`, `toArc()`, `middle()`, `Rect.rotate()`...) pass through one
+  identity hook, `adopt(shape)`, on `Shape`, `Polygon` and `Multiline`
+  (Template Method hook). A subclass overrides it, usually with one shared
+  "family" function that maps library classes to its own. It needs no new
+  imports: the default returns the shape unchanged. The receiver's `adopt()`
+  applies; when it hands a pair to a higher-ranked argument (call-back), the
+  argument's `adopt()` applies first. Getters and polygon edges and faces are
+  not passed through it. Each class module keeps its own copy of the small
+  helpers that call `adopt()`: one shared helper made the property read
+  megamorphic (about 6% on `distanceTo` mixed and boolean operations).
 - Generated declarations replace `index.d.ts` (P3.14). Internal members are
   `protected` and tagged `@internal`, and `stripInternal` removes them from the
   published `.d.ts`. The list of hidden members is a separate decision (ADR

@@ -244,7 +244,7 @@ export class Arc extends Shape {
     middle() {
         let endAngle = this.counterClockwise ? this.startAngle + this.sweep / 2 : this.startAngle - this.sweep / 2;
         let arc = new Arc(this.pc, this.r, this.startAngle, endAngle, this.counterClockwise);
-        return arc.end;
+        return adoptOne(this, arc.end);
     }
 
     /**
@@ -254,14 +254,14 @@ export class Arc extends Shape {
      */
     pointAtLength(length) {
         if (length > this.length || length < 0) return null;
-        if (length === 0) return this.start;
-        if (length === this.length) return this.end;
+        if (length === 0) return adoptOne(this, this.start);
+        if (length === this.length) return adoptOne(this, this.end);
         let factor = length / this.length;
         let endAngle = this.counterClockwise
             ? this.startAngle + this.sweep * factor
             : this.startAngle - this.sweep * factor;
         let arc = new Arc(this.pc, this.r, this.startAngle, endAngle, this.counterClockwise);
-        return arc.end;
+        return adoptOne(this, arc.end);
     }
 
     /**
@@ -282,23 +282,23 @@ export class Arc extends Shape {
             case 'box':
                 throw Errors.BOX_IS_NOT_A_SHAPE;
             case 'point':
-                return this.contains(shape) ? [shape] : [];
+                return adoptEach(this, this.contains(shape) ? [shape] : []);
             case 'line':
-                return intersectLine2Arc(shape, this);
+                return adoptEach(this, intersectLine2Arc(shape, this));
             case 'ray':
-                return intersectRay2Arc(shape, this);
+                return adoptEach(this, intersectRay2Arc(shape, this));
             case 'circle':
-                return intersectArc2Circle(this, shape);
+                return adoptEach(this, intersectArc2Circle(this, shape));
             case 'segment':
-                return intersectSegment2Arc(shape, this);
+                return adoptEach(this, intersectSegment2Arc(shape, this));
             case 'rect':
-                return intersectArc2Box(this, shape);
+                return adoptEach(this, intersectArc2Box(this, shape));
             case 'arc':
-                return intersectArc2Arc(this, shape);
+                return adoptEach(this, intersectArc2Arc(this, shape));
             // Higher-ranked shapes answer by call-back (ADR 0001, section 3)
             case 'polygon':
             case 'multiline':
-                return shape.intersect(this);
+                return adoptEach(this, shape.intersect(this));
         }
     }
 
@@ -337,29 +337,29 @@ export class Arc extends Shape {
                 throw Errors.BOX_IS_NOT_A_SHAPE;
             case 'point': {
                 let [dist, shortest_segment] = point2arc(shape, this);
-                return [dist, shortest_segment.reverse()];
+                return adoptDistance(this, [dist, shortest_segment.reverse()]);
             }
             case 'circle':
-                return arc2circle(this, shape);
+                return adoptDistance(this, arc2circle(this, shape));
             case 'line': {
                 // Destructured as in 1.x: arc2line can return undefined (an arc whose nearest circle point
                 // to the line lies outside the arc), and 1.x then throws a TypeError here
                 let [dist, shortest_segment] = arc2line(this, shape);
-                return [dist, shortest_segment];
+                return adoptDistance(this, [dist, shortest_segment]);
             }
             case 'segment': {
                 let [dist, shortest_segment] = segment2arc(shape, this);
-                return [dist, shortest_segment.reverse()];
+                return adoptDistance(this, [dist, shortest_segment.reverse()]);
             }
             case 'arc':
-                return arc2arc(this, shape);
+                return adoptDistance(this, arc2arc(this, shape));
             case 'planarset':
-                return shape2planarSet(this, shape);
+                return adoptDistance(this, shape2planarSet(this, shape));
             // Higher-ranked shapes answer by call-back (ADR 0001, section 3)
             case 'rect':
             case 'polygon':
             case 'multiline':
-                return shape.distanceFrom(this);
+                return adoptDistance(this, shape.distanceFrom(this));
         }
     }
 
@@ -444,7 +444,7 @@ export class Arc extends Shape {
     tangentInStart() {
         let vec = new Vector(this.pc, this.start);
         let angle = this.counterClockwise ? Math.PI / 2 : -Math.PI / 2;
-        return vec.rotate(angle).normalize();
+        return adoptOne(this, vec.rotate(angle).normalize());
     }
 
     /**
@@ -454,7 +454,7 @@ export class Arc extends Shape {
     tangentInEnd() {
         let vec = new Vector(this.pc, this.end);
         let angle = this.counterClockwise ? -Math.PI / 2 : Math.PI / 2;
-        return vec.rotate(angle).normalize();
+        return adoptOne(this, vec.rotate(angle).normalize());
     }
 
     /**
@@ -574,4 +574,31 @@ function arcSE(owner, center, start, end, counterClockwise) {
     let r = new Vector(center, start).length;
 
     return owner.create(center, r, startAngle, endAngle, counterClockwise);
+}
+
+// adopt() helpers (P3.8): pass results of another class through the receiver's adopt() hook.
+// Arrays and [distance, segment] results are new objects built for this call, so they are updated
+// in place. An owner without adopt() (a method borrowed with call(), as the compat Box does) keeps
+// them unchanged. Each class module has its own copy on purpose: one shared helper sees every
+// class at the same property read, which turned megamorphic and slowed distanceTo() and boolean
+// operations by about 6% in mixed workloads.
+function adoptDistance(owner, result) {
+    if (result != null && result[1] != null && owner.adopt !== undefined) {
+        result[1] = owner.adopt(result[1]);
+    }
+    return result;
+}
+
+function adoptEach(owner, list) {
+    if (list != null && owner.adopt !== undefined) {
+        for (let i = 0; i < list.length; i++) {
+            const shape = list[i];
+            if (shape != null) list[i] = owner.adopt(shape);
+        }
+    }
+    return list;
+}
+
+function adoptOne(owner, shape) {
+    return shape == null || owner.adopt === undefined ? shape : owner.adopt(shape);
 }

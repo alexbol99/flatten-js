@@ -261,15 +261,15 @@ export class Line extends Shape {
      */
     intersect(shape) {
         if (isPoint(shape)) {
-            return this.contains(shape) ? [shape] : [];
+            return adoptEach(this, this.contains(shape) ? [shape] : []);
         }
 
         if (isLine(shape)) {
-            return intersectLine2Line(this, shape);
+            return adoptEach(this, intersectLine2Line(this, shape));
         }
 
         if (isRay(shape)) {
-            return intersectRay2Line(shape, this);
+            return adoptEach(this, intersectRay2Line(shape, this));
         }
 
         if (isBox(shape)) {
@@ -277,16 +277,16 @@ export class Line extends Shape {
         }
 
         if (isRect(shape)) {
-            return intersectLine2Box(this, shape);
+            return adoptEach(this, intersectLine2Box(this, shape));
         }
 
         if (isSegment(shape)) {
-            return intersectSegment2Line(shape, this);
+            return adoptEach(this, intersectSegment2Line(shape, this));
         }
 
         // Higher-ranked shapes answer by call-back (ADR 0001, section 3)
         if (isCircle(shape) || isArc(shape) || isPolygon(shape) || isMultiline(shape)) {
-            return shape.intersect(this);
+            return adoptEach(this, shape.intersect(this));
         }
     }
 
@@ -301,18 +301,18 @@ export class Line extends Shape {
                 throw Errors.BOX_IS_NOT_A_SHAPE;
             case 'point': {
                 let [distance, shortest_segment] = point2line(shape, this);
-                return [distance, shortest_segment.reverse()];
+                return adoptDistance(this, [distance, shortest_segment.reverse()]);
             }
             case 'segment': {
                 let [distance, shortest_segment] = segment2line(shape, this);
-                return [distance, shortest_segment.reverse()];
+                return adoptDistance(this, [distance, shortest_segment.reverse()]);
             }
             // Higher-ranked shapes answer by call-back (ADR 0001, section 3)
             case 'circle':
             case 'arc':
             case 'rect':
             case 'polygon':
-                return shape.distanceFrom(this);
+                return adoptDistance(this, shape.distanceFrom(this));
         }
     }
 
@@ -329,11 +329,11 @@ export class Line extends Shape {
     split(pt) {
         if (isPoint(pt)) {
             // Issue #267: the leading ray must have the opposite normal, otherwise both rays coincide
-            return [new Ray(pt, this.norm.invert()), new Ray(pt, this.norm)];
+            return adoptEach(this, [new Ray(pt, this.norm.invert()), new Ray(pt, this.norm)]);
         }
         // Shared with Multiline (ADR 0001, section 2): finite pieces as segments, the two infinite ends as null
         if (pt.length === 0) {
-            return [this.clone()];
+            return adoptEach(this, [this.clone()]);
         }
         const pieces = splitShapeByPoints(this, pt);
         // [null, null] when all points coincide: both rays start at the first point
@@ -341,7 +341,7 @@ export class Line extends Shape {
         const last = pieces.length > 2 ? pieces[pieces.length - 2].end : first;
         pieces[0] = new Ray(first, this.norm.invert());
         pieces[pieces.length - 1] = new Ray(last, this.norm);
-        return pieces;
+        return adoptEach(this, pieces);
     }
 
     /**
@@ -417,4 +417,27 @@ export class Line extends Shape {
         let unit = vec.normalize();
         return unit.rotate90CCW();
     }
+}
+
+// adopt() helpers (P3.8): pass results of another class through the receiver's adopt() hook.
+// Arrays and [distance, segment] results are new objects built for this call, so they are updated
+// in place. An owner without adopt() (a method borrowed with call(), as the compat Box does) keeps
+// them unchanged. Each class module has its own copy on purpose: one shared helper sees every
+// class at the same property read, which turned megamorphic and slowed distanceTo() and boolean
+// operations by about 6% in mixed workloads.
+function adoptDistance(owner, result) {
+    if (result != null && result[1] != null && owner.adopt !== undefined) {
+        result[1] = owner.adopt(result[1]);
+    }
+    return result;
+}
+
+function adoptEach(owner, list) {
+    if (list != null && owner.adopt !== undefined) {
+        for (let i = 0; i < list.length; i++) {
+            const shape = list[i];
+            if (shape != null) list[i] = owner.adopt(shape);
+        }
+    }
+    return list;
 }

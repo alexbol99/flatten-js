@@ -117,6 +117,8 @@ declare namespace Flatten {
     class Shape {
         /** Builds a new instance of this.constructor; override in a subclass whose constructor differs (P3.8). */
         protected create(...args: any[]): this;
+        /** Hook for results of another class (intersection points, shortest segments...); identity by default (P3.8). */
+        protected adopt<T>(shape: T): T;
         translate(vec: Vector): Shape;
         translate(x:number, y:number): Shape;
         rotate(angle: number, center?: Point): Shape;
@@ -600,6 +602,8 @@ declare namespace Flatten {
     class Polygon {
         /** Builds a new instance of this.constructor; override in a subclass whose constructor differs (P3.8). */
         protected create(...args: any[]): this;
+        /** Hook for results of another class (intersection points, shortest segments...); identity by default (P3.8). */
+        protected adopt<T>(shape: T): T;
         constructor(args?: LoopOfShapes | Circle | Box | Rect | MultiLoopOfShapes);
 
         // members
@@ -656,6 +660,8 @@ declare namespace Flatten {
     class Multiline extends LinkedList {
         /** Builds a new instance of this.constructor; override in a subclass whose constructor differs (P3.8). */
         protected create(...args: any[]): this;
+        /** Hook for results of another class (intersection points, shortest segments...); identity by default (P3.8). */
+        protected adopt<T>(shape: T): T;
         constructor(args?: MultilineShapes);
 
         // getters

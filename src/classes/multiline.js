@@ -107,6 +107,32 @@ export class Multiline extends LinkedList {
     }
 
     /**
+     * Hook for results of another class than this one. Every method that returns such a shape
+     * (intersection points, the shortest segment of distanceTo(), toArc(), middle(), split pieces
+     * of another class...) passes each one through this method. The default returns it unchanged.
+     * Override it in a subclass to return your own classes, typically with one shared function
+     * for a whole family of subclasses:
+     * <pre>
+     * const toMyShape = s => {
+     *     if (s instanceof Point) return s instanceof MyPoint ? s : new MyPoint(s);
+     *     if (s instanceof Segment) return s instanceof MySegment ? s : new MySegment(s);
+     *     return s;
+     * };
+     * class MyCircle extends Circle { adopt(shape) { return toMyShape(shape); } }
+     * </pre>
+     * The receiver's adopt() applies. When the receiver hands a pair to a higher-ranked argument
+     * (segment.intersect(polygon) asks the polygon), the argument's adopt() applies first.
+     * Results of this object's own class are built by create(), not passed here. Getters
+     * (start, end, center, box, vertices) and edges and faces of polygons are not passed here.
+     * @protected
+     * @param {Object} shape - result built by the library
+     * @returns {Object} the shape to return to the caller
+     */
+    adopt(shape) {
+        return shape;
+    }
+
+    /**
      * Builds a new Multiline of the same class as this one, passing the arguments to its constructor.
      * Methods that return a multiline build it here, so a subclass gets instances of the subclass back.
      * Methods always call it with one argument, an array of shapes. Override it in a subclass whose
@@ -164,7 +190,7 @@ export class Multiline extends LinkedList {
                 break;
             }
         }
-        return point;
+        return adoptOne(this, point);
     }
 
     /**
@@ -397,27 +423,27 @@ export class Multiline extends LinkedList {
     distanceTo(shape) {
         if (isPoint(shape)) {
             const [dist, shortest_segment] = shape2multiline(shape, this);
-            return [dist, shortest_segment.reverse()];
+            return adoptDistance(this, [dist, shortest_segment.reverse()]);
         }
 
         if (isLine(shape)) {
             const [dist, shortest_segment] = shape2multiline(shape, this);
-            return [dist, shortest_segment.reverse()];
+            return adoptDistance(this, [dist, shortest_segment.reverse()]);
         }
 
         if (isCircle(shape)) {
             const [dist, shortest_segment] = shape2multiline(shape, this);
-            return [dist, shortest_segment.reverse()];
+            return adoptDistance(this, [dist, shortest_segment.reverse()]);
         }
 
         if (isSegment(shape)) {
             const [dist, shortest_segment] = shape2multiline(shape, this);
-            return [dist, shortest_segment.reverse()];
+            return adoptDistance(this, [dist, shortest_segment.reverse()]);
         }
 
         if (isArc(shape)) {
             const [dist, shortest_segment] = shape2multiline(shape, this);
-            return [dist, shortest_segment.reverse()];
+            return adoptDistance(this, [dist, shortest_segment.reverse()]);
         }
 
         if (isBox(shape)) {
@@ -426,11 +452,11 @@ export class Multiline extends LinkedList {
 
         if (isRect(shape)) {
             const [dist, shortest_segment] = shape2multiline(new Polygon(shape), this);
-            return [dist, shortest_segment.reverse()];
+            return adoptDistance(this, [dist, shortest_segment.reverse()]);
         }
 
         if (isMultiline(shape)) {
-            return multiline2multiline(this, shape);
+            return adoptDistance(this, multiline2multiline(this, shape));
         }
 
         throw Errors.UNSUPPORTED_SHAPE_TYPE;
@@ -446,9 +472,9 @@ export class Multiline extends LinkedList {
             throw Errors.BOX_IS_NOT_A_SHAPE;
         }
         if (isMultiline(shape)) {
-            return Intersection.intersectMultiline2Multiline(this, shape);
+            return adoptEach(this, Intersection.intersectMultiline2Multiline(this, shape));
         } else {
-            return Intersection.intersectShape2Multiline(shape, this);
+            return adoptEach(this, Intersection.intersectShape2Multiline(shape, this));
         }
     }
 
@@ -605,4 +631,31 @@ function rayExitPoint(ray, box) {
         }
     }
     return exitPoint;
+}
+
+// adopt() helpers (P3.8): pass results of another class through the receiver's adopt() hook.
+// Arrays and [distance, segment] results are new objects built for this call, so they are updated
+// in place. An owner without adopt() (a method borrowed with call(), as the compat Box does) keeps
+// them unchanged. Each class module has its own copy on purpose: one shared helper sees every
+// class at the same property read, which turned megamorphic and slowed distanceTo() and boolean
+// operations by about 6% in mixed workloads.
+function adoptDistance(owner, result) {
+    if (result != null && result[1] != null && owner.adopt !== undefined) {
+        result[1] = owner.adopt(result[1]);
+    }
+    return result;
+}
+
+function adoptEach(owner, list) {
+    if (list != null && owner.adopt !== undefined) {
+        for (let i = 0; i < list.length; i++) {
+            const shape = list[i];
+            if (shape != null) list[i] = owner.adopt(shape);
+        }
+    }
+    return list;
+}
+
+function adoptOne(owner, shape) {
+    return shape == null || owner.adopt === undefined ? shape : owner.adopt(shape);
 }

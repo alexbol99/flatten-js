@@ -363,3 +363,169 @@ describe('#Subclasses', function () {
         expect(JSON.stringify(MyArc.arcSE(...args))).to.equal(JSON.stringify(Arc.arcSE(...args)));
     });
 });
+
+describe('#Subclasses adopt() hook', function () {
+    // A family of subclasses that share one converter, as an application would write it
+    class FPoint extends Point {}
+    class FVector extends Vector {}
+    class FSegment extends Segment {}
+    class FArc extends Arc {}
+    class FCircle extends Circle {}
+    class FLine extends Line {}
+    class FRay extends Ray {}
+    class FRect extends Rect {}
+    class Room extends Polygon {}
+    class FMultiline extends Multiline {}
+
+    const toFamily = shape => {
+        if (shape instanceof Point) return shape instanceof FPoint ? shape : new FPoint(shape);
+        if (shape instanceof Vector) return shape instanceof FVector ? shape : new FVector(shape);
+        if (shape instanceof Segment) return shape instanceof FSegment ? shape : new FSegment(shape);
+        if (shape instanceof Arc) return shape instanceof FArc ? shape : new FArc(shape);
+        if (shape instanceof Ray) return shape instanceof FRay ? shape : new FRay(shape.pt, shape.norm);
+        if (shape instanceof Polygon && !(shape instanceof Room)) {
+            const room = new Room();
+            for (const face of shape.faces) room.addFace(face.shapes);
+            return room;
+        }
+        return shape;
+    };
+    for (const C of [FPoint, FSegment, FArc, FCircle, FLine, FRay, FRect, Room, FMultiline]) {
+        C.prototype.adopt = function (shape) {
+            return toFamily(shape);
+        };
+    }
+
+    const square = new Room([
+        [0, 0],
+        [10, 0],
+        [10, 10],
+        [0, 10]
+    ]);
+    const wall = new FSegment(new Point(-5, 5), new Point(15, 5));
+    const arc = new FArc(new Point(0, 0), 5, 0, Math.PI, true);
+    const circle = new FCircle(new Point(5, 5), 3);
+    const line = new FLine(new Point(0, 5), new Vector(0, 1));
+    const ray = new FRay(new Point(0, 5), new Vector(0, 1));
+    const rect = new FRect(0, 0, 4, 2);
+    const ml = new FMultiline([new Segment(new Point(-5, 5), new Point(15, 5))]);
+
+    const expectAll = (list, C) => {
+        expect(list).to.not.be.empty;
+        for (const item of list) expect(item.constructor).to.equal(C);
+    };
+
+    const cases = {
+        'point.distanceTo': () => expect(new FPoint(20, 20).distanceTo(square)[1].constructor).to.equal(FSegment),
+        'segment.intersect (call-back to polygon)': () => expectAll(wall.intersect(square), FPoint),
+        'segment.distanceTo': () => expect(wall.distanceTo(new Point(0, 0))[1].constructor).to.equal(FSegment),
+        'segment.middle / pointAtLength': () => {
+            expect(wall.middle().constructor).to.equal(FPoint);
+            expect(wall.pointAtLength(3).constructor).to.equal(FPoint);
+        },
+        'segment.tangentInStart': () => expect(wall.tangentInStart().constructor).to.equal(FVector),
+        'arc.intersect / distanceTo / middle / tangents': () => {
+            expectAll(arc.intersect(new Segment(new Point(-10, 1), new Point(10, 1))), FPoint);
+            expect(arc.distanceTo(new Point(0, 0))[1].constructor).to.equal(FSegment);
+            expect(arc.middle().constructor).to.equal(FPoint);
+            expect(arc.tangentInEnd().constructor).to.equal(FVector);
+        },
+        'circle.toArc / intersect / distanceTo': () => {
+            expect(circle.toArc().constructor).to.equal(FArc);
+            expectAll(circle.intersect(new Segment(new Point(0, 5), new Point(10, 5))), FPoint);
+            expect(circle.distanceTo(new Point(0, 0))[1].constructor).to.equal(FSegment);
+        },
+        'line.intersect / split / distanceTo': () => {
+            expectAll(line.intersect(square), FPoint);
+            expectAll(line.split(new Point(0, 5)), FRay);
+            expect(line.distanceTo(new Point(3, 3))[1].constructor).to.equal(FSegment);
+        },
+        'ray.intersect / split': () => {
+            expectAll(ray.intersect(square), FPoint);
+            const pt = [new Point(3, 5), new Point(-3, 5)].find(p => ray.contains(p));
+            const [segment, rest] = ray.split(pt);
+            expect(segment.constructor).to.equal(FSegment);
+            expect(rest.constructor).to.equal(FRay);
+        },
+        'rect.toPoints / toSegments / rotate / intersect / distanceTo': () => {
+            expectAll(rect.toPoints(), FPoint);
+            expectAll(rect.toSegments(), FSegment);
+            expect(rect.rotate(1).constructor).to.equal(Room);
+            expect(rect.transform().constructor).to.equal(Room);
+            expectAll(rect.intersect(new Segment(new Point(-1, 1), new Point(5, 1))), FPoint);
+            expect(rect.distanceTo(new Point(10, 10))[1].constructor).to.equal(FSegment);
+        },
+        'polygon.intersect / distanceTo': () => {
+            expectAll(square.intersect(new Segment(new Point(-5, 5), new Point(15, 5))), FPoint);
+            expect(square.distanceTo(new Point(20, 20))[1].constructor).to.equal(FSegment);
+        },
+        'multiline.intersect / distanceTo / pointAtLength': () => {
+            expectAll(ml.intersect(square), FPoint);
+            expect(ml.distanceTo(new Point(0, 0))[1].constructor).to.equal(FSegment);
+            expect(ml.pointAtLength(2).constructor).to.equal(FPoint);
+        }
+    };
+    for (const [name, check] of Object.entries(cases)) {
+        it(`${name} passes results through adopt()`, check);
+    }
+
+    it('the receiver adopts; a call-back to a higher-ranked argument adopts first', function () {
+        // Segment ranks below Polygon: the library segment asks the Room, which adopts
+        expectAll(new Segment(new Point(-5, 5), new Point(15, 5)).intersect(square), FPoint);
+        // Polygon ranks above Segment: the library polygon answers itself
+        const plain = new Polygon([
+            [0, 0],
+            [10, 0],
+            [10, 10]
+        ]);
+        expectAll(plain.intersect(new FSegment(new Point(-5, 5), new Point(15, 5))), Point);
+        expect(new Circle(new Point(0, 0), 1).toArc().constructor).to.equal(Arc);
+    });
+
+    it('library classes return the same results as before (adopt is identity)', function () {
+        const seg = new Segment(new Point(-5, 5), new Point(15, 5));
+        expect(Point.prototype.adopt).to.equal(Segment.prototype.adopt);
+        const shape = new Point(1, 2);
+        expect(seg.adopt(shape)).to.equal(shape);
+        expect(new Polygon().adopt(shape)).to.equal(shape);
+        expect(new Multiline().adopt(shape)).to.equal(shape);
+    });
+
+    it('a floor plan keeps its classes through boolean operations, cut and queries', function () {
+        class Wall extends Segment {
+            constructor(...args) {
+                super(...args);
+                this.thickness = 0.2;
+            }
+            create(start, end) {
+                const wall = new Wall(start, end);
+                wall.thickness = this.thickness;
+                return wall;
+            }
+        }
+        const walls = [
+            new Wall(new Point(0, 0), new Point(10, 0)),
+            new Wall(new Point(10, 0), new Point(10, 10)),
+            new Wall(new Point(10, 10), new Point(0, 10)),
+            new Wall(new Point(0, 10), new Point(0, 0))
+        ];
+        walls.forEach(w => (w.thickness = 0.3));
+        const room = new Room();
+        room.addFace(walls);
+        const other = new Polygon([
+            [5, 5],
+            [15, 5],
+            [15, 15],
+            [5, 15]
+        ]);
+        const merged = BooleanOperations.unify(room, other);
+        expect(merged).to.be.an.instanceof(Room);
+        const own = [...merged.edges].filter(edge => edge.shape instanceof Wall);
+        expect(own).to.not.be.empty;
+        for (const edge of own) expect(edge.shape.thickness).to.equal(0.3);
+
+        const [left] = room.cutWithLine(new Line(new Point(5, 0), new Vector(1, 0))).splitToIslands();
+        expect(left).to.be.an.instanceof(Room);
+        expectAll(room.intersect(new Segment(new Point(-1, 5), new Point(11, 5))), FPoint);
+    });
+});

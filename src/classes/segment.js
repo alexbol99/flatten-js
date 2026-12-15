@@ -210,19 +210,19 @@ export class Segment extends Shape {
      */
     intersect(shape) {
         if (isPoint(shape)) {
-            return this.contains(shape) ? [shape] : [];
+            return adoptEach(this, this.contains(shape) ? [shape] : []);
         }
 
         if (isLine(shape)) {
-            return intersectSegment2Line(this, shape);
+            return adoptEach(this, intersectSegment2Line(this, shape));
         }
 
         if (isRay(shape)) {
-            return intersectRay2Segment(shape, this);
+            return adoptEach(this, intersectRay2Segment(shape, this));
         }
 
         if (isSegment(shape)) {
-            return intersectSegment2Segment(this, shape);
+            return adoptEach(this, intersectSegment2Segment(this, shape));
         }
 
         if (isBox(shape)) {
@@ -230,12 +230,12 @@ export class Segment extends Shape {
         }
 
         if (isRect(shape)) {
-            return intersectSegment2Box(this, shape);
+            return adoptEach(this, intersectSegment2Box(this, shape));
         }
 
         // Higher-ranked shapes answer by call-back (ADR 0001, section 3)
         if (isCircle(shape) || isArc(shape) || isPolygon(shape) || isMultiline(shape)) {
-            return shape.intersect(this);
+            return adoptEach(this, shape.intersect(this));
         }
     }
 
@@ -250,21 +250,21 @@ export class Segment extends Shape {
                 throw Errors.BOX_IS_NOT_A_SHAPE;
             case 'point': {
                 let [dist, shortest_segment] = point2segment(shape, this);
-                return [dist, shortest_segment.reverse()];
+                return adoptDistance(this, [dist, shortest_segment.reverse()]);
             }
             case 'line':
-                return segment2line(this, shape);
+                return adoptDistance(this, segment2line(this, shape));
             case 'segment':
-                return segment2segment(this, shape);
+                return adoptDistance(this, segment2segment(this, shape));
             case 'planarset':
-                return shape2planarSet(this, shape);
+                return adoptDistance(this, shape2planarSet(this, shape));
             // Higher-ranked shapes answer by call-back (ADR 0001, section 3)
             case 'circle':
             case 'arc':
             case 'rect':
             case 'polygon':
             case 'multiline':
-                return shape.distanceFrom(this);
+                return adoptDistance(this, shape.distanceFrom(this));
         }
     }
 
@@ -274,7 +274,7 @@ export class Segment extends Shape {
      */
     tangentInStart() {
         let vec = new Vector(this.start, this.end);
-        return vec.normalize();
+        return adoptOne(this, vec.normalize());
     }
 
     /**
@@ -283,7 +283,7 @@ export class Segment extends Shape {
      */
     tangentInEnd() {
         let vec = new Vector(this.end, this.start);
-        return vec.normalize();
+        return adoptOne(this, vec.normalize());
     }
 
     /**
@@ -314,7 +314,7 @@ export class Segment extends Shape {
      * @returns {Point}
      */
     middle() {
-        return new Point((this.start.x + this.end.x) / 2, (this.start.y + this.end.y) / 2);
+        return adoptOne(this, new Point((this.start.x + this.end.x) / 2, (this.start.y + this.end.y) / 2));
     }
 
     /**
@@ -324,12 +324,15 @@ export class Segment extends Shape {
      */
     pointAtLength(length) {
         if (length > this.length || length < 0) return null;
-        if (length == 0) return this.start;
-        if (length == this.length) return this.end;
+        if (length == 0) return adoptOne(this, this.start);
+        if (length == this.length) return adoptOne(this, this.end);
         let factor = length / this.length;
-        return new Point(
-            (this.end.x - this.start.x) * factor + this.start.x,
-            (this.end.y - this.start.y) * factor + this.start.y
+        return adoptOne(
+            this,
+            new Point(
+                (this.end.x - this.start.x) * factor + this.start.x,
+                (this.end.y - this.start.y) * factor + this.start.y
+            )
         );
     }
 
@@ -386,4 +389,31 @@ export class Segment extends Shape {
     svg(attrs = {}) {
         return `\n<line x1="${this.start.x}" y1="${this.start.y}" x2="${this.end.x}" y2="${this.end.y}" ${convertToString(attrs)} />`;
     }
+}
+
+// adopt() helpers (P3.8): pass results of another class through the receiver's adopt() hook.
+// Arrays and [distance, segment] results are new objects built for this call, so they are updated
+// in place. An owner without adopt() (a method borrowed with call(), as the compat Box does) keeps
+// them unchanged. Each class module has its own copy on purpose: one shared helper sees every
+// class at the same property read, which turned megamorphic and slowed distanceTo() and boolean
+// operations by about 6% in mixed workloads.
+function adoptDistance(owner, result) {
+    if (result != null && result[1] != null && owner.adopt !== undefined) {
+        result[1] = owner.adopt(result[1]);
+    }
+    return result;
+}
+
+function adoptEach(owner, list) {
+    if (list != null && owner.adopt !== undefined) {
+        for (let i = 0; i < list.length; i++) {
+            const shape = list[i];
+            if (shape != null) list[i] = owner.adopt(shape);
+        }
+    }
+    return list;
+}
+
+function adoptOne(owner, shape) {
+    return shape == null || owner.adopt === undefined ? shape : owner.adopt(shape);
 }
