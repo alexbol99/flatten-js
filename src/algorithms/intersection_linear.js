@@ -2,6 +2,7 @@
 
 import {Line} from '../classes/line';
 import {Point} from '../classes/point';
+import {Segment} from '../classes/segment';
 import {Vector} from '../classes/vector';
 import {EQ_0, GE, LE} from '../utils/utils';
 
@@ -46,9 +47,25 @@ export function intersectLine2Line(line1, line2) {
     return ip;
 }
 
+/**
+ * Sides of an axis-aligned box as four segments, counterclockwise from the lower left corner
+ * (the order of 1.x <code>Box.toSegments()</code>). Works on anything with <code>xmin..ymax</code>:
+ * a {@link Box}, a {@link Rect} or a plain object, so the box pair functions accept a bounding box
+ * (a drawing area in <code>Line.svg(box)</code>) as well as a rectangle shape.
+ * @param {{xmin: number, ymin: number, xmax: number, ymax: number}} box
+ * @returns {Segment[]}
+ */
+export function boxToSegments(box) {
+    const p0 = new Point(box.xmin, box.ymin);
+    const p1 = new Point(box.xmax, box.ymin);
+    const p2 = new Point(box.xmax, box.ymax);
+    const p3 = new Point(box.xmin, box.ymax);
+    return [new Segment(p0, p1), new Segment(p1, p2), new Segment(p2, p3), new Segment(p3, p0)];
+}
+
 export function intersectLine2Box(line, box) {
     let ips = [];
-    for (let seg of box.toSegments()) {
+    for (let seg of boxToSegments(box)) {
         ips.push(...intersectSegment2Line(seg, line));
     }
     // A line through a box corner hits two adjacent sides at the same point
@@ -168,7 +185,7 @@ export function isPointInSegmentBox(point, segment) {
 
 export function intersectSegment2Box(segment, box) {
     let ips = [];
-    for (let seg of box.toSegments()) {
+    for (let seg of boxToSegments(box)) {
         ips.push(...intersectSegment2Segment(seg, segment));
     }
     // Adjacent sides share a corner, so an intersection at a corner is found twice
@@ -177,8 +194,9 @@ export function intersectSegment2Box(segment, box) {
 
 export function intersectBox2Box(box1, box2) {
     let ip = [];
-    for (let segment1 of box1.toSegments()) {
-        for (let segment2 of box2.toSegments()) {
+    const sides2 = boxToSegments(box2);
+    for (let segment1 of boxToSegments(box1)) {
+        for (let segment2 of sides2) {
             ip.push(...intersectSegment2Segment(segment1, segment2));
         }
     }

@@ -33,6 +33,7 @@ import {arc} from '../classes/arc';
 import {polygon} from '../classes/polygon';
 import {multiline} from '../classes/multiline';
 import {EQ_0} from '../utils/utils';
+import {isBox, isRect} from '../utils/kind';
 import {Errors} from '../utils/errors';
 
 /**
@@ -123,7 +124,7 @@ export function cover(shape1, shape2) {
  * If there is no intersection, element contains empty array
  * If intersection is irrelevant it left undefined. (For example, intersection
  * between two exteriors is usually irrelevant)
- * Supported shapes are Line, Segment, Arc, Circle, Box and Polygon, in any combination and order.
+ * Supported shapes are Line, Segment, Arc, Circle, Rect and Polygon, in any combination and order.
  * Throws {@link Errors.OPERATION_IS_NOT_SUPPORTED} for other shapes (Point, Ray, Multiline, ...)
  * @param shape1
  * @param shape2
@@ -135,6 +136,10 @@ export function relate(shape1, shape2) {
     // pairs, e.g. two segments, so relate(...).intersect() failed with an obscure TypeError.
     // Now pairs that are supported in the opposite order are computed by transposing the matrix,
     // and any pair that is still unknown throws an explicit error.
+    if (isBox(shape1) || isBox(shape2)) {
+        throw Errors.BOX_IS_NOT_A_SHAPE;
+    }
+
     let denim = relateOrdered(shape1, shape2);
     if (denim) return denim;
 
@@ -157,7 +162,7 @@ function relateOrdered(shape1, shape2) {
         return relateLine2Line(shape1, shape2);
     } else if (shape1 instanceof Flatten.Line && shape2 instanceof Flatten.Circle) {
         return relateLine2Circle(shape1, shape2);
-    } else if (shape1 instanceof Flatten.Line && shape2 instanceof Flatten.Box) {
+    } else if (shape1 instanceof Flatten.Line && isRect(shape2)) {
         return relateLine2Box(shape1, shape2);
     } else if (shape1 instanceof Flatten.Line && shape2 instanceof Flatten.Polygon) {
         return relateLine2Polygon(shape1, shape2);
@@ -168,7 +173,7 @@ function relateOrdered(shape1, shape2) {
         return relateShape2Polygon(shape1, shape2);
     } else if (
         (shape1 instanceof Flatten.Segment || shape1 instanceof Flatten.Arc) &&
-        (shape2 instanceof Flatten.Circle || shape2 instanceof Flatten.Box)
+        (shape2 instanceof Flatten.Circle || isRect(shape2))
     ) {
         return relateShape2Polygon(shape1, new Flatten.Polygon(shape2));
     } else if (
@@ -180,19 +185,13 @@ function relateOrdered(shape1, shape2) {
     } else if (shape1 instanceof Flatten.Polygon && shape2 instanceof Flatten.Polygon) {
         return relatePolygon2Polygon(shape1, shape2);
     } else if (
-        (shape1 instanceof Flatten.Circle || shape1 instanceof Flatten.Box) &&
-        (shape2 instanceof Flatten.Circle || shape2 instanceof Flatten.Box)
+        (shape1 instanceof Flatten.Circle || isRect(shape1)) &&
+        (shape2 instanceof Flatten.Circle || isRect(shape2))
     ) {
         return relatePolygon2Polygon(new Flatten.Polygon(shape1), new Flatten.Polygon(shape2));
-    } else if (
-        (shape1 instanceof Flatten.Circle || shape1 instanceof Flatten.Box) &&
-        shape2 instanceof Flatten.Polygon
-    ) {
+    } else if ((shape1 instanceof Flatten.Circle || isRect(shape1)) && shape2 instanceof Flatten.Polygon) {
         return relatePolygon2Polygon(new Flatten.Polygon(shape1), shape2);
-    } else if (
-        shape1 instanceof Flatten.Polygon &&
-        (shape2 instanceof Flatten.Circle || shape2 instanceof Flatten.Box)
-    ) {
+    } else if (shape1 instanceof Flatten.Polygon && (shape2 instanceof Flatten.Circle || isRect(shape2))) {
         return relatePolygon2Polygon(shape1, new Flatten.Polygon(shape2));
     }
     return undefined;

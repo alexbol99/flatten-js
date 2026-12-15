@@ -5,7 +5,7 @@
 
 import {expect} from 'chai';
 
-import {Point, Vector, Circle, Line, Segment, Arc, Box, Polygon, Edge, Face, Ray} from '../../index';
+import {Point, Vector, Circle, Line, Segment, Arc, Rect, Polygon, Edge, Face, Ray} from '../../index';
 import {point, vector, circle, line, segment, arc, ray, matrix} from '../../index';
 import {Errors} from '../../src/utils/errors';
 
@@ -231,7 +231,7 @@ describe('#Flatten.Point', function () {
         expect(pt2.leftTo(line)).to.equal(false);
     });
     it('Can measure distance from point to box', function () {
-        const [dist, shortest_segment] = new Point(2, 0.5).distanceTo(new Box(0, 0, 1, 1));
+        const [dist, shortest_segment] = new Point(2, 0.5).distanceTo(new Rect(0, 0, 1, 1));
 
         expect(dist).to.equal(1);
         expect(shortest_segment).to.deep.equal({ps: {x: 2, y: 0.5}, pe: {x: 1, y: 0.5}});

@@ -3,7 +3,7 @@
 import {expect} from 'chai';
 import Flatten from '../../index';
 
-import {Point, Vector, Circle, Line, Segment, Arc, Box, Polygon, Edge, Face, Ray} from '../../index';
+import {Point, Vector, Circle, Line, Segment, Arc, Polygon, Edge, Face, Ray, Rect} from '../../index';
 
 import {point, vector, circle, line, segment, arc, ray} from '../../index';
 
@@ -163,7 +163,7 @@ describe('#Flatten.Circle', function () {
         let polygon = new Polygon();
         polygon.addFace(points);
         let circle = new Circle(point(150, 50), 50);
-        expect(circle.intersect(polygon.box).length).to.equal(2);
+        expect(circle.intersect(new Rect(polygon.box)).length).to.equal(2);
     });
     describe('#Flatten.Circle.DistanceTo', function () {
         it('Can measure distance between circle and point', function () {
@@ -236,7 +236,7 @@ describe('#Flatten.Circle', function () {
         });
         it('Can measure distance between circle and box', function () {
             const c = circle(point(3, 0.5), 1);
-            const [dist, shortest_segment] = c.distanceTo(new Box(0, 0, 1, 1));
+            const [dist, shortest_segment] = c.distanceTo(new Rect(0, 0, 1, 1));
 
             expect(dist).to.equal(1);
             expect(shortest_segment).to.deep.equal({ps: {x: 2, y: 0.5}, pe: {x: 1, y: 0.5}});

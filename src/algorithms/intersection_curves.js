@@ -3,7 +3,7 @@
 // Intersection pair functions of the curves group (Circle, Arc), ADR 0001 group 2.
 // The intersection module (intersection.js) re-exports them.
 
-import {intersectLine2Box, createLineFromRay, uniquePoints} from './intersection_linear';
+import {intersectLine2Box, createLineFromRay, uniquePoints, boxToSegments} from './intersection_linear';
 import {Line} from '../classes/line';
 import {Vector} from '../classes/vector';
 import {Circle} from '../classes/circle';
@@ -169,7 +169,7 @@ export function intersectCircle2Circle(circle1, circle2) {
 
 export function intersectCircle2Box(circle, box) {
     let ips = [];
-    for (let seg of box.toSegments()) {
+    for (let seg of boxToSegments(box)) {
         ips.push(...intersectSegment2Circle(seg, circle));
     }
     // Adjacent sides share a corner, so an intersection at a corner is found twice
@@ -239,7 +239,7 @@ export function intersectArc2Circle(arc, circle) {
 
 export function intersectArc2Box(arc, box) {
     let ips = [];
-    for (let seg of box.toSegments()) {
+    for (let seg of boxToSegments(box)) {
         ips.push(...intersectSegment2Arc(seg, arc));
     }
     // Adjacent sides share a corner, so an intersection at a corner is found twice

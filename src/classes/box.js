@@ -3,19 +3,45 @@
  */
 'use strict';
 
-import Flatten from '../flatten';
 import {convertToString} from '../utils/attributes';
-import {Shape} from './shape';
-import {Errors} from '../utils/errors';
-import {KIND, isArc, isCircle, isLine, isPoint, isSegment} from '../utils/kind';
-import {Matrix} from './matrix';
+import {KIND} from '../utils/kind';
+import {EQ, LT} from '../utils/utils';
 
 /**
- * Class Box represents bounding box of the shape.
- * It may also represent axis-aligned rectangle
+ * "Less than" between two corners, as <code>Point.lessThan</code>: by y first, then by x,
+ * with the library tolerance.
+ * @param {{x: number, y: number}} pt1
+ * @param {{x: number, y: number}} pt2
+ * @returns {boolean}
+ * @private
+ */
+function cornerLessThan(pt1, pt2) {
+    if (LT(pt1.y, pt2.y)) return true;
+    if (EQ(pt1.y, pt2.y) && LT(pt1.x, pt2.x)) return true;
+    return false;
+}
+
+/**
+ * Equality of two corners, as <code>Point.equalTo</code>, with the library tolerance.
+ * @param {{x: number, y: number}} pt1
+ * @param {{x: number, y: number}} pt2
+ * @returns {boolean}
+ * @private
+ */
+function cornerEqualTo(pt1, pt2) {
+    return EQ(pt1.x, pt2.x) && EQ(pt1.y, pt2.y);
+}
+
+const inRange = (v, min, max) => v >= min && v <= max;
+
+/**
+ * Class Box represents an axis-aligned bounding box: the <code>box</code> of every shape,
+ * and the key of the interval tree in <code>PlanarSet</code>. <br/>
+ * Box is not a shape and depends on no other class. To draw, transform, intersect or measure
+ * an axis-aligned rectangle as a shape, use {@link Rect}.
  * @type {Box}
  */
-export class Box extends Shape {
+export class Box {
     /**
      * Type brand, see src/utils/kind.js
      * @ignore
@@ -32,7 +58,6 @@ export class Box extends Shape {
      * @param {number} ymax - maximal y coordinate
      */
     constructor(xmin = undefined, ymin = undefined, xmax = undefined, ymax = undefined) {
-        super();
         /**
          * Minimal x coordinate
          * @type {number}
@@ -64,19 +89,19 @@ export class Box extends Shape {
     }
 
     /**
-     * Property low need for interval tree interface
-     * @returns {Point}
+     * Lower left corner, as a plain <code>{x, y}</code> object. Needed for the interval tree interface
+     * @returns {{x: number, y: number}}
      */
     get low() {
-        return new Flatten.Point(this.xmin, this.ymin);
+        return {x: this.xmin, y: this.ymin};
     }
 
     /**
-     * Property high need for interval tree interface
-     * @returns {Point}
+     * Upper right corner, as a plain <code>{x, y}</code> object. Needed for the interval tree interface
+     * @returns {{x: number, y: number}}
      */
     get high() {
-        return new Flatten.Point(this.xmax, this.ymax);
+        return {x: this.xmax, y: this.ymax};
     }
 
     /**
@@ -88,11 +113,11 @@ export class Box extends Shape {
     }
 
     /**
-     * Return center of the box
-     * @returns {Point}
+     * Center of the box, as a plain <code>{x, y}</code> object (not a Point: Box depends on no shape class)
+     * @returns {{x: number, y: number}}
      */
     get center() {
-        return new Flatten.Point((this.xmin + this.xmax) / 2, (this.ymin + this.ymax) / 2);
+        return {x: (this.xmin + this.xmax) / 2, y: (this.ymin + this.ymax) / 2};
     }
 
     /**
@@ -112,7 +137,7 @@ export class Box extends Shape {
     }
 
     /**
-     * Return property box like all other shapes
+     * Return the box itself (a copy), so that a box may be added to a <code>PlanarSet</code> like a shape
      * @returns {Box}
      */
     get box() {
@@ -162,8 +187,10 @@ export class Box extends Shape {
      * @returns {boolean} - true if this box less than other box, false otherwise
      */
     less_than(other_box) {
-        if (this.low.lessThan(other_box.low)) return true;
-        if (this.low.equalTo(other_box.low) && this.high.lessThan(other_box.high)) return true;
+        const low = this.low;
+        const other_low = other_box.low;
+        if (cornerLessThan(low, other_low)) return true;
+        if (cornerEqualTo(low, other_low) && cornerLessThan(this.high, other_box.high)) return true;
         return false;
     }
 
@@ -173,15 +200,21 @@ export class Box extends Shape {
      * @returns {boolean}
      */
     equal_to(other_box) {
-        return this.low.equalTo(other_box.low) && this.high.equalTo(other_box.high);
+        return cornerEqualTo(this.low, other_box.low) && cornerEqualTo(this.high, other_box.high);
     }
 
     output() {
         return this.clone();
     }
 
+    /**
+     * "Less than" between two corners (<code>low</code> or <code>high</code> values). Need for interval index
+     * @param {{x: number, y: number}} pt1
+     * @param {{x: number, y: number}} pt2
+     * @returns {boolean}
+     */
     comparable_less_than(pt1, pt2) {
-        return pt1.lessThan(pt2);
+        return cornerLessThan(pt1, pt2);
     }
 
     /**
@@ -209,134 +242,50 @@ export class Box extends Shape {
     }
 
     /**
-     * Transform box into array of points from low left corner in counterclockwise
-     * @returns {Point[]}
+     * Return true if this box contains the other box: no corner of the other box lies outside this box
+     * @param {Box} other_box - query box
+     * @returns {boolean}
      */
-    toPoints() {
-        return [
-            new Flatten.Point(this.xmin, this.ymin),
-            new Flatten.Point(this.xmax, this.ymin),
-            new Flatten.Point(this.xmax, this.ymax),
-            new Flatten.Point(this.xmin, this.ymax)
-        ];
-    }
-
-    /**
-     * Transform box into array of segments from low left corner in counterclockwise
-     * @returns {Segment[]}
-     */
-    toSegments() {
-        let pts = this.toPoints();
-        return [
-            new Flatten.Segment(pts[0], pts[1]),
-            new Flatten.Segment(pts[1], pts[2]),
-            new Flatten.Segment(pts[2], pts[3]),
-            new Flatten.Segment(pts[3], pts[0])
-        ];
-    }
-
-    /**
-     * Box rotation is not supported
-     * Attempt to rotate box throws error
-     * @param {number} angle - angle in radians
-     * @param {Point} [center=(0,0)] center
-     */
-    rotate(angle, center = new Flatten.Point()) {
-        throw Errors.OPERATION_IS_NOT_SUPPORTED;
+    contains(other_box) {
+        return (
+            inRange(other_box.xmin, this.xmin, this.xmax) &&
+            inRange(other_box.xmax, this.xmin, this.xmax) &&
+            inRange(other_box.ymin, this.ymin, this.ymax) &&
+            inRange(other_box.ymax, this.ymin, this.ymax)
+        );
     }
 
     /**
      * Return new box transformed using affine transformation matrix
      * New box is a bounding box of transformed corner points
-     * @param {Matrix} m - affine transformation matrix
+     * @param {Matrix} [m] - affine transformation matrix, identity if omitted
      * @returns {Box}
      */
-    transform(m = new Matrix()) {
-        const transformed_points = this.toPoints().map(pt => pt.transform(m));
-        return transformed_points.reduce((new_box, pt) => new_box.merge(pt.box), new Box());
-    }
-
-    /**
-     * Return true if box contains shape: no point of shape lies outside the box
-     * @param {AnyShape} shape - test shape
-     * @returns {boolean}
-     */
-    contains(shape) {
-        if (shape instanceof Flatten.Point) {
-            return shape.x >= this.xmin && shape.x <= this.xmax && shape.y >= this.ymin && shape.y <= this.ymax;
+    transform(m = undefined) {
+        const corners = [
+            [this.xmin, this.ymin],
+            [this.xmax, this.ymin],
+            [this.xmax, this.ymax],
+            [this.xmin, this.ymax]
+        ];
+        let new_box = new Box();
+        for (const corner of corners) {
+            const [x, y] = m ? m.transform(corner) : corner;
+            new_box = new_box.merge(new Box(x, y, x, y));
         }
-
-        if (shape instanceof Flatten.Segment) {
-            return shape.vertices.every(vertex => this.contains(vertex));
-        }
-
-        if (shape instanceof Flatten.Box) {
-            return shape.toSegments().every(segment => this.contains(segment));
-        }
-
-        if (shape instanceof Flatten.Circle) {
-            return this.contains(shape.box);
-        }
-
-        if (shape instanceof Flatten.Arc) {
-            return (
-                shape.vertices.every(vertex => this.contains(vertex)) &&
-                // Arc.intersect(segment) is intersectSegment2Arc(segment, arc); calling it keeps the
-                // intersection module out of Box (ADR 0001, section 2)
-                this.toSegments().every(segment => shape.intersect(segment).length === 0)
-            );
-        }
-
-        if (shape instanceof Flatten.Line || shape instanceof Flatten.Ray) {
-            return false;
-        }
-
-        if (shape instanceof Flatten.Multiline) {
-            return shape.toShapes().every(shape => this.contains(shape));
-        }
-
-        if (shape instanceof Flatten.Polygon) {
-            return this.contains(shape.box);
-        }
-    }
-
-    /**
-     * Distance from a lower-ranked shape (Point, Segment, Line, Circle, Arc) to this shape, oriented from that shape:
-     * the same result as <code>shape.distanceTo(this)</code> in 1.x. Lets the lower-ranked classes answer
-     * <code>distanceTo()</code> by calling back, without importing this class (ADR 0001, section 3).
-     * @param {Point|Segment|Line|Circle|Arc} shape
-     * @returns {Array} [distance, shortest segment from the shape to this shape]
-     * @protected
-     * @ignore
-     */
-    distanceFrom(shape) {
-        if (isPoint(shape)) {
-            return Flatten.Distance.point2polygon(shape, new Flatten.Polygon(this));
-        }
-        if (isSegment(shape) || isLine(shape) || isCircle(shape) || isArc(shape)) {
-            return Flatten.Distance.shape2polygon(shape, new Flatten.Polygon(this));
-        }
-    }
-
-    /**
-     * Calculate distance and shortest segment from box to shape and return as array [distance, shortest segment]
-     * @param {Shape} shape Shape of the one of supported types Point, Line, Circle, Segment, Arc, Box, Polygon or Planar Set
-     * @returns {number} distance from box to shape
-     * @returns {Segment} shortest segment between box and shape (started at box, ended at shape)
-     */
-    distanceTo(shape) {
-        const distanceInfos = this.toSegments().map(segment => segment.distanceTo(shape));
-        let shortestDistanceInfo = [Number.MAX_SAFE_INTEGER, null];
-        distanceInfos.forEach(distanceInfo => {
-            if (distanceInfo[0] < shortestDistanceInfo[0]) {
-                shortestDistanceInfo = distanceInfo;
-            }
-        });
-        return shortestDistanceInfo;
+        return new_box;
     }
 
     get name() {
         return 'box';
+    }
+
+    /**
+     * Return object with box coordinates and name, like 1.x <code>Shape.toJSON()</code>
+     * @returns {{xmin: number, ymin: number, xmax: number, ymax: number, name: string}}
+     */
+    toJSON() {
+        return Object.assign({}, this, {name: this.name});
     }
 
     /**
@@ -352,11 +301,9 @@ export class Box extends Shape {
     }
 }
 
-Flatten.Box = Box;
 /**
  * Shortcut to create new box
  * @param args
  * @returns {Box}
  */
-export const box = (...args) => new Flatten.Box(...args);
-Flatten.box = box;
+export const box = (...args) => new Box(...args);

@@ -1,0 +1,42 @@
+# Migrating from flatten-js 1.x to 2.0
+
+> Draft. The full guide is milestone P4.7 of the 2.0 plan. Sections are added here as the
+> breaking changes land, and every example is a test in `test/migration/`.
+
+## Box and Rect
+
+In 1.x, `Box` was both the bounding box of every shape and a rectangle shape. In 2.0 it is split:
+
+- **`Box`** is only the axis-aligned bounding box: the `box` of every shape and the key of
+  `PlanarSet`. It depends on no other class.
+- **`Rect`** is the new rectangle shape: `new Rect(x, y, width, height)`.
+
+| 1.x | 2.0 |
+| --- | --- |
+| `new Box(xmin, ymin, xmax, ymax)` used as a shape | `new Rect(xmin, ymin, xmax - xmin, ymax - ymin)` or `new Rect(box)` |
+| `segment.intersect(box)`, `point.distanceTo(box)`, `Relations.relate(x, box)` | Same calls with `new Rect(box)`. With a `Box` they throw `Box is not a shape, use new Rect(box) instead` |
+| `box.contains(point)`, `box.contains(segment)`... | `new Rect(box).contains(shape)`. `box.contains(otherBox)` still works |
+| `box.distanceTo(shape)`, `box.toPoints()`, `box.toSegments()` | `new Rect(box).distanceTo(shape)` and so on |
+| `box.center` is a `Point` | `box.center` is a plain `{x, y}`: reading `x`/`y` and passing it to `rotate` work; for `Point` methods use `new Point(box.center.x, box.center.y)` or `new Rect(box).center` |
+| `box.low`, `box.high` are `Point`s | plain `{x, y}` objects |
+| `box.translate(v)`, `box.scale(sx, sy)`, `box.transform(m)` return a box | `box.transform(m)` still returns the bounding box. `rect.translate` and `rect.scale` return a `Rect`; `rect.rotate` and `rect.transform` return a `Polygon` |
+| `box.rotate()` throws | `new Rect(box).rotate(angle, center)` returns a `Polygon` |
+| `new Polygon(box)` | unchanged, and `new Polygon(rect)` works too |
+
+`shape.box` (for example `polygon.box`) always returns the 2.0 `Box`, also when you use the default
+`Flatten` object. The default object keeps the 1.x class only as `Flatten.Box` / `Flatten.box`, for
+boxes that your code creates itself.
+
+```js
+import {Box, Point, Polygon, Rect, Segment} from '@flatten-js/core';
+
+const polygon = new Polygon([[0, 0], [4, 0], [4, 2]]);
+const box = polygon.box;                 // Box {xmin: 0, ymin: 0, xmax: 4, ymax: 2}
+const {x, y} = box.center;               // 2, 1
+
+const rect = new Rect(box);              // Rect {x: 0, y: 0, width: 4, height: 2}
+const segment = new Segment(new Point(1, -1), new Point(1, 3));
+segment.intersect(rect);                 // two points, as segment.intersect(box) in 1.x
+new Point(6, 1).distanceTo(rect)[0];     // 2
+rect.contains(new Point(1, 1));          // true
+```

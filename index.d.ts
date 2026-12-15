@@ -170,7 +170,11 @@ declare namespace Flatten {
         svg(attrs?: SVGAttributes): string;
     }
 
-    class Box extends Shape implements Interval {
+    /**
+     * Axis-aligned bounding box: the `box` of every shape and the key of the PlanarSet interval tree.
+     * Not a shape: use Rect for an axis-aligned rectangle shape.
+     */
+    class Box implements Interval {
         constructor(xmin?: number, ymin?: number, xmax?: number, ymax?: number);
 
         //members
@@ -180,36 +184,72 @@ declare namespace Flatten {
         ymax: number;
 
         // getters
-        readonly center: Point;
-        readonly high: Point;
-        readonly low: Point;
+        readonly high: {x: number, y: number};
+        readonly low: {x: number, y: number};
+        readonly center: {x: number, y: number};
         readonly max: Box;
+        readonly box: Box;
         readonly width: number;
         readonly height: number;
+        readonly name: "box";
 
         // public methods
         clone(): Box;
         not_intersect(box: Box): boolean;
         intersect(box: Box): boolean;
-        contains(shape: AnyShape): boolean;
-        distanceTo(shape: AnyShape): [number, Segment];
+        contains(box: Box | Rect): boolean;
         merge(box: Box): Box;
         less_than(box: Box): boolean;
         equal_to(box: Box): boolean;
         set(xmin: number, ymin: number, xmax: number, ymax: number): void;
         extend(extension: number): Box;
-        toPoints() : Array<Point>;
-        toSegments() : Array<Segment>;
-        translate(vec: Vector): Box;
-        translate(x:number, y:number): Box;
-        rotate(angle: number, center?: Point): never;
-        scale(scaleX: number, scaleY: number) : Box;
-        transform(matrix: Matrix): Box;
+        transform(matrix?: Matrix): Box;
         output(): Box;         // required by base type Interval
+        toJSON(): {xmin: number, ymin: number, xmax: number, ymax: number, name: "box"};
         svg(attrs?: SVGAttributes): string;
 
         comparable_max(arg1: Comparable, arg2: Comparable) : Comparable;
         comparable_less_than(arg1: Comparable, arg2: Comparable ) : boolean;
+    }
+
+    /**
+     * Axis-aligned rectangle shape. translate and scale return a Rect; rotate and transform return a Polygon.
+     */
+    class Rect extends Shape {
+        constructor();
+        constructor(x: number, y: number, width: number, height: number);
+        constructor(rect: {x: number, y: number, width: number, height: number});
+        constructor(box: Box | {xmin: number, ymin: number, xmax: number, ymax: number});
+
+        // members
+        x: number;
+        y: number;
+        width: number;
+        height: number;
+
+        // getters
+        readonly xmin: number;
+        readonly ymin: number;
+        readonly xmax: number;
+        readonly ymax: number;
+        readonly center: Point;
+        readonly box: Box;
+        readonly name: "rect";
+
+        // public methods
+        clone(): Rect;
+        toPoints(): Array<Point>;
+        toSegments(): Array<Segment>;
+        contains(shape: AnyShape | Box): boolean;
+        intersect(shape: AnyShape): Array<Point>;
+        distanceTo(shape: AnyShape | PlanarSet): [number, Segment];
+        translate(vec: Vector): Rect;
+        translate(x:number, y:number): Rect;
+        scale(scaleX: number, scaleY: number): Rect;
+        rotate(angle: number, center?: Point): Polygon;
+        transform(matrix?: Matrix): Polygon;
+        toJSON(): {x: number, y: number, width: number, height: number, name: "rect"};
+        svg(attrs?: SVGAttributes): string;
     }
 
     class Circle extends Shape {
@@ -542,10 +582,10 @@ declare namespace Flatten {
     type NumericPair = [number,number];
     type ConstructorEdgeShape = Point | Segment | Arc ;
     type LoopOfShapes = Array<ConstructorEdgeShape | NumericPair>;
-    type MultiLoopOfShapes = Array<LoopOfShapes | Circle | Box>;
+    type MultiLoopOfShapes = Array<LoopOfShapes | Circle | Box | Rect>;
 
     class Polygon {
-        constructor(args?: LoopOfShapes | Circle | Box | MultiLoopOfShapes);
+        constructor(args?: LoopOfShapes | Circle | Box | Rect | MultiLoopOfShapes);
 
         // members
         edges: PlanarSet;
@@ -561,7 +601,7 @@ declare namespace Flatten {
         isValid(): boolean;
         area(): number;
         createFromArray(polygons: Polygon): Polygon
-        addFace(args: Array<Point> | Array<Segment | Arc> | Circle | Box): Face;
+        addFace(args: Array<Point> | Array<Segment | Arc> | Circle | Box | Rect): Face;
         addFace(edge_from: Edge, edge_to: Edge): Face;
         deleteFace(face: Face): boolean;
         recreateFaces(): void;
@@ -646,9 +686,9 @@ declare namespace Flatten {
         readonly OPERATION_IS_NOT_SUPPORTED: Error;
     }
 
-    type AnyShape = Point | Vector | Line | Ray | Circle | Box | Segment | Arc | Polygon | Multiline;
+    type AnyShape = Point | Vector | Line | Ray | Circle | Rect | Segment | Arc | Polygon | Multiline;
     // Shapes supported by Flatten.Relations functions, other shapes throw an error (issue #241)
-    type RelationShape = Line | Circle | Box | Segment | Arc | Polygon;
+    type RelationShape = Line | Circle | Rect | Segment | Arc | Polygon;
 
     function point(x?: number, y?: number): Point;
     function point(arr?: [number, number]): Point;

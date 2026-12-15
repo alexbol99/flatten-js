@@ -11,7 +11,19 @@ import {Shape} from './shape';
 import {Point} from './point';
 import {Errors} from '../utils/errors';
 import {vector} from './vector';
-import {KIND, isArc, isBox, isCircle, isLine, isMultiline, isPoint, isPolygon, isRay, isSegment} from '../utils/kind';
+import {
+    KIND,
+    isArc,
+    isBox,
+    isRect,
+    isCircle,
+    isLine,
+    isMultiline,
+    isPoint,
+    isPolygon,
+    isRay,
+    isSegment
+} from '../utils/kind';
 import {EQ_0, GE} from '../utils/utils';
 import {Box} from './box';
 import {Line} from './line';
@@ -189,6 +201,10 @@ export class Ray extends Shape {
         }
 
         if (isBox(shape)) {
+            throw Errors.BOX_IS_NOT_A_SHAPE;
+        }
+
+        if (isRect(shape)) {
             return intersectRay2Box(this, shape);
         }
 

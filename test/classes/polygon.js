@@ -3,7 +3,7 @@
  */
 
 import {expect} from 'chai';
-import Flatten, {arc, matrix} from '../../index';
+import Flatten, {arc, matrix, Rect} from '../../index';
 
 import {Point, Circle, Line, Segment, Arc, Box, Polygon, Edge, PlanarSet, Multiline} from '../../index';
 import {point, vector, circle, line, segment, box, multiline} from '../../index';
@@ -792,7 +792,7 @@ describe('#Flatten.Polygon', function () {
         let polygon = new Polygon();
         polygon.addFace(points);
 
-        let pc = polygon.box.center;
+        let pc = new Rect(polygon.box).center;
         let m = matrix()
             .translate(pc.x, pc.y)
             .rotate(Math.PI / 2)
@@ -1264,7 +1264,7 @@ describe('#Flatten.Polygon', function () {
     });
     it('Can measure distance between polygon and box', function () {
         const polygon = new Polygon(new Box(3, 0, 4, 1));
-        const [dist, shortest_segment] = polygon.distanceTo(new Box(0, 0, 1, 1));
+        const [dist, shortest_segment] = polygon.distanceTo(new Rect(0, 0, 1, 1));
 
         expect(dist).to.equal(2);
         expect(shortest_segment).to.deep.equal({ps: {x: 3, y: 0}, pe: {x: 1, y: 0}});

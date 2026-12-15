@@ -14,6 +14,7 @@ import {Matrix} from './matrix';
 import {PIx2} from '../utils/constants';
 import {KIND, kindOf, isPoint} from '../utils/kind';
 import {EQ, LE} from '../utils/utils';
+import {Errors} from '../utils/errors';
 import {shape2planarSet} from '../algorithms/distance_linear';
 import {point2arc, segment2arc, arc2line, arc2circle, arc2arc} from '../algorithms/distance_curves';
 import {
@@ -268,6 +269,8 @@ export class Arc extends Shape {
      */
     intersect(shape) {
         switch (kindOf(shape)) {
+            case 'box':
+                throw Errors.BOX_IS_NOT_A_SHAPE;
             case 'point':
                 return this.contains(shape) ? [shape] : [];
             case 'line':
@@ -278,7 +281,7 @@ export class Arc extends Shape {
                 return intersectArc2Circle(this, shape);
             case 'segment':
                 return intersectSegment2Arc(shape, this);
-            case 'box':
+            case 'rect':
                 return intersectArc2Box(this, shape);
             case 'arc':
                 return intersectArc2Arc(this, shape);
@@ -313,13 +316,15 @@ export class Arc extends Shape {
 
     /**
      * Calculate distance and shortest segment from arc to shape and return array [distance, shortest segment]
-     * @param {Shape} shape Shape of the one of supported types Point, Line, Circle, Segment, Arc, Box, Polygon or Planar Set
+     * @param {Shape} shape Shape of the one of supported types Point, Line, Circle, Segment, Arc, Rect, Polygon or Planar Set
      * @returns {number} distance from arc to shape
      * @returns {Segment} shortest segment between arc and shape (started at arc, ended at shape)
 
      */
     distanceTo(shape) {
         switch (kindOf(shape)) {
+            case 'box':
+                throw Errors.BOX_IS_NOT_A_SHAPE;
             case 'point': {
                 let [dist, shortest_segment] = point2arc(shape, this);
                 return [dist, shortest_segment.reverse()];
@@ -341,7 +346,7 @@ export class Arc extends Shape {
             case 'planarset':
                 return shape2planarSet(this, shape);
             // Higher-ranked shapes answer by call-back (ADR 0001, section 3)
-            case 'box':
+            case 'rect':
             case 'polygon':
             case 'multiline':
                 return shape.distanceFrom(this);

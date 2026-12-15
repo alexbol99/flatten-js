@@ -160,12 +160,14 @@ export class Point extends Shape {
 
     /**
      * Calculate distance and shortest segment from point to shape and return as array [distance, shortest segment]
-     * @param {Shape} shape Shape of the one of supported types Point, Line, Circle, Segment, Arc, Box, Polygon or Planar Set
+     * @param {Shape} shape Shape of the one of supported types Point, Line, Circle, Segment, Arc, Rect, Polygon or Planar Set
      * @returns {number} distance from point to shape
      * @returns {Segment} shortest segment between point and shape (started at point, ended at shape)
      */
     distanceTo(shape) {
         switch (kindOf(shape)) {
+            case 'box':
+                throw Errors.BOX_IS_NOT_A_SHAPE;
             case 'point': {
                 let dx = shape.x - this.x;
                 let dy = shape.y - this.y;
@@ -180,7 +182,7 @@ export class Point extends Shape {
             // Higher-ranked shapes answer by call-back (ADR 0001, section 3)
             case 'circle':
             case 'arc':
-            case 'box':
+            case 'rect':
             case 'polygon':
             case 'multiline':
                 return shape.distanceFrom(this);

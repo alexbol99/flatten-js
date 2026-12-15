@@ -20,6 +20,7 @@ import {
     kindOf,
     isArc,
     isBox,
+    isRect,
     isCircle,
     isLine,
     isMultiline,
@@ -263,6 +264,10 @@ export class Line extends Shape {
         }
 
         if (isBox(shape)) {
+            throw Errors.BOX_IS_NOT_A_SHAPE;
+        }
+
+        if (isRect(shape)) {
             return intersectLine2Box(this, shape);
         }
 
@@ -278,11 +283,13 @@ export class Line extends Shape {
 
     /**
      * Calculate distance and shortest segment from line to shape and returns array [distance, shortest_segment]
-     * @param {Shape} shape Shape of the one of the types Point, Circle, Segment, Arc, Box, Polygon
+     * @param {Shape} shape Shape of the one of the types Point, Circle, Segment, Arc, Rect, Polygon
      * @returns {[number, Segment]}
      */
     distanceTo(shape) {
         switch (kindOf(shape)) {
+            case 'box':
+                throw Errors.BOX_IS_NOT_A_SHAPE;
             case 'point': {
                 let [distance, shortest_segment] = point2line(shape, this);
                 return [distance, shortest_segment.reverse()];
@@ -294,7 +301,7 @@ export class Line extends Shape {
             // Higher-ranked shapes answer by call-back (ADR 0001, section 3)
             case 'circle':
             case 'arc':
-            case 'box':
+            case 'rect':
             case 'polygon':
                 return shape.distanceFrom(this);
         }
