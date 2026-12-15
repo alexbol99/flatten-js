@@ -14,9 +14,11 @@ export interface ShapeJSON {
 
 /**
  * Base class representing shape
- * Implement common methods of affine transformations
+ * Implement common methods of affine transformations.
+ * Abstract: only its subclasses are instantiated. The methods a subclass must provide
+ * (name, box, clone, transform, svg) throw here, as in 1.x, so JavaScript subclasses keep working.
  */
-export class Shape {
+export abstract class Shape {
     get name(): string {
         throw Errors.CANNOT_INVOKE_ABSTRACT_METHOD;
     }

@@ -114,7 +114,7 @@ declare namespace Flatten {
     const CW = false;
     const PIx2: number;
 
-    class Shape {
+    abstract class Shape {
         /** Builds a new instance of this.constructor; override in a subclass whose constructor differs (P3.8). */
         protected create(...args: any[]): this;
         /** Hook for results of another class (intersection points, shortest segments...); identity by default (P3.8). */

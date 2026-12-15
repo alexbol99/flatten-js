@@ -64,3 +64,9 @@ segment.intersect(rect);                 // two points, as segment.intersect(box
 new Point(6, 1).distanceTo(rect)[0];     // 2
 rect.contains(new Point(1, 1));          // true
 ```
+
+## Smaller changes
+
+| 1.x | 2.0 |
+| --- | --- |
+| `ray.split(ray.start)` returns `[ray]`, the ray itself | returns `[copy]`, a new ray equal to it, like every other split result |

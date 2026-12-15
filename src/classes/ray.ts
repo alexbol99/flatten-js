@@ -180,8 +180,9 @@ export class Ray extends Shape {
     split(pt: Point): [] | [this] | [Segment, this] {
         if (!this.contains(pt)) return [];
 
+        // A copy, not the ray itself, like the other pieces (2.0; 1.x returned this ray)
         if (this.pt.equalTo(pt)) {
-            return [this];
+            return [this.clone()];
         }
 
         return [adoptOne(this, new Segment(this.pt, pt)), this.create(pt, this.norm)];
