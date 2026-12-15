@@ -18,7 +18,7 @@ import type {DistanceResult} from '../types';
  * @returns distance and shortest segment
  */
 export function point2circle(pt: Point, circle: Circle): DistanceResult {
-    const [dist2center] = pt.distanceTo(circle.center);
+    const [dist2center] = pt.distanceTo(circle.pc);
     if (EQ_0(dist2center)) {
         return [circle.r, new Segment(pt, circle.toArc().start)];
     } else {
@@ -69,7 +69,7 @@ export function segment2circle(seg: Segment, circle: Circle): DistanceResult {
      * And projection point belong to segment
      * Then measure again distance from projection to circle and return it */
     const line = new Line(seg.ps, seg.pe);
-    const [dist, shortest_segment] = point2line(circle.center, line);
+    const [dist, shortest_segment] = point2line(circle.pc, line);
     if (GE(dist, circle.r) && shortest_segment.end.on(seg)) {
         return point2circle(shortest_segment.end, circle);
     }
@@ -104,7 +104,7 @@ export function segment2arc(seg: Segment, arc: Arc): DistanceResult {
      * projection point belongs to segment AND
      * distance from projection point to circle belongs to arc  =>
      * return this distance from projection to circle */
-    const [dist_from_center, shortest_segment_from_center] = point2line(circle.center, line);
+    const [dist_from_center, shortest_segment_from_center] = point2line(circle.pc, line);
     if (GE(dist_from_center, circle.r) && shortest_segment_from_center.end.on(seg)) {
         const [dist_from_projection, shortest_segment_from_projection] = point2circle(
             shortest_segment_from_center.end,
@@ -143,13 +143,13 @@ export function circle2circle(circle1: Circle, circle2: Circle): DistanceResult 
     }
 
     // Case 1. Concentric circles. Convert to arcs and take distance between two arc starts
-    if (circle1.center.equalTo(circle2.center)) {
+    if (circle1.pc.equalTo(circle2.pc)) {
         const arc1 = circle1.toArc();
         const arc2 = circle2.toArc();
         return point2point(arc1.start, arc2.start);
     } else {
         // Case 2. Not concentric circles
-        const line = new Line(circle1.center, circle2.center);
+        const line = new Line(circle1.pc, circle2.pc);
         const ip1 = line.intersect(circle1);
         const ip2 = line.intersect(circle2);
 
@@ -177,7 +177,7 @@ export function circle2line(circle: Circle, line: Line): DistanceResult {
         return [0, new Segment(ip[0], ip[0])];
     }
 
-    const [, shortest_segment_from_center] = point2line(circle.center, line);
+    const [, shortest_segment_from_center] = point2line(circle.pc, line);
     const [dist, shortest_segment] = point2circle(shortest_segment_from_center.end, circle);
     return [dist, shortest_segment.reverse()];
 }
@@ -203,7 +203,7 @@ export function arc2line(arc: Arc, line: Line): DistanceResult | undefined {
      * projection point belongs to segment AND
      * distance from projection point to circle belongs to arc  =>
      * return this distance from projection to circle */
-    const [dist_from_center, shortest_segment_from_center] = point2line(circle.center, line);
+    const [dist_from_center, shortest_segment_from_center] = point2line(circle.pc, line);
     if (GE(dist_from_center, circle.r)) {
         const [dist_from_projection, shortest_segment_from_projection] = point2circle(
             shortest_segment_from_center.end,

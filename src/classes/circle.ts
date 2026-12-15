@@ -88,10 +88,10 @@ export class Circle extends Shape {
     }
 
     /**
-     * Circle center
+     * Circle center: a copy, as Arc.center (in 1.x it was the circle's own point)
      */
     get center(): Point {
-        return this.pc;
+        return this.pc.clone();
     }
 
     /**
@@ -107,28 +107,24 @@ export class Circle extends Shape {
      */
     contains(shape: AnyShape): boolean {
         if (isPoint(shape)) {
-            return LE(shape.distanceTo(this.center)[0], this.r);
+            return LE(shape.distanceTo(this.pc)[0], this.r);
         }
 
         if (isSegment(shape)) {
-            return (
-                LE(shape.start.distanceTo(this.center)[0], this.r) && LE(shape.end.distanceTo(this.center)[0], this.r)
-            );
+            return LE(shape.start.distanceTo(this.pc)[0], this.r) && LE(shape.end.distanceTo(this.pc)[0], this.r);
         }
 
         if (isArc(shape)) {
             return (
                 this.intersect(shape).length === 0 &&
-                LE(shape.start.distanceTo(this.center)[0], this.r) &&
-                LE(shape.end.distanceTo(this.center)[0], this.r)
+                LE(shape.start.distanceTo(this.pc)[0], this.r) &&
+                LE(shape.end.distanceTo(this.pc)[0], this.r)
             );
         }
 
         if (isCircle(shape)) {
             return (
-                this.intersect(shape).length === 0 &&
-                LE(shape.r, this.r) &&
-                LE(shape.center.distanceTo(this.center)[0], this.r)
+                this.intersect(shape).length === 0 && LE(shape.r, this.r) && LE(shape.pc.distanceTo(this.pc)[0], this.r)
             );
         }
 
@@ -142,7 +138,7 @@ export class Circle extends Shape {
      * @param counterclockwise
      */
     toArc(counterclockwise = true): Arc {
-        return adoptOne(this, new Arc(this.center, this.r, Math.PI, -Math.PI, counterclockwise));
+        return adoptOne(this, new Arc(this.pc, this.r, Math.PI, -Math.PI, counterclockwise));
     }
 
     /**
