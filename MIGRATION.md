@@ -70,3 +70,5 @@ rect.contains(new Point(1, 1));          // true
 | 1.x | 2.0 |
 | --- | --- |
 | `ray.split(ray.start)` returns `[ray]`, the ray itself | returns `[copy]`, a new ray equal to it, like every other split result |
+| `circle.center` returns the circle's own `pc` point, so changing it moves the circle | returns a copy, like `arc.center`; use `circle.pc` to reach the point itself |
+| `arc.distanceTo(line)` and `line.distanceTo(arc)` throw a TypeError when the circle point nearest to the line is outside the arc, and return the shortest segment reversed when it is on the arc | return the distance to the nearest arc end in the first case, and the segment from the receiver to the argument in both, like every other `distanceTo` |

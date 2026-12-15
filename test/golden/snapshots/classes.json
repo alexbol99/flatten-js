@@ -1532,7 +1532,7 @@
    },
    "distanceTo": [
     1,
-    {"ps":{"x":8,"y":2,"name":"point"},"pe":{"x":8,"y":3,"name":"point"},"name":"segment"}
+    {"ps":{"x":8,"y":3,"name":"point"},"pe":{"x":8,"y":2,"name":"point"},"name":"segment"}
    ],
    "relate": {
     "I2I": [],
@@ -2068,10 +2068,10 @@
     "order": "sorted",
     "value": []
    },
-   "distanceTo": {
-    "$error": "Invalid attempt to destructure non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method.",
-    "type": "TypeError"
-   },
+   "distanceTo": [
+    2,
+    {"ps":{"x":0,"y":5,"name":"point"},"pe":{"x":0,"y":3,"name":"point"},"name":"segment"}
+   ],
    "relate": {
     "$error": "Operation is not supported",
     "type": "Error"
@@ -2569,7 +2569,7 @@
    },
    "distanceTo": [
     1,
-    {"ps":{"x":8,"y":3,"name":"point"},"pe":{"x":8,"y":2,"name":"point"},"name":"segment"}
+    {"ps":{"x":8,"y":2,"name":"point"},"pe":{"x":8,"y":3,"name":"point"},"name":"segment"}
    ],
    "relate": {
     "I2I": [],

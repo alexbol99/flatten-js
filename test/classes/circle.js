@@ -31,6 +31,14 @@ describe('#Flatten.Circle', function () {
         let circle = new Circle(new Point(0, 0), 2);
         expect(circle.contains(pt)).to.equal(true);
     });
+    it('Getter center returns a copy of the center point', function () {
+        let circle = new Circle(new Point(1, 2), 2);
+        let center = circle.center;
+        expect(center).to.deep.equal({x: 1, y: 2});
+        expect(center === circle.pc).to.be.false;
+        center.x = 10;
+        expect(circle.pc).to.deep.equal({x: 1, y: 2});
+    });
     it('Can return circle bounding box', function () {
         let circle = new Circle(new Point(0, 0), 2);
         expect(circle.box).to.deep.equal({xmin: -2, ymin: -2, xmax: 2, ymax: 2});

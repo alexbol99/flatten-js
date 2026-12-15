@@ -1,0 +1,305 @@
+/**
+ * Created by Alex Bol on 3/6/2017.
+ */
+
+import {convertToString} from '../utils/attributes';
+import {Shape} from './shape';
+import {Point} from './point';
+import {Box} from './box';
+import {Arc} from './arc';
+import {Matrix} from './matrix';
+import {Errors} from '../utils/errors';
+import {KIND, kindOf, isArc, isCircle, isLine, isPoint, isSegment} from '../utils/kind';
+import {LE} from '../utils/utils';
+import {shape2planarSet} from '../algorithms/distance_linear';
+import {point2circle, segment2circle, circle2circle, circle2line, arc2circle} from '../algorithms/distance_curves';
+import {
+    intersectLine2Circle,
+    intersectRay2Circle,
+    intersectSegment2Circle,
+    intersectCircle2Circle,
+    intersectCircle2Box,
+    intersectArc2Circle
+} from '../algorithms/intersection_curves';
+import type {SVGAttributes} from '../utils/attributes';
+import type {Line} from './line';
+import type {Ray} from './ray';
+import type {Segment} from './segment';
+import type {Rect} from './rect';
+import type {PlanarSet} from '../data_structures/planar_set';
+import type {AnyShape, DistanceResult, DistanceFromHook, IntersectHook} from '../types';
+
+/**
+ * Class representing a circle
+ */
+export class Circle extends Shape {
+    /**
+     * Type brand, see src/utils/kind.js
+     * @ignore
+     */
+    get [KIND](): 'circle' {
+        return 'circle';
+    }
+
+    /** Circle center */
+    declare pc: Point;
+    /** Circle radius */
+    declare r: number;
+
+    /**
+     * Circle may be constructed by center point and radius, or by a circle-like object <code>{pc, r}</code>
+     * @param pc - circle center point
+     * @param r - circle radius
+     */
+    constructor(pc?: Point, r?: number);
+    constructor(circle: Circle);
+    // Constructor arguments are parsed at runtime, as in 1.x; the overloads above are the typed forms
+    constructor(...args: unknown[]) {
+        super();
+        this.pc = new Point();
+        this.r = 1;
+
+        if (args.length === 1 && args[0] instanceof Object && (args[0] as Circle).name === 'circle') {
+            const {pc, r} = args[0] as Circle;
+            this.pc = new Point(pc);
+            this.r = r;
+        } else {
+            const [pc, r] = [...args] as [Point | undefined, number | undefined];
+            // Brand read inline, as in the Segment and Line constructors (ADR 0001, section 4)
+            if (pc && pc[KIND] === 'point') this.pc = pc.clone();
+            if (r !== undefined) this.r = r;
+        }
+        // throw Errors.ILLEGAL_PARAMETERS;    unreachable code
+    }
+
+    /**
+     * Builds a new Circle of the same class as this one, see {@link Shape#create}.
+     * Methods always call it with <code>(pc, r)</code>.
+     */
+    protected create(pc: Point, r: number): this {
+        return new (this.constructor as CircleConstructor<this>)(pc, r);
+    }
+
+    /**
+     * Return new cloned instance of circle
+     */
+    clone(): this {
+        return this.create(this.pc.clone(), this.r);
+    }
+
+    /**
+     * Circle center: a copy, as Arc.center (in 1.x it was the circle's own point)
+     */
+    get center(): Point {
+        return this.pc.clone();
+    }
+
+    /**
+     * Circle bounding box
+     */
+    get box(): Box {
+        return new Box(this.pc.x - this.r, this.pc.y - this.r, this.pc.x + this.r, this.pc.y + this.r);
+    }
+
+    /**
+     * Return true if circle contains shape: no point of shape lies outside of the circle
+     * @param shape - test shape
+     */
+    contains(shape: AnyShape): boolean {
+        if (isPoint(shape)) {
+            return LE(shape.distanceTo(this.pc)[0], this.r);
+        }
+
+        if (isSegment(shape)) {
+            return LE(shape.start.distanceTo(this.pc)[0], this.r) && LE(shape.end.distanceTo(this.pc)[0], this.r);
+        }
+
+        if (isArc(shape)) {
+            return (
+                this.intersect(shape).length === 0 &&
+                LE(shape.start.distanceTo(this.pc)[0], this.r) &&
+                LE(shape.end.distanceTo(this.pc)[0], this.r)
+            );
+        }
+
+        if (isCircle(shape)) {
+            return (
+                this.intersect(shape).length === 0 && LE(shape.r, this.r) && LE(shape.pc.distanceTo(this.pc)[0], this.r)
+            );
+        }
+
+        /* TODO: box, polygon */
+        // Other shapes are not supported: undefined, as in 1.x
+        return undefined as unknown as boolean;
+    }
+
+    /**
+     * Transform circle to closed arc
+     * @param counterclockwise
+     */
+    toArc(counterclockwise = true): Arc {
+        return adoptOne(this, new Arc(this.pc, this.r, Math.PI, -Math.PI, counterclockwise));
+    }
+
+    /**
+     * Method scale is supported only for uniform scaling of the circle with (0,0) center
+     * @param sx
+     * @param sy
+     */
+    scale(sx: number, sy: number): this {
+        if (sx !== sy) throw Errors.OPERATION_IS_NOT_SUPPORTED;
+        if (!(this.pc.x === 0.0 && this.pc.y === 0.0)) throw Errors.OPERATION_IS_NOT_SUPPORTED;
+        return this.create(this.pc, this.r * sx);
+    }
+
+    /**
+     * Return new circle transformed using affine transformation matrix
+     * @param matrix - affine transformation matrix
+     */
+    transform(matrix: Matrix = new Matrix()): this {
+        return this.create(this.pc.transform(matrix), this.r);
+    }
+
+    /**
+     * Returns array of intersection points between circle and other shape
+     * @param shape Shape of the one of supported types
+     */
+    intersect(shape: AnyShape): Point[] {
+        // kindOf() does not narrow its argument: each case casts to the class of its brand
+        switch (kindOf(shape)) {
+            case 'box':
+                throw Errors.BOX_IS_NOT_A_SHAPE;
+            case 'point':
+                return adoptEach(this, this.contains(shape) ? [shape as Point] : []);
+            case 'line':
+                return adoptEach(this, intersectLine2Circle(shape as Line, this));
+            case 'ray':
+                return adoptEach(this, intersectRay2Circle(shape as Ray, this));
+            case 'segment':
+                return adoptEach(this, intersectSegment2Circle(shape as Segment, this));
+            case 'circle':
+                return adoptEach(this, intersectCircle2Circle(shape as Circle, this));
+            case 'rect':
+                return adoptEach(this, intersectCircle2Box(this, shape as Rect));
+            case 'arc':
+                return adoptEach(this, intersectArc2Circle(shape as Arc, this));
+            // Higher-ranked shapes answer by call-back (ADR 0001, section 3)
+            case 'polygon':
+            case 'multiline':
+                return adoptEach(this, (shape as unknown as IntersectHook).intersect(this));
+        }
+        // Other shapes are not supported: undefined, as in 1.x
+        return undefined as unknown as Point[];
+    }
+
+    /**
+     * Distance from a lower-ranked shape (Point, Segment, Line) to this shape, oriented from that shape:
+     * the same result as <code>shape.distanceTo(this)</code> in 1.x. Lets the lower-ranked classes answer
+     * <code>distanceTo()</code> by calling back, without importing this class (ADR 0001, section 3).
+     * @param shape
+     * @returns [distance, shortest segment from the shape to this shape]
+     * @internal
+     * @ignore
+     */
+    distanceFrom(shape: AnyShape): DistanceResult {
+        if (isPoint(shape)) {
+            return point2circle(shape, this);
+        }
+        if (isSegment(shape)) {
+            return segment2circle(shape, this);
+        }
+        if (isLine(shape)) {
+            const [distance, shortest_segment] = circle2line(this, shape);
+            return [distance, shortest_segment.reverse()];
+        }
+        // Other shapes are not supported: undefined, as in 1.x
+        return undefined as unknown as DistanceResult;
+    }
+
+    /**
+     * Calculate distance and shortest segment from circle to shape and return array [distance, shortest segment]
+     * @param shape Shape of the one of supported types Point, Line, Circle, Segment, Arc, Rect, Polygon or Planar Set
+     * @returns [distance, shortest segment between circle and shape (started at circle, ended at shape)]
+     */
+    distanceTo(shape: AnyShape | PlanarSet): DistanceResult {
+        // kindOf() does not narrow its argument: each case casts to the class of its brand
+        switch (kindOf(shape)) {
+            case 'box':
+                throw Errors.BOX_IS_NOT_A_SHAPE;
+            case 'point': {
+                const [distance, shortest_segment] = point2circle(shape as Point, this);
+                return adoptDistance(this, [distance, shortest_segment.reverse()]);
+            }
+            case 'circle':
+                return adoptDistance(this, circle2circle(this, shape as Circle));
+            case 'line':
+                return adoptDistance(this, circle2line(this, shape as Line));
+            case 'segment': {
+                const [distance, shortest_segment] = segment2circle(shape as Segment, this);
+                return adoptDistance(this, [distance, shortest_segment.reverse()]);
+            }
+            case 'arc': {
+                const [distance, shortest_segment] = arc2circle(shape as Arc, this);
+                return adoptDistance(this, [distance, shortest_segment.reverse()]);
+            }
+            case 'planarset':
+                return adoptDistance(this, shape2planarSet(this, shape as PlanarSet));
+            // Higher-ranked shapes answer by call-back (ADR 0001, section 3)
+            case 'rect':
+            case 'polygon':
+            case 'multiline':
+                return adoptDistance(this, (shape as unknown as DistanceFromHook).distanceFrom(this));
+        }
+        // Other shapes are not supported: undefined, as in 1.x
+        return undefined as unknown as DistanceResult;
+    }
+
+    get name(): 'circle' {
+        return 'circle';
+    }
+
+    /**
+     * Return string to draw circle in svg
+     * @param attrs - an object with attributes of svg circle element
+     */
+    svg(attrs: SVGAttributes = {}): string {
+        return `\n<circle cx="${this.pc.x}" cy="${this.pc.y}" r="${this.r}"
+                ${convertToString({fill: 'none', ...attrs})} />`;
+    }
+}
+
+/** Constructor of a Circle subclass, as create() calls it */
+type CircleConstructor<T> = new (pc: Point, r: number) => T;
+
+// adopt() helpers (P3.8): pass results of another class through the receiver's adopt() hook.
+// Arrays and [distance, segment] results are new objects built for this call, so they are updated
+// in place. An owner without adopt() (a method borrowed with call(), as the compat Box does) keeps
+// them unchanged. Each class module has its own copy on purpose: one shared helper sees every
+// class at the same property read, which turned megamorphic and slowed distanceTo() and boolean
+// operations by about 6% in mixed workloads.
+// The owner is typed AdoptOwner: adopt() is protected on Shape, and missing on a borrowing owner.
+/** Receiver of the adopt() helpers */
+interface AdoptOwner {
+    adopt?<T>(shape: T): T;
+}
+
+function adoptDistance(owner: object, result: DistanceResult): DistanceResult {
+    if (result != null && result[1] != null && (owner as AdoptOwner).adopt !== undefined) {
+        result[1] = (owner as AdoptOwner).adopt!(result[1]);
+    }
+    return result;
+}
+
+function adoptEach<T>(owner: object, list: T[]): T[] {
+    if (list != null && (owner as AdoptOwner).adopt !== undefined) {
+        for (let i = 0; i < list.length; i++) {
+            const shape = list[i];
+            if (shape != null) list[i] = (owner as AdoptOwner).adopt!(shape);
+        }
+    }
+    return list;
+}
+
+function adoptOne<T>(owner: object, shape: T): T {
+    return shape == null || (owner as AdoptOwner).adopt === undefined ? shape : (owner as AdoptOwner).adopt!(shape);
+}
