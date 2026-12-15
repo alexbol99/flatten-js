@@ -2,6 +2,8 @@
     Dimensionally extended 9-intersected model
     See https://en.wikipedia.org/wiki/DE-9IM for more details
  */
+import type {AnyShape} from '../types';
+
 // const DISJOINT = RegExp('FF.FF....');
 const EQUAL = RegExp('T.F..FFF.|T.F...F..');
 const INTERSECT = RegExp('T........|.T.......|...T.....|....T....');
@@ -9,23 +11,42 @@ const TOUCH = RegExp('FT.......|F..T.....|F...T....');
 const INSIDE = RegExp('T.F..F...');
 const COVERED = RegExp('T.F..F...|.TF..F...|..FT.F...|..F.TF...');
 
+/**
+ * Cell of the DE9IM matrix: the shapes of the intersection, an empty array if the parts do not
+ * intersect, or undefined if not computed
+ */
+export type DE9IMElement = AnyShape[] | undefined;
+
+/** The nine cells of the DE9IM matrix, row by row: interior, boundary, exterior */
+export type DE9IMMatrix = [
+    DE9IMElement,
+    DE9IMElement,
+    DE9IMElement,
+    DE9IMElement,
+    DE9IMElement,
+    DE9IMElement,
+    DE9IMElement,
+    DE9IMElement,
+    DE9IMElement
+];
+
 class DE9IM {
+    /**
+     * Array representing 3x3 intersection matrix
+     */
+    declare m: DE9IMMatrix;
+
     /**
      * Create new instance of DE9IM matrix
      */
     constructor() {
-        /**
-         * Array representing 3x3 intersection matrix
-         * @type {Shape[]}
-         */
-        this.m = new Array(9).fill(undefined);
+        this.m = new Array(9).fill(undefined) as DE9IMMatrix;
     }
 
     /**
      * Get Interior To Interior intersection
-     * @returns {Shape[] | undefined}
      */
-    get I2I() {
+    get I2I(): DE9IMElement {
         return this.m[0];
     }
 
@@ -33,31 +54,29 @@ class DE9IM {
      * Set Interior To Interior intersection
      * @param geom
      */
-    set I2I(geom) {
+    set I2I(geom: DE9IMElement) {
         this.m[0] = geom;
     }
 
     /**
      * Get Interior To Boundary intersection
-     * @returns {Shape[] | undefined}
      */
-    get I2B() {
+    get I2B(): DE9IMElement {
         return this.m[1];
     }
 
     /**
      * Set Interior to Boundary intersection
-     * @param geomc
+     * @param geom
      */
-    set I2B(geom) {
+    set I2B(geom: DE9IMElement) {
         this.m[1] = geom;
     }
 
     /**
      * Get Interior To Exterior intersection
-     * @returns {Shape[] | undefined}
      */
-    get I2E() {
+    get I2E(): DE9IMElement {
         return this.m[2];
     }
 
@@ -65,15 +84,14 @@ class DE9IM {
      * Set Interior to Exterior intersection
      * @param geom
      */
-    set I2E(geom) {
+    set I2E(geom: DE9IMElement) {
         this.m[2] = geom;
     }
 
     /**
      * Get Boundary To Interior intersection
-     * @returns {Shape[] | undefined}
      */
-    get B2I() {
+    get B2I(): DE9IMElement {
         return this.m[3];
     }
 
@@ -81,15 +99,14 @@ class DE9IM {
      * Set Boundary to Interior intersection
      * @param geom
      */
-    set B2I(geom) {
+    set B2I(geom: DE9IMElement) {
         this.m[3] = geom;
     }
 
     /**
      * Get Boundary To Boundary intersection
-     * @returns {Shape[] | undefined}
      */
-    get B2B() {
+    get B2B(): DE9IMElement {
         return this.m[4];
     }
 
@@ -97,15 +114,14 @@ class DE9IM {
      * Set Boundary to Boundary intersection
      * @param geom
      */
-    set B2B(geom) {
+    set B2B(geom: DE9IMElement) {
         this.m[4] = geom;
     }
 
     /**
      * Get Boundary To Exterior intersection
-     * @returns {Shape[] | undefined}
      */
-    get B2E() {
+    get B2E(): DE9IMElement {
         return this.m[5];
     }
 
@@ -113,15 +129,14 @@ class DE9IM {
      * Set Boundary to Exterior intersection
      * @param geom
      */
-    set B2E(geom) {
+    set B2E(geom: DE9IMElement) {
         this.m[5] = geom;
     }
 
     /**
      * Get Exterior To Interior intersection
-     * @returns {Shape[] | undefined}
      */
-    get E2I() {
+    get E2I(): DE9IMElement {
         return this.m[6];
     }
 
@@ -129,15 +144,14 @@ class DE9IM {
      * Set Exterior to Interior intersection
      * @param geom
      */
-    set E2I(geom) {
+    set E2I(geom: DE9IMElement) {
         this.m[6] = geom;
     }
 
     /**
      * Get Exterior To Boundary intersection
-     * @returns {Shape[] | undefined}
      */
-    get E2B() {
+    get E2B(): DE9IMElement {
         return this.m[7];
     }
 
@@ -145,15 +159,14 @@ class DE9IM {
      * Set Exterior to Boundary intersection
      * @param geom
      */
-    set E2B(geom) {
+    set E2B(geom: DE9IMElement) {
         this.m[7] = geom;
     }
 
     /**
      * Get Exterior to Exterior intersection
-     * @returns {Shape[] | undefined}
      */
-    get E2E() {
+    get E2E(): DE9IMElement {
         return this.m[8];
     }
 
@@ -161,7 +174,7 @@ class DE9IM {
      * Set Exterior to Exterior intersection
      * @param geom
      */
-    set E2E(geom) {
+    set E2E(geom: DE9IMElement) {
         this.m[8] = geom;
     }
 
@@ -171,9 +184,8 @@ class DE9IM {
      * - not intersected is 'F'<br/>
      * - not relevant is '*'<br/>
      * For example, string 'FF**FF****' means 'DISJOINT'
-     * @returns {string}
      */
-    toString() {
+    toString(): string {
         return this.m
             .map(e => {
                 if (e instanceof Array && e.length > 0) {
@@ -187,23 +199,23 @@ class DE9IM {
             .join('');
     }
 
-    equal() {
+    equal(): boolean {
         return EQUAL.test(this.toString());
     }
 
-    intersect() {
+    intersect(): boolean {
         return INTERSECT.test(this.toString());
     }
 
-    touch() {
+    touch(): boolean {
         return TOUCH.test(this.toString());
     }
 
-    inside() {
+    inside(): boolean {
         return INSIDE.test(this.toString());
     }
 
-    covered() {
+    covered(): boolean {
         return COVERED.test(this.toString());
     }
 }

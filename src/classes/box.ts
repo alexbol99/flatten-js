@@ -1,21 +1,19 @@
 /**
  * Created by Alex Bol on 3/7/2017.
  */
-'use strict';
-
 import {convertToString} from '../utils/attributes';
+import type {SVGAttributes} from '../utils/attributes';
 import {KIND} from '../utils/kind';
 import {EQ, LT} from '../utils/utils';
+import type {Matrix} from './matrix';
+import type {PointLike} from '../types';
 
 /**
  * "Less than" between two corners, as <code>Point.lessThan</code>: by y first, then by x,
  * with the library tolerance.
- * @param {{x: number, y: number}} pt1
- * @param {{x: number, y: number}} pt2
- * @returns {boolean}
  * @private
  */
-function cornerLessThan(pt1, pt2) {
+function cornerLessThan(pt1: PointLike, pt2: PointLike): boolean {
     if (LT(pt1.y, pt2.y)) return true;
     if (EQ(pt1.y, pt2.y) && LT(pt1.x, pt2.x)) return true;
     return false;
@@ -23,61 +21,63 @@ function cornerLessThan(pt1, pt2) {
 
 /**
  * Equality of two corners, as <code>Point.equalTo</code>, with the library tolerance.
- * @param {{x: number, y: number}} pt1
- * @param {{x: number, y: number}} pt2
- * @returns {boolean}
  * @private
  */
-function cornerEqualTo(pt1, pt2) {
+function cornerEqualTo(pt1: PointLike, pt2: PointLike): boolean {
     return EQ(pt1.x, pt2.x) && EQ(pt1.y, pt2.y);
 }
 
-const inRange = (v, min, max) => v >= min && v <= max;
+const inRange = (v: number, min: number, max: number): boolean => v >= min && v <= max;
 
 /**
  * Class Box represents an axis-aligned bounding box: the <code>box</code> of every shape,
  * and the key of the interval tree in <code>PlanarSet</code>. <br/>
  * Box is not a shape and depends on no other class. To draw, transform, intersect or measure
  * an axis-aligned rectangle as a shape, use {@link Rect}.
- * @type {Box}
+ * <br/>
+ * A box built with no arguments is empty: <code>xmin = ymin = +Infinity</code> and
+ * <code>xmax = ymax = -Infinity</code>, so merging it with any box gives that box, and
+ * <code>isEmpty</code> is true. (In 1.x its coordinates were <code>undefined</code>.)
  */
 export class Box {
+    /** Minimal x coordinate */
+    declare xmin: number;
+    /** Minimal y coordinate */
+    declare ymin: number;
+    /** Maximal x coordinate */
+    declare xmax: number;
+    /** Maximal y coordinate */
+    declare ymax: number;
+
     /**
      * Type brand, see src/utils/kind.js
      * @ignore
      */
-    get [KIND]() {
+    get [KIND](): 'box' {
         return 'box';
     }
 
     /**
      *
-     * @param {number} xmin - minimal x coordinate
-     * @param {number} ymin - minimal y coordinate
-     * @param {number} xmax - maximal x coordinate
-     * @param {number} ymax - maximal y coordinate
+     * @param xmin - minimal x coordinate
+     * @param ymin - minimal y coordinate
+     * @param xmax - maximal x coordinate
+     * @param ymax - maximal y coordinate
      */
-    constructor(xmin = undefined, ymin = undefined, xmax = undefined, ymax = undefined) {
-        /**
-         * Minimal x coordinate
-         * @type {number}
-         */
+    // The defaults make an empty box. Default values also keep Box.length at 0, as in 1.x.
+    constructor(xmin = Infinity, ymin = Infinity, xmax = -Infinity, ymax = -Infinity) {
         this.xmin = xmin;
-        /**
-         * Minimal y coordinate
-         * @type {number}
-         */
         this.ymin = ymin;
-        /**
-         * Maximal x coordinate
-         * @type {number}
-         */
         this.xmax = xmax;
-        /**
-         * Maximal y coordinate
-         * @type {number}
-         */
         this.ymax = ymax;
+    }
+
+    /**
+     * True if the box is empty: it contains no point (<code>xmin > xmax</code> or <code>ymin > ymax</code>).
+     * <code>new Box()</code> is empty.
+     */
+    get isEmpty(): boolean {
+        return this.xmin > this.xmax || this.ymin > this.ymax;
     }
 
     /**
@@ -85,83 +85,75 @@ export class Box {
      * Methods that return a box build it here, so a subclass gets instances of the subclass back.
      * Methods call it with <code>(xmin, ymin, xmax, ymax)</code>, or with no arguments for an empty box.
      * Override it in a subclass whose constructor takes different arguments.
-     * @protected
-     * @returns {Box} new instance of this.constructor
+     * @returns new instance of this.constructor
      */
-    create(xmin, ymin, xmax, ymax) {
-        return new this.constructor(xmin, ymin, xmax, ymax);
+    protected create(xmin?: number, ymin?: number, xmax?: number, ymax?: number): this {
+        return new (this.constructor as BoxConstructor<this>)(xmin, ymin, xmax, ymax);
     }
 
     /**
      * Return new cloned instance of box
-     * @returns {Box}
      */
-    clone() {
+    clone(): this {
         return this.create(this.xmin, this.ymin, this.xmax, this.ymax);
     }
 
     /**
      * Lower left corner, as a plain <code>{x, y}</code> object. Needed for the interval tree interface
-     * @returns {{x: number, y: number}}
      */
-    get low() {
+    get low(): PointLike {
         return {x: this.xmin, y: this.ymin};
     }
 
     /**
      * Upper right corner, as a plain <code>{x, y}</code> object. Needed for the interval tree interface
-     * @returns {{x: number, y: number}}
      */
-    get high() {
+    get high(): PointLike {
         return {x: this.xmax, y: this.ymax};
     }
 
     /**
      * Property max returns the box itself !
-     * @returns {Box}
      */
-    get max() {
+    get max(): this {
         return this.clone();
     }
 
     /**
      * Center of the box, as a plain <code>{x, y}</code> object (not a Point: Box depends on no shape class)
-     * @returns {{x: number, y: number}}
      */
-    get center() {
+    get center(): PointLike {
         return {x: (this.xmin + this.xmax) / 2, y: (this.ymin + this.ymax) / 2};
     }
 
     /**
-     * Return the width of the box
-     * @returns {number}
+     * Return the width of the box, 0 for an empty box
      */
-    get width() {
+    get width(): number {
+        if (this.isEmpty) return 0;
         return Math.abs(this.xmax - this.xmin);
     }
 
     /**
-     * Return the height of the box
-     * @returns {number}
+     * Return the height of the box, 0 for an empty box
      */
-    get height() {
+    get height(): number {
+        if (this.isEmpty) return 0;
         return Math.abs(this.ymax - this.ymin);
     }
 
     /**
      * Return the box itself (a copy), so that a box may be added to a <code>PlanarSet</code> like a shape
-     * @returns {Box}
      */
-    get box() {
+    get box(): this {
         return this.clone();
     }
 
     /**
      * Returns true if not intersected with other box
-     * @param {Box} other_box - other box to test
-     * @returns {boolean}
+     * @param other_box - other box to test
      */
-    not_intersect(other_box) {
+    not_intersect(other_box: Box): boolean {
         return (
             this.xmax < other_box.xmin ||
             this.xmin > other_box.xmax ||
@@ -172,33 +164,31 @@ export class Box {
 
     /**
      * Returns true if intersected with other box
-     * @param {Box} other_box - Query box
-     * @returns {boolean}
+     * @param other_box - Query box
      */
-    intersect(other_box) {
+    intersect(other_box: Box): boolean {
         return !this.not_intersect(other_box);
     }
 
     /**
      * Returns new box merged with other box
-     * @param {Box} other_box - Other box to merge with
-     * @returns {Box}
+     * @param other_box - Other box to merge with
      */
-    merge(other_box) {
+    merge(other_box: Box): this {
         return this.create(
-            this.xmin === undefined ? other_box.xmin : Math.min(this.xmin, other_box.xmin),
-            this.ymin === undefined ? other_box.ymin : Math.min(this.ymin, other_box.ymin),
-            this.xmax === undefined ? other_box.xmax : Math.max(this.xmax, other_box.xmax),
-            this.ymax === undefined ? other_box.ymax : Math.max(this.ymax, other_box.ymax)
+            Math.min(this.xmin, other_box.xmin),
+            Math.min(this.ymin, other_box.ymin),
+            Math.max(this.xmax, other_box.xmax),
+            Math.max(this.ymax, other_box.ymax)
         );
     }
 
     /**
      * Defines predicate "less than" between two boxes. Need for interval index
-     * @param {Box} other_box - other box
-     * @returns {boolean} - true if this box less than other box, false otherwise
+     * @param other_box - other box
+     * @returns true if this box less than other box, false otherwise
      */
-    less_than(other_box) {
+    less_than(other_box: Box): boolean {
         const low = this.low;
         const other_low = other_box.low;
         if (cornerLessThan(low, other_low)) return true;
@@ -208,35 +198,33 @@ export class Box {
 
     /**
      * Returns true if this box is equal to other box, false otherwise
-     * @param {Box} other_box - query box
-     * @returns {boolean}
+     * @param other_box - query box
      */
-    equal_to(other_box) {
+    equal_to(other_box: Box): boolean {
         return cornerEqualTo(this.low, other_box.low) && cornerEqualTo(this.high, other_box.high);
     }
 
-    output() {
+    output(): this {
         return this.clone();
     }
 
     /**
      * "Less than" between two corners (<code>low</code> or <code>high</code> values). Need for interval index
-     * @param {{x: number, y: number}} pt1
-     * @param {{x: number, y: number}} pt2
-     * @returns {boolean}
+     * @param pt1
+     * @param pt2
      */
-    comparable_less_than(pt1, pt2) {
+    comparable_less_than(pt1: PointLike, pt2: PointLike): boolean {
         return cornerLessThan(pt1, pt2);
     }
 
     /**
      * Set new values to the box object
-     * @param {number} xmin - mininal x coordinate
-     * @param {number} ymin - minimal y coordinate
-     * @param {number} xmax - maximal x coordinate
-     * @param {number} ymax - maximal y coordinate
+     * @param xmin - mininal x coordinate
+     * @param ymin - minimal y coordinate
+     * @param xmax - maximal x coordinate
+     * @param ymax - maximal y coordinate
      */
-    set(xmin, ymin, xmax, ymax) {
+    set(xmin: number, ymin: number, xmax: number, ymax: number): void {
         this.xmin = xmin;
         this.ymin = ymin;
         this.xmax = xmax;
@@ -245,20 +233,18 @@ export class Box {
 
     /**
      * Return new extended box
-     * @param {number} extension - positive number, how much to extend the box
-     * @returns {Box}
+     * @param extension - positive number, how much to extend the box
      */
-    extend(extension) {
+    extend(extension: number): this {
         if (extension <= 0) return this.clone();
         return this.create(this.xmin - extension, this.ymin - extension, this.xmax + extension, this.ymax + extension);
     }
 
     /**
      * Return true if this box contains the other box: no corner of the other box lies outside this box
-     * @param {Box} other_box - query box
-     * @returns {boolean}
+     * @param other_box - query box
      */
-    contains(other_box) {
+    contains(other_box: Box): boolean {
         return (
             inRange(other_box.xmin, this.xmin, this.xmax) &&
             inRange(other_box.xmax, this.xmin, this.xmax) &&
@@ -270,10 +256,10 @@ export class Box {
     /**
      * Return new box transformed using affine transformation matrix
      * New box is a bounding box of transformed corner points
-     * @param {Matrix} [m] - affine transformation matrix, identity if omitted
-     * @returns {Box}
+     * @param [m] - affine transformation matrix, identity if omitted
      */
-    transform(m = undefined) {
+    transform(m: Matrix | undefined = undefined): this {
+        if (this.isEmpty) return this.clone();
         const corners = [
             [this.xmin, this.ymin],
             [this.xmax, this.ymin],
@@ -288,27 +274,28 @@ export class Box {
         return new_box;
     }
 
-    get name() {
+    get name(): 'box' {
         return 'box';
     }
 
     /**
      * Return object with box coordinates and name, like 1.x <code>Shape.toJSON()</code>
-     * @returns {{xmin: number, ymin: number, xmax: number, ymax: number, name: string}}
      */
-    toJSON() {
+    toJSON(): {xmin: number; ymin: number; xmax: number; ymax: number; name: 'box'} {
         return Object.assign({}, this, {name: this.name});
     }
 
     /**
      * Return string to draw box in svg
-     * @param {Object} attrs - an object with attributes of svg rectangle element
-     * @returns {string}
+     * @param attrs - an object with attributes of svg rectangle element
      */
-    svg(attrs = {}) {
+    svg(attrs: SVGAttributes = {}): string {
         const width = this.xmax - this.xmin;
         const height = this.ymax - this.ymin;
         return `\n<rect x="${this.xmin}" y="${this.ymin}" width="${width}" height="${height}"
                 ${convertToString({fill: 'none', ...attrs})} />`;
     }
 }
+
+/** Constructor of a Box subclass, as create() calls it */
+type BoxConstructor<T> = new (xmin?: number, ymin?: number, xmax?: number, ymax?: number) => T;

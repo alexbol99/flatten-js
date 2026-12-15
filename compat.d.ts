@@ -205,6 +205,7 @@ declare namespace Flatten {
         readonly max: Box;
         readonly box: Box;
         readonly width: number;
+        readonly isEmpty: boolean;
         readonly height: number;
         readonly name: "box";
 
