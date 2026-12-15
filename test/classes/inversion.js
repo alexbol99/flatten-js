@@ -67,4 +67,10 @@ describe('#Flatten.Inversion', function () {
         expect(inv_line.contains(ip[0])).to.be.true;
         expect(inv_line.contains(ip[1])).to.be.true;
     });
+    it('Inverts shapes from another copy of the library (brand checks, not instanceof)', function () {
+        const KIND = Symbol.for('@flatten-js/core/kind');
+        const foreign = {x: 2, y: 0, [KIND]: 'point'};
+        const inversion = new Inversion(new Circle(new Point(0, 0), 2));
+        expect(inversion.inverse(foreign).equalTo(new Point(2, 0))).to.be.true;
+    });
 });

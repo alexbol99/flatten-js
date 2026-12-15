@@ -346,8 +346,20 @@ describe('#Subclasses', function () {
         expect(new Segment(JSON.parse(JSON.stringify(seg))).equalTo(seg)).to.be.true;
     });
 
-    it('static Arc.arcSE returns an Arc', function () {
-        const arc = MyArc.arcSE(new Point(0, 0), new Point(1, 0), new Point(0, 1), true);
-        expect(arc.constructor).to.equal(Arc);
+    it('static arcSE returns the class it is called on', function () {
+        const args = [new Point(0, 0), new Point(1, 0), new Point(0, 1), true];
+        expect(MyArc.arcSE(...args).constructor).to.equal(MyArc);
+        expect(Arc.arcSE(...args).constructor).to.equal(Arc);
+        const {arcSE} = MyArc;
+        expect(arcSE(...args).constructor).to.equal(Arc);
+        class Tagged extends Arc {
+            create(...a) {
+                const arc = new Tagged(...a);
+                arc.tag = 'bend';
+                return arc;
+            }
+        }
+        expect(Tagged.arcSE(...args).tag).to.equal('bend');
+        expect(JSON.stringify(MyArc.arcSE(...args))).to.equal(JSON.stringify(Arc.arcSE(...args)));
     });
 });

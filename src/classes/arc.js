@@ -481,8 +481,19 @@ export class Arc extends Shape {
         return arcSE(this, newCenter, newStart, newEnd, newDirection);
     }
 
+    /**
+     * Returns new arc by center, start point, end point and direction.
+     * Called on a subclass (<code>MyArc.arcSE(...)</code>) it returns that subclass, built by its
+     * <code>create()</code>; called detached from a class it returns an Arc.
+     * @param {Point} center - arc center
+     * @param {Point} start - start point
+     * @param {Point} end - end point
+     * @param {boolean} counterClockwise - arc direction
+     * @returns {Arc}
+     */
     static arcSE(center, start, end, counterClockwise) {
-        return arcSE(Arc.prototype, center, start, end, counterClockwise);
+        const owner = typeof this === 'function' ? this.prototype : Arc.prototype;
+        return arcSE(owner, center, start, end, counterClockwise);
     }
 
     definiteIntegral(ymin = 0) {

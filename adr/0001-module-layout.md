@@ -271,7 +271,7 @@ _Added in P3.5 (2026-12-13)._
   `arg.name === 'point'` checks: adding brand checks to the `Vector`
   constructor stopped V8 inlining it (2.2x slower vector arithmetic). `Face` and
   `Edge` stay internal (polygons still build library faces and edges), and
-  static factories (`Arc.arcSE`) still return the library class.
+  the static `Arc.arcSE` returns the class it is called on.
 - Generated declarations replace `index.d.ts` (P3.14). Internal members are
   `protected` and tagged `@internal`, and `stripInternal` removes them from the
   published `.d.ts`. The list of hidden members is a separate decision (ADR

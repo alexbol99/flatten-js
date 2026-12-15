@@ -1,5 +1,5 @@
 import {test, expectTypeOf} from 'vitest';
-import {Point, Segment, Polygon, Matrix, Box, BooleanOperations} from '../../index';
+import {Point, Segment, Arc, Polygon, Matrix, Box, BooleanOperations} from '../../index';
 
 class MyPoint extends Point {
     tag = 'p';
@@ -8,6 +8,7 @@ class MySegment extends Segment {}
 class MyPolygon extends Polygon {}
 class MyMatrix extends Matrix {}
 class MyBox extends Box {}
+class MyArc extends Arc {}
 
 test('methods return the subclass type (P3.8)', () => {
     expectTypeOf(new MyPoint(1, 2).clone()).toEqualTypeOf<MyPoint>();
@@ -20,5 +21,7 @@ test('methods return the subclass type (P3.8)', () => {
     expectTypeOf(BooleanOperations.unify(new MyPolygon(), new Polygon())).toEqualTypeOf<MyPolygon>();
     expectTypeOf(new MyMatrix().translate(1, 1)).toEqualTypeOf<MyMatrix>();
     expectTypeOf(new MyBox(0, 0, 1, 1).merge(new Box(0, 0, 2, 2))).toEqualTypeOf<MyBox>();
+    expectTypeOf(MyArc.arcSE(new Point(0, 0), new Point(1, 0), new Point(0, 1), true)).toEqualTypeOf<MyArc>();
+    expectTypeOf(Arc.arcSE(new Point(0, 0), new Point(1, 0), new Point(0, 1), true)).toEqualTypeOf<Arc>();
     expectTypeOf(new Point(1, 2).clone()).toEqualTypeOf<Point>();
 });

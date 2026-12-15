@@ -149,6 +149,15 @@ declare namespace Flatten {
         readonly vertices: [Point, Point];
         readonly box: Box;
 
+        /** Arc by center, start and end points; returns the class it is called on (P3.8). */
+        static arcSE<T extends typeof Arc>(
+            this: T,
+            center: Point,
+            start: Point,
+            end: Point,
+            counterClockwise: boolean
+        ): InstanceType<T>;
+
         // public methods
         clone(): this;
         contains(pt: Point): boolean;
