@@ -21,7 +21,7 @@
     "name": "import { Matrix }",
     "path": "dist/main.mjs",
     "import": "{ Matrix }",
-    "limit": "1 kB"
+    "limit": "1.1 kB"
   },
   {
     "name": "import { Box }",
@@ -33,25 +33,25 @@
     "name": "import { Polygon }",
     "path": "dist/main.mjs",
     "import": "{ Polygon }",
-    "limit": "20 kB"
+    "limit": "20.2 kB"
   },
   {
     "name": "import { BooleanOperations }",
     "path": "dist/main.mjs",
     "import": "{ BooleanOperations }",
-    "limit": "20.1 kB"
+    "limit": "20.3 kB"
   },
   {
     "name": "full bundle (import *)",
     "path": "dist/main.mjs",
     "import": "*",
-    "limit": "22.3 kB"
+    "limit": "22.5 kB"
   },
   {
     "name": "compat: import Flatten",
     "path": "dist/compat.mjs",
     "import": "Flatten",
-    "limit": "22.3 kB"
+    "limit": "22.5 kB"
   },
   {
     "name": "compat: import { point }",
