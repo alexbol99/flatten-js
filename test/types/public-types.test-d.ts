@@ -53,6 +53,12 @@ test('type-only exports of the main entry', () => {
     expectTypeOf(new Point()).toMatchTypeOf<PointLike>();
     expectTypeOf(new Segment()).toMatchTypeOf<AnyShape>();
     expectTypeOf(new Point()).toMatchTypeOf<Shape>();
+    // Vector is a math class, not a shape (P3.16)
+    expectTypeOf(new Vector(1, 2)).not.toMatchTypeOf<AnyShape>();
+    expectTypeOf(new Vector(1, 2)).not.toMatchTypeOf<Shape>();
+    expectTypeOf(new Vector(1, 2)).toMatchTypeOf<PointLike>();
+    expectTypeOf(new Vector(1, 2)).not.toHaveProperty('translate');
+    expectTypeOf(new Vector(1, 2).scale(2, 2)).toEqualTypeOf<Vector>();
     expectTypeOf<{strokeWidth: 2; fill: 'red'}>().toMatchTypeOf<SVGAttributes>();
     expectTypeOf(Relations.relate(new Segment(), new Circle())).toEqualTypeOf<DE9IM>();
     expectTypeOf(Relations.relate(new Segment(), new Circle()).m).toEqualTypeOf<DE9IMMatrix>();

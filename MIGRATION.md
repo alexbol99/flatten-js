@@ -65,6 +65,35 @@ new Point(6, 1).distanceTo(rect)[0];     // 2
 rect.contains(new Point(1, 1));          // true
 ```
 
+## Vector is a math class, not a shape
+
+In 1.x, `Vector` extended `Shape`, so it had `translate()`, and `transform(matrix)` added the
+matrix translation to it as if it were a point. A vector is a direction and a length with no
+position, so in 2.0 `Vector` no longer extends `Shape`:
+
+| 1.x | 2.0 |
+| --- | --- |
+| `vector instanceof Shape` is `true` | `false`. `Vector` is not in the `AnyShape` type either |
+| `vector.translate(dx, dy)` returns a moved vector | removed: translating does not change a vector. Use `vector.add(other)` to add vectors |
+| `vector.transform(matrix)` applies the full matrix, translation included | applies only the linear part (`a`, `b`, `c`, `d`); `tx` and `ty` are ignored. For the 1.x result use `new Vector(...matrix.transform([v.x, v.y]))` |
+| `vector.rotate(angle, center)` throws unless `center` is (0,0) | `vector.rotate(angle)` rotates around the origin; a center other than (0,0) still throws |
+| `vector.scale(sx, sy)`, `vector.toJSON()` | unchanged |
+| `vector.svg()` and `vector.box` throw "Abstract method cannot be invoked" | removed |
+| A vector passed to a shape method (`distanceTo`, `intersect`, `contains`, `Relations.relate`...) returns `undefined` or fails with a `TypeError` | throws `Errors.UNSUPPORTED_SHAPE_TYPE` ("Unsupported shape type") |
+
+Points and shapes still accept a vector where they take one: `shape.translate(vector)`,
+`point.translate(vector)`, `new Line(point, vector)`, `new Ray(point, vector)` and
+`matrix.translate(vector)` are unchanged.
+
+```js
+import {Matrix, Point, Vector} from '@flatten-js/core';
+
+const v = new Vector(1, 2);
+const m = new Matrix().translate(10, -5).rotate(Math.PI / 2);
+v.transform(m);                          // Vector {x: -2, y: 1}: the rotation only
+new Point(0, 0).translate(v);            // Point {x: 1, y: 2}: shapes still move by a vector
+```
+
 ## Smaller changes
 
 | 1.x | 2.0 |
@@ -75,3 +104,4 @@ rect.contains(new Point(1, 1));          // true
 | `parseWKT()` of several `LINESTRING` records on separate lines returns the edges of all the lines | returns one `Multiline` per record (`Multiline[]`), as the 1.x typings said |
 | `Relations.relate(line, circle)` (also with a rect or a polygon) holds the cut polygon itself in `E2I` (`I2E` with the arguments swapped), so `de9im.toString()` shows `*` there | holds `[polygon]` (`[]` if empty), an array like every other cell; `toString()` shows `T` or `F` there. The predicates (`intersect`, `touch`, `inside`...) are unchanged |
 | A boolean operation or `polygon.cut()` that loses track of an edge fails with a `TypeError` | throws `Errors.CANNOT_COMPLETE_BOOLEAN_OPERATION`, the error it throws for other failures |
+| `circle.contains(shape)` returns `undefined` for a rect, a polygon or a multiline | supports them (true when every corner or edge is inside the circle); returns `false` for a line or a ray, throws `Errors.BOX_IS_NOT_A_SHAPE` for a `Box` and `Errors.UNSUPPORTED_SHAPE_TYPE` for anything else |

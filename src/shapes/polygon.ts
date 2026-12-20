@@ -31,7 +31,8 @@ import {
     isPolygon,
     isRay,
     isRect,
-    isSegment
+    isSegment,
+    kindOf
 } from '../utils/kind';
 import {Box} from '../math/box';
 import {Point} from './point';
@@ -709,6 +710,8 @@ export class Polygon {
             }
             return adoptDistance(this, min_dist_and_segment);
         }
+        // A Vector is not a shape (P3.16)
+        if (kindOf(shape) === 'vector') throw Errors.UNSUPPORTED_SHAPE_TYPE;
         // Other shapes are not supported: undefined, as in 1.x
         return undefined as unknown as DistanceResult;
     }
@@ -753,6 +756,8 @@ export class Polygon {
         if (isBox(shape)) {
             throw Errors.BOX_IS_NOT_A_SHAPE;
         }
+        // A Vector is not a shape (P3.16)
+        if (kindOf(shape) === 'vector') throw Errors.UNSUPPORTED_SHAPE_TYPE;
         // Other shapes are not supported: undefined, as in 1.x
         return undefined as unknown as Point[];
     }

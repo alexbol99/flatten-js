@@ -229,6 +229,8 @@ export class Segment extends Shape {
         if (isCircle(shape) || isArc(shape) || isPolygon(shape) || isMultiline(shape)) {
             return adoptEach(this, (shape as unknown as IntersectHook).intersect(this));
         }
+        // A Vector is not a shape (P3.16)
+        if (kindOf(shape) === 'vector') throw Errors.UNSUPPORTED_SHAPE_TYPE;
         // Other shapes are not supported: undefined, as in 1.x
         return undefined as unknown as Point[];
     }
@@ -261,6 +263,8 @@ export class Segment extends Shape {
             case 'multiline':
                 return adoptDistance(this, (shape as unknown as DistanceFromHook).distanceFrom(this));
         }
+        // A Vector is not a shape (P3.16)
+        if (kindOf(shape) === 'vector') throw Errors.UNSUPPORTED_SHAPE_TYPE;
         // Other shapes are not supported: undefined, as in 1.x
         return undefined as unknown as DistanceResult;
     }

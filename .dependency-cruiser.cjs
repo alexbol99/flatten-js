@@ -14,13 +14,12 @@
 const LEAVES = [
     '^src/types\\.ts$',
     '^src/utils/(utils|constants|errors|kind|attributes)\\.(js|ts)$',
-    '^src/math/(matrix|box)\\.(js|ts)$',
+    '^src/math/(vector|matrix|box)\\.(js|ts)$',
     '^src/data_structures/(linked_list|circular_linked_list|de9im|planar_set)\\.(js|ts)$'
 ];
 // Group 1: linear
 const LINEAR = [
-    '^src/shapes/(shape|point|segment|line|ray)',
-    '^src/math/(vector)\\.(js|ts)$',
+    '^src/shapes/(shape|point|segment|line|ray)\\.(js|ts)$',
     '^src/algorithms/(distance_linear|intersection_linear|split)\\.(js|ts)$'
 ];
 // Group 2: curves
@@ -33,6 +32,7 @@ const RECT = '^src/shapes/rect\\.(js|ts)$';
 const POLYGON = [
     RECT,
     '^src/shapes/(edge|face|polygon|multiline)\\.(js|ts)$',
+    // Inversion lives in src/math (P3.16) but builds circles and lines: it ranks with the polygon group
     '^src/math/inversion\\.(js|ts)$',
     '^src/algorithms/(distance|distance_polygon|intersection|relation|boolean_op|ray_shooting)\\.(js|ts)$',
     '^src/data_structures/smart_intersections\\.(js|ts)$',

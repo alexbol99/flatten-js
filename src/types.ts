@@ -13,10 +13,9 @@ import type {Polygon} from './shapes/polygon';
 import type {Ray} from './shapes/ray';
 import type {Rect} from './shapes/rect';
 import type {Segment} from './shapes/segment';
-import type {Vector} from './math/vector';
 
-/** Any shape of the library, as in the 1.x typings */
-export type AnyShape = Point | Vector | Line | Ray | Circle | Rect | Segment | Arc | Polygon | Multiline;
+/** Any shape of the library. Unlike the 1.x typings it has no Vector: a Vector is not a shape (P3.16) */
+export type AnyShape = Point | Line | Ray | Circle | Rect | Segment | Arc | Polygon | Multiline;
 
 /**
  * Result of <code>distanceTo()</code>: a plain array, typed as a labeled tuple (ADR 0001, section 3a;

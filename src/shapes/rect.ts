@@ -247,6 +247,8 @@ export class Rect extends (Shape as unknown as typeof ShapeWithoutRotate) {
             case 'polygon':
                 return this.contains((shape as Polygon).box);
         }
+        // A Vector is not a shape (P3.16)
+        if (kindOf(shape) === 'vector') throw Errors.UNSUPPORTED_SHAPE_TYPE;
         // Other shapes are not supported: undefined, as in 1.x
         return undefined as unknown as boolean;
     }
@@ -279,6 +281,8 @@ export class Rect extends (Shape as unknown as typeof ShapeWithoutRotate) {
             case 'multiline':
                 return adoptEach(this, (shape as Polygon | Multiline).intersect(this));
         }
+        // A Vector is not a shape (P3.16)
+        if (kindOf(shape) === 'vector') throw Errors.UNSUPPORTED_SHAPE_TYPE;
         // Other shapes are not supported: undefined, as in 1.x
         return undefined as unknown as Point[];
     }
