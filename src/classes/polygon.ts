@@ -47,7 +47,6 @@ import type {SVGAttributes} from '../utils/attributes';
 import type {Circle} from './circle';
 import type {Line} from './line';
 import type {Rect} from './rect';
-import type {Vector} from './vector';
 import type {FaceArgs, LoopOfShapes, NumericPair} from './face';
 import type {ShapeJSON} from './shape';
 import type {AnyShape, DistanceResult, IntersectionPoint, PointLike} from '../types';
@@ -753,13 +752,14 @@ export class Polygon {
     }
 
     /**
-     * Returns new polygon translated by vector vec
-     * @param vec
+     * Returns new polygon translated by a vector, or by a pair of numbers (dx, dy), as the other shapes
+     * @param args - translation vector, or dx and dy
      */
-    translate(vec: Vector | PointLike): this {
+    translate(...args: [PointLike] | [number, number]): this {
         const newPolygon = this.create();
         for (const face of this.faces) {
-            newPolygon.addFace(face.shapes.map(shape => shape.translate(vec)));
+            // Cast: TypeScript cannot spread a union of tuples into a rest parameter typed with the same union
+            newPolygon.addFace(face.shapes.map(shape => shape.translate(...(args as [number, number]))));
         }
         return newPolygon;
     }

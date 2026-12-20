@@ -18,7 +18,6 @@ import {splitShapeByPoints} from '../algorithms/split';
 import type {SVGAttributes} from '../utils/attributes';
 import type {Arc} from './arc';
 import type {Rect} from './rect';
-import type {Vector} from './vector';
 import type {ShapeJSON} from './shape';
 import type {MultilineEdge, MultilineEdgeShape} from './edge';
 import type {AnyShape, DistanceResult, PointLike} from '../types';
@@ -504,11 +503,12 @@ export class Multiline extends LinkedList<MultilineEdge> {
     }
 
     /**
-     * Returns new multiline translated by vector vec
-     * @param vec
+     * Returns new multiline translated by a vector, or by a pair of numbers (dx, dy), as the other shapes
+     * @param args - translation vector, or dx and dy
      */
-    translate(vec: Vector | PointLike): this {
-        return this.create(this.edges.map(edge => edge.shape.translate(vec)));
+    translate(...args: [PointLike] | [number, number]): this {
+        // Cast: TypeScript cannot spread a union of tuples into a rest parameter typed with the same union
+        return this.create(this.edges.map(edge => edge.shape.translate(...(args as [number, number]))));
     }
 
     /**

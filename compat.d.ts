@@ -645,6 +645,7 @@ declare namespace Flatten {
         scale(sx: number, sy: number): this;
         transform(matrix?: Matrix): this;
         translate(vec: Vector): this;
+        translate(x:number, y:number): this;
         toJSON() : Object;
         toArray() : this[];
         svg(attrs?: SVGAttributes): string;
@@ -686,6 +687,7 @@ declare namespace Flatten {
         rotate(angle?: number, center?: Point): this;
         transform(matrix?: Matrix): this;
         translate(vec: Vector): this;
+        translate(x:number, y:number): this;
         toShapes(): MultilineShapes;
         toJSON() : Object;
         svg(attrs?: SVGAttributes): string;
