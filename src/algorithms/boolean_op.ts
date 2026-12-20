@@ -18,6 +18,8 @@ import {
     setOverlappingFlags,
     intPointsPoolCount,
     splitByIntersections,
+    edgeBefore,
+    edgeAfter,
     setEdgeInclusion
 } from '../data_structures/smart_intersections';
 import {EQ, getTolerance} from '../utils/utils';
@@ -417,8 +419,8 @@ function fixBoundaryConflicts(
         if (next_int_point1 === null) continue;
 
         // Chains are not removed yet: every point has both edges
-        const edge_from1 = cur_int_point1.edge_after!;
-        const edge_to1 = next_int_point1.edge_before!;
+        const edge_from1 = edgeAfter(cur_int_point1);
+        const edge_to1 = edgeBefore(next_int_point1);
 
         // Case #1. One of the ends is not boundary - probably tiny edge wrongly marked as boundary
         if (edge_from1.bv === BOUNDARY && edge_to1.bv != BOUNDARY) {
@@ -622,8 +624,8 @@ export function removeNotRelevantChains(
         const int_points_to_pull_start = next_int_point_num;
         const int_points_to_pull_num = intPointsPoolCount(int_points, int_points_to_pull_start, cur_face);
 
-        const edge_from = int_point_current.edge_after!;
-        const edge_to = int_point_next.edge_before!;
+        const edge_from = edgeAfter(int_point_current);
+        const edge_to = edgeBefore(int_point_next);
 
         if (
             (edge_from.bv === INSIDE && edge_to.bv === INSIDE && op === BOOLEAN_UNION) ||

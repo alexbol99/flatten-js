@@ -120,10 +120,11 @@ describe('#parseWKT', function () {
         });
 
         it(`Preserves indented line records separated by ${JSON.stringify(newline)}`, function () {
-            const edges = parseWKT(` LINESTRING (0 0,1 1,2 2)${newline} LINESTRING (3 3,4 4)`);
-            expect(edges.map(edge => [edge.start, edge.end])).to.deep.equal([
-                [new Point(0, 0), new Point(1, 1)],
-                [new Point(1, 1), new Point(2, 2)],
+            const lines = parseWKT(` LINESTRING (0 0,1 1,2 2)${newline} LINESTRING (3 3,4 4)`);
+            expect(lines).to.have.length(2);
+            lines.forEach(line => expect(line).to.be.instanceof(Multiline));
+            expect(lines.map(line => line.vertices)).to.deep.equal([
+                [new Point(0, 0), new Point(1, 1), new Point(2, 2)],
                 [new Point(3, 3), new Point(4, 4)]
             ]);
         });

@@ -8,7 +8,6 @@
  */
 
 import DE9IM from '../data_structures/de9im';
-import type {DE9IMElement} from '../data_structures/de9im';
 import {
     intersectLine2Box,
     intersectLine2Circle,
@@ -318,8 +317,15 @@ function relateCurve2Curve(shape1: Curve, shape2: Curve): DE9IM {
     return denim;
 }
 
-// E2I of a line and a circle, a rect or a polygon is the polygon cut by the line, not an array of
-// shapes, as in 1.x: cast to the matrix cell type, the runtime value is unchanged
+/**
+ * Matrix cell holding one polygon: <code>[polygon]</code>, or an empty array if the polygon is empty,
+ * like the cells of relatePolygon2Polygon(). (1.x stored the bare polygon in E2I of a line and a circle,
+ * a rect or a polygon.)
+ * @private
+ */
+function polygonCell(polygon: Polygon): Polygon[] {
+    return polygon.isEmpty() ? [] : [polygon];
+}
 
 function relateLine2Line(line1: Line, line2: Line): DE9IM {
     const denim = new DE9IM();
@@ -370,7 +376,7 @@ function relateLine2Circle(line: Line, circle: Circle): DE9IM {
         denim.I2B = ip_sorted;
         denim.I2E = [splitShapes[0], splitShapes[2]];
 
-        denim.E2I = new Polygon([circle.toArc()]).cutWithLine(line) as unknown as DE9IMElement;
+        denim.E2I = polygonCell(new Polygon([circle.toArc()]).cutWithLine(line));
     }
 
     return denim;
@@ -411,7 +417,7 @@ function relateLine2Box(line: Line, box: Rect): DE9IM {
             denim.I2B = ip_sorted;
             denim.I2E = [splitShapes[0], splitShapes[2]];
 
-            denim.E2I = new Polygon(box.toSegments()).cutWithLine(line) as unknown as DE9IMElement;
+            denim.E2I = polygonCell(new Polygon(box.toSegments()).cutWithLine(line));
         }
     }
     return denim;
@@ -431,7 +437,7 @@ function relateLine2Polygon(line: Line, polygon: Polygon): DE9IM {
     denim.I2B = [...multiline].slice(1).map(edge => (edge.bv === BOUNDARY ? edge.shape : edge.shape.start!));
     denim.I2E = [...multiline].filter(edge => edge.bv === OUTSIDE).map(edge => edge.shape);
 
-    denim.E2I = polygon.cutWithLine(line) as unknown as DE9IMElement;
+    denim.E2I = polygonCell(polygon.cutWithLine(line));
 
     return denim;
 }

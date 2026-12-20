@@ -5,6 +5,7 @@
 import {isLine, isRay} from '../utils/kind';
 import {ray_shoot} from '../algorithms/ray_shooting';
 import * as Utils from '../utils/utils';
+import {Errors} from '../utils/errors';
 import * as Constants from '../utils/constants';
 import {Multiline} from '../classes/multiline';
 import {Edge} from '../classes/edge';
@@ -35,6 +36,27 @@ interface ChainMatch {
  */
 function isLeadingRay(edge: MultilineEdge): boolean {
     return isRay(edge.shape) && edge.prev === undefined && edge.next !== undefined;
+}
+
+/**
+ * Edge ending at an intersection point. The boolean operations and <code>Polygon.cut()</code> ask for it
+ * only where the chain before the point is still in place: a missing edge means the operation could not
+ * be completed, so this throws {@link Errors.CANNOT_COMPLETE_BOOLEAN_OPERATION} instead of a TypeError
+ * on <code>undefined</code>.
+ * @param int_point
+ */
+export function edgeBefore<E extends MultilineEdge>(int_point: IntersectionPoint<E>): E {
+    if (int_point.edge_before === undefined) throw Errors.CANNOT_COMPLETE_BOOLEAN_OPERATION;
+    return int_point.edge_before;
+}
+
+/**
+ * Edge starting at an intersection point; throws like {@link edgeBefore} if it is missing.
+ * @param int_point
+ */
+export function edgeAfter<E extends MultilineEdge>(int_point: IntersectionPoint<E>): E {
+    if (int_point.edge_after === undefined) throw Errors.CANNOT_COMPLETE_BOOLEAN_OPERATION;
+    return int_point.edge_after;
 }
 
 export function addToIntPoints<E extends MultilineEdge>(edge: E, pt: Point, int_points: IntersectionPoint<E>[]): void {
@@ -511,7 +533,7 @@ export function splitByIntersections(polygon: Polygon | Multiline, int_points: I
     if (!int_points) return;
     for (const int_point of int_points) {
         // Every point refers to its edge until the split
-        const edge = int_point.edge_before!;
+        const edge = edgeBefore(int_point);
 
         // recalculate vertex flag: it may be changed after previous split
         // The origin of the leading ray of a multiline is the end of the edge, not its start
@@ -559,8 +581,8 @@ export function insertBetweenIntPoints(
     int_point2: IntersectionPoint<PolygonEdge>,
     new_edges: PolygonEdge[]
 ): void {
-    const edge_before = int_point1.edge_before!;
-    const edge_after = int_point2.edge_after!;
+    const edge_before = edgeBefore(int_point1);
+    const edge_after = edgeAfter(int_point2);
     const len = new_edges.length;
     edge_before.next = new_edges[0];
     new_edges[0].prev = edge_before;

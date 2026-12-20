@@ -12,7 +12,8 @@ import {
     getSortedArray,
     initializeInclusionFlags,
     insertBetweenIntPoints,
-    splitByIntersections
+    splitByIntersections,
+    edgeAfter
 } from '../data_structures/smart_intersections';
 import {Multiline} from './multiline';
 import {intersectEdge2Edge} from '../algorithms/intersection';
@@ -469,9 +470,9 @@ export class Polygon {
                 int_point1.edge_after &&
                 int_point1.edge_before.bv === int_point1.edge_after.bv
             ) {
-                // A number in place of the point: it has no id, so the filter below drops it
-                (intersections.int_points2 as unknown[])[int_point1.id] = -1; // to be filtered out
-                int_point1.id = -1; // to be filtered out
+                // Mark both points of the pair; the filters below drop them
+                intersections.int_points2[int_point1.id].id = -1;
+                int_point1.id = -1;
             }
         }
         intersections.int_points1 = intersections.int_points1.filter(int_point => int_point.id >= 0);
@@ -497,7 +498,7 @@ export class Polygon {
             int_point1_curr = intersections.int_points1_sorted[i];
             int_point1_prev = intersections.int_points1_sorted[i - 1];
             if (int_point1_curr.edge_before && int_point1_curr.edge_before.bv === INSIDE) {
-                const edgeFrom = int_point1_prev.edge_after!;
+                const edgeFrom = edgeAfter(int_point1_prev);
                 const edgeTo = int_point1_curr.edge_before;
                 // Edges of the multiline between two intersection points: they become polygon edges,
                 // linked into rings by insertBetweenIntPoints() and recreateFaces()

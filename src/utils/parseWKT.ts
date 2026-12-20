@@ -5,13 +5,12 @@ import {Polygon} from '../classes/polygon';
 import type {Orientation} from './constants';
 import {Errors} from './errors';
 import type {AnyShape} from '../types';
-import type {MultilineEdge} from '../classes/edge';
 
 /**
- * Result of parseWKT(): one shape, an array of shapes for MULTI and collection types, or an empty array.
- * Several LINESTRING records on separate lines give the edges of all the lines, as in 1.x.
+ * Result of parseWKT(): one shape, an array of shapes for MULTI and collection types and for several
+ * records on separate lines, or an empty array.
  */
-export type WKTResult = Point | Point[] | Multiline | Multiline[] | Polygon | AnyShape[] | MultilineEdge[];
+export type WKTResult = Point | Point[] | Multiline | Multiline[] | Polygon | AnyShape[];
 
 // POINT (30 10)
 // MULTIPOINT (10 40, 40 30, 20 20, 30 10)
@@ -107,11 +106,11 @@ function parseArrayOfPoints(str: string): Point[] {
     return arr.map(parseSinglePoint);
 }
 
-function parseArrayOfLineStrings(str: string): MultilineEdge[] {
+function parseArrayOfLineStrings(str: string): Multiline[] {
     // Every line was checked to hold a LINESTRING (...)
     const arr = str.split('\n').map(x => x.match(/\(([^)]+)\)/)![1]);
-    // Spreading a multiline gives its edges: the result is the edges of all the lines, as in 1.x
-    return arr.map(parseLineString).reduce((acc: MultilineEdge[], x) => [...acc, ...x], []);
+    // One multiline per record (1.x returned the edges of all the lines)
+    return arr.map(parseLineString);
 }
 
 /**
