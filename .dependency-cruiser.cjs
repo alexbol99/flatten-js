@@ -100,7 +100,7 @@ module.exports = {
         },
         {
             name: 'main-entry-only-re-exports-groups',
-            comment: 'index.js (the main entry) re-exports modules of the groups only (ADR 0001, section 1).',
+            comment: 'index.ts (the main entry) re-exports modules of the groups only (ADR 0001, section 1).',
             severity: 'error',
             from: {path: MAIN},
             to: {path: '^src/', pathNot: GROUPS}

@@ -6,36 +6,43 @@
   "umd:main": "dist/main.umd.js",
   "unpkg": "dist/main.umd.js",
   "module": "dist/main.mjs",
-  "types": "index.d.ts",
+  "types": "./dist/types/index.d.ts",
   "exports": {
     ".": {
-      "types": "./index.d.ts",
+      "types": "./dist/types/index.d.ts",
       "require": "./dist/main.cjs",
       "import": "./dist/main.mjs",
       "default": "./dist/main.umd.js"
     },
     "./compat": {
-      "types": "./compat.d.ts",
+      "types": "./dist/types/src/compat/index.d.ts",
       "require": "./dist/compat.cjs",
       "import": "./dist/compat.mjs",
       "default": "./dist/main.umd.js"
     },
     "./package.json": "./package.json"
   },
+  "typesVersions": {
+    "*": {
+      "compat": [
+        "./dist/types/src/compat/index.d.ts"
+      ]
+    }
+  },
   "sideEffects": false,
   "files": [
     "dist",
     "src",
-    "index.js",
-    "index.d.ts",
-    "compat.d.ts"
+    "index.ts"
   ],
   "scripts": {
+    "pretest": "npm run build:types",
     "test": "vitest run --coverage",
     "generate-docs": "jsdoc -c ./.jsdoc.json --verbose",
     "create-patch": "npm version patch && git push --tags origin master",
     "publish-npm": "npm publish --access public",
-    "build": "rollup -c",
+    "build": "rollup -c && npm run build:types",
+    "build:types": "tsc -p tsconfig.types.json",
     "golden:record": "tsx scripts/golden/record.js",
     "golden": "vitest run test/golden/golden.js",
     "golden:full": "cross-env GOLDEN=full vitest run test/golden/golden.js",
@@ -45,10 +52,11 @@
     "size:record": "size-limit --json > scripts/size/baseline.json",
     "bench": "node bench/run.mjs",
     "bench:compare": "node bench/compare.mjs",
-    "typecheck": "tsc -p tsconfig.json",
+    "pretypecheck": "npm run build:types",
+    "typecheck": "tsc -p tsconfig.json && tsc -p test/types/tsconfig.json",
     "test:watch": "vitest",
     "lint": "eslint .",
-    "lint:deps": "depcruise index.js src --config .dependency-cruiser.cjs",
+    "lint:deps": "depcruise index.ts src --config .dependency-cruiser.cjs",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "lint:package": "publint && attw --pack ."

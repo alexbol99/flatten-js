@@ -36,7 +36,7 @@ import type {AnyShape, IntersectHook, PointLike} from '../types';
  */
 export class Ray extends Shape {
     /**
-     * Type brand, see src/utils/kind.js
+     * Type brand, see src/utils/kind.ts
      * @ignore
      */
     get [KIND](): 'ray' {

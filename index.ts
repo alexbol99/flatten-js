@@ -4,7 +4,9 @@
 
 // Main entry of @flatten-js/core: named exports only, no side effects (ADR 0001, section 1).
 // The default Flatten object and the lowercase factories (point(), segment()...) live in the
-// compat entry, @flatten-js/core/compat (src/compat/index.js).
+// compat entry, @flatten-js/core/compat (src/compat/index.ts).
+// The published type declarations are generated from this file and src by tsc (P3.14,
+// npm run build:types); there are no hand-written .d.ts files.
 
 import * as Utils from './src/utils/utils';
 import * as BooleanOperations from './src/algorithms/boolean_op';
@@ -36,8 +38,8 @@ export {Relations};
 export {SmartIntersections};
 export {parseWKT, isWktString} from './src/utils/parseWKT';
 
-// Named exports must cover every constant of src/utils/constants.js: with `export = Flatten`
-// typings, require-style consumers get the module object, not a default export (#262).
+// Named exports must cover every constant of src/utils/constants.ts: require-style consumers get
+// the module object, not a default export (#262).
 export {
     CCW,
     CW,
@@ -54,3 +56,20 @@ export {
     START_VERTEX,
     END_VERTEX
 } from './src/utils/constants';
+
+// Types only: these names have no runtime value. 1.x type names that 2.0 renamed or dropped
+// (DE9IM_matrix, EdgeOverlappingType, PolygonEdge...) are kept as deprecated aliases on the compat
+// entry only (src/compat/types.ts).
+export type {AnyShape, DistanceResult, PointLike} from './src/types';
+export type {Shape, ShapeJSON} from './src/classes/shape';
+export type {AffineMatrix3x3} from './src/classes/matrix';
+export type {SVGAttributes} from './src/utils/attributes';
+export type {Orientation, Inclusion, Overlap} from './src/utils/constants';
+export type {default as LinkedList, LinkedListElement} from './src/data_structures/linked_list';
+export type {default as CircularLinkedList} from './src/data_structures/circular_linked_list';
+export type {default as DE9IM, DE9IMElement, DE9IMMatrix} from './src/data_structures/de9im';
+export type {PlanarSetShape, PlanarSetKeyedEntry} from './src/data_structures/planar_set';
+export type {EdgeShape, MultilineEdgeShape, MultilineEdge} from './src/classes/edge';
+export type {NumericPair, LoopOfShapes} from './src/classes/face';
+export type {MultiLoopOfShapes} from './src/classes/polygon';
+export type {WKTResult} from './src/utils/parseWKT';

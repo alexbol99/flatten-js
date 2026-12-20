@@ -1,0 +1,141 @@
+// Public types of the generated declarations (P3.14): type-only exports, constructor and factory
+// overloads, the default Flatten object as a type namespace, and the 1.x type aliases of the compat entry.
+import {test, expectTypeOf} from 'vitest';
+import {
+    Point,
+    Vector,
+    Segment,
+    Line,
+    Ray,
+    Circle,
+    Arc,
+    Box,
+    Rect,
+    Polygon,
+    Multiline,
+    Matrix,
+    PlanarSet,
+    Relations,
+    parseWKT,
+    ORIENTATION,
+    INSIDE,
+    type AnyShape,
+    type DistanceResult,
+    type PointLike,
+    type Shape,
+    type SVGAttributes,
+    type DE9IM,
+    type DE9IMMatrix,
+    type Orientation,
+    type Overlap,
+    type Inclusion,
+    type WKTResult,
+    type MultilineEdgeShape
+} from '@flatten-js/core';
+import Flatten, {
+    point,
+    vector,
+    segment,
+    line,
+    circle,
+    arc,
+    polygon,
+    type DE9IM_matrix,
+    type EdgeOverlappingType,
+    type EdgeRelationType,
+    type PolygonEdge,
+    type RelationShape
+} from '@flatten-js/core/compat';
+
+test('type-only exports of the main entry', () => {
+    expectTypeOf(new Point(1, 2).distanceTo(new Circle(new Point(), 1))).toEqualTypeOf<DistanceResult>();
+    expectTypeOf<DistanceResult>().toEqualTypeOf<[number, Segment]>();
+    expectTypeOf(new Point()).toMatchTypeOf<PointLike>();
+    expectTypeOf(new Segment()).toMatchTypeOf<AnyShape>();
+    expectTypeOf(new Point()).toMatchTypeOf<Shape>();
+    expectTypeOf<{strokeWidth: 2; fill: 'red'}>().toMatchTypeOf<SVGAttributes>();
+    expectTypeOf(Relations.relate(new Segment(), new Circle())).toEqualTypeOf<DE9IM>();
+    expectTypeOf(Relations.relate(new Segment(), new Circle()).m).toEqualTypeOf<DE9IMMatrix>();
+    expectTypeOf(new Polygon().orientation()).toEqualTypeOf<Orientation>();
+    expectTypeOf(ORIENTATION.CCW).toEqualTypeOf<-1>();
+    expectTypeOf<typeof INSIDE>().toEqualTypeOf<1>();
+    expectTypeOf<typeof INSIDE>().toMatchTypeOf<Inclusion>();
+    expectTypeOf(parseWKT('POINT (1 2)')).toEqualTypeOf<WKTResult>();
+    expectTypeOf<Segment>().toMatchTypeOf<MultilineEdgeShape>();
+});
+
+test('constructor overloads', () => {
+    expectTypeOf(new Point([1, 2])).toEqualTypeOf<Point>();
+    expectTypeOf(new Vector(new Point(), new Point(1, 1))).toEqualTypeOf<Vector>();
+    expectTypeOf(new Segment(0, 0, 1, 1)).toEqualTypeOf<Segment>();
+    expectTypeOf(new Segment([0, 0, 1, 1])).toEqualTypeOf<Segment>();
+    expectTypeOf(new Line(new Point(), new Point(1, 1))).toEqualTypeOf<Line>();
+    expectTypeOf(new Ray(new Point(), new Vector(0, 1))).toEqualTypeOf<Ray>();
+    expectTypeOf(new Arc(new Point(), 1, 0, Math.PI, true)).toEqualTypeOf<Arc>();
+    expectTypeOf(new Rect(0, 0, 2, 1)).toEqualTypeOf<Rect>();
+    expectTypeOf(new Rect({xmin: 0, ymin: 0, xmax: 2, ymax: 1})).toEqualTypeOf<Rect>();
+    expectTypeOf(
+        new Polygon([
+            [0, 0],
+            [1, 0],
+            [1, 1]
+        ])
+    ).toEqualTypeOf<Polygon>();
+    expectTypeOf(new Multiline([new Segment(0, 0, 1, 1)])).toEqualTypeOf<Multiline>();
+    expectTypeOf(new PlanarSet<Segment>([new Segment()]).search(new Box(0, 0, 1, 1))).toEqualTypeOf<Segment[]>();
+    // @ts-expect-error a Point takes numbers, an array of two numbers or a Point
+    new Point('1', '2');
+});
+
+test('Rect: translate and scale keep the class, rotate and transform give a Polygon', () => {
+    const rect = new Rect(0, 0, 2, 1);
+    expectTypeOf(rect.translate(1, 1)).toEqualTypeOf<Rect>();
+    expectTypeOf(rect.scale(2, 2)).toEqualTypeOf<Rect>();
+    expectTypeOf(rect.rotate(Math.PI / 4)).toEqualTypeOf<Polygon>();
+    expectTypeOf(rect.transform(new Matrix())).toEqualTypeOf<Polygon>();
+    // Rect keeps Shape's protected adopt() hook, so a subclass can override it
+    class MyRect extends Rect {
+        protected override adopt<T>(shape: T): T {
+            return shape;
+        }
+    }
+    expectTypeOf(new MyRect(0, 0, 1, 1).translate(1, 1)).toEqualTypeOf<MyRect>();
+});
+
+test('compat factories are typed with the constructor overloads', () => {
+    expectTypeOf(point([1, 2])).toEqualTypeOf<Point>();
+    expectTypeOf(vector(point(), point(1, 1))).toEqualTypeOf<Vector>();
+    expectTypeOf(segment(0, 0, 1, 1)).toEqualTypeOf<Segment>();
+    expectTypeOf(line(point(), vector(0, 1))).toEqualTypeOf<Line>();
+    expectTypeOf(circle(point(), 1)).toEqualTypeOf<Circle>();
+    expectTypeOf(arc(point(), 1, 0, Math.PI, true)).toEqualTypeOf<Arc>();
+    expectTypeOf(
+        polygon([
+            [0, 0],
+            [1, 0],
+            [1, 1]
+        ])
+    ).toEqualTypeOf<Polygon>();
+    // @ts-expect-error a point() takes numbers, an array of two numbers or a Point
+    point('1', '2');
+});
+
+test('default Flatten object: values and type namespace', () => {
+    expectTypeOf(new Flatten.Point(1, 2)).toEqualTypeOf<Point>();
+    const face = (p: Flatten.Polygon): Flatten.Face | undefined => [...p.faces][0];
+    expectTypeOf(face).parameter(0).toEqualTypeOf<Polygon>();
+    // Flatten.Box is the 1.x Box (a shape with center and low/high Points), as the value is
+    const box: Flatten.Box = new Flatten.Box(0, 0, 1, 1);
+    expectTypeOf(box.center).toEqualTypeOf<Point>();
+    expectTypeOf(box.low).toEqualTypeOf<Point>();
+    expectTypeOf(Flatten.point(1, 2)).toEqualTypeOf<Point>();
+    expectTypeOf<Flatten.AnyShape>().toEqualTypeOf<AnyShape>();
+});
+
+test('1.x type names on the compat entry', () => {
+    expectTypeOf<DE9IM_matrix>().toEqualTypeOf<DE9IMMatrix>();
+    expectTypeOf<EdgeOverlappingType>().toEqualTypeOf<Overlap>();
+    expectTypeOf<EdgeRelationType>().toEqualTypeOf<Inclusion>();
+    expectTypeOf<Flatten.PolygonEdge>().toEqualTypeOf<PolygonEdge>();
+    expectTypeOf<Polygon>().toMatchTypeOf<RelationShape>();
+});

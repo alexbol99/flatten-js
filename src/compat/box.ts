@@ -22,8 +22,10 @@ import type {Segment} from '../classes/segment';
  */
 export class Box extends BoundingBox {
     /**
-     * Type brand: dispatched as a rectangle shape, as 1.x Box was
+     * Type brand: dispatched as a rectangle shape, as 1.x Box was. Left out of the published
+     * declarations (stripInternal): they cannot carry the @ts-expect-error below.
      * @ignore
+     * @internal
      */
     // @ts-expect-error The 2.0 Box is branded 'box'; the 1.x Box is dispatched as a rect (ADR 0001, section 6)
     get [KIND](): 'rect' {

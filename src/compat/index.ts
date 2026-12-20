@@ -51,45 +51,82 @@ import {Inversion} from '../classes/inversion';
 import {Distance} from '../algorithms/distance';
 import {parseWKT, isWktString} from '../utils/parseWKT';
 import {Box as CompatBox, box as compatBox} from './box';
+import type * as Main from '../../index';
+import type * as Compat1x from './types';
 
 export * from '../../index';
+export type * from './types';
 
 /**
  * Constructor whose overloads are parsed at runtime from <code>...args</code>: the factories pass
- * their arguments through, as in 1.x. The typed forms are the constructor overloads.
+ * their arguments through, as in 1.x.
  */
 type ArgsConstructor<T> = new (...args: unknown[]) => T;
+
+// Each factory is typed with the overloads of its class constructor (P3.14), so a call is checked
+// like the matching `new`. The implementation only passes the arguments through.
 
 /**
  * Function to create point equivalent to "new" constructor
  * @param args
  */
-export const point = (...args: unknown[]): Point => new (Point as ArgsConstructor<Point>)(...args);
+export const point: {
+    (x?: number, y?: number): Point;
+    (arr: [number, number]): Point;
+    (pt: Point): Point;
+} = (...args: unknown[]): Point => new (Point as ArgsConstructor<Point>)(...args);
 /**
  * Function to create vector equivalent to "new" constructor
  * @param args
  */
-export const vector = (...args: unknown[]): Vector => new (Vector as ArgsConstructor<Vector>)(...args);
+export const vector: {
+    (x?: number, y?: number): Vector;
+    (arr: [number, number]): Vector;
+    (ps: Point, pe: Point): Vector;
+    (v: Vector): Vector;
+    (segment: Segment): Vector;
+} = (...args: unknown[]): Vector => new (Vector as ArgsConstructor<Vector>)(...args);
 /**
  * Shortcut method to create new segment
  */
-export const segment = (...args: unknown[]): Segment => new (Segment as ArgsConstructor<Segment>)(...args);
+export const segment: {
+    (ps?: Point, pe?: Point): Segment;
+    (coords: [number, number, number, number]): Segment;
+    (x1: number, y1: number, x2: number, y2: number): Segment;
+    (seg: Segment): Segment;
+} = (...args: unknown[]): Segment => new (Segment as ArgsConstructor<Segment>)(...args);
 /**
  * Function to create line equivalent to "new" constructor
  * @param args
  */
-export const line = (...args: unknown[]): Line => new (Line as ArgsConstructor<Line>)(...args);
-export const ray = (...args: unknown[]): Ray => new (Ray as ArgsConstructor<Ray>)(...args);
+export const line: {
+    (pt?: Point, norm?: Vector): Line;
+    (norm: Vector, pt: Point): Line;
+    (pt1: Point, pt2: Point): Line;
+    (line: Line): Line;
+} = (...args: unknown[]): Line => new (Line as ArgsConstructor<Line>)(...args);
+/**
+ * Function to create ray equivalent to "new" constructor
+ * @param args
+ */
+export const ray: (...args: ConstructorParameters<typeof Ray>) => Ray = (...args: unknown[]): Ray =>
+    new (Ray as ArgsConstructor<Ray>)(...args);
 /**
  * Shortcut to create new circle
  * @param args
  */
-export const circle = (...args: unknown[]): Circle => new (Circle as ArgsConstructor<Circle>)(...args);
+export const circle: {
+    (pc?: Point, r?: number): Circle;
+    (circle: Circle): Circle;
+} = (...args: unknown[]): Circle => new (Circle as ArgsConstructor<Circle>)(...args);
 /**
  * Function to create arc equivalent to "new" constructor
  * @param args
  */
-export const arc = (...args: unknown[]): Arc => new (Arc as ArgsConstructor<Arc>)(...args);
+export const arc: {
+    (pc?: Point, r?: number, startAngle?: number, endAngle?: number, counterClockwise?: boolean): Arc;
+    (arc: Arc): Arc;
+} = (...args: unknown[]): Arc => new (Arc as ArgsConstructor<Arc>)(...args);
 /**
  * Shortcut to create new box (the 2.0 bounding box, like the named Box export).
  * Flatten.box creates the 1.x Box.
@@ -105,11 +142,14 @@ export const matrix = (...args: ConstructorParameters<typeof Matrix>): Matrix =>
  * Shortcut function to create multiline
  * @param args
  */
-export const multiline = (...args: unknown[]): Multiline => new (Multiline as ArgsConstructor<Multiline>)(...args);
+export const multiline: (...args: ConstructorParameters<typeof Multiline>) => Multiline = (
+    ...args: unknown[]
+): Multiline => new (Multiline as ArgsConstructor<Multiline>)(...args);
 /**
  * Shortcut method to create new polygon
  */
-export const polygon = (...args: unknown[]): Polygon => new (Polygon as ArgsConstructor<Polygon>)(...args);
+export const polygon: (...args: ConstructorParameters<typeof Polygon>) => Polygon = (...args: unknown[]): Polygon =>
+    new (Polygon as ArgsConstructor<Polygon>)(...args);
 /**
  * Shortcut to create inversion operator
  * @param circle
@@ -185,5 +225,57 @@ const Flatten = /* @__PURE__ */ Object.defineProperty(
         }
     }
 );
+
+/**
+ * Types of the default Flatten object, so that <code>Flatten.Polygon</code> works as a type as in
+ * 1.x (<code>import Flatten from '@flatten-js/core/compat'</code>; <code>(f: Flatten.Face) => ...</code>).
+ * A namespace of types only: it merges with the Flatten object and emits no code. Flatten.Box is
+ * the 1.x Box, like the value Flatten.Box.
+ */
+// eslint-disable-next-line @typescript-eslint/no-namespace
+declare namespace Flatten {
+    type Point = Main.Point;
+    type Vector = Main.Vector;
+    type Line = Main.Line;
+    type Ray = Main.Ray;
+    type Circle = Main.Circle;
+    type Segment = Main.Segment;
+    type Arc = Main.Arc;
+    type Box = CompatBox;
+    type Rect = Main.Rect;
+    type Edge = Main.Edge;
+    type Face = Main.Face;
+    type Multiline = Main.Multiline;
+    type Polygon = Main.Polygon;
+    type Inversion = Main.Inversion;
+    type Matrix = Main.Matrix;
+    type PlanarSet = Main.PlanarSet;
+    type Errors = Main.Errors;
+    type Shape = Main.Shape;
+    type LinkedList = Main.LinkedList;
+    type CircularLinkedList = Main.CircularLinkedList;
+    type DE9IM = Main.DE9IM;
+    type AnyShape = Main.AnyShape;
+    type AffineMatrix3x3 = Main.AffineMatrix3x3;
+    type SVGAttributes = Main.SVGAttributes;
+    type LinkedListElement<T> = Main.LinkedListElement<T>;
+    type LoopOfShapes = Main.LoopOfShapes;
+    type MultiLoopOfShapes = Main.MultiLoopOfShapes;
+    type MultilineEdge = Main.MultilineEdge;
+    type MultilineEdgeShape = Main.MultilineEdgeShape;
+    type NumericPair = Main.NumericPair;
+    type Comparable = Compat1x.Comparable;
+    type Value = Compat1x.Value;
+    type Interval = Compat1x.Interval;
+    type DE9IM_element = Compat1x.DE9IM_element;
+    type DE9IM_matrix = Compat1x.DE9IM_matrix;
+    type EdgeRelationType = Compat1x.EdgeRelationType;
+    type EdgeOverlappingType = Compat1x.EdgeOverlappingType;
+    type PolygonEdge = Compat1x.PolygonEdge;
+    type ConstructorEdgeShape = Compat1x.ConstructorEdgeShape;
+    type MultilineShapes = Compat1x.MultilineShapes;
+    type PlanarSetEntry = Compat1x.PlanarSetEntry;
+    type RelationShape = Compat1x.RelationShape;
+}
 
 export default Flatten;

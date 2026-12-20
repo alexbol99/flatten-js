@@ -41,7 +41,7 @@ import type {AnyShape, DistanceResult, DistanceFromHook, IntersectHook, PointLik
  */
 export class Line extends Shape {
     /**
-     * Type brand, see src/utils/kind.js
+     * Type brand, see src/utils/kind.ts
      * @ignore
      */
     get [KIND](): 'line' {

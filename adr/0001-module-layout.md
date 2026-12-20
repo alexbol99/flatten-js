@@ -283,7 +283,7 @@ _Added in P3.5 (2026-12-13)._
   not passed through it. Each class module keeps its own copy of the small
   helpers that call `adopt()`: one shared helper made the property read
   megamorphic (about 6% on `distanceTo` mixed and boolean operations).
-- Generated declarations replace `index.d.ts` (P3.14). Internal members are
+- Generated declarations replace `index.d.ts` (done in P3.14). Internal members are
   `protected` and tagged `@internal`, and `stripInternal` removes them from the
   published `.d.ts`. The list of hidden members is a separate decision (ADR
   0002).

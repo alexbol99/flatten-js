@@ -64,7 +64,7 @@ export type MultiLoopOfShapes = Array<LoopOfShapes | NumericPair[][]>;
  */
 export class Polygon {
     /**
-     * Type brand, see src/utils/kind.js
+     * Type brand, see src/utils/kind.ts
      * @ignore
      */
     get [KIND](): 'polygon' {
