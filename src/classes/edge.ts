@@ -38,12 +38,15 @@ export class Edge<S extends MultilineEdgeShape = EdgeShape> {
 
     /** Shape of the edge: Segment or Arc */
     declare shape: S;
-    /** Pointer to the next edge in the face */
-    declare next: Edge<S>;
-    /** Pointer to the previous edge in the face */
-    declare prev: Edge<S>;
-    /** Pointer to the face containing this edge */
-    declare face: Face;
+    /**
+     * Pointer to the next edge in the face or multiline; undefined until the edge is linked,
+     * and for the last edge of a multiline. Always set on a {@link PolygonEdge}.
+     */
+    declare next: Edge<S> | undefined;
+    /** Pointer to the previous edge; undefined until the edge is linked, and for the first edge of a multiline */
+    declare prev: Edge<S> | undefined;
+    /** Pointer to the face containing this edge; undefined for an edge that is in no face */
+    declare face: Face | undefined;
     /** "Arc distance" from the face start */
     declare arc_length: number;
     /** Start inclusion flag (inside/outside/boundary) */
@@ -61,11 +64,9 @@ export class Edge<S extends MultilineEdgeShape = EdgeShape> {
      */
     constructor(shape: S) {
         this.shape = shape;
-        // next, prev and face are typed as set (as in the 1.x typings): an edge gets them when it is
-        // added to a face or a multiline
-        this.next = undefined as unknown as Edge<S>;
-        this.prev = undefined as unknown as Edge<S>;
-        this.face = undefined as unknown as Face;
+        this.next = undefined;
+        this.prev = undefined;
+        this.face = undefined;
         this.arc_length = 0;
         this.bvStart = undefined;
         this.bvEnd = undefined;
@@ -224,6 +225,16 @@ export class Edge<S extends MultilineEdgeShape = EdgeShape> {
     toJSON(): ShapeJSON {
         return this.shape.toJSON();
     }
+}
+
+/**
+ * Edge of a polygon face. A face is a closed ring of edges, so an edge in a face always has
+ * its next and previous edges and its face: they are typed as set here.
+ */
+export interface PolygonEdge extends Edge<EdgeShape> {
+    next: PolygonEdge;
+    prev: PolygonEdge;
+    face: Face;
 }
 
 /** Edge of a [multiline]{@link Multiline}: its shape may also be a Ray or a Line */

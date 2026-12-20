@@ -10,6 +10,7 @@ import {Point} from './point';
 import {Segment} from './segment';
 import {Arc} from './arc';
 import {Edge} from './edge';
+import type {PolygonEdge} from './edge';
 import {Polygon} from './polygon';
 import {EQ_0, LT, getTolerance} from '../utils/utils';
 import type {Orientation} from '../utils/constants';
@@ -28,10 +29,10 @@ export type NumericPair = [number, number];
 export type LoopOfShapes = Array<Point | NumericPair | Segment | Arc | ShapeJSON>;
 
 /**
- * Arguments of a new face after the polygon: nothing, a loop, a face to copy, a circle, a box or
+ * Arguments of a new face after the polygon: a loop, a face to copy, a circle, a box or
  * a rectangle, or the first and the last edges of a loop already linked (used by boolean operations)
  */
-export type FaceArgs = [] | [loop: LoopOfShapes | Face | Circle | Box | Rect] | [first: Edge, last: Edge];
+export type FaceArgs = [loop: LoopOfShapes | Face | Circle | Box | Rect] | [first: Edge, last: Edge];
 
 /**
  * Class representing a face (closed loop) in a [polygon]{@link Polygon} object.
@@ -55,7 +56,7 @@ export type FaceArgs = [] | [loop: LoopOfShapes | Face | Circle | Box | Rect] | 
  *   edge = edge.next;
  * } while (edge != face.first)
  */
-export class Face extends CircularLinkedList<Edge> {
+export class Face extends CircularLinkedList<PolygonEdge> {
     /**
      * Type brand, see src/utils/kind.js
      * @ignore
@@ -64,10 +65,13 @@ export class Face extends CircularLinkedList<Edge> {
         return 'face';
     }
 
-    /** Reference to the first edge in face (typed as set, as in the 1.x typings: a face of a polygon is never empty) */
-    declare first: Edge;
+    /**
+     * Reference to the first edge in face. Typed as set: a face of a polygon is never empty
+     * (polygon.addFace() with no arguments is not part of the typed API)
+     */
+    declare first: PolygonEdge;
     /** Reference to the last edge in face */
-    declare last: Edge;
+    declare last: PolygonEdge;
     /**
      * Cached bounding box
      * @internal
@@ -90,7 +94,8 @@ export class Face extends CircularLinkedList<Edge> {
         this._box = undefined; // new Box();
         this._orientation = undefined;
 
-        if (args.length === 0) {
+        // An empty face: not part of the typed API, kept at runtime as in 1.x
+        if ((args as unknown[]).length === 0) {
             return;
         }
 
@@ -179,8 +184,8 @@ export class Face extends CircularLinkedList<Edge> {
         /* THIS METHOD WILL BE USED BY BOOLEAN OPERATIONS */
         /* Assume that edges already copied to polygon.edges set in the clip algorithm !!! */
         if (args.length === 2 && isEdge(args[0]) && isEdge(args[1])) {
-            this.first = args[0] as Edge; // first edge in face or undefined
-            this.last = args[1] as Edge; // last edge in face or undefined
+            this.first = args[0] as PolygonEdge; // first edge in face or undefined
+            this.last = args[1] as PolygonEdge; // last edge in face or undefined
             this.last.next = this.first;
             this.first.prev = this.last;
 
@@ -195,7 +200,7 @@ export class Face extends CircularLinkedList<Edge> {
     /**
      * Return array of edges from first to last
      */
-    get edges(): Edge[] {
+    get edges(): PolygonEdge[] {
         return this.toArray();
     }
 
@@ -260,9 +265,9 @@ export class Face extends CircularLinkedList<Edge> {
         return segments;
     }
 
-    shapes2face(edges: PlanarSet<Edge>, shapes: Array<Segment | Arc>): void {
+    shapes2face(edges: PlanarSet<PolygonEdge>, shapes: Array<Segment | Arc>): void {
         for (const shape of shapes) {
-            const edge = new Edge(shape);
+            const edge = new Edge(shape) as PolygonEdge; // linked by append()
             this.append(edge);
             // this.box = this.box.merge(shape.box);
             edges.add(edge);
@@ -275,9 +280,10 @@ export class Face extends CircularLinkedList<Edge> {
      * @param edge - Edge to be appended to the linked list
      */
     append(edge: Edge): this {
-        super.append(edge);
+        // The edge becomes a PolygonEdge here: append() links it into the ring and sets its face
+        super.append(edge as PolygonEdge);
         // set arc length
-        this.setOneEdgeArcLength(edge);
+        this.setOneEdgeArcLength(edge as PolygonEdge);
         edge.face = this;
         // edges.add(edge);      // Add new edges into edges container
         return this;
@@ -289,9 +295,10 @@ export class Face extends CircularLinkedList<Edge> {
      * @param edgeBefore - Edge to insert newEdge after it
      */
     insert(newEdge: Edge, edgeBefore?: Edge | null): this {
-        super.insert(newEdge, edgeBefore);
+        // The edge becomes a PolygonEdge here, as in append()
+        super.insert(newEdge as PolygonEdge, edgeBefore as PolygonEdge | null | undefined);
         // set arc length
-        this.setOneEdgeArcLength(newEdge);
+        this.setOneEdgeArcLength(newEdge as PolygonEdge);
         newEdge.face = this;
         return this;
     }
@@ -300,7 +307,7 @@ export class Face extends CircularLinkedList<Edge> {
      * Remove the given edge from the linked list of the face <br/>
      * @param edge - Edge to be removed
      */
-    remove(edge: Edge): this {
+    remove(edge: PolygonEdge): this {
         super.remove(edge);
         // Recalculate arc length
         this.setArcLength();
@@ -313,7 +320,7 @@ export class Face extends CircularLinkedList<Edge> {
      * is on the responsibility of the user of this method
      * @param edge - edge to be extended
      */
-    merge_with_next_edge(edge: Edge): this {
+    merge_with_next_edge(edge: PolygonEdge): this {
         edge.shape.end.x = edge.next.shape.end.x;
         edge.shape.end.y = edge.next.shape.end.y;
         this.remove(edge.next);
@@ -337,8 +344,9 @@ export class Face extends CircularLinkedList<Edge> {
         } while (edge_tmp !== this.last);
 
         // restore linked list
-        this.first = undefined as unknown as Edge;
-        this.last = undefined as unknown as Edge;
+        // Emptied for a moment, then linked again below
+        this.first = undefined as unknown as PolygonEdge;
+        this.last = undefined as unknown as PolygonEdge;
         for (const edge of edges) {
             if (this.first === undefined) {
                 edge.prev = edge;
@@ -379,7 +387,7 @@ export class Face extends CircularLinkedList<Edge> {
         }
     }
 
-    setOneEdgeArcLength(edge: Edge): void {
+    setOneEdgeArcLength(edge: PolygonEdge): void {
         if (edge === this.first) {
             edge.arc_length = 0.0;
         } else {
@@ -438,12 +446,12 @@ export class Face extends CircularLinkedList<Edge> {
      * Self intersection test should check if polygon change orientation in the test point.
      * @param edges - reference to polygon edges to provide search index
      */
-    isSimple(edges: PlanarSet<Edge>): boolean {
+    isSimple(edges: PlanarSet<PolygonEdge>): boolean {
         const ip = Face.getSelfIntersections(this, edges, true);
         return ip.length === 0;
     }
 
-    static getSelfIntersections(face: Face, edges: PlanarSet<Edge>, exitOnFirst = false): Point[] {
+    static getSelfIntersections(face: Face, edges: PlanarSet<PolygonEdge>, exitOnFirst = false): Point[] {
         const int_points = [];
 
         // calculate intersections
@@ -490,7 +498,7 @@ export class Face extends CircularLinkedList<Edge> {
      * Returns edge which contains given point
      * @param pt - test point
      */
-    findEdgeByPoint(pt: Point): Edge | undefined {
+    findEdgeByPoint(pt: Point): PolygonEdge | undefined {
         let edgeFound;
         for (const edge of this) {
             if (pt.equalTo(edge.shape.start)) continue;

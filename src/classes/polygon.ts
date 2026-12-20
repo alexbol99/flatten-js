@@ -37,6 +37,7 @@ import {Point} from './point';
 import {Segment} from './segment';
 import {PlanarSet} from '../data_structures/planar_set';
 import {Edge} from './edge';
+import type {PolygonEdge} from './edge';
 import {Face} from './face';
 import {point2polygon, shape2polygon} from '../algorithms/distance_polygon';
 import {shape2planarSet} from '../algorithms/distance_linear';
@@ -71,7 +72,7 @@ export class Polygon {
     /** Container of faces (closed loops), may be empty */
     declare faces: PlanarSet<Face>;
     /** Container of edges */
-    declare edges: PlanarSet<Edge>;
+    declare edges: PlanarSet<PolygonEdge>;
 
     /**
      * Constructor creates new instance of polygon. With no arguments new polygon is empty.<br/>
@@ -89,7 +90,7 @@ export class Polygon {
     // Constructor arguments are parsed at runtime, as in 1.x; the overload above is the typed form
     constructor(...args: unknown[]) {
         this.faces = new PlanarSet<Face>();
-        this.edges = new PlanarSet<Edge>();
+        this.edges = new PlanarSet<PolygonEdge>();
 
         /* It may be array of something that may represent one loop (face) or
          array of arrays that represent multiple loops
@@ -288,17 +289,17 @@ export class Polygon {
         // Remove all faces
         this.faces.clear();
         for (const edge of this.edges) {
-            // Marks the edge as not assigned to a face yet
-            edge.face = null as unknown as Face;
+            // Marks the edge as not assigned to a face yet (until addFace() below links it again)
+            (edge as Edge).face = undefined;
         }
 
         // Restore faces
-        let first: Edge | undefined;
+        let first: PolygonEdge | undefined;
         let unassignedEdgeFound = true;
         while (unassignedEdgeFound) {
             unassignedEdgeFound = false;
             for (const edge of this.edges) {
-                if (edge.face === null) {
+                if ((edge as Edge).face === undefined) {
                     first = edge;
                     unassignedEdgeFound = true;
                     break;
@@ -322,7 +323,7 @@ export class Polygon {
      * @param edgeFrom Start of the chain of edges to be removed
      * @param edgeTo End of the chain of edges to be removed
      */
-    removeChain(face: Face, edgeFrom: Edge, edgeTo: Edge): void {
+    removeChain(face: Face, edgeFrom: PolygonEdge, edgeTo: PolygonEdge): void {
         // Special case: all edges removed
         if (edgeTo.next === edgeFrom) {
             this.deleteFace(face);
@@ -347,7 +348,7 @@ export class Polygon {
      * @param pt Point to be added as a new vertex
      * @param edge Edge to be split with new vertex and then trimmed from start
      */
-    addVertex(pt: Point, edge: Edge): Edge {
+    addVertex(pt: Point, edge: PolygonEdge): PolygonEdge {
         const shapes = edge.shape.split(pt);
         // if (shapes.length < 2) return;
 
@@ -359,7 +360,8 @@ export class Polygon {
             // point incident to edge end vertex, return edge itself
             return edge;
 
-        const newEdge = new Edge(shapes[0]);
+        // Linked into the face by insert() below
+        const newEdge = new Edge(shapes[0]) as PolygonEdge;
         const edgeBefore = edge.prev;
 
         /* Insert first split edge into linked list after edgeBefore */
@@ -384,7 +386,7 @@ export class Polygon {
      * Merge given edge with next edge and remove vertex between them
      * @param edge
      */
-    removeEndVertex(edge: Edge): void {
+    removeEndVertex(edge: PolygonEdge): void {
         const edge_next = edge.next;
         if (edge_next === edge) return;
         edge.face.merge_with_next_edge(edge);
@@ -495,8 +497,9 @@ export class Polygon {
             if (int_point1_curr.edge_before && int_point1_curr.edge_before.bv === INSIDE) {
                 const edgeFrom = int_point1_prev.edge_after!;
                 const edgeTo = int_point1_curr.edge_before;
-                // Edges of the multiline between two intersection points: they become polygon edges
-                let newEdges = multiline.getChain(edgeFrom, edgeTo) as unknown as Edge[];
+                // Edges of the multiline between two intersection points: they become polygon edges,
+                // linked into rings by insertBetweenIntPoints() and recreateFaces()
+                let newEdges = multiline.getChain(edgeFrom, edgeTo) as unknown as PolygonEdge[];
                 insertBetweenIntPoints(
                     intersections.int_points2[int_point1_prev.id],
                     intersections.int_points2[int_point1_curr.id],
@@ -504,7 +507,7 @@ export class Polygon {
                 );
                 newEdges.forEach(edge => newPoly.edges.add(edge));
 
-                newEdges = newEdges.reverse().map(edge => new Edge(edge.shape.reverse()));
+                newEdges = newEdges.reverse().map(edge => new Edge(edge.shape.reverse()) as PolygonEdge);
                 for (let k = 0; k < newEdges.length - 1; k++) {
                     newEdges[k].next = newEdges[k + 1];
                     newEdges[k + 1].prev = newEdges[k];
@@ -540,7 +543,7 @@ export class Polygon {
      * If point is a vertex, return the edge where the point is an end vertex, not a start one
      * @param pt
      */
-    findEdgeByPoint(pt: Point): Edge | undefined {
+    findEdgeByPoint(pt: Point): PolygonEdge | undefined {
         let edge;
         for (const face of this.faces) {
             edge = face.findEdgeByPoint(pt);

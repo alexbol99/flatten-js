@@ -173,12 +173,13 @@ export class Multiline extends LinkedList<MultilineEdge> {
     setOneEdgeArcLength(edge: MultilineEdge): void {
         if (edge === this.first) {
             edge.arc_length = 0.0;
-        } else if (edge.prev === this.first && isRay(edge.prev.shape)) {
+        } else if (edge.prev === this.first && isRay(edge.prev!.shape)) {
             // The leading ray has infinite length, so arc length is measured from its origin
             // (the start of this edge); points on the leading ray get negative arc length
             edge.arc_length = 0.0;
         } else {
-            edge.arc_length = edge.prev.arc_length + edge.prev.length;
+            // Not the first edge: it has a previous one
+            edge.arc_length = edge.prev!.arc_length + edge.prev!.length;
         }
     }
 
@@ -192,7 +193,7 @@ export class Multiline extends LinkedList<MultilineEdge> {
 
         let point = null;
         for (const edge of this) {
-            if (length >= edge.arc_length && (edge === this.last || length < edge.next.arc_length)) {
+            if (length >= edge.arc_length && (edge === this.last || length < edge.next!.arc_length)) {
                 point = edge.pointAtLength(length - edge.arc_length);
                 break;
             }
@@ -205,14 +206,14 @@ export class Multiline extends LinkedList<MultilineEdge> {
      * @param pt - point on edge that will be added as new vertex
      * @param edge - edge to split
      */
-    addVertex(pt: Point, edge: MultilineEdge): MultilineEdge {
+    addVertex(pt: Point, edge: MultilineEdge): MultilineEdge | undefined {
         // Issue #267: split the edge with respect to the direction of the multiline.
         // Plain shape.split() does not know that the first ray is traversed from infinity to its origin,
         // and Ray.split() returns a single ray when the point is its origin
         const shapes = this.splitEdgeShape(edge, pt);
 
         if (shapes[0] === null)
-            // point incident to edge start vertex, return previous edge
+            // point incident to edge start vertex, return previous edge (undefined at the start of the multiline)
             return edge.prev;
 
         if (shapes[1] === null)
@@ -238,7 +239,8 @@ export class Multiline extends LinkedList<MultilineEdge> {
      */
     getChain(edgeFrom: MultilineEdge, edgeTo: MultilineEdge): MultilineEdge[] {
         const edges = [];
-        for (let edge = edgeFrom; edge !== edgeTo.next; edge = edge.next) {
+        // edgeTo follows edgeFrom, so the chain ends before running past the last edge
+        for (let edge = edgeFrom; edge !== edgeTo.next; edge = edge.next!) {
             edges.push(edge);
         }
         return edges;
@@ -293,7 +295,7 @@ export class Multiline extends LinkedList<MultilineEdge> {
 
         // Edges before and after the split edge are copied without changes
         const before: MultilineEdgeShape[] = [];
-        for (let e = this.first!; e !== edge; e = e.next) {
+        for (let e = this.first!; e !== edge; e = e.next!) {
             before.push(e.shape.clone());
         }
         const after: MultilineEdgeShape[] = [];
