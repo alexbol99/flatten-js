@@ -762,6 +762,12 @@ describe('#Flatten.Polygon', function () {
         expect(newPolygon.faces.size).to.equal(1);
         expect(newPolygon.edges.size).to.equal(7);
     });
+    it('Can translate polygon by a pair of numbers, as by a vector', function () {
+        const polygon = new Polygon([point(0, 0), point(10, 0), point(10, 5), point(0, 5)]);
+        const byNumbers = polygon.translate(100, 50);
+        expect(byNumbers.toJSON()).to.deep.equal(polygon.translate(vector(100, 50)).toJSON());
+        expect(byNumbers.vertices[0]).to.deep.equal(point(100, 50));
+    });
     it('Can rotate polygon', function () {
         let points = [
             point(100, 20),

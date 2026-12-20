@@ -2,8 +2,6 @@
  * Created by Alex Bol on 3/17/2017.
  */
 
-'use strict';
-
 import CircularLinkedList from '../data_structures/circular_linked_list';
 import {CCW, ORIENTATION} from '../utils/constants';
 import {KIND, isArc, isBox, isCircle, isEdge, isPoint, isRect, isSegment} from '../utils/kind';
@@ -12,8 +10,29 @@ import {Point} from './point';
 import {Segment} from './segment';
 import {Arc} from './arc';
 import {Edge} from './edge';
+import type {PolygonEdge} from './edge';
 import {Polygon} from './polygon';
 import {EQ_0, LT, getTolerance} from '../utils/utils';
+import type {Orientation} from '../utils/constants';
+import type {Circle} from './circle';
+import type {Rect} from './rect';
+import type {PlanarSet} from '../data_structures/planar_set';
+import type {ShapeJSON} from './shape';
+
+/** A point given as a pair of numbers */
+export type NumericPair = [number, number];
+
+/**
+ * A closed loop given as an array of points, of pairs of numbers, or of segments and arcs
+ * (or their JSON, as <code>polygon.toJSON()</code> writes it)
+ */
+export type LoopOfShapes = Array<Point | NumericPair | Segment | Arc | ShapeJSON>;
+
+/**
+ * Arguments of a new face after the polygon: a loop, a face to copy, a circle, a box or
+ * a rectangle, or the first and the last edges of a loop already linked (used by boolean operations)
+ */
+export type FaceArgs = [loop: LoopOfShapes | Face | Circle | Box | Rect] | [first: Edge, last: Edge];
 
 /**
  * Class representing a face (closed loop) in a [polygon]{@link Polygon} object.
@@ -37,30 +56,46 @@ import {EQ_0, LT, getTolerance} from '../utils/utils';
  *   edge = edge.next;
  * } while (edge != face.first)
  */
-export class Face extends CircularLinkedList {
+export class Face extends CircularLinkedList<PolygonEdge> {
     /**
      * Type brand, see src/utils/kind.js
      * @ignore
      */
-    get [KIND]() {
+    get [KIND](): 'face' {
         return 'face';
     }
 
-    constructor(polygon, ...args) {
+    /**
+     * Reference to the first edge in face. Typed as set: a face of a polygon is never empty
+     * (polygon.addFace() with no arguments is not part of the typed API)
+     */
+    declare first: PolygonEdge;
+    /** Reference to the last edge in face */
+    declare last: PolygonEdge;
+    /**
+     * Cached bounding box
+     * @internal
+     */
+    declare _box: Box | undefined;
+    /**
+     * Cached orientation
+     * @internal
+     */
+    declare _orientation: Orientation | undefined;
+
+    /**
+     * Face is not built with its constructor, but with [polygon.addFace()]{@link Polygon#addFace}
+     * @param polygon - polygon whose edges container gets the edges of the face
+     * @param args - loop of the face, see {@link FaceArgs}
+     */
+    constructor(polygon: Polygon, ...args: FaceArgs) {
         super(); // construct empty list of edges
-        /**
-         * Reference to the first edge in face
-         */
-        // this.first;
-        /**
-         * Reference to the last edge in face
-         */
-        // this.last;
 
         this._box = undefined; // new Box();
         this._orientation = undefined;
 
-        if (args.length === 0) {
+        // An empty face: not part of the typed API, kept at runtime as in 1.x
+        if ((args as unknown[]).length === 0) {
             return;
         }
 
@@ -71,7 +106,7 @@ export class Face extends CircularLinkedList {
         if (args.length === 1) {
             if (args[0] instanceof Array) {
                 // let argsArray = args[0];
-                let shapes = args[0]; // argsArray[0];
+                const shapes: unknown[] = args[0]; // argsArray[0];
                 if (shapes.length === 0) return;
 
                 /* array of Points */
@@ -80,7 +115,7 @@ export class Face extends CircularLinkedList {
                         return isPoint(shape);
                     })
                 ) {
-                    let segments = Face.points2segments(shapes);
+                    const segments = Face.points2segments(shapes as Point[]);
                     this.shapes2face(polygon.edges, segments);
                 }
                 /* array of points as pairs of numbers */
@@ -89,8 +124,8 @@ export class Face extends CircularLinkedList {
                         return shape instanceof Array && shape.length === 2;
                     })
                 ) {
-                    let points = shapes.map(shape => new Point(shape[0], shape[1]));
-                    let segments = Face.points2segments(points);
+                    const points = (shapes as NumericPair[]).map(shape => new Point(shape[0], shape[1]));
+                    const segments = Face.points2segments(points);
                     this.shapes2face(polygon.edges, segments);
                 }
                 /* array of segments ot arcs */
@@ -99,21 +134,22 @@ export class Face extends CircularLinkedList {
                         return isSegment(shape) || isArc(shape);
                     })
                 ) {
-                    this.shapes2face(polygon.edges, shapes);
+                    this.shapes2face(polygon.edges, shapes as Array<Segment | Arc>);
                 }
                 // this is from JSON.parse object
                 else if (
                     shapes.every(shape => {
-                        return shape.name === 'segment' || shape.name === 'arc';
+                        return (shape as ShapeJSON).name === 'segment' || (shape as ShapeJSON).name === 'arc';
                     })
                 ) {
-                    let flattenShapes = [];
-                    for (let shape of shapes) {
+                    const flattenShapes: Array<Segment | Arc> = [];
+                    for (const shape of shapes as ShapeJSON[]) {
                         let flattenShape;
+                        // Segment-like and arc-like objects, as the constructors parse them
                         if (shape.name === 'segment') {
-                            flattenShape = new Segment(shape);
+                            flattenShape = new Segment(shape as unknown as Segment);
                         } else {
-                            flattenShape = new Arc(shape);
+                            flattenShape = new Arc(shape as unknown as Arc);
                         }
                         flattenShapes.push(flattenShape);
                     }
@@ -122,10 +158,10 @@ export class Face extends CircularLinkedList {
             }
             /* Create new face and copy edges into polygon.edges set */
             else if (args[0] instanceof Face) {
-                let face = args[0];
+                const face = args[0];
                 this.first = face.first;
                 this.last = face.last;
-                for (let edge of face) {
+                for (const edge of face) {
                     polygon.edges.add(edge);
                 }
             }
@@ -135,7 +171,7 @@ export class Face extends CircularLinkedList {
             }
             /* Instantiate face from a box or a rectangle in CCW orientation */
             else if (isBox(args[0]) || isRect(args[0])) {
-                let box = args[0];
+                const box = args[0];
                 this.shapes2face(polygon.edges, [
                     new Segment(new Point(box.xmin, box.ymin), new Point(box.xmax, box.ymin)),
                     new Segment(new Point(box.xmax, box.ymin), new Point(box.xmax, box.ymax)),
@@ -148,8 +184,8 @@ export class Face extends CircularLinkedList {
         /* THIS METHOD WILL BE USED BY BOOLEAN OPERATIONS */
         /* Assume that edges already copied to polygon.edges set in the clip algorithm !!! */
         if (args.length === 2 && isEdge(args[0]) && isEdge(args[1])) {
-            this.first = args[0]; // first edge in face or undefined
-            this.last = args[1]; // last edge in face or undefined
+            this.first = args[0] as PolygonEdge; // first edge in face or undefined
+            this.last = args[1] as PolygonEdge; // last edge in face or undefined
             this.last.next = this.first;
             this.first.prev = this.last;
 
@@ -163,36 +199,32 @@ export class Face extends CircularLinkedList {
 
     /**
      * Return array of edges from first to last
-     * @returns {PolygonEdge[]}
      */
-    get edges() {
+    get edges(): PolygonEdge[] {
         return this.toArray();
     }
 
     /**
      * Return array of vertices from first to last
-     * @returns {Point[]}
      */
-    get vertices() {
+    get vertices(): Point[] {
         return this.edges.map(edge => edge.shape.start.clone());
     }
 
     /**
      * Return array of shapes which comprise the face
-     * @returns {Array<Segment | Arc>}
      */
-    get shapes() {
+    get shapes(): Array<Segment | Arc> {
         return this.edges.map(edge => edge.shape.clone());
     }
 
     /**
      * Return bounding box of the face
-     * @returns {Box}
      */
-    get box() {
+    get box(): Box {
         if (this._box === undefined) {
             let box = new Box();
-            for (let edge of this) {
+            for (const edge of this) {
                 box = box.merge(edge.box);
             }
             this._box = box;
@@ -202,21 +234,19 @@ export class Face extends CircularLinkedList {
 
     /**
      * Get all edges length
-     * @returns {number}
      */
-    get perimeter() {
+    get perimeter(): number {
         return this.last.arc_length + this.last.length;
     }
 
     /**
      * Get point on face boundary at given length
-     * @param {number} length - The length along the face boundary
-     * @returns {Point}
+     * @param length - The length along the face boundary
      */
-    pointAtLength(length) {
+    pointAtLength(length: number): Point | null {
         if (length > this.perimeter || length < 0) return null;
         let point = null;
-        for (let edge of this) {
+        for (const edge of this) {
             if (length >= edge.arc_length && (edge === this.last || length < edge.next.arc_length)) {
                 point = edge.pointAtLength(length - edge.arc_length);
                 break;
@@ -225,8 +255,8 @@ export class Face extends CircularLinkedList {
         return point;
     }
 
-    static points2segments(points) {
-        let segments = [];
+    static points2segments(points: Point[]): Segment[] {
+        const segments = [];
         for (let i = 0; i < points.length; i++) {
             // skip zero length segment
             if (points[i].equalTo(points[(i + 1) % points.length])) continue;
@@ -235,9 +265,9 @@ export class Face extends CircularLinkedList {
         return segments;
     }
 
-    shapes2face(edges, shapes) {
-        for (let shape of shapes) {
-            let edge = new Edge(shape);
+    shapes2face(edges: PlanarSet<PolygonEdge>, shapes: Array<Segment | Arc>): void {
+        for (const shape of shapes) {
+            const edge = new Edge(shape) as PolygonEdge; // linked by append()
             this.append(edge);
             // this.box = this.box.merge(shape.box);
             edges.add(edge);
@@ -247,13 +277,13 @@ export class Face extends CircularLinkedList {
 
     /**
      * Append edge after the last edge of the face (and before the first edge). <br/>
-     * @param {Edge} edge - Edge to be appended to the linked list
-     * @returns {Face}
+     * @param edge - Edge to be appended to the linked list
      */
-    append(edge) {
-        super.append(edge);
+    append(edge: Edge): this {
+        // The edge becomes a PolygonEdge here: append() links it into the ring and sets its face
+        super.append(edge as PolygonEdge);
         // set arc length
-        this.setOneEdgeArcLength(edge);
+        this.setOneEdgeArcLength(edge as PolygonEdge);
         edge.face = this;
         // edges.add(edge);      // Add new edges into edges container
         return this;
@@ -261,24 +291,23 @@ export class Face extends CircularLinkedList {
 
     /**
      * Insert edge newEdge into the linked list after the edge edgeBefore <br/>
-     * @param {Edge} newEdge - Edge to be inserted into linked list
-     * @param {Edge} edgeBefore - Edge to insert newEdge after it
-     * @returns {Face}
+     * @param newEdge - Edge to be inserted into linked list
+     * @param edgeBefore - Edge to insert newEdge after it
      */
-    insert(newEdge, edgeBefore) {
-        super.insert(newEdge, edgeBefore);
+    insert(newEdge: Edge, edgeBefore?: Edge | null): this {
+        // The edge becomes a PolygonEdge here, as in append()
+        super.insert(newEdge as PolygonEdge, edgeBefore as PolygonEdge | null | undefined);
         // set arc length
-        this.setOneEdgeArcLength(newEdge);
+        this.setOneEdgeArcLength(newEdge as PolygonEdge);
         newEdge.face = this;
         return this;
     }
 
     /**
      * Remove the given edge from the linked list of the face <br/>
-     * @param {Edge} edge - Edge to be removed
-     * @returns {Face}
+     * @param edge - Edge to be removed
      */
-    remove(edge) {
+    remove(edge: PolygonEdge): this {
         super.remove(edge);
         // Recalculate arc length
         this.setArcLength();
@@ -289,10 +318,9 @@ export class Face extends CircularLinkedList {
      * Merge current edge with the next edge. Given edge will be extended,
      * next edge after it will be removed. The distortion of the polygon
      * is on the responsibility of the user of this method
-     * @param {Edge} edge - edge to be extended
-     * @returns {Face}
+     * @param edge - edge to be extended
      */
-    merge_with_next_edge(edge) {
+    merge_with_next_edge(edge: PolygonEdge): this {
         edge.shape.end.x = edge.next.shape.end.x;
         edge.shape.end.y = edge.next.shape.end.y;
         this.remove(edge.next);
@@ -304,9 +332,9 @@ export class Face extends CircularLinkedList {
      * all edges starts and ends swapped, direction of arcs inverted. If face was oriented
      * clockwise, it becomes counterclockwise and vice versa
      */
-    reverse() {
+    reverse(): void {
         // collect edges in revert order with reverted shapes
-        let edges = [];
+        const edges = [];
         let edge_tmp = this.last;
         do {
             // reverse shape
@@ -316,9 +344,10 @@ export class Face extends CircularLinkedList {
         } while (edge_tmp !== this.last);
 
         // restore linked list
-        this.first = undefined;
-        this.last = undefined;
-        for (let edge of edges) {
+        // Emptied for a moment, then linked again below
+        this.first = undefined as unknown as PolygonEdge;
+        this.last = undefined as unknown as PolygonEdge;
+        for (const edge of edges) {
             if (this.first === undefined) {
                 edge.prev = edge;
                 edge.next = edge;
@@ -351,14 +380,14 @@ export class Face extends CircularLinkedList {
      * Set arc_length property for each of the edges in the face.
      * Arc_length of the edge it the arc length from the first edge of the face
      */
-    setArcLength() {
-        for (let edge of this) {
+    setArcLength(): void {
+        for (const edge of this) {
             this.setOneEdgeArcLength(edge);
             edge.face = this;
         }
     }
 
-    setOneEdgeArcLength(edge) {
+    setOneEdgeArcLength(edge: PolygonEdge): void {
         if (edge === this.first) {
             edge.arc_length = 0.0;
         } else {
@@ -368,9 +397,8 @@ export class Face extends CircularLinkedList {
 
     /**
      * Returns the absolute value of the area of the face
-     * @returns {number}
      */
-    area() {
+    area(): number {
         return Math.abs(this.signedArea());
     }
 
@@ -380,12 +408,11 @@ export class Face extends CircularLinkedList {
      * Then the area will be positive if the orientation of the face is clockwise,
      * and negative if orientation is counterclockwise.
      * It may be zero if polygon is degenerated.
-     * @returns {number}
      */
-    signedArea() {
+    signedArea(): number {
         let sArea = 0;
-        let ymin = this.box.ymin;
-        for (let edge of this) {
+        const ymin = this.box.ymin;
+        for (const edge of this) {
             sArea += edge.shape.definiteIntegral(ymin);
         }
         return sArea;
@@ -398,11 +425,10 @@ export class Face extends CircularLinkedList {
      * When the integral ("signed area") will be negative, direction is counterclockwise,
      * when positive - clockwise and when it is zero, polygon is not orientable.
      * See {@link https://mathinsight.org/greens_theorem_find_area}
-     * @returns {number}
      */
-    orientation() {
+    orientation(): Orientation {
         if (this._orientation === undefined) {
-            let area = this.signedArea();
+            const area = this.signedArea();
             if (EQ_0(area)) {
                 this._orientation = ORIENTATION.NOT_ORIENTABLE;
             } else if (LT(area, 0)) {
@@ -418,25 +444,24 @@ export class Face extends CircularLinkedList {
      * Returns true if face of the polygon is simple (no self-intersection points found)
      * NOTE: this method is incomplete because it does not exclude touching points.
      * Self intersection test should check if polygon change orientation in the test point.
-     * @param {PlanarSet} edges - reference to polygon edges to provide search index
-     * @returns {boolean}
+     * @param edges - reference to polygon edges to provide search index
      */
-    isSimple(edges) {
-        let ip = Face.getSelfIntersections(this, edges, true);
+    isSimple(edges: PlanarSet<PolygonEdge>): boolean {
+        const ip = Face.getSelfIntersections(this, edges, true);
         return ip.length === 0;
     }
 
-    static getSelfIntersections(face, edges, exitOnFirst = false) {
-        let int_points = [];
+    static getSelfIntersections(face: Face, edges: PlanarSet<PolygonEdge>, exitOnFirst = false): Point[] {
+        const int_points = [];
 
         // calculate intersections
-        for (let edge1 of face) {
+        for (const edge1 of face) {
             // Request edges of polygon in the box of edge1, extended by the tolerance,
             // so that edges touching within DP_TOL are compared too (issue #207)
-            let resp = edges.search(edge1.box.extend(getTolerance()));
+            const resp = edges.search(edge1.box.extend(getTolerance()));
 
             // for each edge2 in response
-            for (let edge2 of resp) {
+            for (const edge2 of resp) {
                 // Skip itself
                 if (edge1 === edge2) continue;
 
@@ -448,10 +473,10 @@ export class Face extends CircularLinkedList {
                     continue;
 
                 // calculate intersections between edge1 and edge2
-                let ip = edge1.shape.intersect(edge2.shape);
+                const ip = edge1.shape.intersect(edge2.shape);
 
                 // for each intersection point
-                for (let pt of ip) {
+                for (const pt of ip) {
                     // skip start-end connections
                     if (pt.equalTo(edge1.start) && pt.equalTo(edge2.end) && edge2 === edge1.prev) continue;
                     if (pt.equalTo(edge1.end) && pt.equalTo(edge2.start) && edge2 === edge1.next) continue;
@@ -471,12 +496,11 @@ export class Face extends CircularLinkedList {
 
     /**
      * Returns edge which contains given point
-     * @param {Point} pt - test point
-     * @returns {Edge}
+     * @param pt - test point
      */
-    findEdgeByPoint(pt) {
+    findEdgeByPoint(pt: Point): PolygonEdge | undefined {
         let edgeFound;
-        for (let edge of this) {
+        for (const edge of this) {
             if (pt.equalTo(edge.shape.start)) continue;
             if (pt.equalTo(edge.shape.end) || edge.shape.contains(pt)) {
                 edgeFound = edge;
@@ -488,23 +512,21 @@ export class Face extends CircularLinkedList {
 
     /**
      * Returns new polygon created from one face
-     * @returns {Polygon}
      */
-    toPolygon() {
+    toPolygon(): Polygon {
         return new Polygon(this.shapes);
     }
 
-    toJSON() {
+    toJSON(): ShapeJSON[] {
         return this.edges.map(edge => edge.toJSON());
     }
 
     /**
      * Returns string to be assigned to "d" attribute inside defined "path"
-     * @returns {string}
      */
-    svg() {
+    svg(): string {
         let svgStr = `M${this.first.start.x},${this.first.start.y}`;
-        for (let edge of this) {
+        for (const edge of this) {
             svgStr += edge.svg();
         }
         svgStr += ` z`;

@@ -424,6 +424,15 @@ describe('#Flatten.Multiline', function () {
 
         expect(str).not.to.be.empty;
     });
+    it('May translate multiline by a vector or by a pair of numbers', function () {
+        const ml = new Flatten.Multiline([
+            segment(point(0, 0), point(50, 100)),
+            segment(point(50, 100), point(100, 75))
+        ]);
+        const byNumbers = ml.translate(10, -5);
+        expect(byNumbers.toJSON()).to.deep.equal(ml.translate(vector(10, -5)).toJSON());
+        expect(byNumbers.vertices).to.deep.equal([point(10, -5), point(60, 95), point(110, 70)]);
+    });
     it('May create points string to be inserted into "points" atrtibute', function () {
         let shapes = [segment(point(0, 0), point(50, 100)), segment(point(50, 100), point(100, 0))];
         let ml = new Flatten.Multiline(shapes);

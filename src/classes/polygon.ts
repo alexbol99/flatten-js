@@ -2,8 +2,6 @@
  * Created by Alex Bol on 3/15/2017.
  */
 
-'use strict';
-
 import {ray_shoot} from '../algorithms/ray_shooting';
 import * as Intersection from '../algorithms/intersection';
 import * as Relations from '../algorithms/relation';
@@ -39,26 +37,42 @@ import {Point} from './point';
 import {Segment} from './segment';
 import {PlanarSet} from '../data_structures/planar_set';
 import {Edge} from './edge';
+import type {PolygonEdge} from './edge';
 import {Face} from './face';
 import {point2polygon, shape2polygon} from '../algorithms/distance_polygon';
 import {shape2planarSet} from '../algorithms/distance_linear';
 import {LT} from '../utils/utils';
 import {Errors} from '../utils/errors';
+import type {Orientation} from '../utils/constants';
+import type {SVGAttributes} from '../utils/attributes';
+import type {Circle} from './circle';
+import type {Line} from './line';
+import type {Rect} from './rect';
+import type {FaceArgs, LoopOfShapes, NumericPair} from './face';
+import type {ShapeJSON} from './shape';
+import type {AnyShape, DistanceResult, IntersectionPoint, PointLike} from '../types';
+
+/** Several loops: each one a loop of shapes, or (GeoJSON style) an array of loops of numeric pairs */
+export type MultiLoopOfShapes = Array<LoopOfShapes | NumericPair[][]>;
 
 /**
  * Class representing a polygon.<br/>
  * Polygon in FlattenJS is a multipolygon comprised from a set of [faces]{@link Face}. <br/>
  * Face, in turn, is a closed loop of [edges]{@link Edge}, where edge may be segment or circular arc<br/>
- * @type {Polygon}
  */
 export class Polygon {
     /**
      * Type brand, see src/utils/kind.js
      * @ignore
      */
-    get [KIND]() {
+    get [KIND](): 'polygon' {
         return 'polygon';
     }
+
+    /** Container of faces (closed loops), may be empty */
+    declare faces: PlanarSet<Face>;
+    /** Container of edges */
+    declare edges: PlanarSet<PolygonEdge>;
 
     /**
      * Constructor creates new instance of polygon. With no arguments new polygon is empty.<br/>
@@ -70,37 +84,31 @@ export class Polygon {
      * - array of numeric pairs which represent points <br/>
      * - box or circle object <br/>
      * Alternatively, it is possible to use polygon.addFace method
-     * @param {args} - array of shapes or array of arrays
+     * @param args - array of shapes or array of arrays
      */
-    constructor() {
-        /**
-         * Container of faces (closed loops), may be empty
-         * @type {PlanarSet}
-         */
-        this.faces = new PlanarSet();
-        /**
-         * Container of edges
-         * @type {PlanarSet}
-         */
-        this.edges = new PlanarSet();
+    constructor(loops?: LoopOfShapes | MultiLoopOfShapes | Circle | Box | Rect);
+    // Constructor arguments are parsed at runtime, as in 1.x; the overload above is the typed form
+    constructor(...args: unknown[]) {
+        this.faces = new PlanarSet<Face>();
+        this.edges = new PlanarSet<PolygonEdge>();
 
         /* It may be array of something that may represent one loop (face) or
          array of arrays that represent multiple loops
          */
-        let args = [...arguments];
         if (
             args.length === 1 &&
             ((args[0] instanceof Array && args[0].length > 0) || isCircle(args[0]) || isBox(args[0]) || isRect(args[0]))
         ) {
-            let argsArray = args[0];
+            const argsArray = args[0] as unknown[] | Circle | Box | Rect;
             if (
                 args[0] instanceof Array &&
                 args[0].every(loop => {
                     return loop instanceof Array;
                 })
             ) {
+                const loops = args[0] as unknown[][];
                 if (
-                    argsArray.every(el => {
+                    loops.every(el => {
                         return (
                             el instanceof Array &&
                             el.length === 2 &&
@@ -109,9 +117,9 @@ export class Polygon {
                         );
                     })
                 ) {
-                    this.faces.add(new Face(this, argsArray)); // one-loop polygon as array of pairs of numbers
+                    this.faces.add(new Face(this, loops as NumericPair[])); // one-loop polygon as array of pairs of numbers
                 } else {
-                    for (let loop of argsArray) {
+                    for (const loop of loops) {
                         // multi-loop polygon
                         /* Check extra level of nesting for GeoJSON-style multi polygons */
                         if (
@@ -126,33 +134,31 @@ export class Polygon {
                                 );
                             })
                         ) {
-                            for (let loop1 of loop) {
+                            for (const loop1 of loop as NumericPair[][]) {
                                 this.faces.add(new Face(this, loop1));
                             }
                         } else {
-                            this.faces.add(new Face(this, loop));
+                            this.faces.add(new Face(this, loop as LoopOfShapes));
                         }
                     }
                 }
             } else {
-                this.faces.add(new Face(this, argsArray)); // one-loop polygon
+                this.faces.add(new Face(this, argsArray as LoopOfShapes | Circle | Box | Rect)); // one-loop polygon
             }
         }
     }
 
     /**
      * (Getter) Returns bounding box of the polygon
-     * @returns {Box}
      */
-    get box() {
+    get box(): Box {
         return [...this.faces].reduce((acc, face) => acc.merge(face.box), new Box());
     }
 
     /**
      * (Getter) Returns array of vertices
-     * @returns {Array}
      */
-    get vertices() {
+    get vertices(): Point[] {
         return [...this.faces].flatMap(face => face.vertices);
         // return [...this.edges].map(edge => edge.start);
     }
@@ -175,11 +181,10 @@ export class Polygon {
      * (segment.intersect(polygon) asks the polygon), the argument's adopt() applies first.
      * Results of this object's own class are built by create(), not passed here. Getters
      * (start, end, center, box, vertices) and edges and faces of polygons are not passed here.
-     * @protected
-     * @param {Object} shape - result built by the library
-     * @returns {Object} the shape to return to the caller
+     * @param shape - result built by the library
+     * @returns the shape to return to the caller
      */
-    adopt(shape) {
+    protected adopt<T>(shape: T): T {
         return shape;
     }
 
@@ -188,20 +193,18 @@ export class Polygon {
      * Methods that return a polygon build it here, so a subclass gets instances of the subclass back.
      * Methods always call it with no arguments and then add faces. Override it in a subclass whose
      * constructor takes different arguments.
-     * @protected
-     * @returns {Polygon} new instance of this.constructor
+     * @returns new instance of this.constructor
      */
-    create() {
-        return new this.constructor();
+    protected create(): this {
+        return new (this.constructor as PolygonConstructor<this>)();
     }
 
     /**
      * Create new cloned instance of the polygon
-     * @returns {Polygon}
      */
-    clone() {
-        let polygon = this.create();
-        for (let face of this.faces) {
+    clone(): this {
+        const polygon = this.create();
+        for (const face of this.faces) {
             polygon.addFace(face.shapes);
         }
         return polygon;
@@ -210,9 +213,8 @@ export class Polygon {
     /**
      * Create a polygon from an array of polygons. Each polygon is an outer face with all containing inner faces
      * @param polygons
-     * @returns {Polygon}
      */
-    createFromArray(polygons) {
+    createFromArray(polygons: Polygon[]): this {
         const newPolygon = this.create();
         polygons.forEach(polygon => [...polygon.faces].forEach(face => newPolygon.addFace(face.shapes)));
         return newPolygon;
@@ -220,9 +222,8 @@ export class Polygon {
 
     /**
      * Return true is polygon has no edges or faces
-     * @returns {boolean}
      */
-    isEmpty() {
+    isEmpty(): boolean {
         return this.edges.size === 0 || this.faces.size === 0;
     }
 
@@ -232,12 +233,11 @@ export class Polygon {
      * 1. All faces are simple polygons (there are no self-intersected polygons) <br/>
      * 2. All faces are orientable and there is no island inside island or hole inside hole - TODO <br/>
      * 3. There is no intersections between faces (excluding touching) - TODO <br/>
-     * @returns {boolean}
      */
-    isValid() {
+    isValid(): boolean {
         let valid = true;
         // 1. Polygon is invalid if at least one face is not simple
-        for (let face of this.faces) {
+        for (const face of this.faces) {
             if (!face.isSimple(this.edges)) {
                 valid = false;
                 break;
@@ -250,36 +250,33 @@ export class Polygon {
 
     /**
      * Returns area of the polygon. Area of an island will be added, area of a hole will be subtracted
-     * @returns {number}
      */
-    area() {
-        let signedArea = [...this.faces].reduce((acc, face) => acc + face.signedArea(), 0);
+    area(): number {
+        const signedArea = [...this.faces].reduce((acc, face) => acc + face.signedArea(), 0);
         return Math.abs(signedArea);
     }
 
     /**
      * Add a new face to polygon. Returns added face
-     * @param {Point[]|Segment[]|Arc[]|Circle|Box|Rect} args -  new face may be create with one of the following ways: <br/>
+     * @param args -  new face may be create with one of the following ways: <br/>
      * 1) array of points that describe closed path (edges are segments) <br/>
      * 2) array of shapes (segments and arcs) which describe closed path <br/>
      * 3) circle - will be added as counterclockwise arc <br/>
      * 4) box - will be added as counterclockwise rectangle <br/>
      * You can chain method face.reverse() is you need to change direction of the creates face
-     * @returns {Face}
      */
-    addFace(...args) {
-        let face = new Face(this, ...args);
+    addFace(...args: FaceArgs): Face {
+        const face = new Face(this, ...args);
         this.faces.add(face);
         return face;
     }
 
     /**
      * Delete existing face from polygon
-     * @param {Face} face Face to be deleted
-     * @returns {boolean}
+     * @param face Face to be deleted
      */
-    deleteFace(face) {
-        for (let edge of face) {
+    deleteFace(face: Face): boolean {
+        for (const edge of face) {
             this.edges.delete(edge);
         }
         return this.faces.delete(face);
@@ -288,20 +285,21 @@ export class Polygon {
     /**
      * Clear all faces and create new faces from edges
      */
-    recreateFaces() {
+    recreateFaces(): void {
         // Remove all faces
         this.faces.clear();
-        for (let edge of this.edges) {
-            edge.face = null;
+        for (const edge of this.edges) {
+            // Marks the edge as not assigned to a face yet (until addFace() below links it again)
+            (edge as Edge).face = undefined;
         }
 
         // Restore faces
-        let first;
+        let first: PolygonEdge | undefined;
         let unassignedEdgeFound = true;
         while (unassignedEdgeFound) {
             unassignedEdgeFound = false;
-            for (let edge of this.edges) {
-                if (edge.face === null) {
+            for (const edge of this.edges) {
+                if ((edge as Edge).face === undefined) {
                     first = edge;
                     unassignedEdgeFound = true;
                     break;
@@ -309,23 +307,23 @@ export class Polygon {
             }
 
             if (unassignedEdgeFound) {
-                let last = first;
+                let last = first!;
                 do {
                     last = last.next;
                 } while (last.next !== first);
 
-                this.addFace(first, last);
+                this.addFace(first!, last);
             }
         }
     }
 
     /**
      * Delete chain of edges from the face.
-     * @param {Face} face Face to remove chain
-     * @param {Edge} edgeFrom Start of the chain of edges to be removed
-     * @param {Edge} edgeTo End of the chain of edges to be removed
+     * @param face Face to remove chain
+     * @param edgeFrom Start of the chain of edges to be removed
+     * @param edgeTo End of the chain of edges to be removed
      */
-    removeChain(face, edgeFrom, edgeTo) {
+    removeChain(face: Face, edgeFrom: PolygonEdge, edgeTo: PolygonEdge): void {
         // Special case: all edges removed
         if (edgeTo.next === edgeFrom) {
             this.deleteFace(face);
@@ -347,12 +345,11 @@ export class Polygon {
      * and inserted before current edge.
      * Current edge is trimmed and updated.
      * Method returns new edge added. If no edge added, it returns edge before vertex
-     * @param {Point} pt Point to be added as a new vertex
-     * @param {Edge} edge Edge to be split with new vertex and then trimmed from start
-     * @returns {Edge}
+     * @param pt Point to be added as a new vertex
+     * @param edge Edge to be split with new vertex and then trimmed from start
      */
-    addVertex(pt, edge) {
-        let shapes = edge.shape.split(pt);
+    addVertex(pt: Point, edge: PolygonEdge): PolygonEdge {
+        const shapes = edge.shape.split(pt);
         // if (shapes.length < 2) return;
 
         if (shapes[0] === null)
@@ -363,8 +360,9 @@ export class Polygon {
             // point incident to edge end vertex, return edge itself
             return edge;
 
-        let newEdge = new Edge(shapes[0]);
-        let edgeBefore = edge.prev;
+        // Linked into the face by insert() below
+        const newEdge = new Edge(shapes[0]) as PolygonEdge;
+        const edgeBefore = edge.prev;
 
         /* Insert first split edge into linked list after edgeBefore */
         edge.face.insert(newEdge, edgeBefore);
@@ -386,9 +384,9 @@ export class Polygon {
 
     /**
      * Merge given edge with next edge and remove vertex between them
-     * @param {Edge} edge
+     * @param edge
      */
-    removeEndVertex(edge) {
+    removeEndVertex(edge: PolygonEdge): void {
         const edge_next = edge.next;
         if (edge_next === edge) return;
         edge.face.merge_with_next_edge(edge);
@@ -399,9 +397,8 @@ export class Polygon {
      * Cut polygon with multiline and return a new polygon
      * The cutting is done by intersection of multiline with edges of the polygon.
      * @param multiline
-     * @returns {Polygon}
      */
-    cut(multiline) {
+    cut(multiline: Multiline): this {
         const polygons = this.splitToIslands();
         const result = polygons
             .flatMap(polygon => polygon._cutSingleIsland(multiline))
@@ -411,28 +408,28 @@ export class Polygon {
 
     /**
      * Cut polygon with multiline and return a new polygon
-     * @param {Multiline} multiline
-     * @returns {Polygon}
+     * @param inputMultiline
+     * @internal Helper of cut()
      */
-    _cutSingleIsland(inputMultiline) {
-        let newPoly = this.clone();
+    _cutSingleIsland(inputMultiline: Multiline): this {
+        const newPoly = this.clone();
         const multiline = inputMultiline.clone();
 
         // smart intersections
-        let intersections = {
-            int_points1: [],
-            int_points2: [],
-            int_points1_sorted: [],
-            int_points2_sorted: []
+        const intersections = {
+            int_points1: [] as IntersectionPoint[],
+            int_points2: [] as IntersectionPoint[],
+            int_points1_sorted: [] as IntersectionPoint[],
+            int_points2_sorted: [] as IntersectionPoint[]
         };
 
         // intersect each edge of multiline with each edge of the polygon
         // and create smart intersections
-        for (let edge1 of multiline.edges) {
-            for (let edge2 of newPoly.edges) {
-                let ip = intersectEdge2Edge(edge1, edge2);
+        for (const edge1 of multiline.edges) {
+            for (const edge2 of newPoly.edges) {
+                const ip: Point[] = intersectEdge2Edge(edge1, edge2);
                 // for each intersection point
-                for (let pt of ip) {
+                for (const pt of ip) {
                     addToIntPoints(edge1, pt, intersections.int_points1);
                     addToIntPoints(edge2, pt, intersections.int_points2);
                 }
@@ -464,13 +461,14 @@ export class Polygon {
         calculateInclusionFlags(intersections.int_points1, newPoly);
 
         // filter intersections between two edges that got same inclusion flag
-        for (let int_point1 of intersections.int_points1_sorted) {
+        for (const int_point1 of intersections.int_points1_sorted) {
             if (
                 int_point1.edge_before &&
                 int_point1.edge_after &&
                 int_point1.edge_before.bv === int_point1.edge_after.bv
             ) {
-                intersections.int_points2[int_point1.id] = -1; // to be filtered out
+                // A number in place of the point: it has no id, so the filter below drops it
+                (intersections.int_points2 as unknown[])[int_point1.id] = -1; // to be filtered out
                 int_point1.id = -1; // to be filtered out
             }
         }
@@ -491,15 +489,17 @@ export class Polygon {
         intersections.int_points2_sorted = getSortedArray(intersections.int_points2);
 
         // Add new inner edges between intersection points
-        let int_point1_prev;
-        let int_point1_curr;
+        let int_point1_prev: IntersectionPoint;
+        let int_point1_curr: IntersectionPoint;
         for (let i = 1; i < intersections.int_points1_sorted.length; i++) {
             int_point1_curr = intersections.int_points1_sorted[i];
             int_point1_prev = intersections.int_points1_sorted[i - 1];
             if (int_point1_curr.edge_before && int_point1_curr.edge_before.bv === INSIDE) {
-                let edgeFrom = int_point1_prev.edge_after;
-                let edgeTo = int_point1_curr.edge_before;
-                let newEdges = multiline.getChain(edgeFrom, edgeTo);
+                const edgeFrom = int_point1_prev.edge_after!;
+                const edgeTo = int_point1_curr.edge_before;
+                // Edges of the multiline between two intersection points: they become polygon edges,
+                // linked into rings by insertBetweenIntPoints() and recreateFaces()
+                let newEdges = multiline.getChain(edgeFrom, edgeTo) as unknown as PolygonEdge[];
                 insertBetweenIntPoints(
                     intersections.int_points2[int_point1_prev.id],
                     intersections.int_points2[int_point1_curr.id],
@@ -507,7 +507,7 @@ export class Polygon {
                 );
                 newEdges.forEach(edge => newPoly.edges.add(edge));
 
-                newEdges = newEdges.reverse().map(edge => new Edge(edge.shape.reverse()));
+                newEdges = newEdges.reverse().map(edge => new Edge(edge.shape.reverse()) as PolygonEdge);
                 for (let k = 0; k < newEdges.length - 1; k++) {
                     newEdges[k].next = newEdges[k + 1];
                     newEdges[k + 1].prev = newEdges[k];
@@ -530,23 +530,22 @@ export class Polygon {
     /**
      * A special case of cut() function
      * The return is a polygon cut with line
-     * @param {Line} line - cutting line
-     * @returns {Polygon} newPoly - resulted polygon
+     * @param line - cutting line
+     * @returns newPoly - resulted polygon
      */
-    cutWithLine(line) {
-        let multiline = new Multiline([line]);
+    cutWithLine(line: Line): this {
+        const multiline = new Multiline([line]);
         return this.cut(multiline);
     }
 
     /**
      * Returns the first found edge of polygon that contains given point
      * If point is a vertex, return the edge where the point is an end vertex, not a start one
-     * @param {Point} pt
-     * @returns {Edge}
+     * @param pt
      */
-    findEdgeByPoint(pt) {
+    findEdgeByPoint(pt: Point): PolygonEdge | undefined {
         let edge;
-        for (let face of this.faces) {
+        for (const face of this.faces) {
             edge = face.findEdgeByPoint(pt);
             if (edge !== undefined) break;
         }
@@ -558,23 +557,22 @@ export class Polygon {
      * The largest face defines the outer orientation; opposite-oriented faces represent voids.
      * Holes not contained in any island are omitted from the result, without changing
      * their orientation or the input polygon. This method does not clip overlapping faces.
-     * @returns {Polygon[]}
      */
-    splitToIslands() {
+    splitToIslands(): this[] {
         if (this.isEmpty()) return []; // return empty array if polygon is empty
-        let polygons = this.toArray(); // split into array of one-loop polygons
+        const polygons = this.toArray(); // split into array of one-loop polygons
         /* Sort polygons by area in descending order */
         polygons.sort((polygon1, polygon2) => polygon2.area() - polygon1.area());
         /* define orientation of the island by orientation of the first polygon in array */
-        let orientation = [...polygons[0].faces][0].orientation();
+        const orientation = [...polygons[0].faces][0].orientation();
         /* Create output array from polygons with same orientation as a first polygon (array of islands) */
-        let newPolygons = polygons.filter(polygon => [...polygon.faces][0].orientation() === orientation);
-        for (let polygon of polygons) {
-            let face = [...polygon.faces][0];
+        const newPolygons = polygons.filter(polygon => [...polygon.faces][0].orientation() === orientation);
+        for (const polygon of polygons) {
+            const face = [...polygon.faces][0];
             if (face.orientation() === orientation) continue; // skip same orientation
             /* Proceed with opposite orientation */
             /* Look if any of island polygons contains tested polygon as a hole */
-            for (let islandPolygon of newPolygons) {
+            for (const islandPolygon of newPolygons) {
                 if (face.shapes.every(shape => islandPolygon.contains(shape))) {
                     islandPolygon.addFace(face.shapes); // add polygon as a hole in islandPolygon
                     break;
@@ -587,9 +585,8 @@ export class Polygon {
 
     /**
      * Rearrange polygon to ensure that all outer faces go first and all inner faces (holes) go after
-     * @returns {Polygon}
      */
-    rearrange() {
+    rearrange(): this {
         if (this.faces.size <= 1) return this.clone();
         const islands = this.splitToIslands();
         const newPolygon = this.create();
@@ -602,27 +599,24 @@ export class Polygon {
     /**
      * Helper method to get orientation of the polygon as the first face orientation
      * Assume that polygon is properly arranged and the first face is the outer face
-     * @returns {ORIENTATION.PolygonOrientationType}
      */
-    orientation() {
+    orientation(): Orientation {
         if (this.isEmpty()) return ORIENTATION.NOT_ORIENTABLE;
         return [...this.faces][0].orientation();
     }
 
     /**
      * Helper method to check if face is outer face of the polygon
-     * @param {Face} face - face to check
-     * @returns {boolean}
+     * @param face - face to check
      */
-    isOuter(face) {
+    isOuter(face: Face): boolean {
         return face.orientation() === this.orientation();
     }
 
     /**
      * Helper method to check if a polygon is a multi-polygon (has more than one outer face)
-     * @returns {boolean}
      */
-    isMultiPolygon() {
+    isMultiPolygon(): boolean {
         let outerCounter = 0;
         this.faces.forEach(face => {
             if (this.isOuter(face)) outerCounter++;
@@ -632,10 +626,9 @@ export class Polygon {
 
     /**
      * Reverse orientation of all faces to opposite
-     * @returns {Polygon}
      */
-    reverse() {
-        for (let face of this.faces) {
+    reverse(): this {
+        for (const face of this.faces) {
             face.reverse();
         }
         return this;
@@ -644,12 +637,11 @@ export class Polygon {
     /**
      * Returns true if polygon contains shape: no point of shape lay outside of the polygon,
      * false otherwise
-     * @param {Shape} shape - test shape
-     * @returns {boolean}
+     * @param shape - test shape
      */
-    contains(shape) {
+    contains(shape: AnyShape): boolean {
         if (isPoint(shape)) {
-            let rel = ray_shoot(this, shape);
+            const rel = ray_shoot(this, shape);
             return rel === INSIDE || rel === BOUNDARY;
         } else {
             return Relations.cover(this, shape);
@@ -660,36 +652,35 @@ export class Polygon {
      * Distance from a lower-ranked shape (Point, Segment, Line, Circle, Arc) to this shape, oriented from that shape:
      * the same result as <code>shape.distanceTo(this)</code> in 1.x. Lets the lower-ranked classes answer
      * <code>distanceTo()</code> by calling back, without importing this class (ADR 0001, section 3).
-     * @param {Point|Segment|Line|Circle|Arc} shape
-     * @returns {Array} [distance, shortest segment from the shape to this shape]
-     * @protected
-     * @ignore
+     * @param shape
+     * @returns [distance, shortest segment from the shape to this shape]
+     * @internal
      */
-    distanceFrom(shape) {
+    distanceFrom(shape: AnyShape): DistanceResult {
         if (isPoint(shape)) {
-            return point2polygon(shape, this);
+            return point2polygon(shape, this) as DistanceResult;
         }
         if (isSegment(shape) || isLine(shape) || isCircle(shape) || isArc(shape)) {
-            return shape2polygon(shape, this);
+            return shape2polygon(shape, this) as DistanceResult;
         }
+        // Other shapes are not supported: undefined, as in 1.x
+        return undefined as unknown as DistanceResult;
     }
 
     /**
      * Return distance and shortest segment between polygon and other shape as array [distance, shortest_segment]
-     * @param {Shape} shape Shape of one of the types Point, Circle, Line, Segment, Arc, Rect or Polygon
-     * @returns {Number | Segment}
+     * @param shape Shape of one of the types Point, Circle, Line, Segment, Arc, Rect or Polygon
+     * @returns [distance, shortest segment from this polygon to the shape]
      */
-    distanceTo(shape) {
+    distanceTo(shape: AnyShape): DistanceResult {
         if (isPoint(shape)) {
-            let [dist, shortest_segment] = point2polygon(shape, this);
-            shortest_segment = shortest_segment.reverse();
-            return adoptDistance(this, [dist, shortest_segment]);
+            const [dist, shortest_segment] = point2polygon(shape, this) as DistanceResult;
+            return adoptDistance(this, [dist, shortest_segment.reverse()]);
         }
 
         if (isCircle(shape) || isLine(shape) || isSegment(shape) || isArc(shape)) {
-            let [dist, shortest_segment] = shape2polygon(shape, this);
-            shortest_segment = shortest_segment.reverse();
-            return adoptDistance(this, [dist, shortest_segment]);
+            const [dist, shortest_segment] = shape2polygon(shape, this) as DistanceResult;
+            return adoptDistance(this, [dist, shortest_segment.reverse()]);
         }
 
         if (isBox(shape)) {
@@ -702,12 +693,12 @@ export class Polygon {
 
         /* this method is bit faster */
         if (isPolygon(shape)) {
-            let min_dist_and_segment = [Number.POSITIVE_INFINITY, new Segment()];
+            let min_dist_and_segment: DistanceResult = [Number.POSITIVE_INFINITY, new Segment()];
             let dist, shortest_segment;
 
-            for (let edge of this.edges) {
+            for (const edge of this.edges) {
                 // let [dist, shortest_segment] = Distance.shape2polygon(edge.shape, shape);
-                let min_stop = min_dist_and_segment[0];
+                const min_stop = min_dist_and_segment[0];
                 [dist, shortest_segment] = shape2planarSet(edge.shape, shape.edges, min_stop);
                 if (LT(dist, min_stop)) {
                     min_dist_and_segment = [dist, shortest_segment];
@@ -715,14 +706,15 @@ export class Polygon {
             }
             return adoptDistance(this, min_dist_and_segment);
         }
+        // Other shapes are not supported: undefined, as in 1.x
+        return undefined as unknown as DistanceResult;
     }
 
     /**
      * Return array of intersection points between polygon and other shape
      * @param shape Shape of the one of supported types <br/>
-     * @returns {Point[]}
      */
-    intersect(shape) {
+    intersect(shape: AnyShape): Point[] {
         if (isPoint(shape)) {
             return adoptEach(this, this.contains(shape) ? [shape] : []);
         }
@@ -758,17 +750,19 @@ export class Polygon {
         if (isBox(shape)) {
             throw Errors.BOX_IS_NOT_A_SHAPE;
         }
+        // Other shapes are not supported: undefined, as in 1.x
+        return undefined as unknown as Point[];
     }
 
     /**
-     * Returns new polygon translated by vector vec
-     * @param {Vector} vec
-     * @returns {Polygon}
+     * Returns new polygon translated by a vector, or by a pair of numbers (dx, dy), as the other shapes
+     * @param args - translation vector, or dx and dy
      */
-    translate(vec) {
-        let newPolygon = this.create();
-        for (let face of this.faces) {
-            newPolygon.addFace(face.shapes.map(shape => shape.translate(vec)));
+    translate(...args: [PointLike] | [number, number]): this {
+        const newPolygon = this.create();
+        for (const face of this.faces) {
+            // Cast: TypeScript cannot spread a union of tuples into a rest parameter typed with the same union
+            newPolygon.addFace(face.shapes.map(shape => shape.translate(...(args as [number, number]))));
         }
         return newPolygon;
     }
@@ -777,13 +771,13 @@ export class Polygon {
      * Return new polygon rotated by given angle around given point
      * If point omitted, rotate around origin (0,0)
      * Positive value of angle defines rotation counterclockwise, negative - clockwise
-     * @param {number} angle - rotation angle in radians
-     * @param {Point} center - rotation center, default is (0,0)
-     * @returns {Polygon} - new rotated polygon
+     * @param angle - rotation angle in radians
+     * @param center - rotation center, default is (0,0)
+     * @returns new rotated polygon
      */
-    rotate(angle = 0, center = new Point()) {
-        let newPolygon = this.create();
-        for (let face of this.faces) {
+    rotate(angle = 0, center: PointLike = new Point()): this {
+        const newPolygon = this.create();
+        for (const face of this.faces) {
             newPolygon.addFace(face.shapes.map(shape => shape.rotate(angle, center)));
         }
         return newPolygon;
@@ -791,13 +785,12 @@ export class Polygon {
 
     /**
      * Return new polygon with coordinates multiplied by scaling factor
-     * @param {number} sx - x-axis scaling factor
-     * @param {number} sy - y-axis scaling factor
-     * @returns {Polygon}
+     * @param sx - x-axis scaling factor
+     * @param sy - y-axis scaling factor
      */
-    scale(sx, sy) {
-        let newPolygon = this.create();
-        for (let face of this.faces) {
+    scale(sx: number, sy: number): this {
+        const newPolygon = this.create();
+        for (const face of this.faces) {
             newPolygon.addFace(face.shapes.map(shape => shape.scale(sx, sy)));
         }
         return newPolygon;
@@ -805,12 +798,12 @@ export class Polygon {
 
     /**
      * Return new polygon transformed using affine transformation matrix
-     * @param {Matrix} matrix - affine transformation matrix
-     * @returns {Polygon} - new polygon
+     * @param matrix - affine transformation matrix
+     * @returns new polygon
      */
-    transform(matrix = new Matrix()) {
-        let newPolygon = this.create();
-        for (let face of this.faces) {
+    transform(matrix: Matrix = new Matrix()): this {
+        const newPolygon = this.create();
+        for (const face of this.faces) {
             newPolygon.addFace(face.shapes.map(shape => shape.transform(matrix)));
         }
         return newPolygon;
@@ -818,26 +811,23 @@ export class Polygon {
 
     /**
      * Name of the class, as the name getter of the other shapes
-     * @returns {string}
      */
-    get name() {
+    get name(): 'polygon' {
         return 'polygon';
     }
 
     /**
      * This method returns an object that defines how data will be
      * serialized when called JSON.stringify() method
-     * @returns {Object}
      */
-    toJSON() {
+    toJSON(): ShapeJSON[][] {
         return [...this.faces].map(face => face.toJSON());
     }
 
     /**
      * Transform all faces into array of polygons
-     * @returns {Polygon[]}
      */
-    toArray() {
+    toArray(): this[] {
         return [...this.faces].map(face => {
             const polygon = this.create();
             polygon.addFace(face.shapes);
@@ -847,20 +837,18 @@ export class Polygon {
 
     /**
      * Return string to be assigned to 'd' attribute of <path> element
-     * @returns {string}
      */
-    dpath() {
+    dpath(): string {
         return [...this.faces].reduce((acc, face) => acc + face.svg(), '');
     }
 
     /**
      * Return string to draw polygon in svg
      * @param attrs  - an object with attributes for svg path element
-     * @returns {string}
      */
-    svg(attrs = {}) {
+    svg(attrs: SVGAttributes = {}): string {
         let svgStr = `\n<path ${convertToString({fillRule: 'evenodd', fill: 'lightcyan', ...attrs})} d="`;
-        for (let face of this.faces) {
+        for (const face of this.faces) {
             svgStr += `\n${face.svg()}`;
         }
         svgStr += `" >\n</path>`;
@@ -874,19 +862,28 @@ export class Polygon {
 // them unchanged. Each class module has its own copy on purpose: one shared helper sees every
 // class at the same property read, which turned megamorphic and slowed distanceTo() and boolean
 // operations by about 6% in mixed workloads.
-function adoptDistance(owner, result) {
-    if (result != null && result[1] != null && owner.adopt !== undefined) {
-        result[1] = owner.adopt(result[1]);
+// The owner is typed AdoptOwner: adopt() is protected on Shape, and missing on a borrowing owner.
+/** Receiver of the adopt() helpers */
+interface AdoptOwner {
+    adopt?<T>(shape: T): T;
+}
+
+function adoptDistance(owner: object, result: DistanceResult): DistanceResult {
+    if (result != null && result[1] != null && (owner as AdoptOwner).adopt !== undefined) {
+        result[1] = (owner as AdoptOwner).adopt!(result[1]);
     }
     return result;
 }
 
-function adoptEach(owner, list) {
-    if (list != null && owner.adopt !== undefined) {
+function adoptEach<T>(owner: object, list: T[]): T[] {
+    if (list != null && (owner as AdoptOwner).adopt !== undefined) {
         for (let i = 0; i < list.length; i++) {
             const shape = list[i];
-            if (shape != null) list[i] = owner.adopt(shape);
+            if (shape != null) list[i] = (owner as AdoptOwner).adopt!(shape);
         }
     }
     return list;
 }
+
+/** Constructor of a Polygon subclass, as create() calls it */
+type PolygonConstructor<T> = new () => T;
