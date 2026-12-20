@@ -2,14 +2,14 @@
  * Created by Alex Bol on 2/19/2017.
  */
 
-import {Shape} from './shape';
+import {Shape} from '../shapes/shape';
 import {Matrix} from './matrix';
 import {Errors} from '../utils/errors';
 import {KIND} from '../utils/kind';
 import {EQ, EQ_0} from '../utils/utils';
 import {isPoint} from '../utils/kind';
-import type {Point} from './point';
-import type {Segment} from './segment';
+import type {Point} from '../shapes/point';
+import type {Segment} from '../shapes/segment';
 import type {PointLike} from '../types';
 
 /**

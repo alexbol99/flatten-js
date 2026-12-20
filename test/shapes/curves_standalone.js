@@ -6,15 +6,15 @@
 // the Box/Rect split (ADR 0001, section 6), so it is used here too.
 
 import {expect} from 'chai';
-import {Point} from '../../src/classes/point';
-import {Vector} from '../../src/classes/vector';
-import {Segment} from '../../src/classes/segment';
-import {Line} from '../../src/classes/line';
-import {Ray} from '../../src/classes/ray';
-import {Matrix} from '../../src/classes/matrix';
-import {Circle} from '../../src/classes/circle';
-import {Arc} from '../../src/classes/arc';
-import {Box} from '../../src/classes/box';
+import {Point} from '../../src/shapes/point';
+import {Vector} from '../../src/math/vector';
+import {Segment} from '../../src/shapes/segment';
+import {Line} from '../../src/shapes/line';
+import {Ray} from '../../src/shapes/ray';
+import {Matrix} from '../../src/math/matrix';
+import {Circle} from '../../src/shapes/circle';
+import {Arc} from '../../src/shapes/arc';
+import {Box} from '../../src/math/box';
 
 describe('#Curves without the registry', function () {
     it('Box: bounding boxes of curves, and as a drawing area for Line.svg and Ray.svg', function () {

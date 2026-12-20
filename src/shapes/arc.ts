@@ -5,11 +5,11 @@
 import {convertToString} from '../utils/attributes';
 import {Shape} from './shape';
 import {Point} from './point';
-import {Vector} from './vector';
+import {Vector} from '../math/vector';
 import {Segment} from './segment';
-import {Box} from './box';
+import {Box} from '../math/box';
 import {Circle} from './circle';
-import {Matrix} from './matrix';
+import {Matrix} from '../math/matrix';
 import {PIx2} from '../utils/constants';
 import {KIND, kindOf} from '../utils/kind';
 import {EQ, LE} from '../utils/utils';

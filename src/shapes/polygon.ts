@@ -19,7 +19,7 @@ import {Multiline} from './multiline';
 import {intersectEdge2Edge} from '../algorithms/intersection';
 import {INSIDE, BOUNDARY, ORIENTATION} from '../utils/constants';
 import {convertToString} from '../utils/attributes';
-import {Matrix} from './matrix';
+import {Matrix} from '../math/matrix';
 import {
     KIND,
     isArc,
@@ -33,7 +33,7 @@ import {
     isRect,
     isSegment
 } from '../utils/kind';
-import {Box} from './box';
+import {Box} from '../math/box';
 import {Point} from './point';
 import {Segment} from './segment';
 import {PlanarSet} from '../data_structures/planar_set';

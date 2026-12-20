@@ -22,11 +22,11 @@ import {
     isSegment
 } from '../utils/kind';
 import {EQ_0, GE} from '../utils/utils';
-import {Box} from './box';
+import {Box} from '../math/box';
 import {Line} from './line';
 import {Segment} from './segment';
-import {Vector} from './vector';
-import type {Matrix} from './matrix';
+import {Vector} from '../math/vector';
+import type {Matrix} from '../math/matrix';
 import type {BoxLike} from '../algorithms/intersection_linear';
 import type {SVGAttributes} from '../utils/attributes';
 import type {AnyShape, IntersectHook, PointLike} from '../types';

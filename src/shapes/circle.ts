@@ -5,9 +5,9 @@
 import {convertToString} from '../utils/attributes';
 import {Shape} from './shape';
 import {Point} from './point';
-import {Box} from './box';
+import {Box} from '../math/box';
 import {Arc} from './arc';
-import {Matrix} from './matrix';
+import {Matrix} from '../math/matrix';
 import {Errors} from '../utils/errors';
 import {KIND, kindOf, isArc, isCircle, isLine, isPoint, isSegment} from '../utils/kind';
 import {LE} from '../utils/utils';

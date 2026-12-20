@@ -4,7 +4,7 @@
 /**
  * @module BooleanOperations
  */
-import {Polygon} from '../classes/polygon';
+import {Polygon} from '../shapes/polygon';
 import {isArc, isSegment} from '../utils/kind';
 import {Errors} from '../utils/errors';
 import * as Constants from '../utils/constants';
@@ -23,10 +23,10 @@ import {
     setEdgeInclusion
 } from '../data_structures/smart_intersections';
 import {EQ, getTolerance} from '../utils/utils';
-import type {Arc} from '../classes/arc';
-import type {EdgeShape, PolygonEdge} from '../classes/edge';
-import type {Face} from '../classes/face';
-import type {Point} from '../classes/point';
+import type {Arc} from '../shapes/arc';
+import type {EdgeShape, PolygonEdge} from '../shapes/edge';
+import type {Face} from '../shapes/face';
+import type {Point} from '../shapes/point';
 import type {Inclusion} from '../utils/constants';
 import type {IntersectionPoint, Intersections} from '../types';
 

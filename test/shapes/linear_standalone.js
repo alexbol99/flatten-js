@@ -5,11 +5,11 @@
 // This file must not import index.ts or any module of a higher group.
 
 import {expect} from 'chai';
-import {Point} from '../../src/classes/point';
-import {Vector} from '../../src/classes/vector';
-import {Segment} from '../../src/classes/segment';
-import {Line} from '../../src/classes/line';
-import {Ray} from '../../src/classes/ray';
+import {Point} from '../../src/shapes/point';
+import {Vector} from '../../src/math/vector';
+import {Segment} from '../../src/shapes/segment';
+import {Line} from '../../src/shapes/line';
+import {Ray} from '../../src/shapes/ray';
 
 describe('#Linear shapes without the registry', function () {
     it('Point: distance to point, segment and line', function () {

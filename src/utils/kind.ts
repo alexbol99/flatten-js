@@ -11,21 +11,21 @@
  * The classes are imported as types only: this module stays a group 0 leaf at runtime.
  */
 
-import type {Point} from '../classes/point';
-import type {Vector} from '../classes/vector';
-import type {Segment} from '../classes/segment';
-import type {Line} from '../classes/line';
-import type {Ray} from '../classes/ray';
-import type {Circle} from '../classes/circle';
-import type {Arc} from '../classes/arc';
-import type {Box} from '../classes/box';
-import type {Rect} from '../classes/rect';
-import type {Edge} from '../classes/edge';
-import type {Face} from '../classes/face';
-import type {Multiline} from '../classes/multiline';
-import type {Polygon} from '../classes/polygon';
+import type {Point} from '../shapes/point';
+import type {Vector} from '../math/vector';
+import type {Segment} from '../shapes/segment';
+import type {Line} from '../shapes/line';
+import type {Ray} from '../shapes/ray';
+import type {Circle} from '../shapes/circle';
+import type {Arc} from '../shapes/arc';
+import type {Box} from '../math/box';
+import type {Rect} from '../shapes/rect';
+import type {Edge} from '../shapes/edge';
+import type {Face} from '../shapes/face';
+import type {Multiline} from '../shapes/multiline';
+import type {Polygon} from '../shapes/polygon';
 import type {PlanarSet} from '../data_structures/planar_set';
-import type {Matrix} from '../classes/matrix';
+import type {Matrix} from '../math/matrix';
 
 export const KIND: unique symbol = Symbol.for('@flatten-js/core/kind');
 

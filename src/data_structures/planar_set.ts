@@ -6,8 +6,8 @@ import IntervalTree from '@flatten-js/interval-tree';
 import type {IntervalInput, Node} from '@flatten-js/interval-tree';
 import {KIND, isEdge} from '../utils/kind';
 import {LE, LT} from '../utils/utils';
-import {Box} from '../classes/box';
-import type {Point} from '../classes/point';
+import {Box} from '../math/box';
+import type {Point} from '../shapes/point';
 import type {AnyShape, DistanceResult} from '../types';
 
 /**

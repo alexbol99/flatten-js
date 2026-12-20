@@ -27,11 +27,11 @@ import {
     isSegment
 } from '../utils/kind';
 import {EQ_0} from '../utils/utils';
-import {Matrix} from './matrix';
-import {Box} from './box';
+import {Matrix} from '../math/matrix';
+import {Box} from '../math/box';
 import {Line} from './line';
 import {Point} from './point';
-import {Vector} from './vector';
+import {Vector} from '../math/vector';
 import type {SVGAttributes} from '../utils/attributes';
 import type {PlanarSet} from '../data_structures/planar_set';
 import type {AnyShape, DistanceResult, DistanceFromHook, IntersectHook} from '../types';

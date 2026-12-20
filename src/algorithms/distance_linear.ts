@@ -1,10 +1,10 @@
 import * as Intersection from './intersection_linear';
-import {Segment} from '../classes/segment';
-import {Vector} from '../classes/vector';
+import {Segment} from '../shapes/segment';
+import {Vector} from '../math/vector';
 import {isPlanarSet} from '../utils/kind';
 import {GT, GE, LT} from '../utils/utils';
-import type {Line} from '../classes/line';
-import type {Point} from '../classes/point';
+import type {Line} from '../shapes/line';
+import type {Point} from '../shapes/point';
 import type {PlanarSet, PlanarSetShape} from '../data_structures/planar_set';
 import type {AnyShape, DistanceResult} from '../types';
 

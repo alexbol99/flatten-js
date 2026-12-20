@@ -2,18 +2,18 @@
  * Shared types (ADR 0001, section 7). Type only: nothing here exists at runtime, so every module
  * may import from it with `import type`, whatever its group.
  */
-import type {Arc} from './classes/arc';
-import type {Circle} from './classes/circle';
-import type {MultilineEdge} from './classes/edge';
-import type {Face} from './classes/face';
-import type {Line} from './classes/line';
-import type {Multiline} from './classes/multiline';
-import type {Point} from './classes/point';
-import type {Polygon} from './classes/polygon';
-import type {Ray} from './classes/ray';
-import type {Rect} from './classes/rect';
-import type {Segment} from './classes/segment';
-import type {Vector} from './classes/vector';
+import type {Arc} from './shapes/arc';
+import type {Circle} from './shapes/circle';
+import type {MultilineEdge} from './shapes/edge';
+import type {Face} from './shapes/face';
+import type {Line} from './shapes/line';
+import type {Multiline} from './shapes/multiline';
+import type {Point} from './shapes/point';
+import type {Polygon} from './shapes/polygon';
+import type {Ray} from './shapes/ray';
+import type {Rect} from './shapes/rect';
+import type {Segment} from './shapes/segment';
+import type {Vector} from './math/vector';
 
 /** Any shape of the library, as in the 1.x typings */
 export type AnyShape = Point | Vector | Line | Ray | Circle | Rect | Segment | Arc | Polygon | Multiline;

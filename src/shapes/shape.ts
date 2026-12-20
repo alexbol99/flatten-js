@@ -1,5 +1,5 @@
-import {Matrix} from './matrix';
-import type {Box} from './box';
+import {Matrix} from '../math/matrix';
+import type {Box} from '../math/box';
 import {Errors} from '../utils/errors';
 import type {PointLike} from '../types';
 

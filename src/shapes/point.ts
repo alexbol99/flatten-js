@@ -3,15 +3,15 @@
  */
 
 import {convertToString} from '../utils/attributes';
-import type {Matrix} from './matrix';
+import type {Matrix} from '../math/matrix';
 import {Shape} from './shape';
 import {Errors} from '../utils/errors';
 import {KIND, kindOf} from '../utils/kind';
 import {EQ, EQ_0, GT, LT} from '../utils/utils';
-import {Box} from './box';
+import {Box} from '../math/box';
 import {Segment} from './segment';
 import {point2line, point2segment, shape2planarSet} from '../algorithms/distance_linear';
-import {Vector} from './vector';
+import {Vector} from '../math/vector';
 import type {SVGAttributes} from '../utils/attributes';
 import type {Line} from './line';
 import type {PlanarSet} from '../data_structures/planar_set';

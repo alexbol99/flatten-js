@@ -1,6 +1,6 @@
-import {Circle} from './circle';
-import {Line} from './line';
-import {Point} from './point';
+import {Circle} from '../shapes/circle';
+import {Line} from '../shapes/line';
+import {Point} from '../shapes/point';
 import {Vector} from './vector';
 import * as Utils from '../utils/utils';
 import {isCircle, isLine, isPoint} from '../utils/kind';
