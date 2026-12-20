@@ -2212,7 +2212,7 @@
    "relate": {
     "I2I": [{"ps":{"x":0,"y":5,"name":"point"},"pe":{"x":10,"y":5,"name":"point"},"name":"segment"}],
     "I2B": {"$undefined":true},
-    "I2E": {"type":"polygon","json":[[{"ps":{"x":0,"y":0,"name":"point"},"pe":{"x":10,"y":0,"name":"point"},"name":"segment"},{"ps":{"x":10,"y":0,"name":"point"},"pe":{"x":10,"y":5,"name":"point"},"name":"segment"},{"ps":{"x":10,"y":5,"name":"point"},"pe":{"x":0,"y":5,"name":"point"},"name":"segment"},{"ps":{"x":0,"y":5,"name":"point"},"pe":{"x":0,"y":0,"name":"point"},"name":"segment"}],[{"ps":{"x":10,"y":10,"name":"point"},"pe":{"x":0,"y":10,"name":"point"},"name":"segment"},{"ps":{"x":0,"y":10,"name":"point"},"pe":{"x":0,"y":5,"name":"point"},"name":"segment"},{"ps":{"x":0,"y":5,"name":"point"},"pe":{"x":10,"y":5,"name":"point"},"name":"segment"},{"ps":{"x":10,"y":5,"name":"point"},"pe":{"x":10,"y":10,"name":"point"},"name":"segment"}]]},
+    "I2E": [{"type":"polygon","json":[[{"ps":{"x":0,"y":0,"name":"point"},"pe":{"x":10,"y":0,"name":"point"},"name":"segment"},{"ps":{"x":10,"y":0,"name":"point"},"pe":{"x":10,"y":5,"name":"point"},"name":"segment"},{"ps":{"x":10,"y":5,"name":"point"},"pe":{"x":0,"y":5,"name":"point"},"name":"segment"},{"ps":{"x":0,"y":5,"name":"point"},"pe":{"x":0,"y":0,"name":"point"},"name":"segment"}],[{"ps":{"x":10,"y":10,"name":"point"},"pe":{"x":0,"y":10,"name":"point"},"name":"segment"},{"ps":{"x":0,"y":10,"name":"point"},"pe":{"x":0,"y":5,"name":"point"},"name":"segment"},{"ps":{"x":0,"y":5,"name":"point"},"pe":{"x":10,"y":5,"name":"point"},"name":"segment"},{"ps":{"x":10,"y":5,"name":"point"},"pe":{"x":10,"y":10,"name":"point"},"name":"segment"}]]}],
     "B2I": [{"x":0,"y":5,"name":"point"},{"x":10,"y":5,"name":"point"}],
     "B2B": {"$undefined":true},
     "B2E": {"$undefined":true},
@@ -2440,7 +2440,7 @@
    "relate": {
     "I2I": [{"ps":{"x":-8.660254037844387,"y":5,"name":"point"},"pe":{"x":8.660254037844387,"y":5,"name":"point"},"name":"segment"}],
     "I2B": {"$undefined":true},
-    "I2E": {"type":"polygon","json":[[{"pc":{"x":0,"y":0,"name":"point"},"r":10,"startAngle":3.141592653589793,"endAngle":0.5235987755982988,"counterClockwise":true,"name":"arc"},{"ps":{"x":8.660254037844387,"y":5,"name":"point"},"pe":{"x":-8.660254037844387,"y":5,"name":"point"},"name":"segment"},{"pc":{"x":0,"y":0,"name":"point"},"r":10,"startAngle":2.6179938779914944,"endAngle":-3.141592653589793,"counterClockwise":true,"name":"arc"}],[{"pc":{"x":0,"y":0,"name":"point"},"r":10,"startAngle":0.5235987755982988,"endAngle":2.6179938779914944,"counterClockwise":true,"name":"arc"},{"ps":{"x":-8.660254037844387,"y":5,"name":"point"},"pe":{"x":8.660254037844387,"y":5,"name":"point"},"name":"segment"}]]},
+    "I2E": [{"type":"polygon","json":[[{"pc":{"x":0,"y":0,"name":"point"},"r":10,"startAngle":3.141592653589793,"endAngle":0.5235987755982988,"counterClockwise":true,"name":"arc"},{"ps":{"x":8.660254037844387,"y":5,"name":"point"},"pe":{"x":-8.660254037844387,"y":5,"name":"point"},"name":"segment"},{"pc":{"x":0,"y":0,"name":"point"},"r":10,"startAngle":2.6179938779914944,"endAngle":-3.141592653589793,"counterClockwise":true,"name":"arc"}],[{"pc":{"x":0,"y":0,"name":"point"},"r":10,"startAngle":0.5235987755982988,"endAngle":2.6179938779914944,"counterClockwise":true,"name":"arc"},{"ps":{"x":-8.660254037844387,"y":5,"name":"point"},"pe":{"x":8.660254037844387,"y":5,"name":"point"},"name":"segment"}]]}],
     "B2I": [{"x":-8.660254037844387,"y":5,"name":"point"},{"x":8.660254037844387,"y":5,"name":"point"}],
     "B2B": {"$undefined":true},
     "B2E": {"$undefined":true},
@@ -2646,7 +2646,7 @@
     "B2I": {"$undefined":true},
     "B2B": {"$undefined":true},
     "B2E": {"$undefined":true},
-    "E2I": {"type":"polygon","json":[[{"ps":{"x":0,"y":0,"name":"point"},"pe":{"x":10,"y":0,"name":"point"},"name":"segment"},{"ps":{"x":10,"y":0,"name":"point"},"pe":{"x":10,"y":5,"name":"point"},"name":"segment"},{"ps":{"x":10,"y":5,"name":"point"},"pe":{"x":0,"y":5,"name":"point"},"name":"segment"},{"ps":{"x":0,"y":5,"name":"point"},"pe":{"x":0,"y":0,"name":"point"},"name":"segment"}],[{"ps":{"x":10,"y":10,"name":"point"},"pe":{"x":0,"y":10,"name":"point"},"name":"segment"},{"ps":{"x":0,"y":10,"name":"point"},"pe":{"x":0,"y":5,"name":"point"},"name":"segment"},{"ps":{"x":0,"y":5,"name":"point"},"pe":{"x":10,"y":5,"name":"point"},"name":"segment"},{"ps":{"x":10,"y":5,"name":"point"},"pe":{"x":10,"y":10,"name":"point"},"name":"segment"}]]},
+    "E2I": [{"type":"polygon","json":[[{"ps":{"x":0,"y":0,"name":"point"},"pe":{"x":10,"y":0,"name":"point"},"name":"segment"},{"ps":{"x":10,"y":0,"name":"point"},"pe":{"x":10,"y":5,"name":"point"},"name":"segment"},{"ps":{"x":10,"y":5,"name":"point"},"pe":{"x":0,"y":5,"name":"point"},"name":"segment"},{"ps":{"x":0,"y":5,"name":"point"},"pe":{"x":0,"y":0,"name":"point"},"name":"segment"}],[{"ps":{"x":10,"y":10,"name":"point"},"pe":{"x":0,"y":10,"name":"point"},"name":"segment"},{"ps":{"x":0,"y":10,"name":"point"},"pe":{"x":0,"y":5,"name":"point"},"name":"segment"},{"ps":{"x":0,"y":5,"name":"point"},"pe":{"x":10,"y":5,"name":"point"},"name":"segment"},{"ps":{"x":10,"y":5,"name":"point"},"pe":{"x":10,"y":10,"name":"point"},"name":"segment"}]]}],
     "E2B": {"$undefined":true},
     "E2E": {"$undefined":true}
    },
@@ -2677,7 +2677,7 @@
     "B2I": {"$undefined":true},
     "B2B": {"$undefined":true},
     "B2E": {"$undefined":true},
-    "E2I": {"type":"polygon","json":[[{"pc":{"x":0,"y":0,"name":"point"},"r":10,"startAngle":3.141592653589793,"endAngle":0.5235987755982988,"counterClockwise":true,"name":"arc"},{"ps":{"x":8.660254037844387,"y":5,"name":"point"},"pe":{"x":-8.660254037844387,"y":5,"name":"point"},"name":"segment"},{"pc":{"x":0,"y":0,"name":"point"},"r":10,"startAngle":2.6179938779914944,"endAngle":-3.141592653589793,"counterClockwise":true,"name":"arc"}],[{"pc":{"x":0,"y":0,"name":"point"},"r":10,"startAngle":0.5235987755982988,"endAngle":2.6179938779914944,"counterClockwise":true,"name":"arc"},{"ps":{"x":-8.660254037844387,"y":5,"name":"point"},"pe":{"x":8.660254037844387,"y":5,"name":"point"},"name":"segment"}]]},
+    "E2I": [{"type":"polygon","json":[[{"pc":{"x":0,"y":0,"name":"point"},"r":10,"startAngle":3.141592653589793,"endAngle":0.5235987755982988,"counterClockwise":true,"name":"arc"},{"ps":{"x":8.660254037844387,"y":5,"name":"point"},"pe":{"x":-8.660254037844387,"y":5,"name":"point"},"name":"segment"},{"pc":{"x":0,"y":0,"name":"point"},"r":10,"startAngle":2.6179938779914944,"endAngle":-3.141592653589793,"counterClockwise":true,"name":"arc"}],[{"pc":{"x":0,"y":0,"name":"point"},"r":10,"startAngle":0.5235987755982988,"endAngle":2.6179938779914944,"counterClockwise":true,"name":"arc"},{"ps":{"x":-8.660254037844387,"y":5,"name":"point"},"pe":{"x":8.660254037844387,"y":5,"name":"point"},"name":"segment"}]]}],
     "E2B": {"$undefined":true},
     "E2E": {"$undefined":true}
    },
@@ -3060,3 +3060,4 @@
   }
  }
 }
+

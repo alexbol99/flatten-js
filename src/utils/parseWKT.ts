@@ -2,7 +2,15 @@ import {Multiline} from '../classes/multiline';
 import {Point} from '../classes/point';
 import {Segment} from '../classes/segment';
 import {Polygon} from '../classes/polygon';
+import type {Orientation} from './constants';
 import {Errors} from './errors';
+import type {AnyShape} from '../types';
+
+/**
+ * Result of parseWKT(): one shape, an array of shapes for MULTI and collection types and for several
+ * records on separate lines, or an empty array.
+ */
+export type WKTResult = Point | Point[] | Multiline | Multiline[] | Polygon | AnyShape[];
 
 // POINT (30 10)
 // MULTIPOINT (10 40, 40 30, 20 20, 30 10)
@@ -15,8 +23,8 @@ import {Errors} from './errors';
 // GEOMETRYCOLLECTION (POINT (40 10), LINESTRING (10 10, 20 20, 10 40), POLYGON ((40 40, 20 45, 45 30, 40 40)))
 
 // Split only at the current nesting level, preserving rings and collection members.
-function splitComponents(str) {
-    const components = [];
+function splitComponents(str: string): string[] {
+    const components: string[] = [];
     let depth = 0;
     let start = 0;
     for (let i = 0; i < str.length; i++) {
@@ -33,7 +41,7 @@ function splitComponents(str) {
     return components;
 }
 
-function unwrap(str) {
+function unwrap(str: string): string {
     str = str.trim();
     if (str === 'EMPTY') throw new Error('Empty geometry not supported');
     if (!str.startsWith('(') || !str.endsWith(')')) {
@@ -42,34 +50,34 @@ function unwrap(str) {
     return str.slice(1, -1).trim();
 }
 
-function parseSinglePoint(pointStr) {
+function parseSinglePoint(pointStr: string): Point {
     pointStr = pointStr.trim();
     if (pointStr === 'EMPTY') throw new Error('Empty geometry not supported');
-    return new Point(pointStr.split(/\s+/).map(Number));
+    return new Point(pointStr.split(/\s+/).map(Number) as [number, number]);
 }
 
-function parseMultiPoint(multipointStr) {
+function parseMultiPoint(multipointStr: string): Point[] {
     return splitComponents(multipointStr).map(str => parseSinglePoint(str.startsWith('(') ? unwrap(str) : str));
 }
 
-function parseLineString(lineStr) {
+function parseLineString(lineStr: string): Multiline {
     const points = splitComponents(lineStr).map(parseSinglePoint);
-    let segments = [];
+    const segments: Segment[] = [];
     for (let i = 0; i < points.length - 1; i++) {
         segments.push(new Segment(points[i], points[i + 1]));
     }
     return new Multiline(segments);
 }
 
-function parseMultiLineString(multilineStr) {
+function parseMultiLineString(multilineStr: string): Multiline[] {
     return splitComponents(multilineStr).map(str => parseLineString(unwrap(str)));
 }
 
-function parseSinglePolygon(polygonStr) {
+function parseSinglePolygon(polygonStr: string): Polygon {
     const polygon = new Polygon();
     if (polygonStr.trim() === 'EMPTY') return polygon;
     const facesStr = splitComponents(unwrap(polygonStr));
-    let orientation;
+    let orientation: Orientation;
     facesStr.forEach((faceStr, idx) => {
         const points = splitComponents(unwrap(faceStr)).map(parseSinglePoint);
         const face = polygon.addFace(points);
@@ -82,7 +90,7 @@ function parseSinglePolygon(polygonStr) {
     return polygon;
 }
 
-function parseMultiPolygon(multiPolygonStr) {
+function parseMultiPolygon(multiPolygonStr: string): Polygon {
     const polygon = new Polygon();
     splitComponents(multiPolygonStr)
         .map(parseSinglePolygon)
@@ -92,14 +100,17 @@ function parseMultiPolygon(multiPolygonStr) {
     return polygon;
 }
 
-function parseArrayOfPoints(str) {
-    const arr = str.split('\n').map(x => x.match(/\(([^)]+)\)/)[1]);
+function parseArrayOfPoints(str: string): Point[] {
+    // Every line was checked to hold a POINT (...)
+    const arr = str.split('\n').map(x => x.match(/\(([^)]+)\)/)![1]);
     return arr.map(parseSinglePoint);
 }
 
-function parseArrayOfLineStrings(str) {
-    const arr = str.split('\n').map(x => x.match(/\(([^)]+)\)/)[1]);
-    return arr.map(parseLineString).reduce((acc, x) => [...acc, ...x], []);
+function parseArrayOfLineStrings(str: string): Multiline[] {
+    // Every line was checked to hold a LINESTRING (...)
+    const arr = str.split('\n').map(x => x.match(/\(([^)]+)\)/)![1]);
+    // One multiline per record (1.x returned the edges of all the lines)
+    return arr.map(parseLineString);
 }
 
 /**
@@ -107,9 +118,8 @@ function parseArrayOfLineStrings(str) {
  * POLYGON EMPTY returns an empty Polygon; other EMPTY geometries are unsupported.
  * @throws {Error} Empty geometry not supported for non-polygon EMPTY geometries.
  * @param str
- * @returns {Point | Point[] | Multiline | Multiline[] | Polygon | Shape[] | null}
  */
-export function parseWKT(str) {
+export function parseWKT(str: string): WKTResult {
     // Only complete records on separate lines form a list; a geometry may itself span lines.
     const records = str.trim().split('\n');
     if (records.length > 1) {
@@ -148,7 +158,7 @@ export function parseWKT(str) {
             case 'GEOMETRYCOLLECTION':
                 return splitComponents(content)
                     .map(parseWKT)
-                    .reduce((acc, shapes) => acc.concat(shapes), []);
+                    .reduce((acc: AnyShape[], shapes) => acc.concat(shapes as AnyShape | AnyShape[]), []);
         }
     } else if (isArrayOfPoints(str)) {
         return parseArrayOfPoints(str);
@@ -158,20 +168,19 @@ export function parseWKT(str) {
     return [];
 }
 
-function isArrayOfPoints(str) {
+function isArrayOfPoints(str: string): boolean {
     return str.split('\n')?.every(str => str.includes('POINT'));
 }
 
-function isArrayOfLines(str) {
+function isArrayOfLines(str: string): boolean {
     return str.split('\n')?.every(str => str.includes('LINESTRING'));
 }
 
 /**
  * Return true if given string starts with one of WKT tags and possibly contains WKT string,
  * @param str
- * @returns {boolean}
  */
-export function isWktString(str) {
+export function isWktString(str: string): boolean {
     return (
         str.startsWith('POINT') ||
         isArrayOfPoints(str) ||
