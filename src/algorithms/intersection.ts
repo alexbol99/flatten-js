@@ -50,15 +50,15 @@ export {
     intersectRay2Circle
 } from './intersection_curves';
 import {Errors} from '../utils/errors';
-import type {Arc} from '../classes/arc';
-import type {Circle} from '../classes/circle';
-import type {Edge, MultilineEdge} from '../classes/edge';
-import type {Line} from '../classes/line';
-import type {Multiline} from '../classes/multiline';
-import type {Point} from '../classes/point';
-import type {Polygon} from '../classes/polygon';
-import type {Ray} from '../classes/ray';
-import type {Segment} from '../classes/segment';
+import type {Arc} from '../shapes/arc';
+import type {Circle} from '../shapes/circle';
+import type {Edge, MultilineEdge} from '../shapes/edge';
+import type {Line} from '../shapes/line';
+import type {Multiline} from '../shapes/multiline';
+import type {Point} from '../shapes/point';
+import type {Polygon} from '../shapes/polygon';
+import type {Ray} from '../shapes/ray';
+import type {Segment} from '../shapes/segment';
 import type {AnyShape, IntersectHook} from '../types';
 
 // The edge is a polygon edge: its shape is a segment or an arc

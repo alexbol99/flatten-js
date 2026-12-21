@@ -3,7 +3,7 @@
 import {expect} from 'chai';
 import Flatten from '../../src/compat/index';
 
-import {Point, Vector, Circle, Line, Segment, Arc, Polygon, Edge, Face, Ray, Rect} from '../../index';
+import {Point, Vector, Circle, Line, Segment, Arc, Polygon, Edge, Face, Ray, Rect, Box, Multiline} from '../../index';
 
 import {point, vector, circle, line, segment, arc, ray} from '../../src/compat/index';
 
@@ -30,6 +30,77 @@ describe('#Flatten.Circle', function () {
         let pt = new Point(0, 1);
         let circle = new Circle(new Point(0, 0), 2);
         expect(circle.contains(pt)).to.equal(true);
+    });
+    describe('Method contains with other shapes (P3.16)', function () {
+        const circle = new Circle(new Point(0, 0), 5);
+        it('contains a rect when all four corners are inside or on the circle', function () {
+            expect(circle.contains(new Rect(-2, -2, 4, 4))).to.equal(true);
+            expect(circle.contains(new Rect(-3, -4, 6, 8))).to.equal(true); // corners on the circle
+            expect(circle.contains(new Rect(0, 0, 4, 4))).to.equal(false);
+            expect(circle.contains(new Rect(10, 10, 1, 1))).to.equal(false);
+        });
+        it('contains a polygon when every edge is inside, holes included', function () {
+            const square = new Polygon([
+                [-3, -3],
+                [3, -3],
+                [3, 3],
+                [-3, 3]
+            ]);
+            expect(circle.contains(square)).to.equal(true);
+            const withHole = square.clone();
+            withHole.addFace([new Point(-1, -1), new Point(-1, 1), new Point(1, 1), new Point(1, -1)]);
+            expect(circle.contains(withHole)).to.equal(true);
+            const big = new Polygon([
+                [-4, -4],
+                [4, -4],
+                [4, 4],
+                [-4, 4]
+            ]);
+            expect(circle.contains(big)).to.equal(false);
+            // A second face outside the circle
+            const twoIslands = square.clone();
+            twoIslands.addFace([new Point(10, 10), new Point(11, 10), new Point(11, 11)]);
+            expect(circle.contains(twoIslands)).to.equal(false);
+        });
+        it('contains a polygon with arc edges', function () {
+            const inner = new Polygon(new Circle(new Point(1, 0), 2));
+            expect(circle.contains(inner)).to.equal(true);
+            const crossing = new Polygon(new Circle(new Point(4, 0), 2));
+            expect(circle.contains(crossing)).to.equal(false);
+        });
+        it('contains a multiline of segments and arcs; never a multiline with a line or a ray', function () {
+            const ml = new Multiline([
+                new Segment(new Point(-1, 0), new Point(0, 0)),
+                new Arc(new Point(1, 0), 1, Math.PI, 0, false)
+            ]);
+            expect(circle.contains(ml)).to.equal(true);
+            const out = new Multiline([new Segment(new Point(0, 0), new Point(6, 0))]);
+            expect(circle.contains(out)).to.equal(false);
+            const split = new Line(new Point(0, 0), new Vector(0, 1)).split([new Point(0, 0)]);
+            expect(circle.contains(new Multiline(split))).to.equal(false);
+        });
+        it('contains an arc or a circle that touches it from inside (P3.16)', function () {
+            expect(circle.contains(new Circle(new Point(3, 0), 2))).to.equal(true);
+            expect(circle.contains(new Circle(new Point(3, 0), 2.1))).to.equal(false);
+            expect(circle.contains(new Circle(new Point(0, 0), 5))).to.equal(true);
+            expect(circle.contains(new Arc(new Point(3, 0), 2, -1, 1, true))).to.equal(true);
+            expect(circle.contains(new Arc(new Point(0, 0), 5, 0, 1, true))).to.equal(true);
+            expect(circle.contains(new Arc(new Point(0, 0), 5.1, 0, 1, true))).to.equal(false);
+            // The far side of its circle is not on the arc: the ends decide
+            expect(circle.contains(new Arc(new Point(4, 0), 2, Math.PI / 2, (3 * Math.PI) / 2, true))).to.equal(true);
+            expect(circle.contains(new Arc(new Point(4, 0), 2, -Math.PI / 2, Math.PI / 2, true))).to.equal(false);
+            // A polygon inscribed with arc edges
+            expect(circle.contains(new Polygon(new Circle(new Point(1, 0), 4)))).to.equal(true);
+        });
+        it('never contains a line or a ray', function () {
+            expect(circle.contains(new Line(new Point(0, 0), new Vector(0, 1)))).to.equal(false);
+            expect(circle.contains(new Ray(new Point(0, 0), new Vector(0, 1)))).to.equal(false);
+        });
+        it('throws for a Box, a Vector and unknown values', function () {
+            expect(() => circle.contains(new Box(0, 0, 1, 1))).to.throw('Box is not a shape');
+            expect(() => circle.contains(new Vector(1, 1))).to.throw('Unsupported shape type');
+            expect(() => circle.contains({x: 1, y: 1})).to.throw('Unsupported shape type');
+        });
     });
     it('Getter center returns a copy of the center point', function () {
         let circle = new Circle(new Point(1, 2), 2);

@@ -5,9 +5,9 @@
 import {convertToString} from '../utils/attributes';
 import {Shape} from './shape';
 import {Point} from './point';
-import {Box} from './box';
+import {Box} from '../math/box';
 import {Arc} from './arc';
-import {Matrix} from './matrix';
+import {Matrix} from '../math/matrix';
 import {Errors} from '../utils/errors';
 import {KIND, kindOf, isArc, isCircle, isLine, isPoint, isSegment} from '../utils/kind';
 import {LE} from '../utils/utils';
@@ -26,6 +26,8 @@ import type {Line} from './line';
 import type {Ray} from './ray';
 import type {Segment} from './segment';
 import type {Rect} from './rect';
+import type {Polygon} from './polygon';
+import type {Multiline} from './multiline';
 import type {PlanarSet} from '../data_structures/planar_set';
 import type {AnyShape, DistanceResult, DistanceFromHook, IntersectHook} from '../types';
 
@@ -102,8 +104,14 @@ export class Circle extends Shape {
     }
 
     /**
-     * Return true if circle contains shape: no point of shape lies outside of the circle
+     * Return true if circle contains shape: no point of shape lies outside of the circle. <br/>
+     * Supported shapes are Point, Segment, Arc, Circle, Rect, Polygon and Multiline (P3.16).
+     * A shape that touches the circle from inside is contained.
+     * A circle is convex, so it contains a Rect when it contains its four corners, and a Polygon or a
+     * Multiline when it contains every edge (holes do not matter). A Line or a Ray is unbounded and
+     * never contained.
      * @param shape - test shape
+     * @throws {Error} BOX_IS_NOT_A_SHAPE for a Box, UNSUPPORTED_SHAPE_TYPE for a Vector or another value
      */
     contains(shape: AnyShape): boolean {
         if (isPoint(shape)) {
@@ -115,22 +123,52 @@ export class Circle extends Shape {
         }
 
         if (isArc(shape)) {
-            return (
-                this.intersect(shape).length === 0 &&
-                LE(shape.start.distanceTo(this.pc)[0], this.r) &&
-                LE(shape.end.distanceTo(this.pc)[0], this.r)
-            );
+            // Farthest point of the arc from this center: the point of its circle that faces away
+            // from this center, if it lies on the arc, else one of the arc ends (P3.16: an arc that
+            // touches the circle from inside is contained)
+            const dx = shape.pc.x - this.pc.x;
+            const dy = shape.pc.y - this.pc.y;
+            const d = Math.sqrt(dx * dx + dy * dy);
+            if (d === 0) {
+                return LE(shape.r, this.r);
+            }
+            const far = new Point(shape.pc.x + (shape.r * dx) / d, shape.pc.y + (shape.r * dy) / d);
+            if (shape.contains(far)) {
+                return LE(d + shape.r, this.r);
+            }
+            return LE(shape.start.distanceTo(this.pc)[0], this.r) && LE(shape.end.distanceTo(this.pc)[0], this.r);
         }
 
         if (isCircle(shape)) {
-            return (
-                this.intersect(shape).length === 0 && LE(shape.r, this.r) && LE(shape.pc.distanceTo(this.pc)[0], this.r)
-            );
+            // Contained when its farthest point is inside or on this circle (touching from inside counts)
+            return LE(shape.pc.distanceTo(this.pc)[0] + shape.r, this.r);
         }
 
-        /* TODO: box, polygon */
-        // Other shapes are not supported: undefined, as in 1.x
-        return undefined as unknown as boolean;
+        switch (kindOf(shape)) {
+            case 'rect': {
+                const {x, y, width, height} = shape as Rect;
+                return (
+                    containsXY(this, x, y) &&
+                    containsXY(this, x + width, y) &&
+                    containsXY(this, x + width, y + height) &&
+                    containsXY(this, x, y + height)
+                );
+            }
+            case 'polygon':
+            case 'multiline': {
+                // Edges of a polygon are segments and arcs; a multiline may also hold a line or a ray
+                for (const edge of (shape as Polygon | Multiline).edges) {
+                    if (!this.contains(edge.shape)) return false;
+                }
+                return true;
+            }
+            case 'line':
+            case 'ray':
+                return false;
+            case 'box':
+                throw Errors.BOX_IS_NOT_A_SHAPE;
+        }
+        throw Errors.UNSUPPORTED_SHAPE_TYPE;
     }
 
     /**
@@ -188,6 +226,8 @@ export class Circle extends Shape {
             case 'multiline':
                 return adoptEach(this, (shape as unknown as IntersectHook).intersect(this));
         }
+        // A Vector is not a shape (P3.16)
+        if (kindOf(shape) === 'vector') throw Errors.UNSUPPORTED_SHAPE_TYPE;
         // Other shapes are not supported: undefined, as in 1.x
         return undefined as unknown as Point[];
     }
@@ -250,6 +290,8 @@ export class Circle extends Shape {
             case 'multiline':
                 return adoptDistance(this, (shape as unknown as DistanceFromHook).distanceFrom(this));
         }
+        // A Vector is not a shape (P3.16)
+        if (kindOf(shape) === 'vector') throw Errors.UNSUPPORTED_SHAPE_TYPE;
         // Other shapes are not supported: undefined, as in 1.x
         return undefined as unknown as DistanceResult;
     }
@@ -302,4 +344,11 @@ function adoptEach<T>(owner: object, list: T[]): T[] {
 
 function adoptOne<T>(owner: object, shape: T): T {
     return shape == null || (owner as AdoptOwner).adopt === undefined ? shape : (owner as AdoptOwner).adopt!(shape);
+}
+
+/** True if the point (x, y) is inside the circle or on it, with the tolerance of Circle.contains() */
+function containsXY(circle: Circle, x: number, y: number): boolean {
+    const dx = x - circle.pc.x;
+    const dy = y - circle.pc.y;
+    return LE(Math.sqrt(dx * dx + dy * dy), circle.r);
 }

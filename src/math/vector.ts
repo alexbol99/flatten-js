@@ -2,20 +2,31 @@
  * Created by Alex Bol on 2/19/2017.
  */
 
-import {Shape} from './shape';
 import {Matrix} from './matrix';
 import {Errors} from '../utils/errors';
 import {KIND} from '../utils/kind';
 import {EQ, EQ_0} from '../utils/utils';
 import {isPoint} from '../utils/kind';
-import type {Point} from './point';
-import type {Segment} from './segment';
+import type {Point} from '../shapes/point';
+import type {Segment} from '../shapes/segment';
 import type {PointLike} from '../types';
 
+/** Result of <code>Vector.toJSON()</code> */
+export interface VectorJSON {
+    x: number;
+    y: number;
+    name: 'vector';
+    [key: string]: unknown;
+}
+
 /**
- * Class representing a vector
+ * Class representing a vector: a direction and a length, with no position (P3.16). <br/>
+ * Vector is a math class, not a shape: it has no <code>translate()</code>, no <code>box</code> and no
+ * <code>svg()</code>, {@link Vector#transform} applies only the linear part of the matrix (translation
+ * does not move a vector), and shape methods such as <code>distanceTo()</code> or <code>intersect()</code>
+ * reject a Vector argument with <code>Errors.UNSUPPORTED_SHAPE_TYPE</code>.
  */
-export class Vector extends Shape {
+export class Vector {
     /** x-coordinate of a vector (float number) */
     declare x: number;
     /** y-coordinate of a vector (float number) */
@@ -40,7 +51,6 @@ export class Vector extends Shape {
     constructor(segment: Segment);
     // Constructor arguments are parsed at runtime, as in 1.x; the overloads above are the typed forms
     constructor(...args: unknown[]) {
-        super();
         this.x = 0;
         this.y = 0;
 
@@ -93,8 +103,9 @@ export class Vector extends Shape {
     }
 
     /**
-     * Builds a new Vector of the same class as this one, see {@link Shape#create}.
-     * Methods always call it with <code>(x, y)</code>.
+     * Builds a new Vector of the same class as this one. Every method that returns a Vector builds it
+     * here, so a subclass gets instances of the subclass back. Methods always call it with
+     * <code>(x, y)</code>; override it in a subclass whose constructor takes other arguments.
      */
     protected create(x: number, y: number): this {
         return new (this.constructor as VectorConstructor<this>)(x, y);
@@ -177,27 +188,33 @@ export class Vector extends Shape {
     }
 
     /**
-     * Returns new vector rotated by given angle,
+     * Returns new vector rotated by given angle around the origin,
      * positive angle defines rotation in counterclockwise direction,
-     * negative - in clockwise direction
-     * Vector only can be rotated around (0,0) point!
+     * negative - in clockwise direction. <br/>
+     * A vector has no position, so there is no center of rotation (since 2.0, P3.16).
      * @param angle - Angle in radians
-     * @param center - Center of rotation, default is (0,0)
      */
-    rotate(angle: number, center: PointLike = {x: 0, y: 0}): this {
-        if (center.x === 0 && center.y === 0) {
-            return this.transform(new Matrix().rotate(angle));
-        }
-        throw Errors.OPERATION_IS_NOT_SUPPORTED;
+    rotate(angle: number): this {
+        return this.transform(new Matrix().rotate(angle));
     }
 
     /**
-     * Return new vector transformed by affine transformation matrix m
+     * Return new vector with coordinates multiplied by scaling factors
+     * @param sx - x-axis scaling factor
+     * @param sy - y-axis scaling factor
+     */
+    scale(sx: number, sy: number): this {
+        return this.create(sx * this.x, sy * this.y);
+    }
+
+    /**
+     * Return new vector transformed by the linear part (a,b,c,d) of the affine transformation matrix m.
+     * Translation (tx,ty) is ignored: translating does not change a vector (since 2.0, P3.16;
+     * in 1.x it was added to x and y).
      * @param m - affine transformation matrix (a,b,c,d,tx,ty)
      */
     transform(m: Matrix): this {
-        const [x, y] = m.transform([this.x, this.y]);
-        return this.create(x, y);
+        return this.create(this.x * m.a + this.y * m.c, this.x * m.b + this.y * m.d);
     }
 
     /**
@@ -263,6 +280,15 @@ export class Vector extends Shape {
 
     get name(): 'vector' {
         return 'vector';
+    }
+
+    /**
+     * This method returns an object that defines how data will be
+     * serialized when called JSON.stringify() method
+     */
+    toJSON(): VectorJSON {
+        // Own fields and the name, as Shape.toJSON() builds it (a subclass keeps its extra fields)
+        return Object.assign({}, this, {name: this.name}) as unknown as VectorJSON;
     }
 }
 

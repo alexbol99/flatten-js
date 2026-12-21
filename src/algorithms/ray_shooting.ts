@@ -1,17 +1,17 @@
 /**
  * @module RayShoot
  */
-import {Box} from '../classes/box';
-import {Ray} from '../classes/ray';
-import {Line} from '../classes/line';
-import {Vector} from '../classes/vector';
+import {Box} from '../math/box';
+import {Ray} from '../shapes/ray';
+import {Line} from '../shapes/line';
+import {Vector} from '../math/vector';
 import {isSegment} from '../utils/kind';
 import * as Utils from '../utils/utils';
 import * as Constants from '../utils/constants';
-import type {PolygonEdge} from '../classes/edge';
-import type {Face} from '../classes/face';
-import type {Point} from '../classes/point';
-import type {Polygon} from '../classes/polygon';
+import type {PolygonEdge} from '../shapes/edge';
+import type {Face} from '../shapes/face';
+import type {Point} from '../shapes/point';
+import type {Polygon} from '../shapes/polygon';
 import type {Inclusion} from '../utils/constants';
 
 /** Crossing of the ray with a polygon edge */

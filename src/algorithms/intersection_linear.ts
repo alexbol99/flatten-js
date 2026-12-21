@@ -1,9 +1,9 @@
-import {Line} from '../classes/line';
-import {Point} from '../classes/point';
-import {Segment} from '../classes/segment';
-import {Vector} from '../classes/vector';
+import {Line} from '../shapes/line';
+import {Point} from '../shapes/point';
+import {Segment} from '../shapes/segment';
+import {Vector} from '../math/vector';
 import {EQ_0, GE, LE} from '../utils/utils';
-import type {Ray} from '../classes/ray';
+import type {Ray} from '../shapes/ray';
 
 /**
  * Anything with <code>xmin..ymax</code>: a {@link Box}, a {@link Rect} or a plain object.

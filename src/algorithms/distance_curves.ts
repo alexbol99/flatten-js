@@ -2,13 +2,13 @@
 // The Distance object (distance.ts) re-exports them.
 
 import {point2point, point2line, point2segment, sort} from './distance_linear';
-import {Segment} from '../classes/segment';
-import {Vector} from '../classes/vector';
-import {Line} from '../classes/line';
-import {Circle} from '../classes/circle';
+import {Segment} from '../shapes/segment';
+import {Vector} from '../math/vector';
+import {Line} from '../shapes/line';
+import {Circle} from '../shapes/circle';
 import {EQ_0, GE, LT} from '../utils/utils';
-import type {Arc} from '../classes/arc';
-import type {Point} from '../classes/point';
+import type {Arc} from '../shapes/arc';
+import type {Point} from '../shapes/point';
 import type {DistanceResult} from '../types';
 
 /**

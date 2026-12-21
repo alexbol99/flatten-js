@@ -1,14 +1,14 @@
-import {Segment} from '../classes/segment';
+import {Segment} from '../shapes/segment';
 import {isSegment} from '../utils/kind';
 import {LT} from '../utils/utils';
 import {point2segment} from './distance_linear';
 import {point2arc} from './distance_curves';
-import type {Arc} from '../classes/arc';
-import type {Edge} from '../classes/edge';
-import type {Point} from '../classes/point';
-import type {Polygon} from '../classes/polygon';
-import type {Circle} from '../classes/circle';
-import type {Line} from '../classes/line';
+import type {Arc} from '../shapes/arc';
+import type {Edge} from '../shapes/edge';
+import type {Point} from '../shapes/point';
+import type {Polygon} from '../shapes/polygon';
+import type {Circle} from '../shapes/circle';
+import type {Line} from '../shapes/line';
 import type {DistanceResult} from '../types';
 
 /**

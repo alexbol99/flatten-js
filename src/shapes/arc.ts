@@ -5,11 +5,11 @@
 import {convertToString} from '../utils/attributes';
 import {Shape} from './shape';
 import {Point} from './point';
-import {Vector} from './vector';
+import {Vector} from '../math/vector';
 import {Segment} from './segment';
-import {Box} from './box';
+import {Box} from '../math/box';
 import {Circle} from './circle';
-import {Matrix} from './matrix';
+import {Matrix} from '../math/matrix';
 import {PIx2} from '../utils/constants';
 import {KIND, kindOf} from '../utils/kind';
 import {EQ, LE} from '../utils/utils';
@@ -291,6 +291,8 @@ export class Arc extends Shape {
             case 'multiline':
                 return adoptEach(this, (shape as unknown as IntersectHook).intersect(this));
         }
+        // A Vector is not a shape (P3.16)
+        if (kindOf(shape) === 'vector') throw Errors.UNSUPPORTED_SHAPE_TYPE;
         // Other shapes are not supported: undefined, as in 1.x
         return undefined as unknown as Point[];
     }
@@ -352,6 +354,8 @@ export class Arc extends Shape {
             case 'multiline':
                 return adoptDistance(this, (shape as unknown as DistanceFromHook).distanceFrom(this));
         }
+        // A Vector is not a shape (P3.16)
+        if (kindOf(shape) === 'vector') throw Errors.UNSUPPORTED_SHAPE_TYPE;
         // Other shapes are not supported: undefined, as in 1.x
         return undefined as unknown as DistanceResult;
     }

@@ -19,14 +19,15 @@ import {
     isPoint,
     isPolygon,
     isRay,
-    isSegment
+    isSegment,
+    kindOf
 } from '../utils/kind';
 import {EQ_0, GE} from '../utils/utils';
-import {Box} from './box';
+import {Box} from '../math/box';
 import {Line} from './line';
 import {Segment} from './segment';
-import {Vector} from './vector';
-import type {Matrix} from './matrix';
+import {Vector} from '../math/vector';
+import type {Matrix} from '../math/matrix';
 import type {BoxLike} from '../algorithms/intersection_linear';
 import type {SVGAttributes} from '../utils/attributes';
 import type {AnyShape, IntersectHook, PointLike} from '../types';
@@ -222,6 +223,8 @@ export class Ray extends Shape {
         if (isCircle(shape) || isArc(shape) || isPolygon(shape) || isMultiline(shape)) {
             return adoptEach(this, (shape as unknown as IntersectHook).intersect(this));
         }
+        // A Vector is not a shape (P3.16)
+        if (kindOf(shape) === 'vector') throw Errors.UNSUPPORTED_SHAPE_TYPE;
         // Other shapes are not supported: undefined, as in 1.x
         return undefined as unknown as Point[];
     }

@@ -1,9 +1,10 @@
-import {Circle} from './circle';
-import {Line} from './line';
-import {Point} from './point';
+import {Circle} from '../shapes/circle';
+import {Line} from '../shapes/line';
+import {Point} from '../shapes/point';
 import {Vector} from './vector';
 import * as Utils from '../utils/utils';
-import {isCircle, isLine, isPoint} from '../utils/kind';
+import {isCircle, isLine, isPoint, kindOf} from '../utils/kind';
+import {Errors} from '../utils/errors';
 
 /**
  * Class Inversion represent operator of inversion in circle
@@ -88,6 +89,8 @@ export class Inversion {
         } else if (isLine(shape)) {
             return Inversion.inverseLine(this.circle, shape);
         }
+        // A Vector is not a shape (P3.16)
+        if (kindOf(shape) === 'vector') throw Errors.UNSUPPORTED_SHAPE_TYPE;
         // Other shapes are not supported: undefined, as in 1.x
         return undefined as unknown as Point;
     }

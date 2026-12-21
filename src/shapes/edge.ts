@@ -7,7 +7,7 @@ import {PIx2, OVERLAP_SAME, OVERLAP_OPPOSITE} from '../utils/constants';
 import {KIND, isArc, isLine, isRay, isSegment} from '../utils/kind';
 import {EQ} from '../utils/utils';
 import type {Inclusion, Overlap} from '../utils/constants';
-import type {Box} from './box';
+import type {Box} from '../math/box';
 import type {Point} from './point';
 import type {Segment} from './segment';
 import type {Line} from './line';
