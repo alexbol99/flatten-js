@@ -1,11 +1,11 @@
-import {Box as BoundingBox} from '../classes/box';
-import {Rect} from '../classes/rect';
-import {Point} from '../classes/point';
-import {Matrix} from '../classes/matrix';
+import {Box as BoundingBox} from '../math/box';
+import {Rect} from '../shapes/rect';
+import {Point} from '../shapes/point';
+import {Matrix} from '../math/matrix';
 import {Errors} from '../utils/errors';
 import {KIND} from '../utils/kind';
 import type {AnyShape, DistanceResult, PointLike} from '../types';
-import type {Segment} from '../classes/segment';
+import type {Segment} from '../shapes/segment';
 
 /**
  * 1.x <code>Box</code>, kept on the default <code>Flatten</code> object only (<code>Flatten.Box</code>,

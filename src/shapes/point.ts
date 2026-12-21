@@ -3,15 +3,15 @@
  */
 
 import {convertToString} from '../utils/attributes';
-import type {Matrix} from './matrix';
+import type {Matrix} from '../math/matrix';
 import {Shape} from './shape';
 import {Errors} from '../utils/errors';
 import {KIND, kindOf} from '../utils/kind';
 import {EQ, EQ_0, GT, LT} from '../utils/utils';
-import {Box} from './box';
+import {Box} from '../math/box';
 import {Segment} from './segment';
 import {point2line, point2segment, shape2planarSet} from '../algorithms/distance_linear';
-import {Vector} from './vector';
+import {Vector} from '../math/vector';
 import type {SVGAttributes} from '../utils/attributes';
 import type {Line} from './line';
 import type {PlanarSet} from '../data_structures/planar_set';
@@ -194,6 +194,8 @@ export class Point extends Shape {
             case 'multiline':
                 return adoptDistance(this, (shape as unknown as DistanceFromHook).distanceFrom(this));
         }
+        // A Vector is not a shape (P3.16)
+        if (kindOf(shape) === 'vector') throw Errors.UNSUPPORTED_SHAPE_TYPE;
         // Other shapes are not supported: undefined, as in 1.x
         return undefined as unknown as DistanceResult;
     }

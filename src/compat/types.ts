@@ -3,14 +3,14 @@
  * the compat entry only: the main entry exports the 2.0 names. Each alias is the closest 2.0 type.
  */
 import type {Interval as IntervalTreeInterval} from '@flatten-js/interval-tree';
-import type {Arc} from '../classes/arc';
-import type {Circle} from '../classes/circle';
-import type {Edge, EdgeShape, MultilineEdgeShape} from '../classes/edge';
-import type {Line} from '../classes/line';
-import type {Point} from '../classes/point';
-import type {Polygon} from '../classes/polygon';
-import type {Rect} from '../classes/rect';
-import type {Segment} from '../classes/segment';
+import type {Arc} from '../shapes/arc';
+import type {Circle} from '../shapes/circle';
+import type {Edge, EdgeShape, MultilineEdgeShape} from '../shapes/edge';
+import type {Line} from '../shapes/line';
+import type {Point} from '../shapes/point';
+import type {Polygon} from '../shapes/polygon';
+import type {Rect} from '../shapes/rect';
+import type {Segment} from '../shapes/segment';
 import type {DE9IMElement, DE9IMMatrix} from '../data_structures/de9im';
 import type {PlanarSetKeyedEntry, PlanarSetShape} from '../data_structures/planar_set';
 import type {Inclusion, Overlap} from '../utils/constants';

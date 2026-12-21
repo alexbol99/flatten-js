@@ -7,12 +7,12 @@ import {ray_shoot} from '../algorithms/ray_shooting';
 import * as Utils from '../utils/utils';
 import {Errors} from '../utils/errors';
 import * as Constants from '../utils/constants';
-import {Multiline} from '../classes/multiline';
-import {Edge} from '../classes/edge';
-import type {EdgeShape, MultilineEdge, MultilineEdgeShape, PolygonEdge} from '../classes/edge';
-import type {Face} from '../classes/face';
-import type {Point} from '../classes/point';
-import type {Polygon} from '../classes/polygon';
+import {Multiline} from '../shapes/multiline';
+import {Edge} from '../shapes/edge';
+import type {EdgeShape, MultilineEdge, MultilineEdgeShape, PolygonEdge} from '../shapes/edge';
+import type {Face} from '../shapes/face';
+import type {Point} from '../shapes/point';
+import type {Polygon} from '../shapes/polygon';
 import type {Inclusion, Overlap} from '../utils/constants';
 import type {IntersectionPoint, Intersections} from '../types';
 

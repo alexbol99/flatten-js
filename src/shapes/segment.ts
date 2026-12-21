@@ -27,11 +27,11 @@ import {
     isSegment
 } from '../utils/kind';
 import {EQ_0} from '../utils/utils';
-import {Matrix} from './matrix';
-import {Box} from './box';
+import {Matrix} from '../math/matrix';
+import {Box} from '../math/box';
 import {Line} from './line';
 import {Point} from './point';
-import {Vector} from './vector';
+import {Vector} from '../math/vector';
 import type {SVGAttributes} from '../utils/attributes';
 import type {PlanarSet} from '../data_structures/planar_set';
 import type {AnyShape, DistanceResult, DistanceFromHook, IntersectHook} from '../types';
@@ -229,6 +229,8 @@ export class Segment extends Shape {
         if (isCircle(shape) || isArc(shape) || isPolygon(shape) || isMultiline(shape)) {
             return adoptEach(this, (shape as unknown as IntersectHook).intersect(this));
         }
+        // A Vector is not a shape (P3.16)
+        if (kindOf(shape) === 'vector') throw Errors.UNSUPPORTED_SHAPE_TYPE;
         // Other shapes are not supported: undefined, as in 1.x
         return undefined as unknown as Point[];
     }
@@ -261,6 +263,8 @@ export class Segment extends Shape {
             case 'multiline':
                 return adoptDistance(this, (shape as unknown as DistanceFromHook).distanceFrom(this));
         }
+        // A Vector is not a shape (P3.16)
+        if (kindOf(shape) === 'vector') throw Errors.UNSUPPORTED_SHAPE_TYPE;
         // Other shapes are not supported: undefined, as in 1.x
         return undefined as unknown as DistanceResult;
     }

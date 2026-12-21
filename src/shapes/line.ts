@@ -10,7 +10,7 @@ import {
 import {point2line, segment2line} from '../algorithms/distance_linear';
 import {splitShapeByPoints} from '../algorithms/split';
 import {Shape} from './shape';
-import type {Matrix} from './matrix';
+import type {Matrix} from '../math/matrix';
 import type {BoxLike} from '../algorithms/intersection_linear';
 import {Errors} from '../utils/errors';
 import {
@@ -28,11 +28,11 @@ import {
     isSegment
 } from '../utils/kind';
 import {EQ_0} from '../utils/utils';
-import {Box} from './box';
+import {Box} from '../math/box';
 import {Point} from './point';
 import {Ray} from './ray';
 import {Segment} from './segment';
-import {Vector} from './vector';
+import {Vector} from '../math/vector';
 import type {SVGAttributes} from '../utils/attributes';
 import type {AnyShape, DistanceResult, DistanceFromHook, IntersectHook, PointLike} from '../types';
 
@@ -274,6 +274,8 @@ export class Line extends Shape {
         if (isCircle(shape) || isArc(shape) || isPolygon(shape) || isMultiline(shape)) {
             return adoptEach(this, (shape as unknown as IntersectHook).intersect(this));
         }
+        // A Vector is not a shape (P3.16)
+        if (kindOf(shape) === 'vector') throw Errors.UNSUPPORTED_SHAPE_TYPE;
         // Other shapes are not supported: undefined, as in 1.x
         return undefined as unknown as Point[];
     }
@@ -302,6 +304,8 @@ export class Line extends Shape {
             case 'polygon':
                 return adoptDistance(this, (shape as unknown as DistanceFromHook).distanceFrom(this));
         }
+        // A Vector is not a shape (P3.16)
+        if (kindOf(shape) === 'vector') throw Errors.UNSUPPORTED_SHAPE_TYPE;
         // Other shapes (line, ray, multiline, planar set) are not supported: undefined, as in 1.x
         return undefined as unknown as DistanceResult;
     }

@@ -2,15 +2,15 @@
 // The intersection module (intersection.ts) re-exports them.
 
 import {intersectLine2Box, createLineFromRay, uniquePoints, boxToSegments} from './intersection_linear';
-import {Line} from '../classes/line';
-import {Vector} from '../classes/vector';
-import {Circle} from '../classes/circle';
+import {Line} from '../shapes/line';
+import {Vector} from '../math/vector';
+import {Circle} from '../shapes/circle';
 import {EQ, EQ_0, GT, LT} from '../utils/utils';
 import type {BoxLike} from './intersection_linear';
-import type {Arc} from '../classes/arc';
-import type {Point} from '../classes/point';
-import type {Ray} from '../classes/ray';
-import type {Segment} from '../classes/segment';
+import type {Arc} from '../shapes/arc';
+import type {Point} from '../shapes/point';
+import type {Ray} from '../shapes/ray';
+import type {Segment} from '../shapes/segment';
 
 export function intersectLine2Circle(line: Line, circle: Circle): Point[] {
     const ip: Point[] = [];

@@ -1,7 +1,7 @@
-import {Multiline} from '../classes/multiline';
-import {Point} from '../classes/point';
-import {Segment} from '../classes/segment';
-import {Polygon} from '../classes/polygon';
+import {Multiline} from '../shapes/multiline';
+import {Point} from '../shapes/point';
+import {Segment} from '../shapes/segment';
+import {Polygon} from '../shapes/polygon';
 import type {Orientation} from './constants';
 import {Errors} from './errors';
 import type {AnyShape} from '../types';

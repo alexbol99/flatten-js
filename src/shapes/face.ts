@@ -5,7 +5,7 @@
 import CircularLinkedList from '../data_structures/circular_linked_list';
 import {CCW, ORIENTATION} from '../utils/constants';
 import {KIND, isArc, isBox, isCircle, isEdge, isPoint, isRect, isSegment} from '../utils/kind';
-import {Box} from './box';
+import {Box} from '../math/box';
 import {Point} from './point';
 import {Segment} from './segment';
 import {Arc} from './arc';

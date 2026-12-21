@@ -25,14 +25,10 @@
     "y": 2,
     "name": "vector"
    },
-   "svg": {
-    "$error": "Abstract method cannot be invoked",
-    "type": "Error"
-   },
    "transform": {
-    "translate(10,-5)": {"x":11,"y":-3,"name":"vector"},
+    "translate(10,-5)": {"x":1,"y":2,"name":"vector"},
     "rotate(pi/6)": {"x":-0.13397459621556118,"y":2.232050807568877,"name":"vector"},
-    "rotate(pi/3,center 2,3)": {"x":2.366025403784439,"y":1.6339745962155612,"name":"vector"},
+    "rotate(pi/3,center 2,3)": {"x":-1.2320508075688772,"y":1.8660254037844388,"name":"vector"},
     "scale(2,2)": {"x":2,"y":4,"name":"vector"},
     "scale(2,0.5)": {"x":2,"y":1,"name":"vector"},
     "mirror(x)": {"x":-1,"y":2,"name":"vector"}

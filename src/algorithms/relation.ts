@@ -15,23 +15,23 @@ import {
     intersectLine2Polygon,
     intersectShape2Polygon
 } from './intersection';
-import {Multiline} from '../classes/multiline';
+import {Multiline} from '../shapes/multiline';
 import {ray_shoot} from './ray_shooting';
 import {setEdgeInclusion} from '../data_structures/smart_intersections';
 import * as BooleanOperations from './boolean_op';
 import {INSIDE, OUTSIDE, BOUNDARY} from '../utils/constants';
 
-import {Polygon} from '../classes/polygon';
+import {Polygon} from '../shapes/polygon';
 import {EQ_0} from '../utils/utils';
-import {isArc, isBox, isCircle, isLine, isPolygon, isRay, isRect, isSegment} from '../utils/kind';
+import {isArc, isBox, isCircle, isLine, isPolygon, isRay, isRect, isSegment, kindOf} from '../utils/kind';
 import {Errors} from '../utils/errors';
-import type {Arc} from '../classes/arc';
-import type {Circle} from '../classes/circle';
-import type {Line} from '../classes/line';
-import type {Point} from '../classes/point';
-import type {Ray} from '../classes/ray';
-import type {Rect} from '../classes/rect';
-import type {Segment} from '../classes/segment';
+import type {Arc} from '../shapes/arc';
+import type {Circle} from '../shapes/circle';
+import type {Line} from '../shapes/line';
+import type {Point} from '../shapes/point';
+import type {Ray} from '../shapes/ray';
+import type {Rect} from '../shapes/rect';
+import type {Segment} from '../shapes/segment';
 import type {AnyShape} from '../types';
 
 /** One-dimensional shape of relateCurve2Curve() */
@@ -140,6 +140,8 @@ export function relate(shape1: AnyShape, shape2: AnyShape): DE9IM {
     denim = relateOrdered(shape2, shape1);
     if (denim) return transpose(denim);
 
+    // A Vector is not a shape (P3.16)
+    if (kindOf(shape1) === 'vector' || kindOf(shape2) === 'vector') throw Errors.UNSUPPORTED_SHAPE_TYPE;
     throw Errors.OPERATION_IS_NOT_SUPPORTED;
 }
 

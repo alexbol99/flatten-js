@@ -3,12 +3,12 @@
  * Group 1 (linear): imports only Segment, other shapes are recognized by brand.
  */
 
-import {Segment} from '../classes/segment';
+import {Segment} from '../shapes/segment';
 import {isArc, isLine, isRay} from '../utils/kind';
-import type {Arc} from '../classes/arc';
-import type {Line} from '../classes/line';
-import type {Point} from '../classes/point';
-import type {Ray} from '../classes/ray';
+import type {Arc} from '../shapes/arc';
+import type {Line} from '../shapes/line';
+import type {Point} from '../shapes/point';
+import type {Ray} from '../shapes/ray';
 
 /** Piece of a split shape: a bounded piece, or null for an unbounded end of a ray or a line */
 export type SplitPiece = Segment | Arc | null;

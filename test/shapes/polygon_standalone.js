@@ -6,18 +6,18 @@
 // This file must not import index.ts.
 
 import {expect} from 'chai';
-import {Point} from '../../src/classes/point';
-import {Vector} from '../../src/classes/vector';
-import {Segment} from '../../src/classes/segment';
-import {Line} from '../../src/classes/line';
-import {Circle} from '../../src/classes/circle';
-import {Arc} from '../../src/classes/arc';
-import {Rect} from '../../src/classes/rect';
-import {Edge} from '../../src/classes/edge';
-import {Face} from '../../src/classes/face';
-import {Polygon} from '../../src/classes/polygon';
-import {Multiline} from '../../src/classes/multiline';
-import {Inversion} from '../../src/classes/inversion';
+import {Point} from '../../src/shapes/point';
+import {Vector} from '../../src/math/vector';
+import {Segment} from '../../src/shapes/segment';
+import {Line} from '../../src/shapes/line';
+import {Circle} from '../../src/shapes/circle';
+import {Arc} from '../../src/shapes/arc';
+import {Rect} from '../../src/shapes/rect';
+import {Edge} from '../../src/shapes/edge';
+import {Face} from '../../src/shapes/face';
+import {Polygon} from '../../src/shapes/polygon';
+import {Multiline} from '../../src/shapes/multiline';
+import {Inversion} from '../../src/math/inversion';
 import {Distance} from '../../src/algorithms/distance';
 import {ray_shoot} from '../../src/algorithms/ray_shooting';
 import * as BooleanOperations from '../../src/algorithms/boolean_op';

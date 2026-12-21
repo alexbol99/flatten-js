@@ -153,8 +153,9 @@ Planar Set is a container of shapes that enables spatial seach by rectangular qu
 
 ### Transformations
 
-All the classes have methods ```translate```, ```rotate``` and ```scale``` 
-which may be chained. 
+All the shape classes have methods ```translate```, ```rotate``` and ```scale``` 
+which may be chained. ```Vector``` is not a shape: it has ```rotate``` (around the origin) and ```scale```,
+but no ```translate```, and ```vector.transform(matrix)``` ignores the translation part of the matrix.
 <br/>Example:
 ```javascript
 // Rotate segment by 45 deg around its center
