@@ -7,6 +7,7 @@ import {KIND} from '../utils/kind';
 import {EQ, LT} from '../utils/utils';
 import type {Matrix} from './matrix';
 import type {PointLike} from '../types';
+import type {IntervalLike} from '@flatten-js/interval-tree';
 
 /**
  * "Less than" between two corners, as <code>Point.lessThan</code>: by y first, then by x,
@@ -39,7 +40,7 @@ const inRange = (v: number, min: number, max: number): boolean => v >= min && v 
  * <code>xmax = ymax = -Infinity</code>, so merging it with any box gives that box, and
  * <code>isEmpty</code> is true. (In 1.x its coordinates were <code>undefined</code>.)
  */
-export class Box {
+export class Box implements IntervalLike<PointLike> {
     /** Minimal x coordinate */
     declare xmin: number;
     /** Minimal y coordinate */

@@ -3,7 +3,7 @@
  */
 
 import IntervalTree from '@flatten-js/interval-tree';
-import type {IntervalInput, Node} from '@flatten-js/interval-tree';
+import type {Node} from '@flatten-js/interval-tree';
 import {KIND, isEdge} from '../utils/kind';
 import {LE, LT} from '../utils/utils';
 import {Box} from '../classes/box';
@@ -32,10 +32,8 @@ export interface PlanarSetKeyedEntry<T> {
 /** Shape of the minmax distance tree: values are shapes, keys are [mindist, maxdist] */
 type MinMaxTree = IntervalTree<PlanarSetShape>;
 type MinMaxNode = Node<PlanarSetShape>;
-
-// Box is the key of the interval tree. It has the tree's interval interface (low, high, less_than,
-// equal_to, merge...), but with {x, y} corners, which the interval tree's typings do not describe.
-const asInterval = (box: Box): IntervalInput => box as unknown as IntervalInput;
+/** A node of the spatial index of a planar set: keys are boxes */
+type SetNode = Node<PlanarSetShape, Box>;
 
 /**
  * Class representing a planar set - a generic container with ability to keep and retrieve shapes and
@@ -44,7 +42,7 @@ const asInterval = (box: Box): IntervalInput => box as unknown as IntervalInput;
  */
 export class PlanarSet<T extends PlanarSetShape = PlanarSetShape> extends Set<T> {
     /** Spatial index of the set: an interval tree of the shapes, keyed by their boxes */
-    declare index: IntervalTree<T>;
+    declare index: IntervalTree<T, Box>;
 
     /**
      * Type brand, see src/utils/kind.ts
@@ -61,9 +59,9 @@ export class PlanarSet<T extends PlanarSetShape = PlanarSetShape> extends Set<T>
      */
     constructor(shapes?: Iterable<T> | null) {
         super(shapes);
-        this.index = new IntervalTree<T>();
+        this.index = new IntervalTree<T, Box>();
         // Inserts each shape as a key with no value, as 1.x does
-        this.forEach(shape => this.index.insert(shape as unknown as IntervalInput));
+        this.forEach(shape => this.index.insert(shape as unknown as Box));
     }
 
     /**
@@ -83,7 +81,7 @@ export class PlanarSet<T extends PlanarSetShape = PlanarSetShape> extends Set<T>
         super.add(shape);
         // size not changed - item not added, probably trying to add same item twice
         if (this.size > size) {
-            this.index.insert(asInterval(box), shape);
+            this.index.insert(box, shape);
         }
         return this; // in accordance to Set.add interface
     }
@@ -98,7 +96,7 @@ export class PlanarSet<T extends PlanarSetShape = PlanarSetShape> extends Set<T>
         const shape = value || (entry as T);
         const deleted = super.delete(shape);
         if (deleted) {
-            this.index.remove(asInterval(box), shape);
+            this.index.remove(box, shape);
         }
         return deleted;
     }
@@ -108,7 +106,7 @@ export class PlanarSet<T extends PlanarSetShape = PlanarSetShape> extends Set<T>
      */
     clear(): void {
         super.clear();
-        this.index = new IntervalTree<T>();
+        this.index = new IntervalTree<T, Box>();
     }
 
     /**
@@ -117,7 +115,7 @@ export class PlanarSet<T extends PlanarSetShape = PlanarSetShape> extends Set<T>
      * @param box - query box
      */
     search(box: Box): T[] {
-        const resp = this.index.search(asInterval(box));
+        const resp = this.index.search(box);
         return resp;
     }
 
@@ -127,7 +125,7 @@ export class PlanarSet<T extends PlanarSetShape = PlanarSetShape> extends Set<T>
      */
     hit(point: Point): T[] {
         const box = new Box(point.x - 1, point.y - 1, point.x + 1, point.y + 1);
-        const resp = this.index.search(asInterval(box));
+        const resp = this.index.search(box);
         // The set holds any PlanarSetShape; Point.on() is typed with the library shapes
         return resp.filter(shape => point.on(shape as unknown as AnyShape));
     }
@@ -208,7 +206,7 @@ export function box2box_minmax(box1: Box, box2: Box): [mindist: number, maxdist:
 
 export function minmax_tree_process_level(
     shape: PlanarSetShape,
-    level: MinMaxNode[],
+    level: SetNode[],
     min_stop: number,
     tree: MinMaxTree
 ): number {
@@ -222,7 +220,7 @@ export function minmax_tree_process_level(
         //     continue;
 
         // Estimate min-max dist to the shape stored in the node.items, using node.item.key which is shape's box
-        [mindist, maxdist] = box2box_minmax(shape.box, node.item.key as unknown as Box);
+        [mindist, maxdist] = box2box_minmax(shape.box, node.item.key!);
         for (const value of node.item.values) {
             if (isEdge(value)) {
                 tree.insert([mindist, maxdist], value.shape as PlanarSetShape);
@@ -248,7 +246,7 @@ export function minmax_tree_process_level(
     // Merge left and right subtrees and leave only relevant subtrees
     const new_level = [...new_level_left, ...new_level_right].filter(node => {
         // Node subtree quick reject, node.max is a subtree box
-        const [mindist] = box2box_minmax(shape.box, node.max as unknown as Box);
+        const [mindist] = box2box_minmax(shape.box, node.max!);
         return LE(mindist, min_stop);
     });
 
@@ -265,7 +263,7 @@ export function minmax_tree_process_level(
  */
 export function minmax_tree(shape: PlanarSetShape, set: PlanarSet, min_stop: number): MinMaxTree {
     const tree: MinMaxTree = new IntervalTree();
-    const level = [set.index.root as MinMaxNode];
+    const level = [set.index.root as SetNode];
     const squared_min_stop = min_stop < Number.POSITIVE_INFINITY ? min_stop * min_stop : Number.POSITIVE_INFINITY;
     minmax_tree_process_level(shape, level, squared_min_stop, tree);
     return tree;
