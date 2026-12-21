@@ -76,7 +76,7 @@ position, so in 2.0 `Vector` no longer extends `Shape`:
 | `vector instanceof Shape` is `true` | `false`. `Vector` is not in the `AnyShape` type either |
 | `vector.translate(dx, dy)` returns a moved vector | removed: translating does not change a vector. Use `vector.add(other)` to add vectors |
 | `vector.transform(matrix)` applies the full matrix, translation included | applies only the linear part (`a`, `b`, `c`, `d`); `tx` and `ty` are ignored. For the 1.x result use `new Vector(...matrix.transform([v.x, v.y]))` |
-| `vector.rotate(angle, center)` throws unless `center` is (0,0) | `vector.rotate(angle)` rotates around the origin; a center other than (0,0) still throws |
+| `vector.rotate(angle, center)` throws unless `center` is (0,0) | `vector.rotate(angle)`: always around the origin, there is no `center` parameter (a second argument is ignored) |
 | `vector.scale(sx, sy)`, `vector.toJSON()` | unchanged |
 | `vector.svg()` and `vector.box` throw "Abstract method cannot be invoked" | removed |
 | A vector passed to a shape method (`distanceTo`, `intersect`, `contains`, `Relations.relate`...) returns `undefined` or fails with a `TypeError` | throws `Errors.UNSUPPORTED_SHAPE_TYPE` ("Unsupported shape type") |
@@ -104,4 +104,5 @@ new Point(0, 0).translate(v);            // Point {x: 1, y: 2}: shapes still mov
 | `parseWKT()` of several `LINESTRING` records on separate lines returns the edges of all the lines | returns one `Multiline` per record (`Multiline[]`), as the 1.x typings said |
 | `Relations.relate(line, circle)` (also with a rect or a polygon) holds the cut polygon itself in `E2I` (`I2E` with the arguments swapped), so `de9im.toString()` shows `*` there | holds `[polygon]` (`[]` if empty), an array like every other cell; `toString()` shows `T` or `F` there. The predicates (`intersect`, `touch`, `inside`...) are unchanged |
 | A boolean operation or `polygon.cut()` that loses track of an edge fails with a `TypeError` | throws `Errors.CANNOT_COMPLETE_BOOLEAN_OPERATION`, the error it throws for other failures |
-| `circle.contains(shape)` returns `undefined` for a rect, a polygon or a multiline | supports them (true when every corner or edge is inside the circle); returns `false` for a line or a ray, throws `Errors.BOX_IS_NOT_A_SHAPE` for a `Box` and `Errors.UNSUPPORTED_SHAPE_TYPE` for anything else |
+| `circle.contains(shape)` returns `undefined` for a rect, a polygon or a multiline | supports them (true when every corner or edge is inside the circle or on it); returns `false` for a line or a ray, throws `Errors.BOX_IS_NOT_A_SHAPE` for a `Box` and `Errors.UNSUPPORTED_SHAPE_TYPE` for anything else |
+| `circle.contains(arc)` and `circle.contains(otherCircle)` return `false` when the arc or circle touches the circle from inside, or lies on it | return `true`: touching from inside counts as contained, as it already did for points, segments and polygons with straight edges |

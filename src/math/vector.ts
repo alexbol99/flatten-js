@@ -191,18 +191,10 @@ export class Vector {
      * Returns new vector rotated by given angle around the origin,
      * positive angle defines rotation in counterclockwise direction,
      * negative - in clockwise direction. <br/>
-     * A vector has no position, so there is no center of rotation (since 2.0, P3.16). For backward
-     * compatibility a center at (0,0) is still accepted; any other center throws
-     * <code>Errors.OPERATION_IS_NOT_SUPPORTED</code>.
+     * A vector has no position, so there is no center of rotation (since 2.0, P3.16).
      * @param angle - Angle in radians
      */
     rotate(angle: number): this {
-        // Undeclared second argument: 1.x code passing a center other than (0,0) gets an error, not a wrong result
-        // eslint-disable-next-line prefer-rest-params
-        const center = arguments[1] as PointLike | undefined;
-        if (center !== undefined && (center.x !== 0 || center.y !== 0)) {
-            throw Errors.OPERATION_IS_NOT_SUPPORTED;
-        }
         return this.transform(new Matrix().rotate(angle));
     }
 

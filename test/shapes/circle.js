@@ -79,6 +79,19 @@ describe('#Flatten.Circle', function () {
             const split = new Line(new Point(0, 0), new Vector(0, 1)).split([new Point(0, 0)]);
             expect(circle.contains(new Multiline(split))).to.equal(false);
         });
+        it('contains an arc or a circle that touches it from inside (P3.16)', function () {
+            expect(circle.contains(new Circle(new Point(3, 0), 2))).to.equal(true);
+            expect(circle.contains(new Circle(new Point(3, 0), 2.1))).to.equal(false);
+            expect(circle.contains(new Circle(new Point(0, 0), 5))).to.equal(true);
+            expect(circle.contains(new Arc(new Point(3, 0), 2, -1, 1, true))).to.equal(true);
+            expect(circle.contains(new Arc(new Point(0, 0), 5, 0, 1, true))).to.equal(true);
+            expect(circle.contains(new Arc(new Point(0, 0), 5.1, 0, 1, true))).to.equal(false);
+            // The far side of its circle is not on the arc: the ends decide
+            expect(circle.contains(new Arc(new Point(4, 0), 2, Math.PI / 2, (3 * Math.PI) / 2, true))).to.equal(true);
+            expect(circle.contains(new Arc(new Point(4, 0), 2, -Math.PI / 2, Math.PI / 2, true))).to.equal(false);
+            // A polygon inscribed with arc edges
+            expect(circle.contains(new Polygon(new Circle(new Point(1, 0), 4)))).to.equal(true);
+        });
         it('never contains a line or a ray', function () {
             expect(circle.contains(new Line(new Point(0, 0), new Vector(0, 1)))).to.equal(false);
             expect(circle.contains(new Ray(new Point(0, 0), new Vector(0, 1)))).to.equal(false);

@@ -106,6 +106,7 @@ export class Circle extends Shape {
     /**
      * Return true if circle contains shape: no point of shape lies outside of the circle. <br/>
      * Supported shapes are Point, Segment, Arc, Circle, Rect, Polygon and Multiline (P3.16).
+     * A shape that touches the circle from inside is contained.
      * A circle is convex, so it contains a Rect when it contains its four corners, and a Polygon or a
      * Multiline when it contains every edge (holes do not matter). A Line or a Ray is unbounded and
      * never contained.
@@ -122,17 +123,25 @@ export class Circle extends Shape {
         }
 
         if (isArc(shape)) {
-            return (
-                this.intersect(shape).length === 0 &&
-                LE(shape.start.distanceTo(this.pc)[0], this.r) &&
-                LE(shape.end.distanceTo(this.pc)[0], this.r)
-            );
+            // Farthest point of the arc from this center: the point of its circle that faces away
+            // from this center, if it lies on the arc, else one of the arc ends (P3.16: an arc that
+            // touches the circle from inside is contained)
+            const dx = shape.pc.x - this.pc.x;
+            const dy = shape.pc.y - this.pc.y;
+            const d = Math.sqrt(dx * dx + dy * dy);
+            if (d === 0) {
+                return LE(shape.r, this.r);
+            }
+            const far = new Point(shape.pc.x + (shape.r * dx) / d, shape.pc.y + (shape.r * dy) / d);
+            if (shape.contains(far)) {
+                return LE(d + shape.r, this.r);
+            }
+            return LE(shape.start.distanceTo(this.pc)[0], this.r) && LE(shape.end.distanceTo(this.pc)[0], this.r);
         }
 
         if (isCircle(shape)) {
-            return (
-                this.intersect(shape).length === 0 && LE(shape.r, this.r) && LE(shape.pc.distanceTo(this.pc)[0], this.r)
-            );
+            // Contained when its farthest point is inside or on this circle (touching from inside counts)
+            return LE(shape.pc.distanceTo(this.pc)[0] + shape.r, this.r);
         }
 
         switch (kindOf(shape)) {

@@ -28,11 +28,10 @@ describe('#Migration: Vector is a math class', function () {
         const [x, y] = new Matrix().translate(10, -5).transform([v.x, v.y]);
         expect(new Vector(x, y)).to.deep.equal(new Vector(11, -3));
     });
-    it('rotate turns around the origin; another center throws', function () {
+    it('rotate(angle) turns around the origin', function () {
         const v = new Vector(1, 0);
         expect(v.rotate(Math.PI / 2).equalTo(new Vector(0, 1))).to.equal(true);
-        expect(v.rotate(Math.PI / 2, {x: 0, y: 0}).equalTo(new Vector(0, 1))).to.equal(true);
-        expect(() => v.rotate(Math.PI / 2, new Point(1, 1))).to.throw(Errors.OPERATION_IS_NOT_SUPPORTED.message);
+        expect(v.rotate(-Math.PI / 2).equalTo(new Vector(0, -1))).to.equal(true);
     });
     it('scale and toJSON are unchanged', function () {
         expect(new Vector(1, 2).scale(2, 3)).to.deep.equal(new Vector(2, 6));
