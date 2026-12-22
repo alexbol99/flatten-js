@@ -43,20 +43,26 @@ export class Distance {
 
     static polygon2polygon = poly.polygon2polygon;
 
+    /** @internal */
     static box2box_minmax = planarSet.box2box_minmax;
 
+    /** @internal */
     static minmax_tree_process_level = planarSet.minmax_tree_process_level;
 
+    /** @internal */
     static minmax_tree = planarSet.minmax_tree;
 
+    /** @internal */
     static minmax_tree_calc_distance = planarSet.minmax_tree_calc_distance;
 
     static shape2planarSet = lin.shape2planarSet;
 
+    /** @internal */
     static sort = lin.sort;
 
     static distance = lin.distance;
 
+    /** @internal */
     static distanceToArray = lin.distanceToArray;
 
     static shape2multiline = lin.shape2multiline;

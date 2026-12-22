@@ -193,7 +193,7 @@ export class Segment extends Shape {
      * @param pt Query point
      */
     contains(pt: Point): boolean {
-        return EQ_0(this.distanceToPoint(pt));
+        return EQ_0(point2segment(pt, this)[0]);
     }
 
     /**
@@ -331,11 +331,7 @@ export class Segment extends Shape {
         );
     }
 
-    distanceToPoint(pt: Point): number {
-        const [dist] = point2segment(pt, this);
-        return dist;
-    }
-
+    /** @internal */
     definiteIntegral(ymin = 0.0): number {
         const dx = this.end.x - this.start.x;
         const dy1 = this.start.y - ymin;

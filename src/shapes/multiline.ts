@@ -19,7 +19,7 @@ import type {SVGAttributes} from '../utils/attributes';
 import type {Arc} from './arc';
 import type {Rect} from './rect';
 import type {ShapeJSON} from './shape';
-import type {MultilineEdge, MultilineEdgeShape} from './edge';
+import type {ArcLengthOwner, MultilineEdge, MultilineEdgeShape} from './edge';
 import type {AnyShape, DistanceResult, PointLike} from '../types';
 
 /**
@@ -178,6 +178,7 @@ export class Multiline extends LinkedList<MultilineEdge> {
     /**
      * Set arc_length property for each of the edges in the multiline.
      * Arc_length of the edge is the arc length from the multiline start vertex to the edge start vertex
+     * @internal
      */
     setArcLength(): void {
         for (const edge of this) {
@@ -185,16 +186,17 @@ export class Multiline extends LinkedList<MultilineEdge> {
         }
     }
 
+    /** @internal */
     setOneEdgeArcLength(edge: MultilineEdge): void {
         if (edge === this.first) {
-            edge.arc_length = 0.0;
+            (edge as ArcLengthOwner).arc_length = 0.0;
         } else if (edge.prev === this.first && isRay(edge.prev!.shape)) {
             // The leading ray has infinite length, so arc length is measured from its origin
             // (the start of this edge); points on the leading ray get negative arc length
-            edge.arc_length = 0.0;
+            (edge as ArcLengthOwner).arc_length = 0.0;
         } else {
             // Not the first edge: it has a previous one
-            edge.arc_length = edge.prev!.arc_length + edge.prev!.length;
+            (edge as ArcLengthOwner).arc_length = edge.prev!.arc_length + edge.prev!.length;
         }
     }
 
@@ -251,6 +253,7 @@ export class Multiline extends LinkedList<MultilineEdge> {
      * Returns array of edges from edgeFrom to edgeTo, following the links
      * @param edgeFrom - first edge of the chain
      * @param edgeTo - last edge of the chain
+     * @internal
      */
     getChain(edgeFrom: MultilineEdge, edgeTo: MultilineEdge): MultilineEdge[] {
         const edges = [];

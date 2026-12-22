@@ -42,7 +42,7 @@ type SetNode = Node<PlanarSetShape, Box>;
  */
 export class PlanarSet<T extends PlanarSetShape = PlanarSetShape> extends Set<T> {
     /** Spatial index of the set: an interval tree of the shapes, keyed by their boxes */
-    declare index: IntervalTree<T, Box>;
+    declare readonly index: IntervalTree<T, Box>;
 
     /**
      * Type brand, see src/utils/kind.ts
@@ -106,7 +106,7 @@ export class PlanarSet<T extends PlanarSetShape = PlanarSetShape> extends Set<T>
      */
     clear(): void {
         super.clear();
-        this.index = new IntervalTree<T, Box>();
+        (this as {index: IntervalTree<T, Box>}).index = new IntervalTree<T, Box>();
     }
 
     /**
