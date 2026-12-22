@@ -39,11 +39,17 @@ type PolygonIntersections = Intersections<PolygonEdge>;
 const {INSIDE, OUTSIDE, BOUNDARY, OVERLAP_SAME, OVERLAP_OPPOSITE} = Constants;
 const {START_VERTEX, END_VERTEX} = Constants;
 
+/** @internal */
 export const BOOLEAN_UNION = 1;
+/** @internal */
 export const BOOLEAN_INTERSECT = 2;
+/** @internal */
 export const BOOLEAN_SUBTRACT = 3;
 
-/** BOOLEAN_UNION, BOOLEAN_INTERSECT or BOOLEAN_SUBTRACT */
+/**
+ * BOOLEAN_UNION, BOOLEAN_INTERSECT or BOOLEAN_SUBTRACT
+ * @internal
+ */
 export type BooleanOperation = typeof BOOLEAN_UNION | typeof BOOLEAN_INTERSECT | typeof BOOLEAN_SUBTRACT;
 
 /**
@@ -581,6 +587,7 @@ function fixBoundaryConflicts(
     return iterate_more;
 }
 
+/** @internal */
 export function removeNotRelevantChains(
     polygon: Polygon,
     op: BooleanOperation,
@@ -761,6 +768,7 @@ function swapLinks(res_polygon: Polygon, wrk_polygon: Polygon, intersections: Po
     // Sanity check that no dead ends left
 }
 
+/** @internal */
 export function removeOldFaces(polygon: Polygon, int_points: PolygonIntersectionPoint[]): void {
     for (const int_point of int_points) {
         polygon.faces.delete(int_point.face!);
@@ -771,6 +779,7 @@ export function removeOldFaces(polygon: Polygon, int_points: PolygonIntersection
     }
 }
 
+/** @internal */
 export function restoreFaces(
     polygon: Polygon,
     int_points: PolygonIntersectionPoint[],

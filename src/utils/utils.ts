@@ -34,6 +34,7 @@ export function getTolerance(): number {
     return DP_TOL.value;
 }
 
+/** @internal */
 export const DECIMALS = 3;
 
 /**

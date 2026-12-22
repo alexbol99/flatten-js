@@ -220,6 +220,7 @@ export class Polygon {
     /**
      * Create a polygon from an array of polygons. Each polygon is an outer face with all containing inner faces
      * @param polygons
+     * @internal
      */
     createFromArray(polygons: Polygon[]): this {
         const newPolygon = this.create();
@@ -291,6 +292,7 @@ export class Polygon {
 
     /**
      * Clear all faces and create new faces from edges
+     * @internal
      */
     recreateFaces(): void {
         // Remove all faces
@@ -329,6 +331,7 @@ export class Polygon {
      * @param face Face to remove chain
      * @param edgeFrom Start of the chain of edges to be removed
      * @param edgeTo End of the chain of edges to be removed
+     * @internal
      */
     removeChain(face: Face, edgeFrom: PolygonEdge, edgeTo: PolygonEdge): void {
         // Special case: all edges removed
@@ -392,6 +395,7 @@ export class Polygon {
     /**
      * Merge given edge with next edge and remove vertex between them
      * @param edge
+     * @internal
      */
     removeEndVertex(edge: PolygonEdge): void {
         const edge_next = edge.next;
@@ -593,6 +597,7 @@ export class Polygon {
 
     /**
      * Rearrange polygon to ensure that all outer faces go first and all inner faces (holes) go after
+     * @internal
      */
     rearrange(): this {
         if (this.faces.size <= 1) return this.clone();

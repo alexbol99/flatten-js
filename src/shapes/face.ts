@@ -11,7 +11,7 @@ import {Point} from './point';
 import {Segment} from './segment';
 import {Arc} from './arc';
 import {Edge} from './edge';
-import type {PolygonEdge} from './edge';
+import type {ArcLengthOwner, PolygonEdge} from './edge';
 import {Polygon} from './polygon';
 import {EQ_0, LT, getTolerance} from '../utils/utils';
 import type {Orientation} from '../utils/constants';
@@ -261,6 +261,7 @@ export class Face extends CircularLinkedList<PolygonEdge> {
         return point;
     }
 
+    /** @internal */
     static points2segments(points: Point[]): Segment[] {
         const segments = [];
         for (let i = 0; i < points.length; i++) {
@@ -271,6 +272,7 @@ export class Face extends CircularLinkedList<PolygonEdge> {
         return segments;
     }
 
+    /** @internal */
     shapes2face(edges: PlanarSet<PolygonEdge>, shapes: Array<Segment | Arc>): void {
         for (const shape of shapes) {
             const edge = new Edge(shape) as PolygonEdge; // linked by append()
@@ -325,6 +327,7 @@ export class Face extends CircularLinkedList<PolygonEdge> {
      * next edge after it will be removed. The distortion of the polygon
      * is on the responsibility of the user of this method
      * @param edge - edge to be extended
+     * @internal
      */
     merge_with_next_edge(edge: PolygonEdge): this {
         edge.shape.end.x = edge.next.shape.end.x;
@@ -385,6 +388,7 @@ export class Face extends CircularLinkedList<PolygonEdge> {
     /**
      * Set arc_length property for each of the edges in the face.
      * Arc_length of the edge it the arc length from the first edge of the face
+     * @internal
      */
     setArcLength(): void {
         for (const edge of this) {
@@ -393,11 +397,12 @@ export class Face extends CircularLinkedList<PolygonEdge> {
         }
     }
 
+    /** @internal */
     setOneEdgeArcLength(edge: PolygonEdge): void {
         if (edge === this.first) {
-            edge.arc_length = 0.0;
+            (edge as ArcLengthOwner).arc_length = 0.0;
         } else {
-            edge.arc_length = edge.prev.arc_length + edge.prev.length;
+            (edge as ArcLengthOwner).arc_length = edge.prev.arc_length + edge.prev.length;
         }
     }
 
@@ -457,6 +462,7 @@ export class Face extends CircularLinkedList<PolygonEdge> {
         return ip.length === 0;
     }
 
+    /** @internal */
     static getSelfIntersections(face: Face, edges: PlanarSet<PolygonEdge>, exitOnFirst = false): Point[] {
         const int_points = [];
 

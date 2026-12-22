@@ -1,7 +1,8 @@
 # ADR 0002: Public surface of the two entries, and the members to hide
 
-- Status: Proposed (2026-12-13). Section 1 implements a decision Alex already made (2026-12-05);
-  sections 3 and 4 are candidate lists for Alex to decide.
+- Status: Accepted (2026-12-22). Section 1 implements a decision Alex already made (2026-12-05);
+  Alex decided lists A and B of section 3 on 2026-12-22 (see "Decision on lists A and B").
+  The `Errors` question in section 4 is still open.
 - Date: 2026-12-13
 - Milestone: P3.7 (2.0 working plan, phase 3)
 - Deciders: Alex Bol
@@ -58,6 +59,10 @@ that reaches in), but tagged `@internal` (not `protected`, see ADR 0001, section
 `.d.ts` (P3.14), the TypeDoc site (P5.2) and the api-extractor report (P4.6), and are not covered
 by semver. Whole exports listed here leave the main entry and stay on the compat entry.
 
+One limit: an app can load two different 2.x versions, and core accepts shapes from the other copy
+(ADR 0001, sections 4 and 5). Hidden members that core uses on shapes passed to it, for example
+`distanceFrom()`, `definiteIntegral()` and `edge.bv`, keep their name and meaning through 2.x.
+
 **A. Hide: pure implementation detail, no known consumer**
 
 | Where | Members |
@@ -69,7 +74,6 @@ by semver. Whole exports listed here leave the main entry and stay on the compat
 | Edge | `bv`, `bvStart`, `bvEnd`, `overlap`; static `getOverlap()` (`setInclusion()`/`setOverlap()` already left Edge in P3.6 for `setEdgeInclusion()`/`setEdgeOverlap()` in `smart_intersections`) |
 | CircularLinkedList (base of Face) | `setCircularLinks()` |
 | Line | static `points2norm()` |
-| Arc | static `arcSE()` |
 | `Distance` | `minmax_tree()`, `minmax_tree_process_level()`, `minmax_tree_calc_distance()`, `box2box_minmax()`, `sort()`, `distanceToArray()` (the pair functions stay public) |
 | `BooleanOperations` | `removeNotRelevantChains()`, `removeOldFaces()`, `restoreFaces()`, `BOOLEAN_UNION`, `BOOLEAN_INTERSECT`, `BOOLEAN_SUBTRACT` |
 | `Utils` | `DECIMALS` (unused; the errors/utils review proposes removing it) |
@@ -80,19 +84,26 @@ Most of list A is already missing from the 1.x typings. These are declared there
 is a type-level break for TypeScript users who call them: `Polygon.createFromArray()`,
 `Polygon.recreateFaces()`, `Face.setArcLength()`, `Edge.bv`/`bvStart`/`bvEnd`, `Edge.getOverlap()`.
 
-**B. Unsure: Alex to decide**
+`Arc.arcSE()` was on this list but stays public: P3.8 made it return the class it is called on, for
+subclasses, and `test/types/subclass.test-d.ts` covers that.
 
-| Where | Members | For hiding | Against |
-| --- | --- | --- | --- |
-| `SmartIntersections` (main export) | whole object | Internals of the boolean operations; no known consumer | Exported by name since 1.x; moving it to compat only is a break for anyone who used it |
-| `ray_shoot` (main export) | function | `polygon.contains(point)` covers it | Documented in 1.x; cheap to keep |
-| Segment | `ps`, `pe` | `start`/`end` say the same (earlier proposal: hide) | The private floor-plan consumer reads `ps`/`pe` directly, and the 1.x docs show them. Recommend: keep public, document `start`/`end` as preferred |
-| Box | `low`, `high`, `max`, `less_than`, `equal_to`, `comparable_less_than`, `output` | Interval-tree contract, not geometry | Anyone using `@flatten-js/interval-tree` with `Box` keys needs them typed |
-| PlanarSet | `index` (the interval tree) | Implementation of `search`/`hit` | Gives access to tree queries that `PlanarSet` does not wrap |
-| Edge | `arc_length` | Bookkeeping for `pointAtLength` | Cheap way to get the distance along the face |
-| Polygon | `removeChain()`, `removeEndVertex()`, `rearrange()` | Low-level face surgery | Documented in 1.x |
-| Segment, Arc | `definiteIntegral()`, `circularSegmentDefiniteIntegral()`, `circularSegmentArea()`, `breakToFunctional()` | Helpers of `area()` | Documented in 1.x; harmless |
-| Segment | `distanceToPoint()` | Same as `distanceTo(point)` | Documented in 1.x |
+**B. Unsure: decided by Alex (2026-12-22)**
+
+| Where | Members | Decision |
+| --- | --- | --- |
+| `SmartIntersections` (main export) | whole object | Stays exported from the main entry, fully public |
+| `ray_shoot` (main export) | function | Stays public (documented in 1.x, cheap to keep) |
+| Segment | `ps`, `pe` | Stay public (the private floor-plan consumer reads them); docs prefer `start`/`end` |
+| Box | `low`, `high`, `max`, `less_than`, `equal_to`, `comparable_less_than`, `output` | Stay public: `Box implements IntervalLike<PointLike>` of `@flatten-js/interval-tree` 2.1 (#315) |
+| PlanarSet | `index` (the interval tree) | Stays public, `readonly` in the typings (gives tree queries that `PlanarSet` does not wrap) |
+| Edge | `arc_length` | Stays public, `readonly` in the typings (the face or multiline keeps it up to date) |
+| Polygon | `removeChain()`, `removeEndVertex()`, `rearrange()` | Hidden (`@internal`): low-level face surgery |
+| Segment, Arc | `definiteIntegral()`, `circularSegmentDefiniteIntegral()`, `circularSegmentArea()`, `breakToFunctional()` | Hidden (`@internal`): helpers of `area()` |
+| Segment | `distanceToPoint()` | Removed: use `distanceTo(point)[0]` (breaking, MIGRATION.md) |
+
+**Decision on lists A and B.** List A is hidden as listed (minus `Arc.arcSE()`, see above), and list
+B as in the table. Hidden members keep working at runtime; only the published typings drop them.
+The type-level breaks for TypeScript users are listed in MIGRATION.md ("Hidden from the typings").
 
 **C. Stay public: used by known consumers**
 
@@ -107,7 +118,8 @@ is a type-level break for TypeScript users who call them: `Polygon.createFromArr
 - Whether the main entry should keep `Errors` as a class of static factories or switch to the
   `FlattenError` with a typed `code` (errors/utils review, awaiting Alex).
 - `Flatten.Box` typings: resolved in P3.14. The type `Flatten.Box` and the value are the 1.x Box;
-  the named `Box` export of both entries is the 2.0 Box.
+  the named `Box` export of both entries is the 2.0 Box. Confirmed by Alex (2026-12-22): a 1.x
+  named `Box` on the compat entry would break code that mixes the two entries.
 
 ## Consequences
 
