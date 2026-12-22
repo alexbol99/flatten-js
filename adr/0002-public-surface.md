@@ -87,7 +87,7 @@ subclasses, and `test/types/subclass.test-d.ts` covers that.
 
 | Where | Members | Decision |
 | --- | --- | --- |
-| `SmartIntersections` (main export) | whole object | Stays exported from the main entry, tagged `@experimental`: its functions may change in a minor release |
+| `SmartIntersections` (main export) | whole object | Stays exported from the main entry, fully public |
 | `ray_shoot` (main export) | function | Stays public (documented in 1.x, cheap to keep) |
 | Segment | `ps`, `pe` | Stay public (the private floor-plan consumer reads them); docs prefer `start`/`end` |
 | Box | `low`, `high`, `max`, `less_than`, `equal_to`, `comparable_less_than`, `output` | Stay public: `Box implements IntervalLike<PointLike>` of `@flatten-js/interval-tree` 2.1 (#315) |
