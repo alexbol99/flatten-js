@@ -67,6 +67,7 @@ export class Polygon {
     /**
      * Type brand, see src/utils/kind.ts
      * @ignore
+     * @internal
      */
     get [KIND](): 'polygon' {
         return 'polygon';
@@ -187,7 +188,7 @@ export class Polygon {
      * @param shape - result built by the library
      * @returns the shape to return to the caller
      */
-    protected adopt<T>(shape: T): T {
+    adopt<T>(shape: T): T {
         return shape;
     }
 
@@ -198,7 +199,7 @@ export class Polygon {
      * constructor takes different arguments.
      * @returns new instance of this.constructor
      */
-    protected create(): this {
+    create(): this {
         return new (this.constructor as PolygonConstructor<this>)();
     }
 
@@ -870,7 +871,7 @@ export class Polygon {
 // them unchanged. Each class module has its own copy on purpose: one shared helper sees every
 // class at the same property read, which turned megamorphic and slowed distanceTo() and boolean
 // operations by about 6% in mixed workloads.
-// The owner is typed AdoptOwner: adopt() is protected on Shape, and missing on a borrowing owner.
+// The owner is typed AdoptOwner: adopt() is missing on a borrowing owner.
 /** Receiver of the adopt() helpers */
 interface AdoptOwner {
     adopt?<T>(shape: T): T;

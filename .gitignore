@@ -40,3 +40,5 @@ jspm_packages
 
 # Build output (built in CI and by npm publish, not committed)
 dist/
+# Second copy of the declarations for test/types/two-copies.test-d.ts
+test/types/.second-copy/

@@ -53,6 +53,7 @@ export class Box implements IntervalLike<PointLike> {
     /**
      * Type brand, see src/utils/kind.ts
      * @ignore
+     * @internal
      */
     get [KIND](): 'box' {
         return 'box';
@@ -88,7 +89,7 @@ export class Box implements IntervalLike<PointLike> {
      * Override it in a subclass whose constructor takes different arguments.
      * @returns new instance of this.constructor
      */
-    protected create(xmin?: number, ymin?: number, xmax?: number, ymax?: number): this {
+    create(xmin?: number, ymin?: number, xmax?: number, ymax?: number): this {
         return new (this.constructor as BoxConstructor<this>)(xmin, ymin, xmax, ymax);
     }
 

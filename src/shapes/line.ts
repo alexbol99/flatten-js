@@ -43,6 +43,7 @@ export class Line extends Shape {
     /**
      * Type brand, see src/utils/kind.ts
      * @ignore
+     * @internal
      */
     get [KIND](): 'line' {
         return 'line';
@@ -127,7 +128,7 @@ export class Line extends Shape {
      * Builds a new Line of the same class as this one, see {@link Shape#create}.
      * Methods always call it with <code>(pt, norm)</code>.
      */
-    protected create(pt: Point, norm: Vector): this {
+    create(pt: Point, norm: Vector): this {
         return new (this.constructor as LineConstructor<this>)(pt, norm);
     }
 
@@ -421,7 +422,7 @@ type LineConstructor<T> = new (pt: Point, norm: Vector) => T;
 // them unchanged. Each class module has its own copy on purpose: one shared helper sees every
 // class at the same property read, which turned megamorphic and slowed distanceTo() and boolean
 // operations by about 6% in mixed workloads.
-// The owner is typed AdoptOwner: adopt() is protected on Shape, and missing on a borrowing owner.
+// The owner is typed AdoptOwner: adopt() is missing on a borrowing owner.
 /** Receiver of the adopt() helpers */
 interface AdoptOwner {
     adopt?<T>(shape: T): T;

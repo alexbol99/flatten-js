@@ -52,7 +52,7 @@ export abstract class Shape {
      * @param shape - result built by the library
      * @returns the shape to return to the caller
      */
-    protected adopt<T>(shape: T): T {
+    adopt<T>(shape: T): T {
         return shape;
     }
 
@@ -71,7 +71,7 @@ export abstract class Shape {
      * @param args - arguments of the base class constructor
      * @returns new instance of this.constructor
      */
-    protected create(...args: unknown[]): this {
+    create(...args: unknown[]): this {
         return new (this.constructor as ShapeConstructor<this>)(...args);
     }
 

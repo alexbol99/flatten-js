@@ -35,6 +35,7 @@ export class Vector {
     /**
      * Type brand, see src/utils/kind.ts
      * @ignore
+     * @internal
      */
     get [KIND](): 'vector' {
         return 'vector';
@@ -107,7 +108,7 @@ export class Vector {
      * here, so a subclass gets instances of the subclass back. Methods always call it with
      * <code>(x, y)</code>; override it in a subclass whose constructor takes other arguments.
      */
-    protected create(x: number, y: number): this {
+    create(x: number, y: number): this {
         return new (this.constructor as VectorConstructor<this>)(x, y);
     }
 

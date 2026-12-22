@@ -31,6 +31,7 @@ export class Edge<S extends MultilineEdgeShape = EdgeShape> {
     /**
      * Type brand, see src/utils/kind.ts
      * @ignore
+     * @internal
      */
     get [KIND](): 'edge' {
         return 'edge';

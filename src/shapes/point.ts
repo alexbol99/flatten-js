@@ -30,6 +30,7 @@ export class Point extends Shape {
     /**
      * Type brand, see src/utils/kind.ts
      * @ignore
+     * @internal
      */
     get [KIND](): 'point' {
         return 'point';
@@ -90,7 +91,7 @@ export class Point extends Shape {
      * Builds a new Point of the same class as this one, see {@link Shape#create}.
      * Methods always call it with <code>(x, y)</code>.
      */
-    protected create(x: number, y: number): this {
+    create(x: number, y: number): this {
         return new (this.constructor as PointConstructor<this>)(x, y);
     }
 
@@ -250,7 +251,7 @@ type PointConstructor<T> = new (x: number, y: number) => T;
 // them unchanged. Each class module has its own copy on purpose: one shared helper sees every
 // class at the same property read, which turned megamorphic and slowed distanceTo() and boolean
 // operations by about 6% in mixed workloads.
-// The owner is typed AdoptOwner: adopt() is protected on Shape, and missing on a borrowing owner.
+// The owner is typed AdoptOwner: adopt() is missing on a borrowing owner.
 /** Receiver of the adopt() helpers */
 interface AdoptOwner {
     adopt?<T>(shape: T): T;

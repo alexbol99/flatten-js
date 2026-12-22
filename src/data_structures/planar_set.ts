@@ -47,6 +47,7 @@ export class PlanarSet<T extends PlanarSetShape = PlanarSetShape> extends Set<T>
     /**
      * Type brand, see src/utils/kind.ts
      * @ignore
+     * @internal
      */
     get [KIND](): 'planarset' {
         return 'planarset';

@@ -60,6 +60,7 @@ export class Face extends CircularLinkedList<PolygonEdge> {
     /**
      * Type brand, see src/utils/kind.ts
      * @ignore
+     * @internal
      */
     get [KIND](): 'face' {
         return 'face';

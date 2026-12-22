@@ -30,6 +30,7 @@ export class Multiline extends LinkedList<MultilineEdge> {
     /**
      * Type brand, see src/utils/kind.ts
      * @ignore
+     * @internal
      */
     get [KIND](): 'multiline' {
         return 'multiline';
@@ -153,7 +154,7 @@ export class Multiline extends LinkedList<MultilineEdge> {
      * @param shape - result built by the library
      * @returns the shape to return to the caller
      */
-    protected adopt<T>(shape: T): T {
+    adopt<T>(shape: T): T {
         return shape;
     }
 
@@ -164,7 +165,7 @@ export class Multiline extends LinkedList<MultilineEdge> {
      * constructor takes different arguments.
      * @returns new instance of this.constructor
      */
-    protected create(shapes: MultilineEdgeShape[]): this {
+    create(shapes: MultilineEdgeShape[]): this {
         return new (this.constructor as MultilineConstructor<this>)(shapes);
     }
 
@@ -671,7 +672,7 @@ function rayExitPoint(ray: Ray, box: Box | Rect): Point | undefined {
 // them unchanged. Each class module has its own copy on purpose: one shared helper sees every
 // class at the same property read, which turned megamorphic and slowed distanceTo() and boolean
 // operations by about 6% in mixed workloads.
-// The owner is typed AdoptOwner: adopt() is protected on Shape, and missing on a borrowing owner.
+// The owner is typed AdoptOwner: adopt() is missing on a borrowing owner.
 /** Receiver of the adopt() helpers */
 interface AdoptOwner {
     adopt?<T>(shape: T): T;

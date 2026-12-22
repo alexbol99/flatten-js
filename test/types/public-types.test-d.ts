@@ -101,7 +101,7 @@ test('Rect: translate and scale keep the class, rotate and transform give a Poly
     expectTypeOf(rect.transform(new Matrix())).toEqualTypeOf<Polygon>();
     // Rect keeps Shape's protected adopt() hook, so a subclass can override it
     class MyRect extends Rect {
-        protected override adopt<T>(shape: T): T {
+        override adopt<T>(shape: T): T {
             return shape;
         }
     }

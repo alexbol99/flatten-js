@@ -38,6 +38,7 @@ export class Circle extends Shape {
     /**
      * Type brand, see src/utils/kind.ts
      * @ignore
+     * @internal
      */
     get [KIND](): 'circle' {
         return 'circle';
@@ -78,7 +79,7 @@ export class Circle extends Shape {
      * Builds a new Circle of the same class as this one, see {@link Shape#create}.
      * Methods always call it with <code>(pc, r)</code>.
      */
-    protected create(pc: Point, r: number): this {
+    create(pc: Point, r: number): this {
         return new (this.constructor as CircleConstructor<this>)(pc, r);
     }
 
@@ -319,7 +320,7 @@ type CircleConstructor<T> = new (pc: Point, r: number) => T;
 // them unchanged. Each class module has its own copy on purpose: one shared helper sees every
 // class at the same property read, which turned megamorphic and slowed distanceTo() and boolean
 // operations by about 6% in mixed workloads.
-// The owner is typed AdoptOwner: adopt() is protected on Shape, and missing on a borrowing owner.
+// The owner is typed AdoptOwner: adopt() is missing on a borrowing owner.
 /** Receiver of the adopt() helpers */
 interface AdoptOwner {
     adopt?<T>(shape: T): T;

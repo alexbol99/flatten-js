@@ -269,7 +269,7 @@ _Added in P3.5 (2026-12-13)._
 - `src/types.ts` declares `AnyShape` (a union of every shape class) and the
   shared argument types, imported with `import type` everywhere.
 - Methods that return a shape of the receiver's class use `this`-typed helpers
-  (P3.8: protected `create()` built on `this.constructor`), so subclasses get
+  (P3.8: `create()` built on `this.constructor`), so subclasses get
   their own type back. Done in P3.8: every shape class, `Vector`, `Box`,
   `Matrix`, `Polygon` and `Multiline` has its own fixed-arity `create()`
   (`new this.constructor(...)`, one monomorphic construct site per class; the
@@ -292,9 +292,14 @@ _Added in P3.5 (2026-12-13)._
   helpers that call `adopt()`: one shared helper made the property read
   megamorphic (about 6% on `distanceTo` mixed and boolean operations).
 - Generated declarations replace `index.d.ts` (done in P3.14). Internal members are
-  `protected` and tagged `@internal`, and `stripInternal` removes them from the
-  published `.d.ts`. The list of hidden members is a separate decision (ADR
-  0002).
+  tagged `@internal`, and `stripInternal` removes them from the published
+  `.d.ts`. The list of hidden members is a separate decision (ADR 0002).
+- The published types contain no `protected` or `private` members and no brand
+  keys. Any of these makes TypeScript treat the same class from a second copy as
+  a different type, even in an identical version. So the brand getters are
+  `@internal`, and the subclassing hooks `create()` and `adopt()` are public
+  (`test/types/two-copies.test-d.ts`). Two versions whose public types differ can
+  still clash; section 5 covers that.
 
 ## Consequences
 

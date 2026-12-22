@@ -11,7 +11,7 @@
 P3.7 deletes the `Flatten` registry (ADR 0001, section 1). That forces the question of where
 the default `Flatten` object lives, and with it what each entry of the package exports.
 
-ADR 0001, section 7 says internal members become `protected` or `@internal` in the TypeScript
+ADR 0001, section 7 says internal members become `@internal` in the TypeScript
 port, and `stripInternal` removes them from the published declarations. It left the list to
 this ADR.
 
@@ -54,7 +54,7 @@ export type DistanceResult = [dist: number, shortestSegment: Segment];
 ### 3. Members to hide (proposed)
 
 "Hidden" means: still there at runtime (no `#private`, which would cost speed and break 1.x code
-that reaches in), but tagged `@internal` or declared `protected`, so they leave the generated
+that reaches in), but tagged `@internal` (not `protected`, see ADR 0001, section 7), so they leave the generated
 `.d.ts` (P3.14), the TypeDoc site (P5.2) and the api-extractor report (P4.6), and are not covered
 by semver. Whole exports listed here leave the main entry and stay on the compat entry.
 
@@ -62,7 +62,7 @@ by semver. Whole exports listed here leave the main entry and stay on the compat
 
 | Where | Members |
 | --- | --- |
-| Circle, Arc, Rect, Polygon, Multiline, PlanarSet | `distanceFrom()` (the call-back hook of ADR 0001, section 3): `protected` |
+| Circle, Arc, Rect, Polygon, Multiline, PlanarSet | `distanceFrom()` (the call-back hook of ADR 0001, section 3) |
 | Face | `_box`, `_orientation`, `setArcLength()`, `setOneEdgeArcLength()`, `merge_with_next_edge()`, `shapes2face()`; static `points2segments()`, `getSelfIntersections()` |
 | Multiline | `setArcLength()`, `setOneEdgeArcLength()`, `splitEdgeShape()`, `getChain()` |
 | Polygon | `_cutSingleIsland()`, `recreateFaces()`, `createFromArray()` |
