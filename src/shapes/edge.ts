@@ -27,6 +27,12 @@ export type MultilineEdgeShape = Segment | Arc | Ray | Line;
  * An edge of a [multiline]{@link Multiline} may also be a Ray or a Line, see {@link MultilineEdge}.
  * @typeParam S - shape of the edge, Segment or Arc for an edge of a polygon
  */
+/**
+ * Write access to {@link Edge.arc_length}, which is read only in the public typings
+ * @internal
+ */
+export type ArcLengthOwner = {arc_length: number};
+
 export class Edge<S extends MultilineEdgeShape = EdgeShape> {
     /**
      * Type brand, see src/utils/kind.ts
@@ -47,15 +53,27 @@ export class Edge<S extends MultilineEdgeShape = EdgeShape> {
     declare prev: Edge<S> | undefined;
     /** Pointer to the face containing this edge; undefined for an edge that is in no face */
     declare face: Face | undefined;
-    /** "Arc distance" from the face start */
-    declare arc_length: number;
-    /** Start inclusion flag (inside/outside/boundary) */
+    /** "Arc distance" from the face start, kept up to date by the face or multiline. Read only */
+    declare readonly arc_length: number;
+    /**
+     * Start inclusion flag (inside/outside/boundary)
+     * @internal
+     */
     declare bvStart: Inclusion | undefined;
-    /** End inclusion flag (inside/outside/boundary) */
+    /**
+     * End inclusion flag (inside/outside/boundary)
+     * @internal
+     */
     declare bvEnd: Inclusion | undefined;
-    /** Edge inclusion flag (INSIDE, OUTSIDE, BOUNDARY) */
+    /**
+     * Edge inclusion flag (INSIDE, OUTSIDE, BOUNDARY)
+     * @internal
+     */
     declare bv: Inclusion | undefined;
-    /** Overlap flag for boundary edge (OVERLAP_SAME/OVERLAP_OPPOSITE) */
+    /**
+     * Overlap flag for boundary edge (OVERLAP_SAME/OVERLAP_OPPOSITE)
+     * @internal
+     */
     declare overlap: Overlap | undefined;
 
     /**
@@ -67,7 +85,7 @@ export class Edge<S extends MultilineEdgeShape = EdgeShape> {
         this.next = undefined;
         this.prev = undefined;
         this.face = undefined;
-        this.arc_length = 0;
+        (this as ArcLengthOwner).arc_length = 0;
         this.bvStart = undefined;
         this.bvEnd = undefined;
         this.bv = undefined;
@@ -148,6 +166,7 @@ export class Edge<S extends MultilineEdgeShape = EdgeShape> {
      * @param shape1
      * @param shape2
      * @returns OVERLAP_SAME, OVERLAP_OPPOSITE, or undefined
+     * @internal
      */
     static getOverlap(shape1: MultilineEdgeShape, shape2: MultilineEdgeShape): Overlap | undefined {
         const segment1 = isSegment(shape1);

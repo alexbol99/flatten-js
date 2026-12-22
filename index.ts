@@ -35,6 +35,11 @@ export {Inversion} from './src/math/inversion';
 export {Distance} from './src/algorithms/distance';
 export {BooleanOperations};
 export {Relations};
+/**
+ * Intersection bookkeeping used by the boolean operations. Public for advanced use, but its
+ * functions may change in a minor release (ADR 0002, list B).
+ * @experimental
+ */
 export {SmartIntersections};
 export {parseWKT, isWktString} from './src/utils/parseWKT';
 

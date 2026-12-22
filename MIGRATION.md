@@ -106,3 +106,24 @@ new Point(0, 0).translate(v);            // Point {x: 1, y: 2}: shapes still mov
 | A boolean operation or `polygon.cut()` that loses track of an edge fails with a `TypeError` | throws `Errors.CANNOT_COMPLETE_BOOLEAN_OPERATION`, the error it throws for other failures |
 | `circle.contains(shape)` returns `undefined` for a rect, a polygon or a multiline | supports them (true when every corner or edge is inside the circle or on it); returns `false` for a line or a ray, throws `Errors.BOX_IS_NOT_A_SHAPE` for a `Box` and `Errors.UNSUPPORTED_SHAPE_TYPE` for anything else |
 | `circle.contains(arc)` and `circle.contains(otherCircle)` return `false` when the arc or circle touches the circle from inside, or lies on it | return `true`: touching from inside counts as contained, as it already did for points, segments and polygons with straight edges |
+| `segment.distanceToPoint(point)` returns the distance | removed; use `segment.distanceTo(point)[0]` |
+
+## Hidden from the typings
+
+These members still work at runtime, but are internal helpers and are no longer in the published
+TypeScript declarations, so TypeScript code that calls them stops compiling. JavaScript code is
+unaffected. Most of them were never in the 1.x typings either.
+
+| Member | Instead |
+| --- | --- |
+| `polygon.createFromArray()`, `polygon.recreateFaces()` | build a new `Polygon` from faces or points |
+| `polygon.removeChain()`, `polygon.removeEndVertex()`, `polygon.rearrange()` | none: low-level face surgery used by the boolean operations |
+| `face.setArcLength()`, `face.setOneEdgeArcLength()`, `multiline.setArcLength()` | none: the face or multiline keeps `edge.arc_length` up to date |
+| `edge.bv`, `edge.bvStart`, `edge.bvEnd`, `edge.overlap`, `Edge.getOverlap()` | none: boolean-operation bookkeeping |
+| `segment.definiteIntegral()`, `arc.definiteIntegral()`, `arc.circularSegmentDefiniteIntegral()`, `arc.circularSegmentArea()`, `arc.breakToFunctional()` | `area()` of the face or polygon |
+| `Distance.minmax_tree*()`, `Distance.box2box_minmax()`, `Distance.sort()`, `Distance.distanceToArray()` | `shape.distanceTo(planarSet)` or the `Distance` pair functions |
+| `BooleanOperations.removeNotRelevantChains()`, `removeOldFaces()`, `restoreFaces()`, `BOOLEAN_UNION`, `BOOLEAN_INTERSECT`, `BOOLEAN_SUBTRACT` | `unify()`, `subtract()`, `intersect()` |
+| `face.merge_with_next_edge()`, `face.shapes2face()`, `Face.points2segments()`, `Face.getSelfIntersections()`, `multiline.getChain()`, `multiline.splitEdgeShape()`, `Line.points2norm()` | none: construction helpers |
+| `Utils.DECIMALS` | none (unused) |
+
+`edge.arc_length` and `planarSet.index` stay public but are `readonly` in the typings.

@@ -402,6 +402,7 @@ export class Line extends Shape {
         return segment.svg(attrs);
     }
 
+    /** @internal */
     static points2norm(pt1: Point, pt2: Point): Vector {
         if (pt1.equalTo(pt2)) {
             throw Errors.ILLEGAL_PARAMETERS;

@@ -362,6 +362,7 @@ export class Arc extends Shape {
 
     /**
      * Breaks arc in extreme point 0, pi/2, pi, 3*pi/2 and returns array of sub-arcs
+     * @internal
      */
     breakToFunctional(): this[] {
         const func_arcs_array: this[] = [];
@@ -493,12 +494,14 @@ export class Arc extends Shape {
         return arcSE(owner, center, start, end, counterClockwise);
     }
 
+    /** @internal */
     definiteIntegral(ymin = 0): number {
         const f_arcs = this.breakToFunctional();
         const area = f_arcs.reduce((acc, arc) => acc + arc.circularSegmentDefiniteIntegral(ymin), 0.0);
         return area;
     }
 
+    /** @internal */
     circularSegmentDefiniteIntegral(ymin: number): number {
         const segment = new Segment(this.start, this.end);
         const areaTrapez = segment.definiteIntegral(ymin);
@@ -507,6 +510,7 @@ export class Arc extends Shape {
         return this.counterClockwise ? areaTrapez - areaCircularSegment : areaTrapez + areaCircularSegment;
     }
 
+    /** @internal */
     circularSegmentArea(): number {
         return 0.5 * this.r * this.r * (this.sweep - Math.sin(this.sweep));
     }
