@@ -25,6 +25,7 @@ export class Matrix {
     /**
      * Type brand, see src/utils/kind.ts
      * @ignore
+     * @internal
      */
     get [KIND](): 'matrix' {
         return 'matrix';
@@ -77,7 +78,7 @@ export class Matrix {
      * Override it in a subclass whose constructor takes different arguments.
      * @returns new instance of this.constructor
      */
-    protected create(a: number, b: number, c: number, d: number, tx: number, ty: number): this {
+    create(a: number, b: number, c: number, d: number, tx: number, ty: number): this {
         return new (this.constructor as MatrixConstructor<this>)(a, b, c, d, tx, ty);
     }
 

@@ -25,6 +25,7 @@ import {Polygon} from '../shapes/polygon';
 import {EQ_0} from '../utils/utils';
 import {isArc, isBox, isCircle, isLine, isPolygon, isRay, isRect, isSegment, kindOf} from '../utils/kind';
 import {Errors} from '../utils/errors';
+import {reject1xShapes} from '../utils/legacy';
 import type {Arc} from '../shapes/arc';
 import type {Circle} from '../shapes/circle';
 import type {Line} from '../shapes/line';
@@ -142,6 +143,7 @@ export function relate(shape1: AnyShape, shape2: AnyShape): DE9IM {
 
     // A Vector is not a shape (P3.16)
     if (kindOf(shape1) === 'vector' || kindOf(shape2) === 'vector') throw Errors.UNSUPPORTED_SHAPE_TYPE;
+    reject1xShapes(shape1, shape2);
     throw Errors.OPERATION_IS_NOT_SUPPORTED;
 }
 

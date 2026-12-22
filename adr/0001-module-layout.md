@@ -195,22 +195,39 @@ const isSegment = (s: unknown): s is Segment => (s as any)?.[KIND] === 'segment'
 `Symbol.for` returns the same symbol in every copy of the library, so shapes
 from a second copy still dispatch correctly. Subclasses inherit the brand, so
 `class MySegment extends Segment` is still treated as a segment. The `name`
-getter stays for 1.x code. `instanceof` keeps working for users within one
-copy, and the docs recommend it.
+getter stays for 1.x code. `instanceof` keeps its normal JavaScript meaning,
+so it works only within one copy. The checks are exported from the main entry
+(decided by Alex on 2026-12-22, issue #316): `isPoint(shape)` recognizes shapes
+of every loaded 2.x copy, and packages built on core use it instead of
+`instanceof`. `Symbol.hasInstance`, which would make `instanceof` read the
+brand, was considered and not adopted.
+
+Because core accepts shapes of another 2.x copy, possibly of another version, the
+members it reads on its arguments keep their name and meaning through 2.x, and
+core must not call a method added after 2.0 on an argument without a fallback.
+3.0 changes the brand key. `reject1xShapes()` (`src/utils/legacy.ts`) throws
+`Errors.SHAPE_FROM_1X` for a 1.x shape, which has no brand, where 2.x would
+otherwise return `undefined` or ignore it.
 
 ### 5. One copy per app
 
 The brand is a safety net. The real fix is to stop loading two copies:
 
-- **ESM and CJS of one version.** Add the `module-sync` export condition
-  pointing at the ESM build, with CJS as the fallback. On Node 20.19+ and
-  22.12+, `require()` and `import` then load the same file
-  ([Node docs](https://nodejs.github.io/package-examples/04-cjs-esm-interop/shipping-esm-for-cjs)).
-  `engines` becomes `^20.19.0 || >=22.12.0`. P4.1 writes the exports map, and
-  P4.4 tests it on Node, Vitest, Jest and Bun.
+- **ESM and CJS of one version.** The exports map points `module-sync` (Node
+  20.19+ and 22.12+, Vitest, webpack), `module` (esbuild, Vite, Rollup) and `bun`
+  at the ESM build, before `require`, so `require()` and `import` load the same
+  file ([Node docs](https://nodejs.github.io/package-examples/04-cjs-esm-interop/shipping-esm-for-cjs)).
+  Older Node versions fall back to CJS for `require()`. `npm run check:one-copy`
+  tests Node. `bun build --target=node` still bundles both files. `engines`
+  becomes `^20.19.0 || >=22.12.0` in P4.1, and P4.4 tests the other tools.
+- **The same file loaded twice.** Vitest can load it once through Vite and once
+  through Node (issue #316). No exports map prevents that; the brands cover it.
+- **Tolerance.** It is one value per page or process, kept on `globalThis` under
+  a `Symbol.for` key, so `setTolerance()` applies to every 2.x copy.
 - **Two versions installed.** Packages built on core
   (`@flatten-js/spatial-graph` and downstream libraries) declare it as a
-  `peerDependency` with `^1.6 || ^2`, never as a `dependency`. The migration
+  `peerDependency`, never as a `dependency`: `^2.0.0` if they use `isPoint()` and
+  the other checks, which 1.x does not have, otherwise `^1.6 || ^2`. The migration
   guide says so.
 
 ### 6. Box is a leaf; Rect is the shape
@@ -269,7 +286,7 @@ _Added in P3.5 (2026-12-13)._
 - `src/types.ts` declares `AnyShape` (a union of every shape class) and the
   shared argument types, imported with `import type` everywhere.
 - Methods that return a shape of the receiver's class use `this`-typed helpers
-  (P3.8: protected `create()` built on `this.constructor`), so subclasses get
+  (P3.8: `create()` built on `this.constructor`), so subclasses get
   their own type back. Done in P3.8: every shape class, `Vector`, `Box`,
   `Matrix`, `Polygon` and `Multiline` has its own fixed-arity `create()`
   (`new this.constructor(...)`, one monomorphic construct site per class; the
@@ -292,9 +309,14 @@ _Added in P3.5 (2026-12-13)._
   helpers that call `adopt()`: one shared helper made the property read
   megamorphic (about 6% on `distanceTo` mixed and boolean operations).
 - Generated declarations replace `index.d.ts` (done in P3.14). Internal members are
-  `protected` and tagged `@internal`, and `stripInternal` removes them from the
-  published `.d.ts`. The list of hidden members is a separate decision (ADR
-  0002).
+  tagged `@internal`, and `stripInternal` removes them from the published
+  `.d.ts`. The list of hidden members is a separate decision (ADR 0002).
+- The published types contain no `protected` or `private` members and no brand
+  keys. Any of these makes TypeScript treat the same class from a second copy as
+  a different type, even in an identical version. So the brand getters are
+  `@internal`, and the subclassing hooks `create()` and `adopt()` are public
+  (`test/types/two-copies.test-d.ts`). Two versions whose public types differ can
+  still clash; section 5 covers that.
 
 ## Consequences
 

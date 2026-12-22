@@ -88,6 +88,9 @@ jobs:
       - name: publint
         run: npx publint
 
+      - name: require() and import load one copy
+        run: npm run check:one-copy
+
       # Report only until the exports map is reworked (P4.1) and the format matrix requires
       # a clean result (P4.4). 1.x types are CJS-only, so "node16 (from ESM)" shows
       # "Masquerading as CJS".

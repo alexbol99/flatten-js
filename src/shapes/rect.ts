@@ -8,6 +8,7 @@ import {Matrix} from '../math/matrix';
 import {Polygon} from './polygon';
 import {Errors} from '../utils/errors';
 import {KIND, kindOf, isArc, isBox, isCircle, isLine, isPoint, isRect, isSegment} from '../utils/kind';
+import {reject1xShapes} from '../utils/legacy';
 import {LT} from '../utils/utils';
 import {point2segment} from '../algorithms/distance_linear';
 import {
@@ -34,10 +35,10 @@ const inRange = (v: number, min: number, max: number) => v >= min && v <= max;
  * overrides both to return a Polygon, which does not fit the <code>this</code> return type of Shape's
  * methods.
  */
-// A class declaration that emits no code: unlike an interface, it can carry the protected adopt() hook.
+// A class declaration that emits no code, so that Rect can extend its type.
 // eslint-disable-next-line @typescript-eslint/no-unused-vars -- used as a type only (typeof ShapeWithoutRotate)
 declare abstract class ShapeWithoutRotate {
-    protected adopt<T>(shape: T): T;
+    adopt<T>(shape: T): T;
     get name(): string;
     get box(): Box;
     clone(): this;
@@ -61,6 +62,7 @@ export class Rect extends (Shape as unknown as typeof ShapeWithoutRotate) {
     /**
      * Type brand, see src/utils/kind.ts
      * @ignore
+     * @internal
      */
     get [KIND](): 'rect' {
         return 'rect';
@@ -159,7 +161,7 @@ export class Rect extends (Shape as unknown as typeof ShapeWithoutRotate) {
      * Builds a new Rect of the same class as this one, see {@link Shape#create}.
      * Methods always call it with <code>(x, y, width, height)</code>.
      */
-    protected create(x: number, y: number, width: number, height: number): this {
+    create(x: number, y: number, width: number, height: number): this {
         return new (this.constructor as RectConstructor<this>)(x, y, width, height);
     }
 
@@ -249,6 +251,7 @@ export class Rect extends (Shape as unknown as typeof ShapeWithoutRotate) {
         }
         // A Vector is not a shape (P3.16)
         if (kindOf(shape) === 'vector') throw Errors.UNSUPPORTED_SHAPE_TYPE;
+        reject1xShapes(shape);
         // Other shapes are not supported: undefined, as in 1.x
         return undefined as unknown as boolean;
     }
@@ -283,6 +286,7 @@ export class Rect extends (Shape as unknown as typeof ShapeWithoutRotate) {
         }
         // A Vector is not a shape (P3.16)
         if (kindOf(shape) === 'vector') throw Errors.UNSUPPORTED_SHAPE_TYPE;
+        reject1xShapes(shape);
         // Other shapes are not supported: undefined, as in 1.x
         return undefined as unknown as Point[];
     }
@@ -392,7 +396,7 @@ export class Rect extends (Shape as unknown as typeof ShapeWithoutRotate) {
 // them unchanged. Each class module has its own copy on purpose: one shared helper sees every
 // class at the same property read, which turned megamorphic and slowed distanceTo() and boolean
 // operations by about 6% in mixed workloads.
-// The owner is typed AdoptOwner: adopt() is protected on Shape, and missing on a borrowing owner.
+// The owner is typed AdoptOwner: adopt() is missing on a borrowing owner.
 /** Receiver of the adopt() helpers */
 interface AdoptOwner {
     adopt?<T>(shape: T): T;

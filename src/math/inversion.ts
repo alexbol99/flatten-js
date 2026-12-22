@@ -5,6 +5,7 @@ import {Vector} from './vector';
 import * as Utils from '../utils/utils';
 import {isCircle, isLine, isPoint, kindOf} from '../utils/kind';
 import {Errors} from '../utils/errors';
+import {reject1xShapes} from '../utils/legacy';
 
 /**
  * Class Inversion represent operator of inversion in circle
@@ -91,6 +92,7 @@ export class Inversion {
         }
         // A Vector is not a shape (P3.16)
         if (kindOf(shape) === 'vector') throw Errors.UNSUPPORTED_SHAPE_TYPE;
+        reject1xShapes(shape);
         // Other shapes are not supported: undefined, as in 1.x
         return undefined as unknown as Point;
     }

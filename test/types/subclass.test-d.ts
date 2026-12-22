@@ -5,7 +5,7 @@ class MyPoint extends Point {
     tag = 'p';
 }
 class MyAdopting extends Segment {
-    protected adopt<T>(shape: T): T {
+    adopt<T>(shape: T): T {
         return shape instanceof Point && !(shape instanceof MyPoint) ? (new MyPoint(shape.x, shape.y) as T) : shape;
     }
 }

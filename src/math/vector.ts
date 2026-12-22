@@ -7,6 +7,7 @@ import {Errors} from '../utils/errors';
 import {KIND} from '../utils/kind';
 import {EQ, EQ_0} from '../utils/utils';
 import {isPoint} from '../utils/kind';
+import {reject1xShapes} from '../utils/legacy';
 import type {Point} from '../shapes/point';
 import type {Segment} from '../shapes/segment';
 import type {PointLike} from '../types';
@@ -35,6 +36,7 @@ export class Vector {
     /**
      * Type brand, see src/utils/kind.ts
      * @ignore
+     * @internal
      */
     get [KIND](): 'vector' {
         return 'vector';
@@ -99,6 +101,7 @@ export class Vector {
             }
         }
 
+        reject1xShapes(...args);
         throw Errors.ILLEGAL_PARAMETERS;
     }
 
@@ -107,7 +110,7 @@ export class Vector {
      * here, so a subclass gets instances of the subclass back. Methods always call it with
      * <code>(x, y)</code>; override it in a subclass whose constructor takes other arguments.
      */
-    protected create(x: number, y: number): this {
+    create(x: number, y: number): this {
         return new (this.constructor as VectorConstructor<this>)(x, y);
     }
 

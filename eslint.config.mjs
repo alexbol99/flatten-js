@@ -5,7 +5,7 @@ import prettier from 'eslint-config-prettier';
 
 export default tseslint.config(
     {
-        ignores: ['dist/**', 'docs/**', 'coverage/**', 'examples/**', 'node_modules/**']
+        ignores: ['dist/**', 'docs/**', 'coverage/**', 'examples/**', 'node_modules/**', 'test/types/.second-copy/**']
     },
     js.configs.recommended,
     ...tseslint.configs.recommended,

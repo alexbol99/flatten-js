@@ -27,6 +27,7 @@ import {
     isRay,
     isSegment
 } from '../utils/kind';
+import {reject1xShapes} from '../utils/legacy';
 import {EQ_0} from '../utils/utils';
 import {Box} from '../math/box';
 import {Point} from './point';
@@ -43,6 +44,7 @@ export class Line extends Shape {
     /**
      * Type brand, see src/utils/kind.ts
      * @ignore
+     * @internal
      */
     get [KIND](): 'line' {
         return 'line';
@@ -120,6 +122,7 @@ export class Line extends Shape {
             }
         }
 
+        reject1xShapes(...args);
         throw Errors.ILLEGAL_PARAMETERS;
     }
 
@@ -127,7 +130,7 @@ export class Line extends Shape {
      * Builds a new Line of the same class as this one, see {@link Shape#create}.
      * Methods always call it with <code>(pt, norm)</code>.
      */
-    protected create(pt: Point, norm: Vector): this {
+    create(pt: Point, norm: Vector): this {
         return new (this.constructor as LineConstructor<this>)(pt, norm);
     }
 
@@ -276,6 +279,7 @@ export class Line extends Shape {
         }
         // A Vector is not a shape (P3.16)
         if (kindOf(shape) === 'vector') throw Errors.UNSUPPORTED_SHAPE_TYPE;
+        reject1xShapes(shape);
         // Other shapes are not supported: undefined, as in 1.x
         return undefined as unknown as Point[];
     }
@@ -306,6 +310,7 @@ export class Line extends Shape {
         }
         // A Vector is not a shape (P3.16)
         if (kindOf(shape) === 'vector') throw Errors.UNSUPPORTED_SHAPE_TYPE;
+        reject1xShapes(shape);
         // Other shapes (line, ray, multiline, planar set) are not supported: undefined, as in 1.x
         return undefined as unknown as DistanceResult;
     }
@@ -422,7 +427,7 @@ type LineConstructor<T> = new (pt: Point, norm: Vector) => T;
 // them unchanged. Each class module has its own copy on purpose: one shared helper sees every
 // class at the same property read, which turned megamorphic and slowed distanceTo() and boolean
 // operations by about 6% in mixed workloads.
-// The owner is typed AdoptOwner: adopt() is protected on Shape, and missing on a borrowing owner.
+// The owner is typed AdoptOwner: adopt() is missing on a borrowing owner.
 /** Receiver of the adopt() helpers */
 interface AdoptOwner {
     adopt?<T>(shape: T): T;

@@ -14,6 +14,7 @@ import {PIx2} from '../utils/constants';
 import {KIND, kindOf} from '../utils/kind';
 import {EQ, LE} from '../utils/utils';
 import {Errors} from '../utils/errors';
+import {reject1xShapes} from '../utils/legacy';
 import {shape2planarSet} from '../algorithms/distance_linear';
 import {point2arc, segment2arc, arc2line, arc2circle, arc2arc} from '../algorithms/distance_curves';
 import {
@@ -38,6 +39,7 @@ export class Arc extends Shape {
     /**
      * Type brand, see src/utils/kind.ts
      * @ignore
+     * @internal
      */
     get [KIND](): 'arc' {
         return 'arc';
@@ -93,6 +95,7 @@ export class Arc extends Shape {
             ];
             // Brand read inline, as in the Segment and Line constructors (ADR 0001, section 4)
             if (pc && pc[KIND] === 'point') this.pc = pc.clone();
+            else reject1xShapes(pc);
             if (r !== undefined) this.r = r;
             if (startAngle !== undefined) this.startAngle = startAngle;
             if (endAngle !== undefined) this.endAngle = endAngle;
@@ -106,7 +109,7 @@ export class Arc extends Shape {
      * Builds a new Arc of the same class as this one, see {@link Shape#create}.
      * Methods always call it with <code>(pc, r, startAngle, endAngle, counterClockwise)</code>.
      */
-    protected create(pc: Point, r: number, startAngle: number, endAngle: number, counterClockwise: boolean): this {
+    create(pc: Point, r: number, startAngle: number, endAngle: number, counterClockwise: boolean): this {
         return new (this.constructor as ArcConstructor<this>)(pc, r, startAngle, endAngle, counterClockwise);
     }
 
@@ -293,6 +296,7 @@ export class Arc extends Shape {
         }
         // A Vector is not a shape (P3.16)
         if (kindOf(shape) === 'vector') throw Errors.UNSUPPORTED_SHAPE_TYPE;
+        reject1xShapes(shape);
         // Other shapes are not supported: undefined, as in 1.x
         return undefined as unknown as Point[];
     }
@@ -356,6 +360,7 @@ export class Arc extends Shape {
         }
         // A Vector is not a shape (P3.16)
         if (kindOf(shape) === 'vector') throw Errors.UNSUPPORTED_SHAPE_TYPE;
+        reject1xShapes(shape);
         // Other shapes are not supported: undefined, as in 1.x
         return undefined as unknown as DistanceResult;
     }
@@ -566,7 +571,7 @@ type ArcConstructor<T> = new (
     counterClockwise: boolean
 ) => T;
 
-/** Arc as arcSE() sees it: its create() is protected, arcSE() is part of the class implementation */
+/** Arc as arcSE() sees it: create() returns the type of the owner */
 interface ArcFactory<T> {
     create(pc: Point, r: number, startAngle: number, endAngle: number, counterClockwise: boolean): T;
 }
@@ -595,7 +600,7 @@ function arcSE<T extends Arc>(owner: T, center: Point, start: Point, end: Point,
 // them unchanged. Each class module has its own copy on purpose: one shared helper sees every
 // class at the same property read, which turned megamorphic and slowed distanceTo() and boolean
 // operations by about 6% in mixed workloads.
-// The owner is typed AdoptOwner: adopt() is protected on Shape, and missing on a borrowing owner.
+// The owner is typed AdoptOwner: adopt() is missing on a borrowing owner.
 /** Receiver of the adopt() helpers */
 interface AdoptOwner {
     adopt?<T>(shape: T): T;

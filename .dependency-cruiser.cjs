@@ -13,7 +13,7 @@
 // Group 0: leaves. src/types.ts holds types only (ADR 0001, section 7): its imports are erased.
 const LEAVES = [
     '^src/types\\.ts$',
-    '^src/utils/(utils|constants|errors|kind|attributes)\\.(js|ts)$',
+    '^src/utils/(utils|constants|errors|kind|legacy|attributes)\\.(js|ts)$',
     '^src/math/(vector|matrix|box)\\.(js|ts)$',
     '^src/data_structures/(linked_list|circular_linked_list|de9im|planar_set)\\.(js|ts)$'
 ];

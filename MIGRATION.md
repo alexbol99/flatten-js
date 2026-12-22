@@ -94,6 +94,36 @@ v.transform(m);                          // Vector {x: -2, y: 1}: the rotation o
 new Point(0, 0).translate(v);            // Point {x: 1, y: 2}: shapes still move by a vector
 ```
 
+## Two copies of the library
+
+An app can load flatten-js twice: a dependency installs its own version, or a test runner loads the
+same file twice. Two 2.x copies work together: every operation accepts shapes of the other copy, and
+they share one tolerance. `instanceof` still works only within one copy, so use the type checks
+exported from the main entry:
+
+| 1.x | 2.0 |
+| --- | --- |
+| `shape instanceof Point` | `isPoint(shape)` |
+| `shape instanceof Segment`, `Polygon`... | `isSegment(shape)`, `isPolygon(shape)`... |
+
+```js
+import {Point, isPoint, isSegment} from '@flatten-js/core';
+
+isPoint(new Point(1, 2));                // true, also for a point of another 2.x copy
+isSegment(new Point(1, 2));              // false
+```
+
+The checks exist for every class: `isPoint`, `isVector`, `isSegment`, `isLine`, `isRay`, `isCircle`,
+`isArc`, `isBox`, `isRect`, `isEdge`, `isFace`, `isMultiline`, `isPolygon`, `isPlanarSet`, `isMatrix`.
+A subclass counts as its library class. The 1.x box of the compat entry (`Flatten.Box`) is a
+rectangle shape, so `isRect` recognizes it and `isBox` does not.
+
+1.x and 2.x shapes cannot be mixed. A 2.x operation that gets a 1.x shape throws
+`Errors.SHAPE_FROM_1X`; a 1.x operation that gets a 2.x shape still fails as 1.x does, often by
+returning `undefined`. Run `npm ls @flatten-js/core` to find a second version. A library built on
+flatten-js should list it in `peerDependencies`, not in `dependencies`; the range is `^2.0.0` if it
+uses the checks above, because 1.x does not export them.
+
 ## Smaller changes
 
 | 1.x | 2.0 |

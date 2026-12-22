@@ -1,6 +1,7 @@
 dist/
 docs/
 coverage/
+test/types/.second-copy/
 examples/
 node_modules/
 package-lock.json

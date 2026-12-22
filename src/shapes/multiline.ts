@@ -13,6 +13,7 @@ import {setEdgeInclusion} from '../data_structures/smart_intersections';
 import {Polygon} from './polygon';
 import {shape2multiline, multiline2multiline} from '../algorithms/distance_linear';
 import {Errors} from '../utils/errors';
+import {reject1xShapes} from '../utils/legacy';
 import {Matrix} from '../math/matrix';
 import {splitShapeByPoints} from '../algorithms/split';
 import type {SVGAttributes} from '../utils/attributes';
@@ -30,6 +31,7 @@ export class Multiline extends LinkedList<MultilineEdge> {
     /**
      * Type brand, see src/utils/kind.ts
      * @ignore
+     * @internal
      */
     get [KIND](): 'multiline' {
         return 'multiline';
@@ -89,6 +91,7 @@ export class Multiline extends LinkedList<MultilineEdge> {
 
                 this.setArcLength();
             } else {
+                reject1xShapes(shapes);
                 throw Errors.ILLEGAL_PARAMETERS;
             }
         }
@@ -153,7 +156,7 @@ export class Multiline extends LinkedList<MultilineEdge> {
      * @param shape - result built by the library
      * @returns the shape to return to the caller
      */
-    protected adopt<T>(shape: T): T {
+    adopt<T>(shape: T): T {
         return shape;
     }
 
@@ -164,7 +167,7 @@ export class Multiline extends LinkedList<MultilineEdge> {
      * constructor takes different arguments.
      * @returns new instance of this.constructor
      */
-    protected create(shapes: MultilineEdgeShape[]): this {
+    create(shapes: MultilineEdgeShape[]): this {
         return new (this.constructor as MultilineConstructor<this>)(shapes);
     }
 
@@ -492,6 +495,7 @@ export class Multiline extends LinkedList<MultilineEdge> {
             return adoptDistance(this, multiline2multiline(this, shape));
         }
 
+        reject1xShapes(shape);
         throw Errors.UNSUPPORTED_SHAPE_TYPE;
     }
 
@@ -506,6 +510,7 @@ export class Multiline extends LinkedList<MultilineEdge> {
         if (isMultiline(shape)) {
             return adoptEach(this, Intersection.intersectMultiline2Multiline(this, shape));
         } else {
+            reject1xShapes(shape);
             return adoptEach(this, Intersection.intersectShape2Multiline(shape, this));
         }
     }
@@ -519,6 +524,7 @@ export class Multiline extends LinkedList<MultilineEdge> {
             return this.edges.some(edge => edge.shape.contains(shape));
         }
 
+        reject1xShapes(shape);
         throw Errors.UNSUPPORTED_SHAPE_TYPE;
     }
 
@@ -674,7 +680,7 @@ function rayExitPoint(ray: Ray, box: Box | Rect): Point | undefined {
 // them unchanged. Each class module has its own copy on purpose: one shared helper sees every
 // class at the same property read, which turned megamorphic and slowed distanceTo() and boolean
 // operations by about 6% in mixed workloads.
-// The owner is typed AdoptOwner: adopt() is protected on Shape, and missing on a borrowing owner.
+// The owner is typed AdoptOwner: adopt() is missing on a borrowing owner.
 /** Receiver of the adopt() helpers */
 interface AdoptOwner {
     adopt?<T>(shape: T): T;
