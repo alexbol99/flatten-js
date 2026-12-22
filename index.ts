@@ -15,6 +15,24 @@ import * as SmartIntersections from './src/data_structures/smart_intersections';
 
 export {Utils};
 export {Errors} from './src/utils/errors';
+// Type checks that work for a shape of any loaded copy of the library, unlike instanceof
+export {
+    isPoint,
+    isVector,
+    isSegment,
+    isLine,
+    isRay,
+    isCircle,
+    isArc,
+    isBox,
+    isRect,
+    isEdge,
+    isFace,
+    isMultiline,
+    isPolygon,
+    isPlanarSet,
+    isMatrix
+} from './src/utils/kind';
 export {Matrix} from './src/math/matrix';
 export {PlanarSet} from './src/data_structures/planar_set';
 export {Point} from './src/shapes/point';

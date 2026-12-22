@@ -7,6 +7,7 @@ import {Errors} from '../utils/errors';
 import {KIND} from '../utils/kind';
 import {EQ, EQ_0} from '../utils/utils';
 import {isPoint} from '../utils/kind';
+import {reject1xShapes} from '../utils/legacy';
 import type {Point} from '../shapes/point';
 import type {Segment} from '../shapes/segment';
 import type {PointLike} from '../types';
@@ -100,6 +101,7 @@ export class Vector {
             }
         }
 
+        reject1xShapes(...args);
         throw Errors.ILLEGAL_PARAMETERS;
     }
 

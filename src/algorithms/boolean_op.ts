@@ -7,6 +7,7 @@
 import {Polygon} from '../shapes/polygon';
 import {isArc, isSegment} from '../utils/kind';
 import {Errors} from '../utils/errors';
+import {reject1xShapes} from '../utils/legacy';
 import * as Constants from '../utils/constants';
 import LinkedList from '../data_structures/linked_list';
 import {
@@ -63,6 +64,7 @@ export function unify(polygon1: Polygon, polygon2: Polygon): Polygon {
  * @param polygon2 - second operand
  */
 export function subtract(polygon1: Polygon, polygon2: Polygon): Polygon {
+    reject1xShapes(polygon1, polygon2);
     const polygon2_tmp = polygon2.clone();
     const polygon2_reversed = polygon2_tmp.reverse();
     const [res_poly] = booleanOpBinary(polygon1, polygon2_reversed, BOOLEAN_SUBTRACT, true);
@@ -124,6 +126,7 @@ export function outerClip(polygon1: Polygon, polygon2: Polygon): EdgeShape[] {
  * @param polygon2 - second operand
  */
 export function calculateIntersections(polygon1: Polygon, polygon2: Polygon): [Point[], Point[]] {
+    reject1xShapes(polygon1, polygon2);
     const res_poly = polygon1.clone();
     const wrk_poly = polygon2.clone();
 
@@ -227,6 +230,7 @@ function booleanOpBinary(
     op: BooleanOperation,
     restore: boolean
 ): [Polygon, Polygon] {
+    reject1xShapes(polygon1, polygon2);
     const res_poly = polygon1.clone();
     const wrk_poly = polygon2.clone();
 

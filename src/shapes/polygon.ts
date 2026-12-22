@@ -45,6 +45,7 @@ import {point2polygon, shape2polygon} from '../algorithms/distance_polygon';
 import {shape2planarSet} from '../algorithms/distance_linear';
 import {LT} from '../utils/utils';
 import {Errors} from '../utils/errors';
+import {reject1xShapes} from '../utils/legacy';
 import type {Orientation} from '../utils/constants';
 import type {SVGAttributes} from '../utils/attributes';
 import type {Circle} from './circle';
@@ -149,6 +150,8 @@ export class Polygon {
             } else {
                 this.faces.add(new Face(this, argsArray as LoopOfShapes | Circle | Box | Rect)); // one-loop polygon
             }
+        } else {
+            reject1xShapes(...args);
         }
     }
 
@@ -713,6 +716,7 @@ export class Polygon {
         }
         // A Vector is not a shape (P3.16)
         if (kindOf(shape) === 'vector') throw Errors.UNSUPPORTED_SHAPE_TYPE;
+        reject1xShapes(shape);
         // Other shapes are not supported: undefined, as in 1.x
         return undefined as unknown as DistanceResult;
     }
@@ -759,6 +763,7 @@ export class Polygon {
         }
         // A Vector is not a shape (P3.16)
         if (kindOf(shape) === 'vector') throw Errors.UNSUPPORTED_SHAPE_TYPE;
+        reject1xShapes(shape);
         // Other shapes are not supported: undefined, as in 1.x
         return undefined as unknown as Point[];
     }

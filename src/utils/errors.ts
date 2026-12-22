@@ -58,4 +58,15 @@ export class Errors {
     static get BOX_IS_NOT_A_SHAPE(): Error {
         return new Error('Box is not a shape, use new Rect(box) instead');
     }
+
+    /**
+     * Thrown when a 2.x method gets a shape built by a 1.x copy of the library. The two versions cannot
+     * be mixed: install one version of @flatten-js/core
+     */
+    static get SHAPE_FROM_1X(): Error {
+        return new Error(
+            'Shape was created by flatten-js 1.x and cannot be used with 2.x. ' +
+                'Check that only one version of @flatten-js/core is installed'
+        );
+    }
 }

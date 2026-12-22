@@ -10,12 +10,18 @@
   "exports": {
     ".": {
       "types": "./dist/types/index.d.ts",
+      "bun": "./dist/main.mjs",
+      "module-sync": "./dist/main.mjs",
+      "module": "./dist/main.mjs",
       "require": "./dist/main.cjs",
       "import": "./dist/main.mjs",
       "default": "./dist/main.umd.js"
     },
     "./compat": {
       "types": "./dist/types/src/compat/index.d.ts",
+      "bun": "./dist/compat.mjs",
+      "module-sync": "./dist/compat.mjs",
+      "module": "./dist/compat.mjs",
       "require": "./dist/compat.cjs",
       "import": "./dist/compat.mjs",
       "default": "./dist/main.umd.js"
@@ -60,7 +66,8 @@
     "lint:deps": "depcruise index.ts src --config .dependency-cruiser.cjs",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "lint:package": "publint && attw --pack ."
+    "lint:package": "publint && attw --pack .",
+    "check:one-copy": "node scripts/one-copy/check.mjs"
   },
   "repository": {
     "type": "git",
@@ -107,6 +114,7 @@
     "dependency-cruiser": "^18.9.1",
     "eslint": "^10.16.0",
     "eslint-config-prettier": "^10.2.0",
+    "flatten-js-1x": "npm:@flatten-js/core@1.7.1",
     "globals": "^17.15.0",
     "jsdoc": "^3.6.3",
     "minami": "^1.2.3",

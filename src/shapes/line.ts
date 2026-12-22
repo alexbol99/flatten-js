@@ -27,6 +27,7 @@ import {
     isRay,
     isSegment
 } from '../utils/kind';
+import {reject1xShapes} from '../utils/legacy';
 import {EQ_0} from '../utils/utils';
 import {Box} from '../math/box';
 import {Point} from './point';
@@ -121,6 +122,7 @@ export class Line extends Shape {
             }
         }
 
+        reject1xShapes(...args);
         throw Errors.ILLEGAL_PARAMETERS;
     }
 
@@ -277,6 +279,7 @@ export class Line extends Shape {
         }
         // A Vector is not a shape (P3.16)
         if (kindOf(shape) === 'vector') throw Errors.UNSUPPORTED_SHAPE_TYPE;
+        reject1xShapes(shape);
         // Other shapes are not supported: undefined, as in 1.x
         return undefined as unknown as Point[];
     }
@@ -307,6 +310,7 @@ export class Line extends Shape {
         }
         // A Vector is not a shape (P3.16)
         if (kindOf(shape) === 'vector') throw Errors.UNSUPPORTED_SHAPE_TYPE;
+        reject1xShapes(shape);
         // Other shapes (line, ray, multiline, planar set) are not supported: undefined, as in 1.x
         return undefined as unknown as DistanceResult;
     }

@@ -14,6 +14,7 @@ import {PIx2} from '../utils/constants';
 import {KIND, kindOf} from '../utils/kind';
 import {EQ, LE} from '../utils/utils';
 import {Errors} from '../utils/errors';
+import {reject1xShapes} from '../utils/legacy';
 import {shape2planarSet} from '../algorithms/distance_linear';
 import {point2arc, segment2arc, arc2line, arc2circle, arc2arc} from '../algorithms/distance_curves';
 import {
@@ -94,6 +95,7 @@ export class Arc extends Shape {
             ];
             // Brand read inline, as in the Segment and Line constructors (ADR 0001, section 4)
             if (pc && pc[KIND] === 'point') this.pc = pc.clone();
+            else reject1xShapes(pc);
             if (r !== undefined) this.r = r;
             if (startAngle !== undefined) this.startAngle = startAngle;
             if (endAngle !== undefined) this.endAngle = endAngle;
@@ -294,6 +296,7 @@ export class Arc extends Shape {
         }
         // A Vector is not a shape (P3.16)
         if (kindOf(shape) === 'vector') throw Errors.UNSUPPORTED_SHAPE_TYPE;
+        reject1xShapes(shape);
         // Other shapes are not supported: undefined, as in 1.x
         return undefined as unknown as Point[];
     }
@@ -357,6 +360,7 @@ export class Arc extends Shape {
         }
         // A Vector is not a shape (P3.16)
         if (kindOf(shape) === 'vector') throw Errors.UNSUPPORTED_SHAPE_TYPE;
+        reject1xShapes(shape);
         // Other shapes are not supported: undefined, as in 1.x
         return undefined as unknown as DistanceResult;
     }

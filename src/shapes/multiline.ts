@@ -13,6 +13,7 @@ import {setEdgeInclusion} from '../data_structures/smart_intersections';
 import {Polygon} from './polygon';
 import {shape2multiline, multiline2multiline} from '../algorithms/distance_linear';
 import {Errors} from '../utils/errors';
+import {reject1xShapes} from '../utils/legacy';
 import {Matrix} from '../math/matrix';
 import {splitShapeByPoints} from '../algorithms/split';
 import type {SVGAttributes} from '../utils/attributes';
@@ -90,6 +91,7 @@ export class Multiline extends LinkedList<MultilineEdge> {
 
                 this.setArcLength();
             } else {
+                reject1xShapes(shapes);
                 throw Errors.ILLEGAL_PARAMETERS;
             }
         }
@@ -490,6 +492,7 @@ export class Multiline extends LinkedList<MultilineEdge> {
             return adoptDistance(this, multiline2multiline(this, shape));
         }
 
+        reject1xShapes(shape);
         throw Errors.UNSUPPORTED_SHAPE_TYPE;
     }
 
@@ -504,6 +507,7 @@ export class Multiline extends LinkedList<MultilineEdge> {
         if (isMultiline(shape)) {
             return adoptEach(this, Intersection.intersectMultiline2Multiline(this, shape));
         } else {
+            reject1xShapes(shape);
             return adoptEach(this, Intersection.intersectShape2Multiline(shape, this));
         }
     }
@@ -517,6 +521,7 @@ export class Multiline extends LinkedList<MultilineEdge> {
             return this.edges.some(edge => edge.shape.contains(shape));
         }
 
+        reject1xShapes(shape);
         throw Errors.UNSUPPORTED_SHAPE_TYPE;
     }
 

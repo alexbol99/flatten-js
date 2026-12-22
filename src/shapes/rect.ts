@@ -8,6 +8,7 @@ import {Matrix} from '../math/matrix';
 import {Polygon} from './polygon';
 import {Errors} from '../utils/errors';
 import {KIND, kindOf, isArc, isBox, isCircle, isLine, isPoint, isRect, isSegment} from '../utils/kind';
+import {reject1xShapes} from '../utils/legacy';
 import {LT} from '../utils/utils';
 import {point2segment} from '../algorithms/distance_linear';
 import {
@@ -250,6 +251,7 @@ export class Rect extends (Shape as unknown as typeof ShapeWithoutRotate) {
         }
         // A Vector is not a shape (P3.16)
         if (kindOf(shape) === 'vector') throw Errors.UNSUPPORTED_SHAPE_TYPE;
+        reject1xShapes(shape);
         // Other shapes are not supported: undefined, as in 1.x
         return undefined as unknown as boolean;
     }
@@ -284,6 +286,7 @@ export class Rect extends (Shape as unknown as typeof ShapeWithoutRotate) {
         }
         // A Vector is not a shape (P3.16)
         if (kindOf(shape) === 'vector') throw Errors.UNSUPPORTED_SHAPE_TYPE;
+        reject1xShapes(shape);
         // Other shapes are not supported: undefined, as in 1.x
         return undefined as unknown as Point[];
     }

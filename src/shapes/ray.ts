@@ -22,6 +22,7 @@ import {
     isSegment,
     kindOf
 } from '../utils/kind';
+import {reject1xShapes} from '../utils/legacy';
 import {EQ_0, GE} from '../utils/utils';
 import {Box} from '../math/box';
 import {Line} from './line';
@@ -76,6 +77,8 @@ export class Ray extends Shape {
 
         if (args.length >= 1 && args[0] != null && (args[0] as Point)[KIND] === 'point') {
             this.pt = (args[0] as Point).clone();
+        } else {
+            reject1xShapes(args[0]);
         }
 
         if (args.length === 1) {
@@ -87,6 +90,7 @@ export class Ray extends Shape {
             return;
         }
 
+        reject1xShapes(...args);
         throw Errors.ILLEGAL_PARAMETERS;
     }
 
@@ -226,6 +230,7 @@ export class Ray extends Shape {
         }
         // A Vector is not a shape (P3.16)
         if (kindOf(shape) === 'vector') throw Errors.UNSUPPORTED_SHAPE_TYPE;
+        reject1xShapes(shape);
         // Other shapes are not supported: undefined, as in 1.x
         return undefined as unknown as Point[];
     }

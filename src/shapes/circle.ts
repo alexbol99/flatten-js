@@ -10,6 +10,7 @@ import {Arc} from './arc';
 import {Matrix} from '../math/matrix';
 import {Errors} from '../utils/errors';
 import {KIND, kindOf, isArc, isCircle, isLine, isPoint, isSegment} from '../utils/kind';
+import {reject1xShapes} from '../utils/legacy';
 import {LE} from '../utils/utils';
 import {shape2planarSet} from '../algorithms/distance_linear';
 import {point2circle, segment2circle, circle2circle, circle2line, arc2circle} from '../algorithms/distance_curves';
@@ -70,6 +71,7 @@ export class Circle extends Shape {
             const [pc, r] = [...args] as [Point | undefined, number | undefined];
             // Brand read inline, as in the Segment and Line constructors (ADR 0001, section 4)
             if (pc && pc[KIND] === 'point') this.pc = pc.clone();
+            else reject1xShapes(pc);
             if (r !== undefined) this.r = r;
         }
         // throw Errors.ILLEGAL_PARAMETERS;    unreachable code
@@ -169,6 +171,7 @@ export class Circle extends Shape {
             case 'box':
                 throw Errors.BOX_IS_NOT_A_SHAPE;
         }
+        reject1xShapes(shape);
         throw Errors.UNSUPPORTED_SHAPE_TYPE;
     }
 
@@ -229,6 +232,7 @@ export class Circle extends Shape {
         }
         // A Vector is not a shape (P3.16)
         if (kindOf(shape) === 'vector') throw Errors.UNSUPPORTED_SHAPE_TYPE;
+        reject1xShapes(shape);
         // Other shapes are not supported: undefined, as in 1.x
         return undefined as unknown as Point[];
     }
@@ -293,6 +297,7 @@ export class Circle extends Shape {
         }
         // A Vector is not a shape (P3.16)
         if (kindOf(shape) === 'vector') throw Errors.UNSUPPORTED_SHAPE_TYPE;
+        reject1xShapes(shape);
         // Other shapes are not supported: undefined, as in 1.x
         return undefined as unknown as DistanceResult;
     }

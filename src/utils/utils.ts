@@ -2,25 +2,36 @@
  * Created by Alex Bol on 2/18/2017.
  */
 
+const TOLERANCE_KEY = Symbol.for('@flatten-js/core/tolerance');
+
+/**
+ * Tolerance of the page or process, kept on globalThis so that every loaded copy of the library
+ * compares with the same one (ADR 0001, section 5)
+ */
+function sharedTolerance(): {value: number} {
+    const root = globalThis as {[TOLERANCE_KEY]?: {value: number}};
+    return (root[TOLERANCE_KEY] ??= {value: 0.000001});
+}
+
 /**
  * Floating point comparison tolerance.
  * Default value is 0.000001 (10e-6)
  */
-let DP_TOL = 0.000001;
+const DP_TOL = /* @__PURE__ */ sharedTolerance();
 
 /**
  * Set new floating point comparison tolerance
  * @param tolerance
  */
 export function setTolerance(tolerance: number): void {
-    DP_TOL = tolerance;
+    DP_TOL.value = tolerance;
 }
 
 /**
  * Get floating point comparison tolerance
  */
 export function getTolerance(): number {
-    return DP_TOL;
+    return DP_TOL.value;
 }
 
 export const DECIMALS = 3;
@@ -30,7 +41,7 @@ export const DECIMALS = 3;
  * @param x
  */
 export function EQ_0(x: number): boolean {
-    return x < DP_TOL && x > -DP_TOL;
+    return x < DP_TOL.value && x > -DP_TOL.value;
 }
 
 /**
@@ -39,7 +50,7 @@ export function EQ_0(x: number): boolean {
  * @param y
  */
 export function EQ(x: number, y: number): boolean {
-    return x - y < DP_TOL && x - y > -DP_TOL;
+    return x - y < DP_TOL.value && x - y > -DP_TOL.value;
 }
 
 /**
@@ -48,7 +59,7 @@ export function EQ(x: number, y: number): boolean {
  * @param y
  */
 export function GT(x: number, y: number): boolean {
-    return x - y > DP_TOL;
+    return x - y > DP_TOL.value;
 }
 
 /**
@@ -57,7 +68,7 @@ export function GT(x: number, y: number): boolean {
  * @param y
  */
 export function GE(x: number, y: number): boolean {
-    return x - y > -DP_TOL;
+    return x - y > -DP_TOL.value;
 }
 
 /**
@@ -66,7 +77,7 @@ export function GE(x: number, y: number): boolean {
  * @param y
  */
 export function LT(x: number, y: number): boolean {
-    return x - y < -DP_TOL;
+    return x - y < -DP_TOL.value;
 }
 
 /**
@@ -75,5 +86,5 @@ export function LT(x: number, y: number): boolean {
  * @param y
  */
 export function LE(x: number, y: number): boolean {
-    return x - y < DP_TOL;
+    return x - y < DP_TOL.value;
 }

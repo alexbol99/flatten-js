@@ -4,7 +4,8 @@
 
 import CircularLinkedList from '../data_structures/circular_linked_list';
 import {CCW, ORIENTATION} from '../utils/constants';
-import {KIND, isArc, isBox, isCircle, isEdge, isPoint, isRect, isSegment} from '../utils/kind';
+import {KIND, isArc, isBox, isCircle, isEdge, isFace, isPoint, isRect, isSegment} from '../utils/kind';
+import {reject1xShapes} from '../utils/legacy';
 import {Box} from '../math/box';
 import {Point} from './point';
 import {Segment} from './segment';
@@ -155,10 +156,12 @@ export class Face extends CircularLinkedList<PolygonEdge> {
                         flattenShapes.push(flattenShape);
                     }
                     this.shapes2face(polygon.edges, flattenShapes);
+                } else {
+                    reject1xShapes(shapes);
                 }
             }
             /* Create new face and copy edges into polygon.edges set */
-            else if (args[0] instanceof Face) {
+            else if (isFace(args[0])) {
                 const face = args[0];
                 this.first = face.first;
                 this.last = face.last;
@@ -179,6 +182,8 @@ export class Face extends CircularLinkedList<PolygonEdge> {
                     new Segment(new Point(box.xmax, box.ymax), new Point(box.xmin, box.ymax)),
                     new Segment(new Point(box.xmin, box.ymax), new Point(box.xmin, box.ymin))
                 ]);
+            } else {
+                reject1xShapes(args[0]);
             }
         }
         /* If passed two edges, consider them as start and end of the face loop */

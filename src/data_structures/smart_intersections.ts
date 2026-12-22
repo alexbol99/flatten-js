@@ -2,7 +2,7 @@
     Smart intersections describe intersection points that refers to the edges they intersect
     This function are supposed for internal usage by morphing and relation methods between
  */
-import {isLine, isRay} from '../utils/kind';
+import {isLine, isMultiline, isRay} from '../utils/kind';
 import {ray_shoot} from '../algorithms/ray_shooting';
 import * as Utils from '../utils/utils';
 import {Errors} from '../utils/errors';
@@ -569,7 +569,7 @@ export function splitByIntersections(polygon: Polygon | Multiline, int_points: I
         if (int_point.edge_before) {
             int_point.edge_after = int_point.edge_before.next;
         } else {
-            if (polygon instanceof Multiline && int_point.is_vertex & Constants.START_VERTEX) {
+            if (isMultiline(polygon) && int_point.is_vertex & Constants.START_VERTEX) {
                 int_point.edge_after = polygon.first;
             }
         }
