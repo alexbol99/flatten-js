@@ -59,6 +59,10 @@ that reaches in), but tagged `@internal` or declared `protected`, so they leave 
 `.d.ts` (P3.14), the TypeDoc site (P5.2) and the api-extractor report (P4.6), and are not covered
 by semver. Whole exports listed here leave the main entry and stay on the compat entry.
 
+One limit: an app can load two different 2.x versions, and core accepts shapes from the other copy
+(ADR 0001, sections 4 and 5). Hidden members that core uses on shapes passed to it, for example
+`distanceFrom()`, `definiteIntegral()` and `edge.bv`, keep their name and meaning through 2.x.
+
 **A. Hide: pure implementation detail, no known consumer**
 
 | Where | Members |

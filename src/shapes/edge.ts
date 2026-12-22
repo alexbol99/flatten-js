@@ -22,17 +22,17 @@ export type EdgeShape = Segment | Arc;
 export type MultilineEdgeShape = Segment | Arc | Ray | Line;
 
 /**
- * Class representing an edge of polygon. Edge shape may be Segment or Arc.
- * Each edge contains references to the next and previous edges in the face of the polygon.
- * An edge of a [multiline]{@link Multiline} may also be a Ray or a Line, see {@link MultilineEdge}.
- * @typeParam S - shape of the edge, Segment or Arc for an edge of a polygon
- */
-/**
  * Write access to {@link Edge.arc_length}, which is read only in the public typings
  * @internal
  */
 export type ArcLengthOwner = {arc_length: number};
 
+/**
+ * Class representing an edge of polygon. Edge shape may be Segment or Arc.
+ * Each edge contains references to the next and previous edges in the face of the polygon.
+ * An edge of a [multiline]{@link Multiline} may also be a Ray or a Line, see {@link MultilineEdge}.
+ * @typeParam S - shape of the edge, Segment or Arc for an edge of a polygon
+ */
 export class Edge<S extends MultilineEdgeShape = EdgeShape> {
     /**
      * Type brand, see src/utils/kind.ts
