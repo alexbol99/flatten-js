@@ -166,6 +166,8 @@ let angle = 45.*Math.PI/180.;
 let rotated_segment = s.rotate(angle, center)
 ```
 Method ```transform(matrix)``` applies any affine transformation matrix.
+A matrix is created from six numbers ```new Matrix(a, b, c, d, tx, ty)```, from a 3x3 array of rows,
+or from an object ```{a, b, c, d, e, f}``` such as a ```DOMMatrix```.
 Lines and rays transform both their anchor point and direction; a matrix that collapses
 the direction of a line or ray to a point throws ```Errors.ILLEGAL_PARAMETERS```.
 ### Intersection points

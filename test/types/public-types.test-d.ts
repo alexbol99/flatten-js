@@ -19,6 +19,7 @@ import {
     parseWKT,
     ORIENTATION,
     INSIDE,
+    type AffineMatrix2D,
     type AnyShape,
     type DistanceResult,
     type PointLike,
@@ -40,6 +41,7 @@ import Flatten, {
     circle,
     arc,
     polygon,
+    matrix,
     type DE9IM_matrix,
     type EdgeOverlappingType,
     type EdgeRelationType,
@@ -144,4 +146,16 @@ test('1.x type names on the compat entry', () => {
     expectTypeOf<EdgeRelationType>().toEqualTypeOf<Inclusion>();
     expectTypeOf<Flatten.PolygonEdge>().toEqualTypeOf<PolygonEdge>();
     expectTypeOf<Polygon>().toMatchTypeOf<RelationShape>();
+});
+
+test('Matrix constructor forms', () => {
+    const m = new Matrix(1, 0, 0, 1, 5, 6);
+    expectTypeOf(new Matrix(m.toMatrix3x3())).toEqualTypeOf<Matrix>();
+    expectTypeOf(new Matrix({a: 1, b: 0, c: 0, d: 1, e: 5, f: 6})).toEqualTypeOf<Matrix>();
+    expectTypeOf<DOMMatrix>().toExtend<AffineMatrix2D>();
+    expectTypeOf(new Matrix(new DOMMatrix())).toEqualTypeOf<Matrix>();
+    expectTypeOf(matrix(new DOMMatrix())).toEqualTypeOf<Matrix>();
+    expectTypeOf(matrix(1, 0, 0, 1)).toEqualTypeOf<Matrix>();
+    // @ts-expect-error e and f are missing
+    new Matrix({a: 1, b: 0, c: 0, d: 1});
 });
