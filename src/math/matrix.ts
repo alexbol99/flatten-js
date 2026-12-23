@@ -7,6 +7,47 @@ import type {PointLike} from '../types';
 export type AffineMatrix3x3 = [[number, number, number], [number, number, number], [0, 0, 1]];
 
 /**
+ * 2D affine transformation as a plain object: <code>x' = ax + cy + e</code>, <code>y' = bx + dy + f</code>.
+ * <code>DOMMatrix</code>, <code>SVGMatrix</code> and the matrices of the transformation-matrix package have this form.
+ */
+export interface AffineMatrix2D {
+    a: number;
+    b: number;
+    c: number;
+    d: number;
+    /** translation by x, <code>tx</code> of a Matrix */
+    e: number;
+    /** translation by y, <code>ty</code> of a Matrix */
+    f: number;
+}
+
+/** DOMMatrix keeps the last row of its 3x3 part in m14, m24, m44; other {a,b,c,d,e,f} objects have none */
+type AffineObject = AffineMatrix2D & {m14?: number; m24?: number; m44?: number};
+
+/**
+ * Reads the array and object forms of the Matrix constructor
+ * @returns a, b, c, d, tx, ty and the three numbers of the last row
+ */
+function affineParams(matrix: AffineMatrix3x3 | AffineMatrix2D | null): number[] {
+    let params: number[];
+    if (Array.isArray(matrix)) {
+        const m = matrix.length == 3 ? matrix.flat() : [];
+        params = [m[0], m[3], m[1], m[4], m[2], m[5], ...m.slice(6)];
+    } else {
+        const {a, b, c, d, e, f, m14 = 0, m24 = 0, m44 = 1} = (matrix || {}) as AffineObject;
+        params = [a, b, c, d, e, f, m14, m24, m44];
+    }
+    if (
+        params.length != 9 ||
+        params.some(p => typeof p != 'number') ||
+        !(EQ(params[6], 0) && EQ(params[7], 0) && EQ(params[8], 1))
+    ) {
+        throw Errors.ILLEGAL_PARAMETERS;
+    }
+    return params;
+}
+
+/**
  * Class representing an affine transformation 3x3 matrix:
  * <pre>
  *      [ a  c  tx
@@ -33,7 +74,13 @@ export class Matrix {
 
     /**
      * Construct new instance of affine transformation matrix <br/>
-     * If parameters omitted, construct identity matrix a = 1, d = 1
+     * If parameters omitted, construct identity matrix a = 1, d = 1 <br/>
+     * Instead of the six numbers it accepts a 3x3 matrix, as <code>toMatrix3x3()</code> returns it, or an
+     * object <code>{a, b, c, d, e, f}</code> such as a <code>DOMMatrix</code>, where <code>e</code> and
+     * <code>f</code> are the translation. Throws <code>Errors.ILLEGAL_PARAMETERS</code> if a number is
+     * missing or the transformation is not affine (last row other than [0, 0, 1]).
+     * @param matrix3x3 - 3x3 affine matrix as an array of rows, or
+     * @param matrix2D - object with numbers a, b, c, d, e, f, or
      * @param a - position(0,0)   sx*cos(alpha)
      * @param b - position (0,1)  sx*sin(alpha)
      * @param c - position (1,0)  -sy*sin(alpha)
@@ -41,7 +88,20 @@ export class Matrix {
      * @param tx - position (2,0) translation by x
      * @param ty - position (2,1) translation by y
      */
-    constructor(a = 1, b = 0, c = 0, d = 1, tx = 0, ty = 0) {
+    constructor(matrix3x3: AffineMatrix3x3);
+    constructor(matrix2D: AffineMatrix2D);
+    constructor(a?: number, b?: number, c?: number, d?: number, tx?: number, ty?: number);
+    constructor(a: number | AffineMatrix3x3 | AffineMatrix2D = 1, b = 0, c = 0, d = 1, tx = 0, ty = 0) {
+        if (typeof a == 'object') {
+            // Read by index: destructuring makes the constructor too big for V8 to inline
+            const p = affineParams(a);
+            a = p[0];
+            b = p[1];
+            c = p[2];
+            d = p[3];
+            tx = p[4];
+            ty = p[5];
+        }
         this.a = a;
         this.b = b;
         this.c = c;
