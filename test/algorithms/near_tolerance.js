@@ -1,0 +1,161 @@
+/**
+ * Geometry near the tolerance: edges and radii shorter than DP_TOL have a direction and a position,
+ * so operations on them give a result instead of throwing "Zero division" or "Illegal Parameters".
+ */
+'use strict';
+
+import {expect} from 'chai';
+import {
+    Arc,
+    BooleanOperations,
+    Circle,
+    Errors,
+    Line,
+    Point,
+    Polygon,
+    Rect,
+    Relations,
+    Segment,
+    Vector
+} from '../../index';
+
+const TINY = 5e-7; // half of the default tolerance
+
+/** Segment shorter than the tolerance, starting at (x, y) */
+const tinySegment = (x, y) => new Segment(new Point(x, y), new Point(x + TINY, y));
+
+describe('#Geometry near the tolerance', function () {
+    describe('directions', function () {
+        it('normalize() works for a vector shorter than the tolerance', function () {
+            const v = new Vector(3e-8, 4e-8).normalize();
+            expect(v.x).to.be.closeTo(0.6, 1e-12);
+            expect(v.y).to.be.closeTo(0.8, 1e-12);
+        });
+        it('normalize() still throws for a vector of exactly zero length', function () {
+            expect(() => new Vector(0, 0).normalize()).to.throw(Errors.ZERO_DIVISION.message);
+        });
+        it('angleTo() and projectionOn() work for vectors shorter than the tolerance', function () {
+            const v = new Vector(TINY, 0);
+            expect(v.angleTo(new Vector(0, TINY))).to.be.closeTo(Math.PI / 2, 1e-12);
+            const projection = new Vector(3, 4).projectionOn(v);
+            expect(projection.x).to.be.closeTo(3, 1e-12);
+            expect(projection.y).to.be.closeTo(0, 1e-12);
+        });
+        it('tangents of a segment shorter than the tolerance', function () {
+            const segment = tinySegment(1, 2);
+            expect(segment.tangentInStart().equalTo(new Vector(1, 0))).to.equal(true);
+            expect(segment.tangentInEnd().equalTo(new Vector(-1, 0))).to.equal(true);
+        });
+        it('tangents of an arc with a radius shorter than the tolerance', function () {
+            const arc = new Arc(new Point(1, 2), TINY, 0, Math.PI, true);
+            expect(arc.tangentInStart().equalTo(new Vector(0, 1))).to.equal(true);
+            expect(arc.tangentInEnd().equalTo(new Vector(0, 1))).to.equal(true);
+        });
+        it('tangents of a segment with equal ends still throw: it has no direction', function () {
+            const segment = new Segment(new Point(1, 2), new Point(1, 2));
+            expect(() => segment.tangentInStart()).to.throw(Errors.ZERO_DIVISION.message);
+        });
+        it('sortPoints() of a zero-length segment returns the points in a new array', function () {
+            const points = [new Point(1, 2), new Point(1 + TINY, 2)];
+            const sorted = tinySegment(1, 2).sortPoints(points);
+            expect(sorted).to.deep.equal(points);
+            expect(sorted).to.not.equal(points);
+        });
+    });
+
+    describe('distances', function () {
+        const expectDistance = (from, to, expected) => {
+            for (const [a, b] of [
+                [from, to],
+                [to, from]
+            ]) {
+                const [distance, shortest] = a.distanceTo(b);
+                expect(distance).to.be.closeTo(expected, 3e-6);
+                expect(shortest.length).to.be.closeTo(expected, 3e-6);
+                expect(shortest.start.distanceTo(a)[0]).to.be.closeTo(0, 3e-6);
+                expect(shortest.end.distanceTo(b)[0]).to.be.closeTo(0, 3e-6);
+            }
+        };
+        const zeroSegment = new Segment(new Point(5, 0), new Point(5, 0));
+
+        it('segment shorter than the tolerance to circle', function () {
+            expectDistance(tinySegment(5, 0), new Circle(new Point(0, 0), 2), 3);
+            expectDistance(tinySegment(1, 0), new Circle(new Point(0, 0), 2), 1);
+            expectDistance(zeroSegment, new Circle(new Point(0, 0), 2), 3);
+        });
+        it('segment shorter than the tolerance to arc', function () {
+            expectDistance(tinySegment(5, 0), new Arc(new Point(0, 0), 2, -1, 1, true), 3);
+            expectDistance(tinySegment(5, 0), new Arc(new Point(0, 0), 2, Math.PI / 2, Math.PI, true), Math.sqrt(29));
+            expectDistance(zeroSegment, new Arc(new Point(0, 0), 2, -1, 1, true), 3);
+        });
+        it('polygon with an edge shorter than the tolerance to circle and arc', function () {
+            const polygon = new Polygon([
+                new Point(5, 0),
+                new Point(8, 0),
+                new Point(8, 3),
+                new Point(5, 3),
+                new Point(5, TINY)
+            ]);
+            expectDistance(polygon, new Circle(new Point(0, 0), 2), 3);
+            expectDistance(polygon, new Arc(new Point(0, 0), 2, -1, 1, true), 3);
+        });
+        it('rect narrower than the tolerance to circle', function () {
+            expectDistance(new Rect(5, -1, TINY, 2), new Circle(new Point(0, 0), 2), 3);
+        });
+        for (const r of [0, 1e-9, TINY, 1e-6]) {
+            it(`circles and arcs with radius ${r}`, function () {
+                const small = new Circle(new Point(5, 0), r);
+                const smallArc = new Arc(new Point(5, 0), r, 0, Math.PI, true);
+                const big = new Circle(new Point(0, 0), 2);
+                expectDistance(small, big, 3);
+                expectDistance(small, new Circle(new Point(5, 4), r), 4);
+                expectDistance(small, new Arc(new Point(0, 0), 2, -1, 1, true), 3);
+                expectDistance(smallArc, big, 3);
+                expectDistance(smallArc, new Arc(new Point(0, 0), 2, -1, 1, true), 3);
+            });
+        }
+    });
+
+    describe('relations and boolean operations', function () {
+        const square = () => new Polygon([new Point(0, 0), new Point(4, 0), new Point(4, 4), new Point(0, 4)]);
+
+        it('relations of a segment shorter than the tolerance and a polygon or a circle', function () {
+            expect(Relations.inside(tinySegment(2, 2), square())).to.equal(true);
+            expect(Relations.disjoint(tinySegment(9, 2), square())).to.equal(true);
+            expect(Relations.inside(tinySegment(0, 0), new Circle(new Point(0, 0), 2))).to.equal(true);
+            expect(square().contains(tinySegment(2, 2))).to.equal(true);
+        });
+        it('point in a polygon whose rounded corner has a radius shorter than the tolerance', function () {
+            // The length of a 3/4 arc is above the tolerance, so ray shooting does not skip the edge
+            // and asks for its tangent; its radius is below the tolerance
+            const r = TINY;
+            const pc = new Point(4, 2);
+            const loop = new Arc(pc, r, -Math.PI / 4, (-3 * Math.PI) / 4, true);
+            const polygon = new Polygon([
+                new Segment(new Point(0, 0), new Point(4, 0)),
+                new Segment(new Point(4, 0), loop.start),
+                loop,
+                new Segment(loop.end, new Point(0, 4)),
+                new Segment(new Point(0, 4), new Point(0, 0))
+            ]);
+            expect(polygon.contains(new Point(1, loop.start.y))).to.equal(true);
+            expect(polygon.contains(new Point(-1, loop.start.y))).to.equal(false);
+        });
+        it('boolean operations on a polygon with an edge shorter than the tolerance', function () {
+            const other = new Polygon([
+                new Point(2, 2),
+                new Point(6, 2),
+                new Point(6, 2 + TINY),
+                new Point(6, 6),
+                new Point(2, 6)
+            ]);
+            expect(BooleanOperations.intersect(square(), other).area()).to.be.closeTo(4, 1e-5);
+            expect(BooleanOperations.unify(square(), other).area()).to.be.closeTo(28, 1e-5);
+            expect(BooleanOperations.subtract(square(), other).area()).to.be.closeTo(12, 1e-5);
+        });
+    });
+
+    it('a line through two points equal up to the tolerance is still rejected', function () {
+        expect(() => new Line(new Point(1, 1), new Point(1 + TINY, 1))).to.throw(Errors.ILLEGAL_PARAMETERS.message);
+    });
+});
