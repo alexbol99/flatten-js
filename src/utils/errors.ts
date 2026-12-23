@@ -45,6 +45,14 @@ export class Errors {
         );
     }
 
+    /**
+     * Thrown by boolean operations and relations when one polygon has clockwise and counterclockwise
+     * outer faces. Call face.reverse() on some of the faces, and on their holes, to make them the same
+     */
+    static get DIFFERENT_FACE_ORIENTATION(): Error {
+        return new Error('Outer faces of the polygon have different orientation');
+    }
+
     static get CANNOT_COMPLETE_BOOLEAN_OPERATION(): Error {
         return new Error('Cannot complete boolean operation');
     }

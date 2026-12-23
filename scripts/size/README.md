@@ -12,6 +12,8 @@ entry that includes `Matrix`, so the limits of the small entries went up by 0.15
 Together with the polygon orientation check (#322) they also took the large entries over their limits,
 so those went up by 0.25 to 0.35 kB and `Matrix` by another 0.05 kB.
 
+The check of faces inside one polygon (#325) raised the same five entries by another 0.05 to 0.15 kB.
+
 | Entry | P3.7 size | Limit | 1.7.1 |
 |---|---|---|---|
 | `import { Point }` | 5.61 kB | 6 kB | 20.65 kB |

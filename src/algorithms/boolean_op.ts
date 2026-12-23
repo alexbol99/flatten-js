@@ -24,7 +24,7 @@ import {
     setEdgeInclusion
 } from '../data_structures/smart_intersections';
 import {EQ, getTolerance} from '../utils/utils';
-import {haveOppositeOrientation} from './orientation';
+import {hasDifferentOuterOrientations, haveOppositeOrientation} from './orientation';
 import type {Arc} from '../shapes/arc';
 import type {EdgeShape, PolygonEdge} from '../shapes/edge';
 import type {Face} from '../shapes/face';
@@ -59,6 +59,7 @@ export type BooleanOperation = typeof BOOLEAN_UNION | typeof BOOLEAN_INTERSECT |
  * @param polygon1 - first operand
  * @param polygon2 - second operand
  * @throws {Error} {@link Errors.OPPOSITE_POLYGON_ORIENTATION} when outer faces of the operands are wound in opposite directions
+ * @throws {Error} {@link Errors.DIFFERENT_FACE_ORIENTATION} when outer faces of one operand are wound in different directions
  */
 export function unify(polygon1: Polygon, polygon2: Polygon): Polygon {
     checkOperands(polygon1, polygon2);
@@ -72,6 +73,7 @@ export function unify(polygon1: Polygon, polygon2: Polygon): Polygon {
  * @param polygon1 - first operand
  * @param polygon2 - second operand
  * @throws {Error} {@link Errors.OPPOSITE_POLYGON_ORIENTATION} when outer faces of the operands are wound in opposite directions
+ * @throws {Error} {@link Errors.DIFFERENT_FACE_ORIENTATION} when outer faces of one operand are wound in different directions
  */
 export function subtract(polygon1: Polygon, polygon2: Polygon): Polygon {
     checkOperands(polygon1, polygon2);
@@ -87,6 +89,7 @@ export function subtract(polygon1: Polygon, polygon2: Polygon): Polygon {
  * @param polygon1 - first operand
  * @param polygon2 - second operand
  * @throws {Error} {@link Errors.OPPOSITE_POLYGON_ORIENTATION} when outer faces of the operands are wound in opposite directions
+ * @throws {Error} {@link Errors.DIFFERENT_FACE_ORIENTATION} when outer faces of one operand are wound in different directions
  */
 export function intersect(polygon1: Polygon, polygon2: Polygon): Polygon {
     checkOperands(polygon1, polygon2);
@@ -100,6 +103,7 @@ export function intersect(polygon1: Polygon, polygon2: Polygon): Polygon {
  * @param polygon1 - first operand
  * @param polygon2 - second operand
  * @throws {Error} {@link Errors.OPPOSITE_POLYGON_ORIENTATION} when outer faces of the operands are wound in opposite directions
+ * @throws {Error} {@link Errors.DIFFERENT_FACE_ORIENTATION} when outer faces of one operand are wound in different directions
  */
 export function innerClip(polygon1: Polygon, polygon2: Polygon): [EdgeShape[], EdgeShape[]] {
     checkOperands(polygon1, polygon2);
@@ -121,6 +125,7 @@ export function innerClip(polygon1: Polygon, polygon2: Polygon): [EdgeShape[], E
  * @param polygon1 - first operand
  * @param polygon2 - second operand
  * @throws {Error} {@link Errors.OPPOSITE_POLYGON_ORIENTATION} when outer faces of the operands are wound in opposite directions
+ * @throws {Error} {@link Errors.DIFFERENT_FACE_ORIENTATION} when outer faces of one operand are wound in different directions
  */
 export function outerClip(polygon1: Polygon, polygon2: Polygon): EdgeShape[] {
     checkOperands(polygon1, polygon2);
@@ -169,11 +174,14 @@ export function calculateIntersections(polygon1: Polygon, polygon2: Polygon): [P
 
 /**
  * Boolean operations follow the edges of both polygons in the same direction, so operands with opposite
- * orientation would silently give a wrong result (issue #295). The operands are never reversed here:
+ * orientation, or an operand whose own islands differ, would silently give a wrong result (issue #295). The operands are never reversed here:
  * orientation is the responsibility of the caller.
  */
 function checkOperands(polygon1: Polygon, polygon2: Polygon): void {
     reject1xShapes(polygon1, polygon2);
+    if (hasDifferentOuterOrientations(polygon1) || hasDifferentOuterOrientations(polygon2)) {
+        throw Errors.DIFFERENT_FACE_ORIENTATION;
+    }
     if (haveOppositeOrientation(polygon1, polygon2)) throw Errors.OPPOSITE_POLYGON_ORIENTATION;
 }
 

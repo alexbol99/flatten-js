@@ -292,6 +292,10 @@ If the outer faces of the operands have opposite orientation, one clockwise and 
 the operation throws `Errors.OPPOSITE_POLYGON_ORIENTATION`. Operations never change orientation of the operands:
 make it the same **before** calling a boolean operation, for example with `polygon.reverse()`.
 
+All islands of one polygon should have the same orientation too. If some of its outer faces are clockwise and some
+counterclockwise, boolean operations and relations throw `Errors.DIFFERENT_FACE_ORIENTATION`.
+Use `face.reverse()` on an island and on its holes to change them.
+
 User is responsible to provide valid polygons, boolean operation methods do not check other rules of validity.
 
 ```javascript
