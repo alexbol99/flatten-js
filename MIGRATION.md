@@ -136,6 +136,8 @@ uses the checks above, because 1.x does not export them.
 | A boolean operation or `polygon.cut()` that loses track of an edge fails with a `TypeError` | throws `Errors.CANNOT_COMPLETE_BOOLEAN_OPERATION`, the error it throws for other failures |
 | `circle.contains(shape)` returns `undefined` for a rect, a polygon or a multiline | supports them (true when every corner or edge is inside the circle or on it); returns `false` for a line or a ray, throws `Errors.BOX_IS_NOT_A_SHAPE` for a `Box` and `Errors.UNSUPPORTED_SHAPE_TYPE` for anything else |
 | `circle.contains(arc)` and `circle.contains(otherCircle)` return `false` when the arc or circle touches the circle from inside, or lies on it | return `true`: touching from inside counts as contained, as it already did for points, segments and polygons with straight edges |
+| `vector.normalize()` throws `Zero division` for any vector shorter than the tolerance (1e-6), and so do `angleTo()`, `projectionOn()`, `segment.tangentInStart()`, `arc.tangentInStart()`... | throws only for a vector of exactly zero length; a shorter vector is normalized. Check `vector.isZeroLength()` or `segment.isZeroLength()` first if you relied on the error |
+| `distanceTo()` between a segment shorter than the tolerance and a circle or an arc, or between circles or arcs with a radius up to the tolerance, throws or returns `undefined`; so do relations of such a segment with a circle, a rect or a polygon | return a result: the tiny segment, circle or arc is measured as a point |
 | `segment.distanceToPoint(point)` returns the distance | removed; use `segment.distanceTo(point)[0]` |
 
 ## Hidden from the typings

@@ -181,13 +181,16 @@ export class Vector {
 
     /**
      * Returns unit vector.<br/>
-     * Throw error if given vector has zero length
+     * Throws an error only if the length is exactly zero. A vector shorter than the tolerance still has
+     * a direction, so it is normalized (1.x threw "Zero division" for it).
+     * @throws {Errors.ZERO_DIVISION}
      */
     normalize(): this {
-        if (this.isZeroLength()) {
+        const length = this.length;
+        if (length === 0) {
             throw Errors.ZERO_DIVISION;
         }
-        return this.create(this.x / this.length, this.y / this.length);
+        return this.create(this.x / length, this.y / length);
     }
 
     /**

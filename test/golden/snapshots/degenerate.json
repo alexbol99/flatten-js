@@ -1028,10 +1028,10 @@
     "order": "sorted",
     "value": []
    },
-   "distanceTo": {
-    "$error": "Illegal Parameters",
-    "type": "ReferenceError"
-   },
+   "distanceTo": [
+    1,
+    {"ps":{"x":2,"y":0,"name":"point"},"pe":{"x":3,"y":0,"name":"point"},"name":"segment"}
+   ],
    "relate": {
     "I2I": [],
     "I2B": [],
@@ -1059,10 +1059,10 @@
     "order": "sorted",
     "value": []
    },
-   "distanceTo": {
-    "$error": "Illegal Parameters",
-    "type": "ReferenceError"
-   },
+   "distanceTo": [
+    1,
+    {"ps":{"x":2,"y":0,"name":"point"},"pe":{"x":3,"y":0,"name":"point"},"name":"segment"}
+   ],
    "relate": {
     "I2I": [],
     "I2B": [],
@@ -1090,23 +1090,30 @@
     "order": "sorted",
     "value": []
    },
-   "distanceTo": {
-    "$error": "Illegal Parameters",
-    "type": "ReferenceError"
-   },
+   "distanceTo": [
+    1,
+    {"ps":{"x":2,"y":0,"name":"point"},"pe":{"x":3,"y":0,"name":"point"},"name":"segment"}
+   ],
    "relate": {
-    "$error": "Illegal Parameters",
-    "type": "ReferenceError"
+    "I2I": [{"ps":{"x":2,"y":0,"name":"point"},"pe":{"x":2,"y":0,"name":"point"},"name":"segment"}],
+    "I2B": [],
+    "I2E": [],
+    "B2I": [{"x":2,"y":0,"name":"point"},{"x":2,"y":0,"name":"point"}],
+    "B2B": [],
+    "B2E": [],
+    "E2I": {"$undefined":true},
+    "E2B": {"$undefined":true},
+    "E2E": {"$undefined":true}
    },
    "predicates": {
-    "equal": {"$error":"Illegal Parameters","type":"ReferenceError"},
-    "intersect": {"$error":"Illegal Parameters","type":"ReferenceError"},
-    "touch": {"$error":"Illegal Parameters","type":"ReferenceError"},
-    "disjoint": {"$error":"Illegal Parameters","type":"ReferenceError"},
-    "inside": {"$error":"Illegal Parameters","type":"ReferenceError"},
-    "covered": {"$error":"Illegal Parameters","type":"ReferenceError"},
-    "contain": {"$error":"Illegal Parameters","type":"ReferenceError"},
-    "cover": {"$error":"Illegal Parameters","type":"ReferenceError"}
+    "equal": false,
+    "intersect": true,
+    "touch": false,
+    "disjoint": false,
+    "inside": true,
+    "covered": true,
+    "contain": false,
+    "cover": false
    }
   },
   "seg-zero|circle-tangent": {
@@ -1114,23 +1121,30 @@
     "order": "sorted",
     "value": []
    },
-   "distanceTo": {
-    "$error": "Illegal Parameters",
-    "type": "ReferenceError"
-   },
+   "distanceTo": [
+    1,
+    {"ps":{"x":2,"y":0,"name":"point"},"pe":{"x":3,"y":0,"name":"point"},"name":"segment"}
+   ],
    "relate": {
-    "$error": "Illegal Parameters",
-    "type": "ReferenceError"
+    "I2I": [],
+    "I2B": [],
+    "I2E": [{"ps":{"x":2,"y":0,"name":"point"},"pe":{"x":2,"y":0,"name":"point"},"name":"segment"}],
+    "B2I": [],
+    "B2B": [],
+    "B2E": [{"x":2,"y":0,"name":"point"},{"x":2,"y":0,"name":"point"}],
+    "E2I": {"$undefined":true},
+    "E2B": {"$undefined":true},
+    "E2E": {"$undefined":true}
    },
    "predicates": {
-    "equal": {"$error":"Illegal Parameters","type":"ReferenceError"},
-    "intersect": {"$error":"Illegal Parameters","type":"ReferenceError"},
-    "touch": {"$error":"Illegal Parameters","type":"ReferenceError"},
-    "disjoint": {"$error":"Illegal Parameters","type":"ReferenceError"},
-    "inside": {"$error":"Illegal Parameters","type":"ReferenceError"},
-    "covered": {"$error":"Illegal Parameters","type":"ReferenceError"},
-    "contain": {"$error":"Illegal Parameters","type":"ReferenceError"},
-    "cover": {"$error":"Illegal Parameters","type":"ReferenceError"}
+    "equal": false,
+    "intersect": false,
+    "touch": false,
+    "disjoint": true,
+    "inside": false,
+    "covered": false,
+    "contain": false,
+    "cover": false
    }
   },
   "seg-zero|line-tangent": {
@@ -1205,18 +1219,25 @@
     {"ps":{"x":2,"y":0,"name":"point"},"pe":{"x":4,"y":0,"name":"point"},"name":"segment"}
    ],
    "relate": {
-    "$error": "Illegal Parameters",
-    "type": "ReferenceError"
+    "I2I": [],
+    "I2B": [],
+    "I2E": [{"ps":{"x":2,"y":0,"name":"point"},"pe":{"x":2,"y":0,"name":"point"},"name":"segment"}],
+    "B2I": [],
+    "B2B": [],
+    "B2E": [{"x":2,"y":0,"name":"point"},{"x":2,"y":0,"name":"point"}],
+    "E2I": {"$undefined":true},
+    "E2B": {"$undefined":true},
+    "E2E": {"$undefined":true}
    },
    "predicates": {
-    "equal": {"$error":"Illegal Parameters","type":"ReferenceError"},
-    "intersect": {"$error":"Illegal Parameters","type":"ReferenceError"},
-    "touch": {"$error":"Illegal Parameters","type":"ReferenceError"},
-    "disjoint": {"$error":"Illegal Parameters","type":"ReferenceError"},
-    "inside": {"$error":"Illegal Parameters","type":"ReferenceError"},
-    "covered": {"$error":"Illegal Parameters","type":"ReferenceError"},
-    "contain": {"$error":"Illegal Parameters","type":"ReferenceError"},
-    "cover": {"$error":"Illegal Parameters","type":"ReferenceError"}
+    "equal": false,
+    "intersect": false,
+    "touch": false,
+    "disjoint": true,
+    "inside": false,
+    "covered": false,
+    "contain": false,
+    "cover": false
    }
   },
   "seg-zero|sq-vertex": {
@@ -1229,18 +1250,25 @@
     {"ps":{"x":2,"y":0,"name":"point"},"pe":{"x":4,"y":4,"name":"point"},"name":"segment"}
    ],
    "relate": {
-    "$error": "Illegal Parameters",
-    "type": "ReferenceError"
+    "I2I": [],
+    "I2B": [],
+    "I2E": [{"ps":{"x":2,"y":0,"name":"point"},"pe":{"x":2,"y":0,"name":"point"},"name":"segment"}],
+    "B2I": [],
+    "B2B": [],
+    "B2E": [{"x":2,"y":0,"name":"point"},{"x":2,"y":0,"name":"point"}],
+    "E2I": {"$undefined":true},
+    "E2B": {"$undefined":true},
+    "E2E": {"$undefined":true}
    },
    "predicates": {
-    "equal": {"$error":"Illegal Parameters","type":"ReferenceError"},
-    "intersect": {"$error":"Illegal Parameters","type":"ReferenceError"},
-    "touch": {"$error":"Illegal Parameters","type":"ReferenceError"},
-    "disjoint": {"$error":"Illegal Parameters","type":"ReferenceError"},
-    "inside": {"$error":"Illegal Parameters","type":"ReferenceError"},
-    "covered": {"$error":"Illegal Parameters","type":"ReferenceError"},
-    "contain": {"$error":"Illegal Parameters","type":"ReferenceError"},
-    "cover": {"$error":"Illegal Parameters","type":"ReferenceError"}
+    "equal": false,
+    "intersect": false,
+    "touch": false,
+    "disjoint": true,
+    "inside": false,
+    "covered": false,
+    "contain": false,
+    "cover": false
    }
   },
   "seg-zero|sq-same": {
@@ -1284,18 +1312,25 @@
     {"ps":{"x":2,"y":0,"name":"point"},"pe":{"x":4,"y":1,"name":"point"},"name":"segment"}
    ],
    "relate": {
-    "$error": "Illegal Parameters",
-    "type": "ReferenceError"
+    "I2I": [],
+    "I2B": [],
+    "I2E": [{"ps":{"x":2,"y":0,"name":"point"},"pe":{"x":2,"y":0,"name":"point"},"name":"segment"}],
+    "B2I": [],
+    "B2B": [],
+    "B2E": [{"x":2,"y":0,"name":"point"},{"x":2,"y":0,"name":"point"}],
+    "E2I": {"$undefined":true},
+    "E2B": {"$undefined":true},
+    "E2E": {"$undefined":true}
    },
    "predicates": {
-    "equal": {"$error":"Illegal Parameters","type":"ReferenceError"},
-    "intersect": {"$error":"Illegal Parameters","type":"ReferenceError"},
-    "touch": {"$error":"Illegal Parameters","type":"ReferenceError"},
-    "disjoint": {"$error":"Illegal Parameters","type":"ReferenceError"},
-    "inside": {"$error":"Illegal Parameters","type":"ReferenceError"},
-    "covered": {"$error":"Illegal Parameters","type":"ReferenceError"},
-    "contain": {"$error":"Illegal Parameters","type":"ReferenceError"},
-    "cover": {"$error":"Illegal Parameters","type":"ReferenceError"}
+    "equal": false,
+    "intersect": false,
+    "touch": false,
+    "disjoint": true,
+    "inside": false,
+    "covered": false,
+    "contain": false,
+    "cover": false
    }
   },
   "seg-zero|sq-inner-corner": {
@@ -1370,18 +1405,25 @@
     {"ps":{"x":2,"y":0,"name":"point"},"pe":{"x":3,"y":3,"name":"point"},"name":"segment"}
    ],
    "relate": {
-    "$error": "Illegal Parameters",
-    "type": "ReferenceError"
+    "I2I": [],
+    "I2B": [],
+    "I2E": [{"ps":{"x":2,"y":0,"name":"point"},"pe":{"x":2,"y":0,"name":"point"},"name":"segment"}],
+    "B2I": [],
+    "B2B": [],
+    "B2E": [{"x":2,"y":0,"name":"point"},{"x":2,"y":0,"name":"point"}],
+    "E2I": {"$undefined":true},
+    "E2B": {"$undefined":true},
+    "E2E": {"$undefined":true}
    },
    "predicates": {
-    "equal": {"$error":"Illegal Parameters","type":"ReferenceError"},
-    "intersect": {"$error":"Illegal Parameters","type":"ReferenceError"},
-    "touch": {"$error":"Illegal Parameters","type":"ReferenceError"},
-    "disjoint": {"$error":"Illegal Parameters","type":"ReferenceError"},
-    "inside": {"$error":"Illegal Parameters","type":"ReferenceError"},
-    "covered": {"$error":"Illegal Parameters","type":"ReferenceError"},
-    "contain": {"$error":"Illegal Parameters","type":"ReferenceError"},
-    "cover": {"$error":"Illegal Parameters","type":"ReferenceError"}
+    "equal": false,
+    "intersect": false,
+    "touch": false,
+    "disjoint": true,
+    "inside": false,
+    "covered": false,
+    "contain": false,
+    "cover": false
    }
   },
   "seg-zero|poly-islands": {
@@ -1394,18 +1436,25 @@
     {"ps":{"x":2,"y":0,"name":"point"},"pe":{"x":2,"y":12,"name":"point"},"name":"segment"}
    ],
    "relate": {
-    "$error": "Illegal Parameters",
-    "type": "ReferenceError"
+    "I2I": [],
+    "I2B": [],
+    "I2E": [{"ps":{"x":2,"y":0,"name":"point"},"pe":{"x":2,"y":0,"name":"point"},"name":"segment"}],
+    "B2I": [],
+    "B2B": [],
+    "B2E": [{"x":2,"y":0,"name":"point"},{"x":2,"y":0,"name":"point"}],
+    "E2I": {"$undefined":true},
+    "E2B": {"$undefined":true},
+    "E2E": {"$undefined":true}
    },
    "predicates": {
-    "equal": {"$error":"Illegal Parameters","type":"ReferenceError"},
-    "intersect": {"$error":"Illegal Parameters","type":"ReferenceError"},
-    "touch": {"$error":"Illegal Parameters","type":"ReferenceError"},
-    "disjoint": {"$error":"Illegal Parameters","type":"ReferenceError"},
-    "inside": {"$error":"Illegal Parameters","type":"ReferenceError"},
-    "covered": {"$error":"Illegal Parameters","type":"ReferenceError"},
-    "contain": {"$error":"Illegal Parameters","type":"ReferenceError"},
-    "cover": {"$error":"Illegal Parameters","type":"ReferenceError"}
+    "equal": false,
+    "intersect": false,
+    "touch": false,
+    "disjoint": true,
+    "inside": false,
+    "covered": false,
+    "contain": false,
+    "cover": false
    }
   },
   "seg-zero|poly-collinear": {
@@ -1418,18 +1467,25 @@
     {"ps":{"x":2,"y":0,"name":"point"},"pe":{"x":2,"y":-1,"name":"point"},"name":"segment"}
    ],
    "relate": {
-    "$error": "Illegal Parameters",
-    "type": "ReferenceError"
+    "I2I": [],
+    "I2B": [],
+    "I2E": [{"ps":{"x":2,"y":0,"name":"point"},"pe":{"x":2,"y":0,"name":"point"},"name":"segment"}],
+    "B2I": [],
+    "B2B": [],
+    "B2E": [{"x":2,"y":0,"name":"point"},{"x":2,"y":0,"name":"point"}],
+    "E2I": {"$undefined":true},
+    "E2B": {"$undefined":true},
+    "E2E": {"$undefined":true}
    },
    "predicates": {
-    "equal": {"$error":"Illegal Parameters","type":"ReferenceError"},
-    "intersect": {"$error":"Illegal Parameters","type":"ReferenceError"},
-    "touch": {"$error":"Illegal Parameters","type":"ReferenceError"},
-    "disjoint": {"$error":"Illegal Parameters","type":"ReferenceError"},
-    "inside": {"$error":"Illegal Parameters","type":"ReferenceError"},
-    "covered": {"$error":"Illegal Parameters","type":"ReferenceError"},
-    "contain": {"$error":"Illegal Parameters","type":"ReferenceError"},
-    "cover": {"$error":"Illegal Parameters","type":"ReferenceError"}
+    "equal": false,
+    "intersect": false,
+    "touch": false,
+    "disjoint": true,
+    "inside": false,
+    "covered": false,
+    "contain": false,
+    "cover": false
    }
   },
   "seg-zero|poly-disk": {
@@ -3235,10 +3291,10 @@
     "order": "sorted",
     "value": []
    },
-   "distanceTo": {
-    "$error": "Illegal Parameters",
-    "type": "ReferenceError"
-   },
+   "distanceTo": [
+    1,
+    {"ps":{"x":3,"y":0,"name":"point"},"pe":{"x":2,"y":0,"name":"point"},"name":"segment"}
+   ],
    "relate": {
     "I2I": [],
     "I2B": [],
@@ -3824,10 +3880,10 @@
     "order": "sorted",
     "value": []
    },
-   "distanceTo": {
-    "$error": "Illegal Parameters",
-    "type": "ReferenceError"
-   },
+   "distanceTo": [
+    1,
+    {"ps":{"x":3,"y":0,"name":"point"},"pe":{"x":2,"y":0,"name":"point"},"name":"segment"}
+   ],
    "relate": {
     "I2I": [],
     "I2B": [],
@@ -4413,23 +4469,30 @@
     "order": "sorted",
     "value": []
    },
-   "distanceTo": {
-    "$error": "Illegal Parameters",
-    "type": "ReferenceError"
-   },
+   "distanceTo": [
+    1,
+    {"ps":{"x":3,"y":0,"name":"point"},"pe":{"x":2,"y":0,"name":"point"},"name":"segment"}
+   ],
    "relate": {
-    "$error": "Illegal Parameters",
-    "type": "ReferenceError"
+    "I2I": [{"ps":{"x":2,"y":0,"name":"point"},"pe":{"x":2,"y":0,"name":"point"},"name":"segment"}],
+    "I2B": [{"x":2,"y":0,"name":"point"},{"x":2,"y":0,"name":"point"}],
+    "I2E": {"$undefined":true},
+    "B2I": [],
+    "B2B": [],
+    "B2E": {"$undefined":true},
+    "E2I": [],
+    "E2B": [],
+    "E2E": {"$undefined":true}
    },
    "predicates": {
-    "equal": {"$error":"Illegal Parameters","type":"ReferenceError"},
-    "intersect": {"$error":"Illegal Parameters","type":"ReferenceError"},
-    "touch": {"$error":"Illegal Parameters","type":"ReferenceError"},
-    "disjoint": {"$error":"Illegal Parameters","type":"ReferenceError"},
-    "inside": {"$error":"Illegal Parameters","type":"ReferenceError"},
-    "covered": {"$error":"Illegal Parameters","type":"ReferenceError"},
-    "contain": {"$error":"Illegal Parameters","type":"ReferenceError"},
-    "cover": {"$error":"Illegal Parameters","type":"ReferenceError"}
+    "equal": false,
+    "intersect": true,
+    "touch": false,
+    "disjoint": false,
+    "inside": false,
+    "covered": false,
+    "contain": true,
+    "cover": true
    }
   },
   "circle-r3|seg-base": {
@@ -4995,23 +5058,30 @@
     "order": "sorted",
     "value": []
    },
-   "distanceTo": {
-    "$error": "Illegal Parameters",
-    "type": "ReferenceError"
-   },
+   "distanceTo": [
+    1,
+    {"ps":{"x":3,"y":0,"name":"point"},"pe":{"x":2,"y":0,"name":"point"},"name":"segment"}
+   ],
    "relate": {
-    "$error": "Illegal Parameters",
-    "type": "ReferenceError"
+    "I2I": [],
+    "I2B": [],
+    "I2E": {"$undefined":true},
+    "B2I": [],
+    "B2B": [],
+    "B2E": {"$undefined":true},
+    "E2I": [{"ps":{"x":2,"y":0,"name":"point"},"pe":{"x":2,"y":0,"name":"point"},"name":"segment"}],
+    "E2B": [{"x":2,"y":0,"name":"point"},{"x":2,"y":0,"name":"point"}],
+    "E2E": {"$undefined":true}
    },
    "predicates": {
-    "equal": {"$error":"Illegal Parameters","type":"ReferenceError"},
-    "intersect": {"$error":"Illegal Parameters","type":"ReferenceError"},
-    "touch": {"$error":"Illegal Parameters","type":"ReferenceError"},
-    "disjoint": {"$error":"Illegal Parameters","type":"ReferenceError"},
-    "inside": {"$error":"Illegal Parameters","type":"ReferenceError"},
-    "covered": {"$error":"Illegal Parameters","type":"ReferenceError"},
-    "contain": {"$error":"Illegal Parameters","type":"ReferenceError"},
-    "cover": {"$error":"Illegal Parameters","type":"ReferenceError"}
+    "equal": false,
+    "intersect": false,
+    "touch": false,
+    "disjoint": true,
+    "inside": false,
+    "covered": false,
+    "contain": false,
+    "cover": false
    }
   },
   "circle-tangent|seg-base": {
@@ -6830,18 +6900,25 @@
     {"ps":{"x":4,"y":0,"name":"point"},"pe":{"x":2,"y":0,"name":"point"},"name":"segment"}
    ],
    "relate": {
-    "$error": "Illegal Parameters",
-    "type": "ReferenceError"
+    "I2I": [],
+    "I2B": [],
+    "I2E": {"$undefined":true},
+    "B2I": [],
+    "B2B": [],
+    "B2E": {"$undefined":true},
+    "E2I": [{"ps":{"x":2,"y":0,"name":"point"},"pe":{"x":2,"y":0,"name":"point"},"name":"segment"}],
+    "E2B": [{"x":2,"y":0,"name":"point"},{"x":2,"y":0,"name":"point"}],
+    "E2E": {"$undefined":true}
    },
    "predicates": {
-    "equal": {"$error":"Illegal Parameters","type":"ReferenceError"},
-    "intersect": {"$error":"Illegal Parameters","type":"ReferenceError"},
-    "touch": {"$error":"Illegal Parameters","type":"ReferenceError"},
-    "disjoint": {"$error":"Illegal Parameters","type":"ReferenceError"},
-    "inside": {"$error":"Illegal Parameters","type":"ReferenceError"},
-    "covered": {"$error":"Illegal Parameters","type":"ReferenceError"},
-    "contain": {"$error":"Illegal Parameters","type":"ReferenceError"},
-    "cover": {"$error":"Illegal Parameters","type":"ReferenceError"}
+    "equal": false,
+    "intersect": false,
+    "touch": false,
+    "disjoint": true,
+    "inside": false,
+    "covered": false,
+    "contain": false,
+    "cover": false
    }
   },
   "sq-edge|seg-base": {
@@ -7482,18 +7559,25 @@
     {"ps":{"x":4,"y":4,"name":"point"},"pe":{"x":2,"y":0,"name":"point"},"name":"segment"}
    ],
    "relate": {
-    "$error": "Illegal Parameters",
-    "type": "ReferenceError"
+    "I2I": [],
+    "I2B": [],
+    "I2E": {"$undefined":true},
+    "B2I": [],
+    "B2B": [],
+    "B2E": {"$undefined":true},
+    "E2I": [{"ps":{"x":2,"y":0,"name":"point"},"pe":{"x":2,"y":0,"name":"point"},"name":"segment"}],
+    "E2B": [{"x":2,"y":0,"name":"point"},{"x":2,"y":0,"name":"point"}],
+    "E2E": {"$undefined":true}
    },
    "predicates": {
-    "equal": {"$error":"Illegal Parameters","type":"ReferenceError"},
-    "intersect": {"$error":"Illegal Parameters","type":"ReferenceError"},
-    "touch": {"$error":"Illegal Parameters","type":"ReferenceError"},
-    "disjoint": {"$error":"Illegal Parameters","type":"ReferenceError"},
-    "inside": {"$error":"Illegal Parameters","type":"ReferenceError"},
-    "covered": {"$error":"Illegal Parameters","type":"ReferenceError"},
-    "contain": {"$error":"Illegal Parameters","type":"ReferenceError"},
-    "cover": {"$error":"Illegal Parameters","type":"ReferenceError"}
+    "equal": false,
+    "intersect": false,
+    "touch": false,
+    "disjoint": true,
+    "inside": false,
+    "covered": false,
+    "contain": false,
+    "cover": false
    }
   },
   "sq-vertex|seg-base": {
@@ -8793,18 +8877,25 @@
     {"ps":{"x":4,"y":1,"name":"point"},"pe":{"x":2,"y":0,"name":"point"},"name":"segment"}
    ],
    "relate": {
-    "$error": "Illegal Parameters",
-    "type": "ReferenceError"
+    "I2I": [],
+    "I2B": [],
+    "I2E": {"$undefined":true},
+    "B2I": [],
+    "B2B": [],
+    "B2E": {"$undefined":true},
+    "E2I": [{"ps":{"x":2,"y":0,"name":"point"},"pe":{"x":2,"y":0,"name":"point"},"name":"segment"}],
+    "E2B": [{"x":2,"y":0,"name":"point"},{"x":2,"y":0,"name":"point"}],
+    "E2E": {"$undefined":true}
    },
    "predicates": {
-    "equal": {"$error":"Illegal Parameters","type":"ReferenceError"},
-    "intersect": {"$error":"Illegal Parameters","type":"ReferenceError"},
-    "touch": {"$error":"Illegal Parameters","type":"ReferenceError"},
-    "disjoint": {"$error":"Illegal Parameters","type":"ReferenceError"},
-    "inside": {"$error":"Illegal Parameters","type":"ReferenceError"},
-    "covered": {"$error":"Illegal Parameters","type":"ReferenceError"},
-    "contain": {"$error":"Illegal Parameters","type":"ReferenceError"},
-    "cover": {"$error":"Illegal Parameters","type":"ReferenceError"}
+    "equal": false,
+    "intersect": false,
+    "touch": false,
+    "disjoint": true,
+    "inside": false,
+    "covered": false,
+    "contain": false,
+    "cover": false
    }
   },
   "sq-part-edge|seg-base": {
@@ -10763,18 +10854,25 @@
     {"ps":{"x":3,"y":3,"name":"point"},"pe":{"x":2,"y":0,"name":"point"},"name":"segment"}
    ],
    "relate": {
-    "$error": "Illegal Parameters",
-    "type": "ReferenceError"
+    "I2I": [],
+    "I2B": [],
+    "I2E": {"$undefined":true},
+    "B2I": [],
+    "B2B": [],
+    "B2E": {"$undefined":true},
+    "E2I": [{"ps":{"x":2,"y":0,"name":"point"},"pe":{"x":2,"y":0,"name":"point"},"name":"segment"}],
+    "E2B": [{"x":2,"y":0,"name":"point"},{"x":2,"y":0,"name":"point"}],
+    "E2E": {"$undefined":true}
    },
    "predicates": {
-    "equal": {"$error":"Illegal Parameters","type":"ReferenceError"},
-    "intersect": {"$error":"Illegal Parameters","type":"ReferenceError"},
-    "touch": {"$error":"Illegal Parameters","type":"ReferenceError"},
-    "disjoint": {"$error":"Illegal Parameters","type":"ReferenceError"},
-    "inside": {"$error":"Illegal Parameters","type":"ReferenceError"},
-    "covered": {"$error":"Illegal Parameters","type":"ReferenceError"},
-    "contain": {"$error":"Illegal Parameters","type":"ReferenceError"},
-    "cover": {"$error":"Illegal Parameters","type":"ReferenceError"}
+    "equal": false,
+    "intersect": false,
+    "touch": false,
+    "disjoint": true,
+    "inside": false,
+    "covered": false,
+    "contain": false,
+    "cover": false
    }
   },
   "poly-hole-filler|seg-base": {
@@ -11415,18 +11513,25 @@
     {"ps":{"x":2,"y":12,"name":"point"},"pe":{"x":2,"y":0,"name":"point"},"name":"segment"}
    ],
    "relate": {
-    "$error": "Illegal Parameters",
-    "type": "ReferenceError"
+    "I2I": [],
+    "I2B": [],
+    "I2E": {"$undefined":true},
+    "B2I": [],
+    "B2B": [],
+    "B2E": {"$undefined":true},
+    "E2I": [{"ps":{"x":2,"y":0,"name":"point"},"pe":{"x":2,"y":0,"name":"point"},"name":"segment"}],
+    "E2B": [{"x":2,"y":0,"name":"point"},{"x":2,"y":0,"name":"point"}],
+    "E2E": {"$undefined":true}
    },
    "predicates": {
-    "equal": {"$error":"Illegal Parameters","type":"ReferenceError"},
-    "intersect": {"$error":"Illegal Parameters","type":"ReferenceError"},
-    "touch": {"$error":"Illegal Parameters","type":"ReferenceError"},
-    "disjoint": {"$error":"Illegal Parameters","type":"ReferenceError"},
-    "inside": {"$error":"Illegal Parameters","type":"ReferenceError"},
-    "covered": {"$error":"Illegal Parameters","type":"ReferenceError"},
-    "contain": {"$error":"Illegal Parameters","type":"ReferenceError"},
-    "cover": {"$error":"Illegal Parameters","type":"ReferenceError"}
+    "equal": false,
+    "intersect": false,
+    "touch": false,
+    "disjoint": true,
+    "inside": false,
+    "covered": false,
+    "contain": false,
+    "cover": false
    }
   },
   "poly-islands|seg-base": {
@@ -12067,18 +12172,25 @@
     {"ps":{"x":2,"y":-1,"name":"point"},"pe":{"x":2,"y":0,"name":"point"},"name":"segment"}
    ],
    "relate": {
-    "$error": "Illegal Parameters",
-    "type": "ReferenceError"
+    "I2I": [],
+    "I2B": [],
+    "I2E": {"$undefined":true},
+    "B2I": [],
+    "B2B": [],
+    "B2E": {"$undefined":true},
+    "E2I": [{"ps":{"x":2,"y":0,"name":"point"},"pe":{"x":2,"y":0,"name":"point"},"name":"segment"}],
+    "E2B": [{"x":2,"y":0,"name":"point"},{"x":2,"y":0,"name":"point"}],
+    "E2E": {"$undefined":true}
    },
    "predicates": {
-    "equal": {"$error":"Illegal Parameters","type":"ReferenceError"},
-    "intersect": {"$error":"Illegal Parameters","type":"ReferenceError"},
-    "touch": {"$error":"Illegal Parameters","type":"ReferenceError"},
-    "disjoint": {"$error":"Illegal Parameters","type":"ReferenceError"},
-    "inside": {"$error":"Illegal Parameters","type":"ReferenceError"},
-    "covered": {"$error":"Illegal Parameters","type":"ReferenceError"},
-    "contain": {"$error":"Illegal Parameters","type":"ReferenceError"},
-    "cover": {"$error":"Illegal Parameters","type":"ReferenceError"}
+    "equal": false,
+    "intersect": false,
+    "touch": false,
+    "disjoint": true,
+    "inside": false,
+    "covered": false,
+    "contain": false,
+    "cover": false
    }
   },
   "poly-collinear|seg-base": {

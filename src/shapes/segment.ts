@@ -366,6 +366,8 @@ export class Segment extends Shape {
      * @returns new array sorted
      */
     sortPoints(pts: Point[]): Point[] {
+        // All points of a zero-length segment coincide, and no line passes through it
+        if (this.isZeroLength()) return pts.slice();
         const line = new Line(this.start, this.end);
         return line.sortPoints(pts);
     }
