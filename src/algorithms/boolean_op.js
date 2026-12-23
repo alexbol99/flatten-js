@@ -20,6 +20,28 @@ export const BOOLEAN_UNION = 1;
 export const BOOLEAN_INTERSECT = 2;
 export const BOOLEAN_SUBTRACT = 3;
 
+// Orientation of the outer boundary, independent of whether a hole happens to be listed first.
+function outerOrientation(polygon) {
+    if (polygon.isEmpty()) return undefined;
+    if (polygon.faces.size === 1) return polygon.orientation();
+    const islands = polygon.splitToIslands();
+    return islands.length > 0 ? islands[0].orientation() : undefined;
+}
+
+// Boolean operations expect both operands to use the same winding. Reverse only an
+// internal clone of the second operand when its outer boundary winds the other way.
+function alignOrientations(polygon1, polygon2) {
+    const orientation1 = outerOrientation(polygon1);
+    const orientation2 = outerOrientation(polygon2);
+    if (orientation1 === undefined || orientation2 === undefined ||
+        orientation1 === orientation2 ||
+        orientation1 === Constants.ORIENTATION.NOT_ORIENTABLE ||
+        orientation2 === Constants.ORIENTATION.NOT_ORIENTABLE) {
+        return [polygon1, polygon2];
+    }
+    return [polygon1, polygon2.clone().reverse()];
+}
+
 
 /**
  * Unify two polygons polygons and returns new polygon. <br/>
@@ -29,7 +51,8 @@ export const BOOLEAN_SUBTRACT = 3;
  * @returns {Polygon}
  */
 export function unify(polygon1, polygon2) {
-    let [res_poly, wrk_poly] = booleanOpBinary(polygon1, polygon2, BOOLEAN_UNION, true);
+    const [poly1, poly2] = alignOrientations(polygon1, polygon2);
+    let [res_poly, wrk_poly] = booleanOpBinary(poly1, poly2, BOOLEAN_UNION, true);
     return res_poly;
 }
 
@@ -41,9 +64,9 @@ export function unify(polygon1, polygon2) {
  * @returns {Polygon}
  */
 export function subtract(polygon1, polygon2) {
-    let polygon2_tmp = polygon2.clone();
-    let polygon2_reversed = polygon2_tmp.reverse();
-    let [res_poly, wrk_poly] = booleanOpBinary(polygon1, polygon2_reversed, BOOLEAN_SUBTRACT, true);
+    const [poly1, poly2] = alignOrientations(polygon1, polygon2);
+    let polygon2_reversed = poly2.clone().reverse();
+    let [res_poly, wrk_poly] = booleanOpBinary(poly1, polygon2_reversed, BOOLEAN_SUBTRACT, true);
     return res_poly;
 }
 
@@ -55,7 +78,8 @@ export function subtract(polygon1, polygon2) {
  * @returns {Polygon}
  */
 export function intersect(polygon1, polygon2) {
-    let [res_poly, wrk_poly] = booleanOpBinary(polygon1, polygon2, BOOLEAN_INTERSECT, true);
+    const [poly1, poly2] = alignOrientations(polygon1, polygon2);
+    let [res_poly, wrk_poly] = booleanOpBinary(poly1, poly2, BOOLEAN_INTERSECT, true);
     return res_poly;
 }
 
@@ -67,7 +91,8 @@ export function intersect(polygon1, polygon2) {
  * @returns {Shape[][]}
  */
 export function innerClip(polygon1, polygon2) {
-    let [res_poly, wrk_poly] = booleanOpBinary(polygon1, polygon2, BOOLEAN_INTERSECT, false);
+    const [poly1, poly2] = alignOrientations(polygon1, polygon2);
+    let [res_poly, wrk_poly] = booleanOpBinary(poly1, poly2, BOOLEAN_INTERSECT, false);
 
     let clip_shapes1 = [];
     for (let face of res_poly.faces) {
@@ -87,7 +112,8 @@ export function innerClip(polygon1, polygon2) {
  * @returns {Shape[]}
  */
 export function outerClip(polygon1, polygon2) {
-    let [res_poly, wrk_poly] = booleanOpBinary(polygon1, polygon2, BOOLEAN_SUBTRACT, false);
+    const [poly1, poly2] = alignOrientations(polygon1, polygon2);
+    let [res_poly, wrk_poly] = booleanOpBinary(poly1, poly2, BOOLEAN_SUBTRACT, false);
 
     let clip_shapes1 = [];
     for (let face of res_poly.faces) {
