@@ -1,6 +1,6 @@
 import {describe, it} from 'vitest';
 import {expect} from 'chai';
-import {BooleanOperations, Circle, Errors, ORIENTATION, Point, Polygon, Rect, Relations} from '../../index';
+import {BooleanOperations, Circle, Errors, ORIENTATION, Point, Polygon, Rect, Relations, parseWKT} from '../../index';
 
 const {CCW, CW} = ORIENTATION;
 const operations = ['unify', 'subtract', 'intersect', 'innerClip', 'outerClip'];
@@ -126,5 +126,82 @@ describe('Polygons with opposite orientation (issue #295)', () => {
             expect(follows([...matrix.B2I, ...matrix.B2E], a)).to.equal(true);
             expect(follows([...matrix.I2B, ...matrix.E2B], b)).to.equal(true);
         });
+    });
+});
+
+describe('One polygon with differently oriented faces (issue #295)', () => {
+    /** Polygon of rectangular faces, each given as [xmin, ymin, xmax, ymax, orientation] */
+    const polygonOf = (...faces) => {
+        const polygon = new Polygon();
+        for (const face of faces) polygon.addFace([...rectangle(...face).faces][0].shapes);
+        return polygon;
+    };
+    const other = rectangle(-5, -5, 3, 3, CCW);
+    const message = Errors.DIFFERENT_FACE_ORIENTATION.message;
+
+    const invalid = {
+        'two islands': [
+            [0, 0, 10, 10, CCW],
+            [20, 0, 30, 10, CW]
+        ],
+        'islands with a common edge': [
+            [0, 0, 10, 10, CCW],
+            [10, 0, 20, 10, CW]
+        ],
+        'an island with a hole and another island': [
+            [0, 0, 10, 10, CCW],
+            [4, 4, 6, 6, CW],
+            [20, 0, 30, 10, CW]
+        ],
+        'an island in a hole': [
+            [0, 0, 10, 10, CCW],
+            [2, 2, 8, 8, CW],
+            [4, 4, 6, 6, CW]
+        ]
+    };
+    for (const [name, faces] of Object.entries(invalid)) {
+        it(`throws: ${name}`, () => {
+            for (const operation of operations) {
+                expect(() => BooleanOperations[operation](polygonOf(...faces), other)).to.throw(message);
+                expect(() => BooleanOperations[operation](other, polygonOf(...faces))).to.throw(message);
+            }
+            expect(() => Relations.relate(polygonOf(...faces), other)).to.throw(message);
+        });
+    }
+
+    const valid = {
+        'a hole': [
+            [0, 0, 10, 10, CCW],
+            [4, 4, 6, 6, CW]
+        ],
+        'a hole before its island': [
+            [4, 4, 6, 6, CW],
+            [0, 0, 10, 10, CCW]
+        ],
+        'a hole on the edge of its island': [
+            [0, 0, 10, 10, CCW],
+            [0, 4, 6, 6, CW]
+        ],
+        'an island in a hole': [
+            [0, 0, 10, 10, CCW],
+            [2, 2, 8, 8, CW],
+            [4, 4, 6, 6, CCW]
+        ]
+    };
+    for (const [name, faces] of Object.entries(valid)) {
+        it(`accepts: ${name}`, () => {
+            for (const operation of operations) {
+                expect(() => BooleanOperations[operation](polygonOf(...faces), other)).to.not.throw();
+                expect(() => BooleanOperations[operation](other, polygonOf(...faces))).to.not.throw();
+            }
+        });
+    }
+
+    it('works after reversing the face that differs', () => {
+        const polygon = parseWKT('MULTIPOLYGON (((0 0, 10 0, 10 10, 0 10, 0 0)), ((20 0, 20 10, 30 10, 30 0, 20 0)))');
+        const strip = rectangle(5, -1, 25, 5, CCW);
+        expect(() => BooleanOperations.intersect(polygon, strip)).to.throw(message);
+        for (const face of polygon.faces) if (face.orientation() === CW) face.reverse();
+        expect(BooleanOperations.intersect(polygon, strip).area()).to.be.closeTo(50, 1e-9);
     });
 });
