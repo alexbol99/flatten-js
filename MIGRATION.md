@@ -136,6 +136,8 @@ uses the checks above, because 1.x does not export them.
 | A boolean operation or `polygon.cut()` that loses track of an edge fails with a `TypeError` | throws `Errors.CANNOT_COMPLETE_BOOLEAN_OPERATION`, the error it throws for other failures |
 | `circle.contains(shape)` returns `undefined` for a rect, a polygon or a multiline | supports them (true when every corner or edge is inside the circle or on it); returns `false` for a line or a ray, throws `Errors.BOX_IS_NOT_A_SHAPE` for a `Box` and `Errors.UNSUPPORTED_SHAPE_TYPE` for anything else |
 | `circle.contains(arc)` and `circle.contains(otherCircle)` return `false` when the arc or circle touches the circle from inside, or lies on it | return `true`: touching from inside counts as contained, as it already did for points, segments and polygons with straight edges |
+| `BooleanOperations.unify()`, `subtract()`, `intersect()`, `innerClip()` and `outerClip()` do not check the orientation of the polygons: a clockwise operand with a counterclockwise one usually gives a wrong result, often an empty polygon | throw `Errors.OPPOSITE_POLYGON_ORIENTATION` when the outer faces of the operands have opposite orientation. Call `polygon.reverse()` on one of them first (it changes the polygon itself; use `polygon.clone().reverse()` to keep the original) |
+| `Relations` and `polygon.contains(otherPolygon)` can be wrong for polygons with opposite orientation: two equal squares are not `equal` | the answer does not depend on orientation |
 | `segment.distanceToPoint(point)` returns the distance | removed; use `segment.distanceTo(point)[0]` |
 
 ## Hidden from the typings
