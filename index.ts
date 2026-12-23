@@ -80,7 +80,7 @@ export {
 // entry only (src/compat/types.ts).
 export type {AnyShape, DistanceResult, PointLike} from './src/types';
 export type {Shape, ShapeJSON} from './src/shapes/shape';
-export type {AffineMatrix3x3} from './src/math/matrix';
+export type {AffineMatrix2D, AffineMatrix3x3} from './src/math/matrix';
 export type {SVGAttributes} from './src/utils/attributes';
 export type {Orientation, Inclusion, Overlap} from './src/utils/constants';
 export type {default as LinkedList, LinkedListElement} from './src/data_structures/linked_list';

@@ -94,6 +94,24 @@ v.transform(m);                          // Vector {x: -2, y: 1}: the rotation o
 new Point(0, 0).translate(v);            // Point {x: 1, y: 2}: shapes still move by a vector
 ```
 
+## Matrix from a 3x3 array or a DOMMatrix
+
+New in 2.0, nothing to migrate: besides `new Matrix(a, b, c, d, tx, ty)`, the constructor (and the compat
+`matrix()` factory) accepts
+
+- a 3x3 array of rows, as `matrix.toMatrix3x3()` returns it;
+- an object `{a, b, c, d, e, f}`, where `e` and `f` are the translation: a `DOMMatrix`, or a matrix of the
+  `transformation-matrix` package.
+
+It throws `Errors.ILLEGAL_PARAMETERS` if a number is missing or the last row is not `[0, 0, 1]`.
+
+```js
+import {Matrix} from '@flatten-js/core';
+
+new Matrix([[1, 0, 10], [0, 1, 20], [0, 0, 1]]);        // Matrix {a: 1, b: 0, c: 0, d: 1, tx: 10, ty: 20}
+new Matrix({a: 1, b: 0, c: 0, d: 1, e: 10, f: 20});     // the same
+```
+
 ## Two copies of the library
 
 An app can load flatten-js twice: a dependency installs its own version, or a test runner loads the

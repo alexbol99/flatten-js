@@ -33,6 +33,7 @@ import {
 } from '../utils/constants';
 import {Errors} from '../utils/errors';
 import {Matrix} from '../math/matrix';
+import type {AffineMatrix2D, AffineMatrix3x3} from '../math/matrix';
 import {PlanarSet} from '../data_structures/planar_set';
 import {Point} from '../shapes/point';
 import {Vector} from '../math/vector';
@@ -137,7 +138,11 @@ export const box = (...args: ConstructorParameters<typeof Box>): Box => new Box(
  * Function to create matrix equivalent to "new" constructor
  * @param args
  */
-export const matrix = (...args: ConstructorParameters<typeof Matrix>): Matrix => new Matrix(...args);
+export const matrix: {
+    (matrix3x3: AffineMatrix3x3): Matrix;
+    (matrix2D: AffineMatrix2D): Matrix;
+    (a?: number, b?: number, c?: number, d?: number, tx?: number, ty?: number): Matrix;
+} = (...args: unknown[]): Matrix => new (Matrix as ArgsConstructor<Matrix>)(...args);
 /**
  * Shortcut function to create multiline
  * @param args
@@ -256,6 +261,7 @@ declare namespace Flatten {
     type CircularLinkedList = Main.CircularLinkedList;
     type DE9IM = Main.DE9IM;
     type AnyShape = Main.AnyShape;
+    type AffineMatrix2D = Main.AffineMatrix2D;
     type AffineMatrix3x3 = Main.AffineMatrix3x3;
     type SVGAttributes = Main.SVGAttributes;
     type LinkedListElement<T> = Main.LinkedListElement<T>;
