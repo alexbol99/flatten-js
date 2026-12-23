@@ -65,6 +65,11 @@ export function segment2circle(seg: Segment, circle: Circle): DistanceResult {
 
     // No intersection between segment and circle
 
+    /* Degenerated case of zero-length segment: no line passes through it, measure from its start point */
+    if (seg.isZeroLength()) {
+        return point2circle(seg.start, circle);
+    }
+
     /* Case 2. Distance to projection of center point to line bigger than radius
      * And projection point belong to segment
      * Then measure again distance from projection to circle and return it */
@@ -97,6 +102,12 @@ export function segment2arc(seg: Segment, arc: Arc): DistanceResult {
     }
 
     // No intersection between segment and arc
+
+    /* Degenerated case of zero-length segment: no line passes through it, measure from its start point */
+    if (seg.isZeroLength()) {
+        return point2arc(seg.start, arc);
+    }
+
     const line = new Line(seg.ps, seg.pe);
     const circle = new Circle(arc.pc, arc.r);
 
@@ -131,6 +142,18 @@ export function segment2arc(seg: Segment, arc: Arc): DistanceResult {
 }
 
 /**
+ * Points where the line through the center of a circle crosses it. There are two of them, but a circle
+ * with radius shorter than the tolerance gives one, and a circle with radius equal to the tolerance may give
+ * none: then its center stands for the circle.
+ * @param line - line through the center
+ * @param circle
+ */
+function pointsOnCenterLine(line: Line, circle: Circle): Point[] {
+    const ip = line.intersect(circle);
+    return ip.length > 0 ? ip : [circle.pc];
+}
+
+/**
  * Calculate distance and shortest segment between two circles
  * @param circle1
  * @param circle2
@@ -150,15 +173,16 @@ export function circle2circle(circle1: Circle, circle2: Circle): DistanceResult 
     } else {
         // Case 2. Not concentric circles
         const line = new Line(circle1.pc, circle2.pc);
-        const ip1 = line.intersect(circle1);
-        const ip2 = line.intersect(circle2);
+        const ip1 = pointsOnCenterLine(line, circle1);
+        const ip2 = pointsOnCenterLine(line, circle2);
 
         const dist_and_segment: DistanceResult[] = [];
 
-        dist_and_segment.push(point2point(ip1[0], ip2[0]));
-        dist_and_segment.push(point2point(ip1[0], ip2[1]));
-        dist_and_segment.push(point2point(ip1[1], ip2[0]));
-        dist_and_segment.push(point2point(ip1[1], ip2[1]));
+        for (const pt1 of ip1) {
+            for (const pt2 of ip2) {
+                dist_and_segment.push(point2point(pt1, pt2));
+            }
+        }
 
         sort(dist_and_segment);
         return dist_and_segment[0];

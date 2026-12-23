@@ -9,6 +9,10 @@ P3.8 raised four of them (`Point`, `Segment`, `Arc`, compat `point`) by 0.2 to 0
 `create()`/`adopt()` subclass hooks, which every shape class carries.
 The array and `{a, b, c, d, e, f}` forms of the `Matrix` constructor added about 0.17 kB to every
 entry that includes `Matrix`, so the limits of the small entries went up by 0.15 to 0.2 kB.
+Together with the polygon orientation check (#322) they also took the large entries over their limits,
+so those went up by 0.25 to 0.35 kB and `Matrix` by another 0.05 kB.
+
+The check of faces inside one polygon (#325) raised the same five entries by another 0.05 to 0.15 kB.
 
 | Entry | P3.7 size | Limit | 1.7.1 |
 |---|---|---|---|
