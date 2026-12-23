@@ -34,7 +34,7 @@ const POLYGON = [
     '^src/shapes/(edge|face|polygon|multiline)\\.(js|ts)$',
     // Inversion lives in src/math (P3.16) but builds circles and lines: it ranks with the polygon group
     '^src/math/inversion\\.(js|ts)$',
-    '^src/algorithms/(distance|distance_polygon|intersection|relation|boolean_op|ray_shooting)\\.(js|ts)$',
+    '^src/algorithms/(distance|distance_polygon|intersection|relation|boolean_op|orientation|ray_shooting)\\.(js|ts)$',
     '^src/data_structures/smart_intersections\\.(js|ts)$',
     '^src/utils/parseWKT\\.(js|ts)$'
 ];

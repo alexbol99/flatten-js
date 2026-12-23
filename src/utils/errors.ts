@@ -35,6 +35,14 @@ export class Errors {
         return new Error('Infinite loop');
     }
 
+    /**
+     * Thrown by boolean operations when the outer faces of the two polygons are wound in
+     * opposite directions: one clockwise, the other counterclockwise. Call reverse() on one of them
+     */
+    static get OPPOSITE_POLYGON_ORIENTATION(): Error {
+        return new Error('Polygons have opposite orientation, call reverse() on one of them');
+    }
+
     static get CANNOT_COMPLETE_BOOLEAN_OPERATION(): Error {
         return new Error('Cannot complete boolean operation');
     }

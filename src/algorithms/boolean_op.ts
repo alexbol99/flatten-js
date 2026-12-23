@@ -24,6 +24,7 @@ import {
     setEdgeInclusion
 } from '../data_structures/smart_intersections';
 import {EQ, getTolerance} from '../utils/utils';
+import {haveOppositeOrientation} from './orientation';
 import type {Arc} from '../shapes/arc';
 import type {EdgeShape, PolygonEdge} from '../shapes/edge';
 import type {Face} from '../shapes/face';
@@ -57,8 +58,10 @@ export type BooleanOperation = typeof BOOLEAN_UNION | typeof BOOLEAN_INTERSECT |
  * Point belongs to the resulted polygon if it belongs to the first OR to the second polygon
  * @param polygon1 - first operand
  * @param polygon2 - second operand
+ * @throws {Error} {@link Errors.OPPOSITE_POLYGON_ORIENTATION} when outer faces of the operands are wound in opposite directions
  */
 export function unify(polygon1: Polygon, polygon2: Polygon): Polygon {
+    checkOperands(polygon1, polygon2);
     const [res_poly] = booleanOpBinary(polygon1, polygon2, BOOLEAN_UNION, true);
     return res_poly;
 }
@@ -68,9 +71,10 @@ export function unify(polygon1: Polygon, polygon2: Polygon): Polygon {
  * Point belongs to the resulted polygon if it belongs to the first polygon AND NOT to the second polygon
  * @param polygon1 - first operand
  * @param polygon2 - second operand
+ * @throws {Error} {@link Errors.OPPOSITE_POLYGON_ORIENTATION} when outer faces of the operands are wound in opposite directions
  */
 export function subtract(polygon1: Polygon, polygon2: Polygon): Polygon {
-    reject1xShapes(polygon1, polygon2);
+    checkOperands(polygon1, polygon2);
     const polygon2_tmp = polygon2.clone();
     const polygon2_reversed = polygon2_tmp.reverse();
     const [res_poly] = booleanOpBinary(polygon1, polygon2_reversed, BOOLEAN_SUBTRACT, true);
@@ -82,8 +86,10 @@ export function subtract(polygon1: Polygon, polygon2: Polygon): Polygon {
  * Point belongs to the resulted polygon is it belongs to the first AND to the second polygon
  * @param polygon1 - first operand
  * @param polygon2 - second operand
+ * @throws {Error} {@link Errors.OPPOSITE_POLYGON_ORIENTATION} when outer faces of the operands are wound in opposite directions
  */
 export function intersect(polygon1: Polygon, polygon2: Polygon): Polygon {
+    checkOperands(polygon1, polygon2);
     const [res_poly] = booleanOpBinary(polygon1, polygon2, BOOLEAN_INTERSECT, true);
     return res_poly;
 }
@@ -93,8 +99,10 @@ export function intersect(polygon1: Polygon, polygon2: Polygon): Polygon {
  * The first array are shapes from the first polygon, the second array are shapes from the second
  * @param polygon1 - first operand
  * @param polygon2 - second operand
+ * @throws {Error} {@link Errors.OPPOSITE_POLYGON_ORIENTATION} when outer faces of the operands are wound in opposite directions
  */
 export function innerClip(polygon1: Polygon, polygon2: Polygon): [EdgeShape[], EdgeShape[]] {
+    checkOperands(polygon1, polygon2);
     const [res_poly, wrk_poly] = booleanOpBinary(polygon1, polygon2, BOOLEAN_INTERSECT, false);
 
     let clip_shapes1: EdgeShape[] = [];
@@ -112,8 +120,10 @@ export function innerClip(polygon1: Polygon, polygon2: Polygon): [EdgeShape[], E
  * Returns boundary of subtraction of the second polygon from first polygon as array of shapes
  * @param polygon1 - first operand
  * @param polygon2 - second operand
+ * @throws {Error} {@link Errors.OPPOSITE_POLYGON_ORIENTATION} when outer faces of the operands are wound in opposite directions
  */
 export function outerClip(polygon1: Polygon, polygon2: Polygon): EdgeShape[] {
+    checkOperands(polygon1, polygon2);
     const [res_poly] = booleanOpBinary(polygon1, polygon2, BOOLEAN_SUBTRACT, false);
 
     let clip_shapes1: EdgeShape[] = [];
@@ -155,6 +165,16 @@ export function calculateIntersections(polygon1: Polygon, polygon2: Polygon): [P
     const ip_sorted1 = intersections.int_points1_sorted.map(int_point => int_point.pt);
     const ip_sorted2 = intersections.int_points2_sorted.map(int_point => int_point.pt);
     return [ip_sorted1, ip_sorted2];
+}
+
+/**
+ * Boolean operations follow the edges of both polygons in the same direction, so operands with opposite
+ * orientation would silently give a wrong result (issue #295). The operands are never reversed here:
+ * orientation is the responsibility of the caller.
+ */
+function checkOperands(polygon1: Polygon, polygon2: Polygon): void {
+    reject1xShapes(polygon1, polygon2);
+    if (haveOppositeOrientation(polygon1, polygon2)) throw Errors.OPPOSITE_POLYGON_ORIENTATION;
 }
 
 function filterNotRelevantEdges(
@@ -236,7 +256,6 @@ function booleanOpBinary(
     op: BooleanOperation,
     restore: boolean
 ): [Polygon, Polygon] {
-    reject1xShapes(polygon1, polygon2);
     const res_poly = polygon1.clone();
     const wrk_poly = polygon2.clone();
 
