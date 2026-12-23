@@ -441,11 +441,11 @@
     "cover": false
    },
    "boolean": {
-    "unify": {"$digest":"sha256:3cbf189e5b69421eec1c202a824e5907ffc0c44696c4dfd62ffeb7452ea7cce0","chars":27260,"summary":{"faces":18,"edges":199,"area":91313.74939692675}},
-    "subtract": {"type":"polygon","json":[[{"ps":{"x":35,"y":10,"name":"point"},"pe":{"x":45,"y":45,"name":"point"},"name":"segment"},{"ps":{"x":45,"y":45,"name":"point"},"pe":{"x":15,"y":40,"name":"point"},"name":"segment"},{"ps":{"x":15,"y":40,"name":"point"},"pe":{"x":10,"y":20,"name":"point"},"name":"segment"},{"ps":{"x":10,"y":20,"name":"point"},"pe":{"x":35,"y":10,"name":"point"},"name":"segment"}],[{"ps":{"x":20,"y":30,"name":"point"},"pe":{"x":35,"y":35,"name":"point"},"name":"segment"},{"ps":{"x":35,"y":35,"name":"point"},"pe":{"x":30,"y":20,"name":"point"},"name":"segment"},{"ps":{"x":30,"y":20,"name":"point"},"pe":{"x":20,"y":30,"name":"point"},"name":"segment"}]]},
-    "intersect": {"type":"polygon","json":[]},
-    "innerClip": [[],[]],
-    "outerClip": [{"ps":{"x":35,"y":10,"name":"point"},"pe":{"x":45,"y":45,"name":"point"},"name":"segment"},{"ps":{"x":45,"y":45,"name":"point"},"pe":{"x":15,"y":40,"name":"point"},"name":"segment"},{"ps":{"x":15,"y":40,"name":"point"},"pe":{"x":10,"y":20,"name":"point"},"name":"segment"},{"ps":{"x":10,"y":20,"name":"point"},"pe":{"x":35,"y":10,"name":"point"},"name":"segment"},{"ps":{"x":20,"y":30,"name":"point"},"pe":{"x":35,"y":35,"name":"point"},"name":"segment"},{"ps":{"x":35,"y":35,"name":"point"},"pe":{"x":30,"y":20,"name":"point"},"name":"segment"},{"ps":{"x":30,"y":20,"name":"point"},"pe":{"x":20,"y":30,"name":"point"},"name":"segment"}]
+    "unify": {"$error":"Polygons have opposite orientation, reverse() one of them before calling a boolean operation","type":"Error"},
+    "subtract": {"$error":"Polygons have opposite orientation, reverse() one of them before calling a boolean operation","type":"Error"},
+    "intersect": {"$error":"Polygons have opposite orientation, reverse() one of them before calling a boolean operation","type":"Error"},
+    "innerClip": {"$error":"Polygons have opposite orientation, reverse() one of them before calling a boolean operation","type":"Error"},
+    "outerClip": {"$error":"Polygons have opposite orientation, reverse() one of them before calling a boolean operation","type":"Error"}
    }
   },
   "wkt-multipolygon|wkt-point": {
@@ -558,11 +558,11 @@
     "cover": false
    },
    "boolean": {
-    "unify": {"$digest":"sha256:99480311b3d3a1e1a62c0c5dcbf4be14ad6dfccb965c549530b0639e2c9f27c7","chars":27624,"summary":{"faces":19,"edges":203,"area":91276.24939692675}},
-    "subtract": {"type":"polygon","json":[[{"ps":{"x":40,"y":40,"name":"point"},"pe":{"x":20,"y":45,"name":"point"},"name":"segment"},{"ps":{"x":20,"y":45,"name":"point"},"pe":{"x":45,"y":30,"name":"point"},"name":"segment"},{"ps":{"x":45,"y":30,"name":"point"},"pe":{"x":40,"y":40,"name":"point"},"name":"segment"}],[{"ps":{"x":20,"y":35,"name":"point"},"pe":{"x":10,"y":30,"name":"point"},"name":"segment"},{"ps":{"x":10,"y":30,"name":"point"},"pe":{"x":10,"y":10,"name":"point"},"name":"segment"},{"ps":{"x":10,"y":10,"name":"point"},"pe":{"x":30,"y":5,"name":"point"},"name":"segment"},{"ps":{"x":30,"y":5,"name":"point"},"pe":{"x":45,"y":20,"name":"point"},"name":"segment"},{"ps":{"x":45,"y":20,"name":"point"},"pe":{"x":20,"y":35,"name":"point"},"name":"segment"}],[{"ps":{"x":30,"y":20,"name":"point"},"pe":{"x":20,"y":15,"name":"point"},"name":"segment"},{"ps":{"x":20,"y":15,"name":"point"},"pe":{"x":20,"y":25,"name":"point"},"name":"segment"},{"ps":{"x":20,"y":25,"name":"point"},"pe":{"x":30,"y":20,"name":"point"},"name":"segment"}]]},
-    "intersect": {"type":"polygon","json":[]},
-    "innerClip": [[],[]],
-    "outerClip": [{"ps":{"x":40,"y":40,"name":"point"},"pe":{"x":20,"y":45,"name":"point"},"name":"segment"},{"ps":{"x":20,"y":45,"name":"point"},"pe":{"x":45,"y":30,"name":"point"},"name":"segment"},{"ps":{"x":45,"y":30,"name":"point"},"pe":{"x":40,"y":40,"name":"point"},"name":"segment"},{"ps":{"x":20,"y":35,"name":"point"},"pe":{"x":10,"y":30,"name":"point"},"name":"segment"},{"ps":{"x":10,"y":30,"name":"point"},"pe":{"x":10,"y":10,"name":"point"},"name":"segment"},{"ps":{"x":10,"y":10,"name":"point"},"pe":{"x":30,"y":5,"name":"point"},"name":"segment"},{"ps":{"x":30,"y":5,"name":"point"},"pe":{"x":45,"y":20,"name":"point"},"name":"segment"},{"ps":{"x":45,"y":20,"name":"point"},"pe":{"x":20,"y":35,"name":"point"},"name":"segment"},{"ps":{"x":30,"y":20,"name":"point"},"pe":{"x":20,"y":15,"name":"point"},"name":"segment"},{"ps":{"x":20,"y":15,"name":"point"},"pe":{"x":20,"y":25,"name":"point"},"name":"segment"},{"ps":{"x":20,"y":25,"name":"point"},"pe":{"x":30,"y":20,"name":"point"},"name":"segment"}]
+    "unify": {"$error":"Polygons have opposite orientation, reverse() one of them before calling a boolean operation","type":"Error"},
+    "subtract": {"$error":"Polygons have opposite orientation, reverse() one of them before calling a boolean operation","type":"Error"},
+    "intersect": {"$error":"Polygons have opposite orientation, reverse() one of them before calling a boolean operation","type":"Error"},
+    "innerClip": {"$error":"Polygons have opposite orientation, reverse() one of them before calling a boolean operation","type":"Error"},
+    "outerClip": {"$error":"Polygons have opposite orientation, reverse() one of them before calling a boolean operation","type":"Error"}
    }
   },
   "wkt-rounded-rects|wkt-point": {
@@ -637,11 +637,11 @@
     "cover": false
    },
    "boolean": {
-    "unify": {"$digest":"sha256:d4f4d8fdaac8dcbad311fe44b1c7f6f21fe9cea7f19ab4d3f094fcffb18648f7","chars":27260,"summary":{"faces":18,"edges":199,"area":91313.74939692675}},
-    "subtract": {"$digest":"sha256:a7e03a2132008f9028f669099183013dfbde1c25cb89194bce37474e238133de","chars":26619,"summary":{"faces":16,"edges":192,"area":91988.74939692675}},
-    "intersect": {"type":"polygon","json":[]},
-    "innerClip": [[],[]],
-    "outerClip": {"$digest":"sha256:a0da57ed47c2d6aa2424d7221a424d5479e53265365a577fc91f44ad5832d575","chars":26561,"summary":{"length":192}}
+    "unify": {"$error":"Polygons have opposite orientation, reverse() one of them before calling a boolean operation","type":"Error"},
+    "subtract": {"$error":"Polygons have opposite orientation, reverse() one of them before calling a boolean operation","type":"Error"},
+    "intersect": {"$error":"Polygons have opposite orientation, reverse() one of them before calling a boolean operation","type":"Error"},
+    "innerClip": {"$error":"Polygons have opposite orientation, reverse() one of them before calling a boolean operation","type":"Error"},
+    "outerClip": {"$error":"Polygons have opposite orientation, reverse() one of them before calling a boolean operation","type":"Error"}
    }
   },
   "wkt-rounded-rects|wkt-multipolygon": {
@@ -669,11 +669,11 @@
     "cover": false
    },
    "boolean": {
-    "unify": {"$digest":"sha256:c2e00ffd59ba36f29a8d48d5d4c311b8f5a9d44000af1bc54524fa39ddd1c640","chars":27624,"summary":{"faces":19,"edges":203,"area":91276.24939692675}},
-    "subtract": {"$digest":"sha256:a7e03a2132008f9028f669099183013dfbde1c25cb89194bce37474e238133de","chars":26619,"summary":{"faces":16,"edges":192,"area":91988.74939692675}},
-    "intersect": {"type":"polygon","json":[]},
-    "innerClip": [[],[]],
-    "outerClip": {"$digest":"sha256:a0da57ed47c2d6aa2424d7221a424d5479e53265365a577fc91f44ad5832d575","chars":26561,"summary":{"length":192}}
+    "unify": {"$error":"Polygons have opposite orientation, reverse() one of them before calling a boolean operation","type":"Error"},
+    "subtract": {"$error":"Polygons have opposite orientation, reverse() one of them before calling a boolean operation","type":"Error"},
+    "intersect": {"$error":"Polygons have opposite orientation, reverse() one of them before calling a boolean operation","type":"Error"},
+    "innerClip": {"$error":"Polygons have opposite orientation, reverse() one of them before calling a boolean operation","type":"Error"},
+    "outerClip": {"$error":"Polygons have opposite orientation, reverse() one of them before calling a boolean operation","type":"Error"}
    }
   }
  }

@@ -11,6 +11,7 @@ import {
     Box,
     BooleanOperations,
     Edge,
+    Errors,
     Face,
     Line,
     Matrix,
@@ -183,15 +184,16 @@ describe('private floor-plan consumer', () => {
         expect(edge.next.start.equalTo(edge.end)).to.equal(true);
     });
 
-    // v2 target for CW outer faces (the consumer's libraries return polygons with CW outer rings).
-    // Fails on 1.x (subtract gives area 0, unify 100): it.fails until the CW-winding fix lands,
-    // then switch it to it() so it guards the fix.
-    it.fails('boolean ops treat a CW outer face like a CCW one (v2 fix, fails on 1.x)', () => {
+    // The consumer's libraries return polygons with CW outer rings. On 1.x a boolean operation with a CCW
+    // polygon was silently wrong (issue #295); 2.0 throws, and the consumer reverses one of the operands.
+    it('boolean ops of a CW and a CCW polygon throw until one of them is reversed', () => {
         const ring = [new Point(0, 0), new Point(10, 0), new Point(10, 10), new Point(0, 10)].reverse();
         const cw = new Polygon();
         cw.addFace(ring);
-        const cut = BooleanOperations.subtract(cw, new Polygon(new Box(4, -1, 6, 11)));
-        expect(cut.area()).to.be.closeTo(80, 1e-9);
+        const strip = new Polygon(new Box(4, -1, 6, 11));
+        expect(() => BooleanOperations.subtract(cw, strip)).to.throw(Errors.OPPOSITE_POLYGON_ORIENTATION.message);
+        expect(BooleanOperations.subtract(cw, strip.reverse()).area()).to.be.closeTo(80, 1e-9);
+        cw.reverse();
         const united = BooleanOperations.unify(cw, new Polygon(new Box(10, 0, 20, 10)));
         expect(united.area()).to.be.closeTo(200, 1e-9);
     });

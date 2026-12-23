@@ -828,6 +828,7 @@ describe('#Algorithms.Boolean Operations', function () {
             poly.addFace([point(200, 0), point(200, 200), point(0, 200), point(0, 0)]);
             const cutter = new Polygon();
             cutter.addFace([point(100, 0), point(100, 200), point(200, 200), point(200, 0)]);
+            cutter.reverse(); // the original data is clockwise, unlike poly (issue #295)
             const reducedAreas = subtract(poly, cutter);
 
             expect(reducedAreas.faces.size).to.equal(1);

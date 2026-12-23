@@ -19,6 +19,7 @@ import {Multiline} from '../shapes/multiline';
 import {ray_shoot} from './ray_shooting';
 import {setEdgeInclusion} from '../data_structures/smart_intersections';
 import * as BooleanOperations from './boolean_op';
+import {haveOppositeOrientation} from './orientation';
 import {INSIDE, OUTSIDE, BOUNDARY} from '../utils/constants';
 
 import {Polygon} from '../shapes/polygon';
@@ -484,16 +485,32 @@ function relateShape2Polygon(shape: Segment | Arc, polygon: Polygon): DE9IM {
     return denim;
 }
 
+/**
+ * Return the polygon itself if its outer faces are wound like the outer faces of the other polygon,
+ * or its reversed copy if they are wound in the opposite direction
+ */
+function orientedLike(polygon: Polygon, other: Polygon): Polygon {
+    return haveOppositeOrientation(polygon, other) ? polygon.clone().reverse() : polygon;
+}
+
 function relatePolygon2Polygon(polygon1: Polygon, polygon2: Polygon): DE9IM {
     const denim = new DE9IM();
 
+    // Boolean operations require the same orientation of the operands, but the relation between two polygons
+    // does not depend on it (issue #295). Every cell below keeps the direction of the polygon it comes from
+    const polygon1_oriented = orientedLike(polygon1, polygon2);
+    const polygon2_oriented = orientedLike(polygon2, polygon1);
+
     const [ip_sorted1] = BooleanOperations.calculateIntersections(polygon1, polygon2);
-    const boolean_intersection = BooleanOperations.intersect(polygon1, polygon2);
-    const boolean_difference1 = BooleanOperations.subtract(polygon1, polygon2);
-    const boolean_difference2 = BooleanOperations.subtract(polygon2, polygon1);
-    const [inner_clip_shapes1, inner_clip_shapes2] = BooleanOperations.innerClip(polygon1, polygon2);
-    const outer_clip_shapes1 = BooleanOperations.outerClip(polygon1, polygon2);
-    const outer_clip_shapes2 = BooleanOperations.outerClip(polygon2, polygon1);
+    const boolean_intersection = BooleanOperations.intersect(polygon1, polygon2_oriented);
+    const boolean_difference1 = BooleanOperations.subtract(polygon1, polygon2_oriented);
+    const boolean_difference2 = BooleanOperations.subtract(polygon2, polygon1_oriented);
+    const inner_clip = BooleanOperations.innerClip(polygon1, polygon2_oriented);
+    const inner_clip_shapes1 = inner_clip[0];
+    const inner_clip_shapes2 =
+        polygon2_oriented === polygon2 ? inner_clip[1] : BooleanOperations.innerClip(polygon1_oriented, polygon2)[1];
+    const outer_clip_shapes1 = BooleanOperations.outerClip(polygon1, polygon2_oriented);
+    const outer_clip_shapes2 = BooleanOperations.outerClip(polygon2, polygon1_oriented);
 
     denim.I2I = boolean_intersection.isEmpty() ? [] : [boolean_intersection];
     denim.I2B = inner_clip_shapes2;
