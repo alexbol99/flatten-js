@@ -32,7 +32,9 @@ describe('Polygons with opposite orientation (issue #295)', () => {
                 const a = rectangle(0, 0, 10, 10, first);
                 const b = rectangle(5, 5, 15, 15, second);
                 const before = JSON.stringify([a, b]);
-                expect(() => BooleanOperations[operation](a, b)).to.throw(/opposite orientation.*reverse\(\)/);
+                expect(() => BooleanOperations[operation](a, b)).to.throw(
+                    /opposite orientation.*reverse\(\).*before calling/
+                );
                 expect(JSON.stringify([a, b])).to.equal(before);
             }
         });

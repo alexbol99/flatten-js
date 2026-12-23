@@ -287,8 +287,8 @@ Polygons in boolean operation should be valid: both operands should have same me
 faces should not overlap each other and should not have self-intersections.
 
 If the outer faces of the operands have opposite orientation, one clockwise and the other counterclockwise,
-the operation throws `Errors.OPPOSITE_POLYGON_ORIENTATION`. Operations never change orientation of the operands,
-use `polygon.reverse()` to change it yourself.
+the operation throws `Errors.OPPOSITE_POLYGON_ORIENTATION`. Operations never change orientation of the operands:
+make it the same **before** calling a boolean operation, for example with `polygon.reverse()`.
 
 User is responsible to provide valid polygons, boolean operation methods do not check other rules of validity.
 

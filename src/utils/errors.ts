@@ -40,7 +40,9 @@ export class Errors {
      * opposite directions: one clockwise, the other counterclockwise. Call reverse() on one of them
      */
     static get OPPOSITE_POLYGON_ORIENTATION(): Error {
-        return new Error('Polygons have opposite orientation, call reverse() on one of them');
+        return new Error(
+            'Polygons have opposite orientation, reverse() one of them before calling a boolean operation'
+        );
     }
 
     static get CANNOT_COMPLETE_BOOLEAN_OPERATION(): Error {

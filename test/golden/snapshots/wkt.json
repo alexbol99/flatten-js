@@ -441,11 +441,11 @@
     "cover": false
    },
    "boolean": {
-    "unify": {"$error":"Polygons have opposite orientation, call reverse() on one of them","type":"Error"},
-    "subtract": {"$error":"Polygons have opposite orientation, call reverse() on one of them","type":"Error"},
-    "intersect": {"$error":"Polygons have opposite orientation, call reverse() on one of them","type":"Error"},
-    "innerClip": {"$error":"Polygons have opposite orientation, call reverse() on one of them","type":"Error"},
-    "outerClip": {"$error":"Polygons have opposite orientation, call reverse() on one of them","type":"Error"}
+    "unify": {"$error":"Polygons have opposite orientation, reverse() one of them before calling a boolean operation","type":"Error"},
+    "subtract": {"$error":"Polygons have opposite orientation, reverse() one of them before calling a boolean operation","type":"Error"},
+    "intersect": {"$error":"Polygons have opposite orientation, reverse() one of them before calling a boolean operation","type":"Error"},
+    "innerClip": {"$error":"Polygons have opposite orientation, reverse() one of them before calling a boolean operation","type":"Error"},
+    "outerClip": {"$error":"Polygons have opposite orientation, reverse() one of them before calling a boolean operation","type":"Error"}
    }
   },
   "wkt-multipolygon|wkt-point": {
@@ -558,11 +558,11 @@
     "cover": false
    },
    "boolean": {
-    "unify": {"$error":"Polygons have opposite orientation, call reverse() on one of them","type":"Error"},
-    "subtract": {"$error":"Polygons have opposite orientation, call reverse() on one of them","type":"Error"},
-    "intersect": {"$error":"Polygons have opposite orientation, call reverse() on one of them","type":"Error"},
-    "innerClip": {"$error":"Polygons have opposite orientation, call reverse() on one of them","type":"Error"},
-    "outerClip": {"$error":"Polygons have opposite orientation, call reverse() on one of them","type":"Error"}
+    "unify": {"$error":"Polygons have opposite orientation, reverse() one of them before calling a boolean operation","type":"Error"},
+    "subtract": {"$error":"Polygons have opposite orientation, reverse() one of them before calling a boolean operation","type":"Error"},
+    "intersect": {"$error":"Polygons have opposite orientation, reverse() one of them before calling a boolean operation","type":"Error"},
+    "innerClip": {"$error":"Polygons have opposite orientation, reverse() one of them before calling a boolean operation","type":"Error"},
+    "outerClip": {"$error":"Polygons have opposite orientation, reverse() one of them before calling a boolean operation","type":"Error"}
    }
   },
   "wkt-rounded-rects|wkt-point": {
@@ -637,11 +637,11 @@
     "cover": false
    },
    "boolean": {
-    "unify": {"$error":"Polygons have opposite orientation, call reverse() on one of them","type":"Error"},
-    "subtract": {"$error":"Polygons have opposite orientation, call reverse() on one of them","type":"Error"},
-    "intersect": {"$error":"Polygons have opposite orientation, call reverse() on one of them","type":"Error"},
-    "innerClip": {"$error":"Polygons have opposite orientation, call reverse() on one of them","type":"Error"},
-    "outerClip": {"$error":"Polygons have opposite orientation, call reverse() on one of them","type":"Error"}
+    "unify": {"$error":"Polygons have opposite orientation, reverse() one of them before calling a boolean operation","type":"Error"},
+    "subtract": {"$error":"Polygons have opposite orientation, reverse() one of them before calling a boolean operation","type":"Error"},
+    "intersect": {"$error":"Polygons have opposite orientation, reverse() one of them before calling a boolean operation","type":"Error"},
+    "innerClip": {"$error":"Polygons have opposite orientation, reverse() one of them before calling a boolean operation","type":"Error"},
+    "outerClip": {"$error":"Polygons have opposite orientation, reverse() one of them before calling a boolean operation","type":"Error"}
    }
   },
   "wkt-rounded-rects|wkt-multipolygon": {
@@ -669,11 +669,11 @@
     "cover": false
    },
    "boolean": {
-    "unify": {"$error":"Polygons have opposite orientation, call reverse() on one of them","type":"Error"},
-    "subtract": {"$error":"Polygons have opposite orientation, call reverse() on one of them","type":"Error"},
-    "intersect": {"$error":"Polygons have opposite orientation, call reverse() on one of them","type":"Error"},
-    "innerClip": {"$error":"Polygons have opposite orientation, call reverse() on one of them","type":"Error"},
-    "outerClip": {"$error":"Polygons have opposite orientation, call reverse() on one of them","type":"Error"}
+    "unify": {"$error":"Polygons have opposite orientation, reverse() one of them before calling a boolean operation","type":"Error"},
+    "subtract": {"$error":"Polygons have opposite orientation, reverse() one of them before calling a boolean operation","type":"Error"},
+    "intersect": {"$error":"Polygons have opposite orientation, reverse() one of them before calling a boolean operation","type":"Error"},
+    "innerClip": {"$error":"Polygons have opposite orientation, reverse() one of them before calling a boolean operation","type":"Error"},
+    "outerClip": {"$error":"Polygons have opposite orientation, reverse() one of them before calling a boolean operation","type":"Error"}
    }
   }
  }
