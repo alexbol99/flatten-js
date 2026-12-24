@@ -91,7 +91,10 @@ test('constructor overloads', () => {
     ).toEqualTypeOf<Polygon>();
     expectTypeOf(new Multiline([new Segment(0, 0, 1, 1)])).toEqualTypeOf<Multiline>();
     expectTypeOf(new PlanarSet<Segment>([new Segment()]).search(new Box(0, 0, 1, 1))).toEqualTypeOf<Segment[]>();
-    // @ts-expect-error a Point takes numbers, an array of two numbers or a Point
+    expectTypeOf(new Point(new Box(0, 0, 2, 1).center)).toEqualTypeOf<Point>();
+    // @ts-expect-error a plain {x, y} is not a shape, use new Point()
+    new Point().distanceTo({x: 1, y: 1});
+    // @ts-expect-error a Point takes numbers, an array of two numbers or an object with x and y
     new Point('1', '2');
 });
 

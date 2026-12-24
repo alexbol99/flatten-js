@@ -166,8 +166,10 @@ describe('#Shapes of a 1.x copy', function () {
         expect(A.isPoint(new A.Point(p1))).to.be.true;
         expect(new A.Segment(seg1).length).to.equal(4);
     });
-    it('other unsupported arguments behave as before', function () {
-        expect(new A.Segment(0, 0, 1, 1).distanceTo({name: 'point', x: 1, y: 2})).to.be.undefined;
+    it('other unsupported arguments throw their own error', function () {
+        expect(() => new A.Segment(0, 0, 1, 1).distanceTo({name: 'point', x: 1, y: 2})).to.throw(
+            'Unsupported shape type'
+        );
         expect(() => new A.Segment(1)).to.throw('Illegal Parameters');
     });
 });

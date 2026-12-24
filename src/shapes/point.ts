@@ -7,7 +7,7 @@ import type {Matrix} from '../math/matrix';
 import {Shape} from './shape';
 import {Errors} from '../utils/errors';
 import {KIND, kindOf} from '../utils/kind';
-import {reject1xShapes} from '../utils/legacy';
+import {rejectNonShape} from '../utils/legacy';
 import {EQ, EQ_0, GT, LT} from '../utils/utils';
 import {Box} from '../math/box';
 import {Segment} from './segment';
@@ -38,13 +38,14 @@ export class Point extends Shape {
     }
 
     /**
-     * Point may be constructed by two numbers, or by array of two numbers
+     * Point may be constructed by two numbers, by array of two numbers, or from another point or any object
+     * with numeric <code>x</code> and <code>y</code>, such as <code>box.center</code>
      * @param x - x-coordinate (float number)
      * @param y - y-coordinate (float number)
      */
     constructor(x?: number, y?: number);
     constructor(arr: [number, number]);
-    constructor(pt: Point);
+    constructor(pt: PointLike);
     // Constructor arguments are parsed at runtime, as in 1.x; the overloads above are the typed forms
     constructor(...args: unknown[]) {
         super();
@@ -64,11 +65,14 @@ export class Point extends Shape {
             }
         }
 
-        if (args.length === 1 && args[0] instanceof Object && (args[0] as Point).name === 'point') {
-            const {x, y} = args[0] as Point;
-            this.x = x;
-            this.y = y;
-            return;
+        // A Point, or any other {x, y}, for example box.center. A Rect has x and y too, but it is not a point
+        if (args.length === 1 && args[0] instanceof Object && kindOf(args[0]) !== 'rect') {
+            const {x, y, name} = args[0] as Point;
+            if (name === 'point' || (typeof x === 'number' && typeof y === 'number')) {
+                this.x = x;
+                this.y = y;
+                return;
+            }
         }
 
         if (args.length === 2) {
@@ -196,9 +200,7 @@ export class Point extends Shape {
             case 'multiline':
                 return adoptDistance(this, (shape as unknown as DistanceFromHook).distanceFrom(this));
         }
-        // A Vector is not a shape (P3.16)
-        if (kindOf(shape) === 'vector') throw Errors.UNSUPPORTED_SHAPE_TYPE;
-        reject1xShapes(shape);
+        rejectNonShape(shape);
         // Other shapes are not supported: undefined, as in 1.x
         return undefined as unknown as DistanceResult;
     }

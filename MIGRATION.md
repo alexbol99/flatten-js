@@ -41,7 +41,7 @@ In 1.x, `Box` was both the bounding box of every shape and a rectangle shape. In
 | `box.contains(point)`, `box.contains(otherBox)` | unchanged, and a plain `{x, y}` works too |
 | `box.contains(segment)` and other shapes | `new Rect(box).contains(shape)`. `box.contains(shape)` throws `Unsupported shape type` |
 | `box.distanceTo(shape)`, `box.toPoints()`, `box.toSegments()` | `new Rect(box).distanceTo(shape)` and so on |
-| `box.center` is a `Point` | `box.center` is a plain `{x, y}`: reading `x`/`y` and passing it to `rotate` work; for `Point` methods use `new Point(box.center.x, box.center.y)` or `new Rect(box).center` |
+| `box.center` is a `Point` | `box.center` is a plain `{x, y}`: reading `x`/`y` and passing it to `rotate` work; for anything that takes a `Point` or a shape use `new Point(box.center)`, for example `shape.distanceTo(new Point(box.center))` |
 | `box.low`, `box.high` are `Point`s | plain `{x, y}` objects |
 | `box.translate(v)`, `box.scale(sx, sy)`, `box.transform(m)` return a box | `box.transform(m)` still returns the bounding box. `rect.translate` and `rect.scale` return a `Rect`; `rect.rotate` and `rect.transform` return a `Polygon` |
 | `box.rotate()` throws | `new Rect(box).rotate(angle, center)` returns a `Polygon` |
@@ -160,6 +160,7 @@ uses the checks above, because 1.x does not export them.
 | `BooleanOperations.unify()`, `subtract()`, `intersect()`, `innerClip()` and `outerClip()` do not check the orientation of the polygons: a clockwise operand with a counterclockwise one usually gives a wrong result, often an empty polygon | throw `Errors.OPPOSITE_POLYGON_ORIENTATION` when the outer faces of the operands have opposite orientation. Call `polygon.reverse()` on one of them first (it changes the polygon itself; use `polygon.clone().reverse()` to keep the original) |
 | A boolean operation or relation on a polygon that has clockwise and counterclockwise islands gives a wrong result | throws `Errors.DIFFERENT_FACE_ORIENTATION`. Call `face.reverse()` on the islands (and their holes) that differ. `parseWKT()` returns such a polygon for a `MULTIPOLYGON` whose parts are wound differently |
 | `Relations` and `polygon.contains(otherPolygon)` can be wrong for polygons with opposite orientation: two equal squares are not `equal` | the answer does not depend on orientation |
+| `shape.distanceTo(value)` returns `undefined` for a value that is not a shape, such as a plain `{x, y}` | throws `Errors.UNSUPPORTED_SHAPE_TYPE`. Wrap a plain `{x, y}` with `new Point(value)` |
 | `segment.distanceToPoint(point)` returns the distance | removed; use `segment.distanceTo(point)[0]` |
 
 ## Hidden from the typings

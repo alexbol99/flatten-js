@@ -14,7 +14,7 @@ import {PIx2} from '../utils/constants';
 import {KIND, kindOf} from '../utils/kind';
 import {EQ, LE} from '../utils/utils';
 import {Errors} from '../utils/errors';
-import {reject1xShapes} from '../utils/legacy';
+import {reject1xShapes, rejectNonShape} from '../utils/legacy';
 import {shape2planarSet} from '../algorithms/distance_linear';
 import {point2arc, segment2arc, arc2line, arc2circle, arc2arc} from '../algorithms/distance_curves';
 import {
@@ -358,9 +358,7 @@ export class Arc extends Shape {
             case 'multiline':
                 return adoptDistance(this, (shape as unknown as DistanceFromHook).distanceFrom(this));
         }
-        // A Vector is not a shape (P3.16)
-        if (kindOf(shape) === 'vector') throw Errors.UNSUPPORTED_SHAPE_TYPE;
-        reject1xShapes(shape);
+        rejectNonShape(shape);
         // Other shapes are not supported: undefined, as in 1.x
         return undefined as unknown as DistanceResult;
     }

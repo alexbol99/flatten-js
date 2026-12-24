@@ -5,7 +5,7 @@
 
 import {expect} from 'chai';
 
-import {Point, Vector, Circle, Line, Segment, Arc, Rect, Polygon, Edge, Face, Ray} from '../../index';
+import {Point, Vector, Circle, Line, Segment, Arc, Box, Rect, Polygon, Multiline, Edge, Face, Ray} from '../../index';
 import {point, vector, circle, line, segment, arc, ray, matrix} from '../../src/compat/index';
 import {Errors} from '../../src/utils/errors';
 
@@ -23,6 +23,35 @@ describe('#Flatten.Point', function () {
     });
     it('New point may be constructed with array of two numbers', function () {
         expect(point([1, 3])).to.deep.equal({x: 1, y: 3});
+    });
+    it('New point may be constructed from any object with numeric x and y', function () {
+        expect(new Point({x: 1, y: 3})).to.deep.equal({x: 1, y: 3});
+        expect(new Point(new Box(0, 0, 10, 10).center)).to.deep.equal({x: 5, y: 5});
+        expect(point({x: 1, y: 3})).to.deep.equal({x: 1, y: 3});
+    });
+    it('Constructor throws for an object that is not a point', function () {
+        for (const arg of [{x: 1}, {x: '1', y: 2}, {}, null, new Rect(1, 1, 2, 2), new Box(0, 0, 1, 1)]) {
+            expect(() => new Point(arg)).to.throw(Errors.ILLEGAL_PARAMETERS.message);
+        }
+    });
+    it('distanceTo of every shape throws for a value that is not a shape', function () {
+        const pt = new Point(1, 1);
+        const segment = new Segment(pt, new Point(2, 2));
+        const shapes = [
+            pt,
+            segment,
+            new Line(pt, new Vector(0, 1)),
+            new Circle(pt, 1),
+            new Arc(pt, 1, 0, Math.PI, true),
+            new Rect(1, 1, 2, 2),
+            new Polygon(new Box(1, 1, 2, 2)),
+            new Multiline([segment])
+        ];
+        for (const shape of shapes) {
+            for (const value of [{x: 5, y: 5}, {}, null, undefined]) {
+                expect(() => shape.distanceTo(value), shape.name).to.throw('Unsupported shape type');
+            }
+        }
     });
     it('Constructor with illegal parameters throw error', function () {
         let fn = function () {
