@@ -20,11 +20,11 @@ import type {Circle} from '../shapes/circle';
 import type {Arc} from '../shapes/arc';
 import type {Box} from '../math/box';
 import type {Rect} from '../shapes/rect';
-import type {Edge} from '../shapes/edge';
+import type {Edge, MultilineEdgeShape} from '../shapes/edge';
 import type {Face} from '../shapes/face';
 import type {Multiline} from '../shapes/multiline';
 import type {Polygon} from '../shapes/polygon';
-import type {PlanarSet} from '../data_structures/planar_set';
+import type {PlanarSet, PlanarSetShape} from '../data_structures/planar_set';
 import type {Matrix} from '../math/matrix';
 
 export const KIND: unique symbol = Symbol.for('@flatten-js/core/kind');
@@ -46,6 +46,23 @@ export type Kind =
     | 'polygon'
     | 'planarset'
     | 'matrix';
+
+/** Members of the union T that a check for a class keeps, see {@link Narrowed} */
+type Kept<T, AnyC, C> = T extends AnyC ? T : C extends T ? C : never;
+
+/**
+ * Type of a value of type T after a check for a generic class, the same as an <code>if</code> narrows it. A
+ * plain <code>s is Multiline</code> is wrong for a <code>Multiline&lt;Segment&gt;</code> in T: the guard would widen it,
+ * so <code>filter()</code> and <code>every()</code> would not narrow at all (#338).
+ * T = any and T = unknown give C.
+ * @typeParam AnyC - the class with any type argument
+ * @typeParam C - the class with its default type argument
+ */
+export type Narrowed<T, AnyC, C extends AnyC> = 0 extends 1 & T
+    ? Extract<C, T>
+    : [Kept<T, AnyC, C>] extends [never]
+      ? T & C
+      : Kept<T, AnyC, C>;
 
 /**
  * Brand of a value, for dispatch with switch: one property read instead of one per check,
@@ -133,7 +150,7 @@ export function isRect(s: unknown): s is Rect {
  * @param s
  * @returns true if s is an Edge (from any copy of the library)
  */
-export function isEdge(s: unknown): s is Edge {
+export function isEdge<T>(s: T): s is Narrowed<T, Edge<MultilineEdgeShape>, Edge> {
     return s != null && (s as {[KIND]?: Kind})[KIND] === 'edge';
 }
 
@@ -149,7 +166,7 @@ export function isFace(s: unknown): s is Face {
  * @param s
  * @returns true if s is a Multiline (from any copy of the library)
  */
-export function isMultiline(s: unknown): s is Multiline {
+export function isMultiline<T>(s: T): s is Narrowed<T, Multiline, Multiline> {
     return s != null && (s as {[KIND]?: Kind})[KIND] === 'multiline';
 }
 
@@ -165,7 +182,7 @@ export function isPolygon(s: unknown): s is Polygon {
  * @param s
  * @returns true if s is a PlanarSet (from any copy of the library)
  */
-export function isPlanarSet(s: unknown): s is PlanarSet {
+export function isPlanarSet<T>(s: T): s is Narrowed<T, PlanarSet<PlanarSetShape>, PlanarSet> {
     return s != null && (s as {[KIND]?: Kind})[KIND] === 'planarset';
 }
 

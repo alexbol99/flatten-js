@@ -18,6 +18,9 @@ import {
     PlanarSet,
     Relations,
     parseWKT,
+    isEdge,
+    isMultiline,
+    isPlanarSet,
     ORIENTATION,
     INSIDE,
     type AffineMatrix2D,
@@ -32,6 +35,7 @@ import {
     type Overlap,
     type Inclusion,
     type WKTResult,
+    type MultilineEdge,
     type MultilineEdgeShape,
     type PolygonEdge
 } from '@flatten-js/core';
@@ -214,6 +218,33 @@ test('Multiline is typed by its edge shapes', () => {
     expectTypeOf(multiline()).toEqualTypeOf<Multiline>();
     expectTypeOf<Flatten.Multiline>().toEqualTypeOf<Multiline>();
     expectTypeOf<Flatten.Multiline<Segment>>().toEqualTypeOf<Multiline<Segment>>();
+});
+
+test('isMultiline, isEdge and isPlanarSet narrow to the types that the argument has (#338)', () => {
+    const parsed = ['LINESTRING (0 0, 1 0)'].map(wkt => parseWKT(wkt));
+    expectTypeOf(parsed.filter(isMultiline)).toEqualTypeOf<Multiline<Segment>[]>();
+    expectTypeOf(parsed.filter(isMultiline)).toExtend<Multiline[]>();
+    if (parsed.every(isMultiline)) expectTypeOf(parsed).toEqualTypeOf<Multiline<Segment>[]>();
+
+    const shape = new Point() as AnyShape;
+    if (isMultiline(shape)) expectTypeOf(shape).toEqualTypeOf<Multiline>();
+    else expectTypeOf(shape).toEqualTypeOf<Exclude<AnyShape, Multiline>>();
+    const unknownValue = shape as unknown;
+    if (isMultiline(unknownValue)) expectTypeOf(unknownValue).toEqualTypeOf<Multiline>();
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const anyValue = shape as any;
+    if (isMultiline(anyValue)) expectTypeOf(anyValue).toEqualTypeOf<Multiline>();
+    const base = shape as Shape;
+    if (isMultiline(base)) expectTypeOf(base).toExtend<Multiline>();
+    expectTypeOf(isMultiline).toExtend<(s: unknown) => s is Multiline>();
+
+    const mixed = [] as (PolygonEdge | Segment)[];
+    expectTypeOf(mixed.filter(isEdge)).toEqualTypeOf<PolygonEdge[]>();
+    const edge = new Edge(new Segment()) as MultilineEdge;
+    if (isEdge(edge)) expectTypeOf(edge).toEqualTypeOf<MultilineEdge>();
+
+    const sets = [] as (PlanarSet<Segment> | Point)[];
+    expectTypeOf(sets.filter(isPlanarSet)).toEqualTypeOf<PlanarSet<Segment>[]>();
 });
 
 test('Matrix constructor forms', () => {
