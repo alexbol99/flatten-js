@@ -3,6 +3,40 @@
 > Draft. The full guide is milestone P4.7 of the 2.0 plan. Sections are added here as the
 > breaking changes land, and every example is a test in `test/migration/`.
 
+## Codemod
+
+A [jscodeshift](https://github.com/facebook/jscodeshift) transform in the package does the mechanical part of the
+migration. Install 2.0, commit your work, and run it on your source folder (`src` here):
+
+```sh
+npx jscodeshift -t node_modules/@flatten-js/core/codemod/v2.cjs --extensions=js,jsx,mjs,cjs,ts,tsx,mts,cts src
+```
+
+Add `--dry --print` to see the result without changing files. The codemod changes:
+
+| Before | After |
+| --- | --- |
+| `import {point, segment} from '@flatten-js/core'` | `import {Point, Segment} from '@flatten-js/core'` |
+| `segment(point(0, 0), point(4, 0))` | `new Segment(new Point(0, 0), new Point(4, 0))` |
+| `import Flatten from '@flatten-js/core'` | `import * as Flatten from '@flatten-js/core'` |
+| `Flatten.point(1, 2)` | `new Flatten.Point(1, 2)` |
+| `const {point} = Flatten` | `const {Point} = Flatten` |
+| `Flatten.DP_TOL` (reading it) | `Flatten.Utils.getTolerance()` |
+
+It handles every factory, renamed imports, `require()` and types such as `Flatten.Polygon`. If the file already has
+another `Point`, the class is imported under another name, such as `FlattenPoint`.
+
+Where the main entry of 2.0 has no equivalent, the import moves to `@flatten-js/core/compat`, so the code keeps
+working, and the codemod prints the file and the line. This happens when
+
+- a factory is used as a value: `coordinates.map(point)`;
+- the whole `Flatten` object is passed on, or `Flatten.DP_TOL` is assigned;
+- the code creates a `Flatten.Box`, which is a shape in 1.x (see [Box and Rect](#box-and-rect)).
+
+It also prints the lines that use the named `Box` export: that one is the 2.0 bounding box, so check whether the code
+needs a `Rect`. The other changes in this guide are not automated. The codemod does not read `.vue` or `.svelte`
+files. Lines get a little longer, so run your formatter afterwards.
+
 ## Default import and factories: `@flatten-js/core/compat`
 
 The main entry has named exports only. The default `Flatten` object and the lowercase factories
