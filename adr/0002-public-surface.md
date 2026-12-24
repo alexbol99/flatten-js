@@ -105,6 +105,11 @@ subclasses, and `test/types/subclass.test-d.ts` covers that.
 B as in the table. Hidden members keep working at runtime; only the published typings drop them.
 The type-level breaks for TypeScript users are listed in MIGRATION.md ("Hidden from the typings").
 
+**Follow-up (P4.6).** The first api-extractor report showed two list A members that were still in the typings:
+`Errors.CANNOT_INVOKE_ABSTRACT_METHOD` and `distanceFrom()` of the 1.x box (`Flatten.Box`). Both are `@internal` now.
+It also showed public signatures that name types which were not exported, so the main entry exports `IntersectionPoint`,
+`Intersections`, `BoxLike` and `VectorJSON` (types only).
+
 **C. Stay public: used by known consumers**
 
 `face.first`, `face.last`, `edge.next`, `edge.prev`, `edge.shape`, `edge.face`,
@@ -128,4 +133,4 @@ The type-level breaks for TypeScript users are listed in MIGRATION.md ("Hidden f
 - Code that imports the default `Flatten` object or a lowercase factory from `@flatten-js/core`
   must switch the import line to `@flatten-js/core/compat` (migration guide, step 1).
 - Hiding (section 3) lands with the generated declarations (P3.14) and is frozen by the
-  api-extractor report (P4.6). Until then the hand-written typings are unchanged.
+  api-extractor reports (P4.6): `api/core.api.md` and `api/compat.api.md`, checked in CI.

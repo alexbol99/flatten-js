@@ -78,9 +78,11 @@ export {
 // Types only: these names have no runtime value. 1.x type names that 2.0 renamed or dropped
 // (DE9IM_matrix, EdgeOverlappingType...) are kept as deprecated aliases on the compat
 // entry only (src/compat/types.ts).
-export type {AnyShape, DistanceResult, PointLike} from './src/types';
+export type {AnyShape, DistanceResult, PointLike, IntersectionPoint, Intersections} from './src/types';
 export type {Shape, ShapeJSON} from './src/shapes/shape';
 export type {AffineMatrix2D, AffineMatrix3x3} from './src/math/matrix';
+export type {VectorJSON} from './src/math/vector';
+export type {BoxLike} from './src/algorithms/intersection_linear';
 export type {SVGAttributes} from './src/utils/attributes';
 export type {Orientation, Inclusion, Overlap} from './src/utils/constants';
 export type {default as LinkedList, LinkedListElement} from './src/data_structures/linked_list';

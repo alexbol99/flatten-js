@@ -74,6 +74,10 @@ export class Box extends BoundingBox {
         return Rect.prototype.contains.call(this, shape as AnyShape | BoundingBox);
     }
 
+    /**
+     * Call-back hook of distanceTo() for the lower-ranked shapes (ADR 0001, section 3)
+     * @internal
+     */
     distanceFrom(shape: AnyShape): DistanceResult {
         return Rect.prototype.distanceFrom.call(this, shape);
     }
