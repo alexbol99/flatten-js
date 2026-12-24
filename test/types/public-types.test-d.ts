@@ -95,6 +95,16 @@ test('constructor overloads', () => {
     new Point('1', '2');
 });
 
+test('Box.contains takes a box or a point', () => {
+    const box = new Box(0, 0, 2, 1);
+    expectTypeOf(box.contains(new Point(1, 1))).toEqualTypeOf<boolean>();
+    expectTypeOf(box.contains({x: 1, y: 1})).toEqualTypeOf<boolean>();
+    expectTypeOf(box.contains(box.center)).toEqualTypeOf<boolean>();
+    expectTypeOf(box.contains(new Box(0, 0, 1, 1))).toEqualTypeOf<boolean>();
+    // @ts-expect-error a segment is neither a box nor a point, use new Rect(box).contains()
+    box.contains(new Segment());
+});
+
 test('Rect: translate and scale keep the class, rotate and transform give a Polygon', () => {
     const rect = new Rect(0, 0, 2, 1);
     expectTypeOf(rect.translate(1, 1)).toEqualTypeOf<Rect>();

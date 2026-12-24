@@ -3,7 +3,7 @@ import {Rect} from '../shapes/rect';
 import {Point} from '../shapes/point';
 import {Matrix} from '../math/matrix';
 import {Errors} from '../utils/errors';
-import {KIND} from '../utils/kind';
+import {KIND, kindOf} from '../utils/kind';
 import type {AnyShape, DistanceResult, PointLike} from '../types';
 import type {Segment} from '../shapes/segment';
 
@@ -66,8 +66,12 @@ export class Box extends BoundingBox {
         return Rect.prototype.toSegments.call(this);
     }
 
-    contains(shape: AnyShape | BoundingBox): boolean {
-        return Rect.prototype.contains.call(this, shape);
+    contains(shape: AnyShape | BoundingBox | PointLike): boolean {
+        // A plain {x, y}, which the 2.0 Box accepts and Rect does not
+        if (kindOf(shape) === undefined && typeof (shape as PointLike | null)?.x === 'number') {
+            return super.contains(shape as PointLike);
+        }
+        return Rect.prototype.contains.call(this, shape as AnyShape | BoundingBox);
     }
 
     distanceFrom(shape: AnyShape): DistanceResult {

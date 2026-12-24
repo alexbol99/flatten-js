@@ -38,7 +38,8 @@ In 1.x, `Box` was both the bounding box of every shape and a rectangle shape. In
 | --- | --- |
 | `new Box(xmin, ymin, xmax, ymax)` used as a shape | `new Rect(xmin, ymin, xmax - xmin, ymax - ymin)` or `new Rect(box)` |
 | `segment.intersect(box)`, `point.distanceTo(box)`, `Relations.relate(x, box)` | Same calls with `new Rect(box)`. With a `Box` they throw `Box is not a shape, use new Rect(box) instead` |
-| `box.contains(point)`, `box.contains(segment)`... | `new Rect(box).contains(shape)`. `box.contains(otherBox)` still works |
+| `box.contains(point)`, `box.contains(otherBox)` | unchanged, and a plain `{x, y}` works too |
+| `box.contains(segment)` and other shapes | `new Rect(box).contains(shape)`. `box.contains(shape)` throws `Unsupported shape type` |
 | `box.distanceTo(shape)`, `box.toPoints()`, `box.toSegments()` | `new Rect(box).distanceTo(shape)` and so on |
 | `box.center` is a `Point` | `box.center` is a plain `{x, y}`: reading `x`/`y` and passing it to `rotate` work; for `Point` methods use `new Point(box.center.x, box.center.y)` or `new Rect(box).center` |
 | `box.low`, `box.high` are `Point`s | plain `{x, y}` objects |

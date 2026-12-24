@@ -281,6 +281,12 @@ _Added in P3.5 (2026-12-13)._
   `{x, y}` objects, not `Point`s, and it has no shape methods. The migration
   guide lists it.
 
+_Changed after 2.0.0-alpha.0 (2026-12-24, #327)._
+
+- `contains(point)` is back: `Box.contains()` takes a `Box` or any `{x, y}`, which
+  needs no shape class. It throws `Errors.UNSUPPORTED_SHAPE_TYPE` for any other
+  shape, `Rect` included, instead of returning `false`.
+
 ### 7. Types
 
 - `src/types.ts` declares `AnyShape` (a union of every shape class) and the

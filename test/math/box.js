@@ -4,7 +4,7 @@
 'use strict';
 
 import {expect} from 'chai';
-import {
+import Flatten, {
     Arc,
     Box,
     box,
@@ -95,6 +95,49 @@ describe('#Flatten.Box', function () {
         expect(b.contains(new Box(0, 0, 10, 10))).to.equal(true);
         expect(b.contains(new Box(5, 5, 11, 6))).to.equal(false);
         expect(b.contains(new Box())).to.equal(false);
+    });
+    it('Method contains(point) returns true if the point is inside, boundary included', function () {
+        const b = new Box(0, 0, 10, 10);
+        expect(b.contains(new Point(1, 1))).to.equal(true);
+        expect(b.contains({x: 1, y: 1})).to.equal(true);
+        expect(b.contains(b.center)).to.equal(true);
+        expect(b.contains(new Point(10, 0))).to.equal(true);
+        expect(b.contains(new Point(11, 5))).to.equal(false);
+        expect(b.contains({x: 5, y: -1})).to.equal(false);
+        expect(new Box().contains(new Point(0, 0))).to.equal(false);
+    });
+    it('Method contains accepts the compat Box as a box', function () {
+        const b = new Box(0, 0, 10, 10);
+        expect(b.contains(new Flatten.Box(1, 1, 2, 2))).to.equal(true);
+        expect(b.contains(new Flatten.Box(5, 5, 11, 6))).to.equal(false);
+    });
+    it('The compat Box contains any shape, and a plain {x, y}', function () {
+        const b = new Flatten.Box(0, 0, 10, 10);
+        expect(b.contains(new Segment(new Point(1, 1), new Point(2, 2)))).to.equal(true);
+        expect(b.contains({x: 1, y: 1})).to.equal(true);
+        expect(b.contains({x: 11, y: 1})).to.equal(false);
+    });
+    it('Method contains throws for any other shape or value', function () {
+        const b = new Box(0, 0, 10, 10);
+        const pt = new Point(1, 1);
+        const segment = new Segment(pt, new Point(2, 2));
+        const others = [
+            segment,
+            new Line(pt, new Vector(0, 1)),
+            new Ray(pt),
+            new Circle(pt, 1),
+            new Arc(pt, 1, 0, Math.PI, true),
+            // has x and y, but is not a point
+            new Rect(1, 1, 2, 2),
+            new Polygon(new Box(1, 1, 2, 2)),
+            new Multiline([segment]),
+            {x: 1},
+            null,
+            undefined
+        ];
+        for (const other of others) {
+            expect(() => b.contains(other), other?.name).to.throw('Unsupported shape type');
+        }
     });
     it('Method transform returns the bounding box of the transformed corners', function () {
         const b = new Box(0, 0, 2, 1);

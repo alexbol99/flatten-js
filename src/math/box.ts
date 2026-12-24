@@ -3,7 +3,9 @@
  */
 import {convertToString} from '../utils/attributes';
 import type {SVGAttributes} from '../utils/attributes';
-import {KIND} from '../utils/kind';
+import {Errors} from '../utils/errors';
+import {KIND, kindOf} from '../utils/kind';
+import {reject1xShapes} from '../utils/legacy';
 import {EQ, LT} from '../utils/utils';
 import type {Matrix} from './matrix';
 import type {PointLike} from '../types';
@@ -243,16 +245,32 @@ export class Box implements IntervalLike<PointLike> {
     }
 
     /**
-     * Return true if this box contains the other box: no corner of the other box lies outside this box
-     * @param other_box - query box
+     * Return true if this box contains the other box or the point: no corner of the other box, or not
+     * the point, lies outside this box. The boundary belongs to the box
+     * @param other - query box, or a point as any object with numeric <code>x</code> and <code>y</code>
+     * @throws {Error} UNSUPPORTED_SHAPE_TYPE for any other value. To test a shape, use {@link Rect#contains}
      */
-    contains(other_box: Box): boolean {
-        return (
-            inRange(other_box.xmin, this.xmin, this.xmax) &&
-            inRange(other_box.xmax, this.xmin, this.xmax) &&
-            inRange(other_box.ymin, this.ymin, this.ymax) &&
-            inRange(other_box.ymax, this.ymin, this.ymax)
-        );
+    contains(other: Box | PointLike): boolean {
+        const kind = kindOf(other);
+        // The compat Box is branded 'rect', so it is recognized by its name
+        if (kind === 'box' || (other as Box | null)?.name === 'box') {
+            const {xmin, ymin, xmax, ymax} = other as Box;
+            return (
+                inRange(xmin, this.xmin, this.xmax) &&
+                inRange(xmax, this.xmin, this.xmax) &&
+                inRange(ymin, this.ymin, this.ymax) &&
+                inRange(ymax, this.ymin, this.ymax)
+            );
+        }
+        // A Rect has x and y too, but it is not a point
+        if (kind !== 'rect') {
+            const {x, y} = (other ?? {}) as PointLike;
+            if (typeof x === 'number' && typeof y === 'number') {
+                return inRange(x, this.xmin, this.xmax) && inRange(y, this.ymin, this.ymax);
+            }
+        }
+        reject1xShapes(other);
+        throw Errors.UNSUPPORTED_SHAPE_TYPE;
     }
 
     /**

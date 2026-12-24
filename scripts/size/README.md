@@ -14,6 +14,10 @@ so those went up by 0.25 to 0.35 kB and `Matrix` by another 0.05 kB.
 
 The check of faces inside one polygon (#325) raised the same five entries by another 0.05 to 0.15 kB.
 
+`Box.contains()` throws for a value that is neither a box nor a point (#327), so `Box` now includes
+the error classes and the check for 1.x shapes. This raised `Box` by 0.65 kB, and `Point`, `Segment`,
+`Arc` and compat `point` by 0.05 kB. The other entries already had both.
+
 | Entry | P3.7 size | Limit | 1.7.1 |
 |---|---|---|---|
 | `import { Point }` | 5.61 kB | 6 kB | 20.65 kB |
