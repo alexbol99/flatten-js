@@ -163,6 +163,26 @@ uses the checks above, because 1.x does not export them.
 | `shape.distanceTo(value)` returns `undefined` for a value that is not a shape, such as a plain `{x, y}` | throws `Errors.UNSUPPORTED_SHAPE_TYPE`. Wrap a plain `{x, y}` with `new Point(value)` |
 | `segment.distanceToPoint(point)` returns the distance | removed; use `segment.distanceTo(point)[0]` |
 
+## Types of edges
+
+TypeScript only; nothing changes at runtime.
+
+- `PolygonEdge` is an edge of a polygon face, as `polygon.edges` and `face.edges` return it: `next`, `prev` and
+  `face` are always set. The type of the same name on the compat entry is the looser 1.x one, which also takes a
+  `new Edge(segment)` that is in no face yet.
+- `Multiline` is generic over the shapes of its edges. Built from segments and arcs only, it is typed by them, and
+  `edge.start` and `edge.end` are always a `Point`. With a ray or a line they may be `undefined`, because a line has
+  no start. A plain `Multiline` is a multiline of any edges.
+- If one variable holds both kinds, name the type: `let m: Multiline = new Multiline([segment])`.
+
+```ts
+import {Multiline, type Point, type PolygonEdge, type Segment} from '@flatten-js/core';
+
+const path = new Multiline([segment1, segment2]);        // Multiline<Segment>
+const start: Point = path.edges[0].start;
+const nextStart = (edge: PolygonEdge): Point => edge.next.start;
+```
+
 ## Hidden from the typings
 
 These members still work at runtime, but are internal helpers and are no longer in the published

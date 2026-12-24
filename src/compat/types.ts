@@ -31,7 +31,12 @@ export type DE9IM_matrix = DE9IMMatrix;
 export type EdgeRelationType = Inclusion;
 /** @deprecated use {@link Overlap} (OVERLAP_SAME or OVERLAP_OPPOSITE) */
 export type EdgeOverlappingType = Overlap;
-/** @deprecated use <code>Edge</code> (an edge of a polygon face) */
+/**
+ * 1.x type of an edge of a polygon, looser than the <code>PolygonEdge</code> of the main entry: a
+ * <code>new Edge(segment)</code> that is in no face yet is assignable to it, so <code>next</code>, <code>prev</code>
+ * and <code>face</code> may be undefined.
+ * @deprecated use <code>PolygonEdge</code> of the main entry for an edge of a face, <code>Edge</code> for a new edge
+ */
 export type PolygonEdge = Edge<EdgeShape>;
 /** @deprecated 1.x name; a shape of a polygon loop */
 export type ConstructorEdgeShape = Point | Segment | Arc;
