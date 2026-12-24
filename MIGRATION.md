@@ -174,6 +174,8 @@ TypeScript only; nothing changes at runtime.
   `edge.start` and `edge.end` are always a `Point`. With a ray or a line they may be `undefined`, because a line has
   no start. A plain `Multiline` is a multiline of any edges.
 - If one variable holds both kinds, name the type: `let m: Multiline = new Multiline([segment])`.
+- `parseWKT()` returns `Multiline<Segment>`, so a type guard written by hand as `(s): s is Multiline => ...` does not
+  compile for its results. Pass `isMultiline` instead: `parsed.filter(isMultiline)`, `parsed.every(isMultiline)`.
 
 ```ts
 import {Multiline, type Point, type PolygonEdge, type Segment} from '@flatten-js/core';
