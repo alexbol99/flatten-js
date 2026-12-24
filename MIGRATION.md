@@ -113,6 +113,35 @@ new Matrix([[1, 0, 10], [0, 1, 20], [0, 0, 1]]);        // Matrix {a: 1, b: 0, c
 new Matrix({a: 1, b: 0, c: 0, d: 1, e: 10, f: 20});     // the same
 ```
 
+## Per-call tolerance
+
+New in 2.0, nothing to migrate: every method and function that compares numbers takes an optional last
+argument `{tolerance}`. It applies to that call only, so code that needs another tolerance no longer has
+to change the global one with `Utils.setTolerance()` and restore it afterwards.
+
+```js
+import {BooleanOperations, Point, Relations, Segment, Utils} from '@flatten-js/core';
+
+const segment = new Segment(new Point(0, 0), new Point(10, 0));
+segment.contains(new Point(5, 0.001));                              // false, the default tolerance is 1e-6
+segment.contains(new Point(5, 0.001), {tolerance: 0.01});           // true
+
+BooleanOperations.unify(polygon1, polygon2, {tolerance: 1e-4});
+Relations.relate(polygon1, polygon2, {tolerance: 1e-4});
+Utils.EQ(1, 1.001, {tolerance: 0.01});                              // true
+```
+
+- It covers `equalTo`, `contains`, `intersect`, `distanceTo`, the other methods that compare (`on`,
+  `split`, `cut`, `isValid`...), `Relations`, `BooleanOperations`, `ray_shoot` and the comparisons of `Utils`.
+- Without the option, or with `{}`, a call uses the library tolerance, as before.
+- The tolerance must be a positive number, otherwise the call throws `Errors.ILLEGAL_PARAMETERS`.
+- `rect.contains(point)` compares exactly by default; with the option it accepts points outside the
+  rectangle by up to the tolerance.
+- Constructors, `transform()` and getters do not take it. For example, `arc.sweep` still uses the library
+  tolerance to decide that an arc is a full circle.
+
+In TypeScript the type of the argument is `ToleranceOptions`.
+
 ## Two copies of the library
 
 An app can load flatten-js twice: a dependency installs its own version, or a test runner loads the

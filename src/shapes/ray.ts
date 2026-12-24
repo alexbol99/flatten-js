@@ -31,7 +31,7 @@ import {Vector} from '../math/vector';
 import type {Matrix} from '../math/matrix';
 import type {BoxLike} from '../algorithms/intersection_linear';
 import type {SVGAttributes} from '../utils/attributes';
-import type {AnyShape, IntersectHook, PointLike} from '../types';
+import type {AnyShape, IntersectHook, PointLike, ToleranceOptions} from '../types';
 
 /**
  * Class representing a ray (a half-infinite line).
@@ -157,15 +157,16 @@ export class Ray extends Shape {
     /**
      * Returns true if point belongs to ray
      * @param pt Query point
+     * @param options - comparison options, see {@link ToleranceOptions}
      */
-    contains(pt: Point): boolean {
-        if (this.pt.equalTo(pt)) {
+    contains(pt: Point, options?: ToleranceOptions): boolean {
+        if (this.pt.equalTo(pt, options)) {
             return true;
         }
         /* Ray contains point if vector to point is orthogonal to the ray normal vector
             and cross product from vector to point is positive */
         const vec = new Vector(this.pt, pt);
-        return EQ_0(this.norm.dot(vec)) && GE(vec.cross(this.norm), 0);
+        return EQ_0(this.norm.dot(vec), options) && GE(vec.cross(this.norm), 0, options);
     }
 
     /**
@@ -182,12 +183,13 @@ export class Ray extends Shape {
     /**
      * Split ray with point and return array of segment and new ray
      * @param pt
+     * @param options - comparison options, see {@link ToleranceOptions}
      */
-    split(pt: Point): [] | [this] | [Segment, this] {
-        if (!this.contains(pt)) return [];
+    split(pt: Point, options?: ToleranceOptions): [] | [this] | [Segment, this] {
+        if (!this.contains(pt, options)) return [];
 
         // A copy, not the ray itself, like the other pieces (2.0; 1.x returned this ray)
-        if (this.pt.equalTo(pt)) {
+        if (this.pt.equalTo(pt, options)) {
             return [this.clone()];
         }
 
@@ -197,23 +199,24 @@ export class Ray extends Shape {
     /**
      * Returns array of intersection points between ray and another shape
      * @param shape - Shape to intersect with ray
+     * @param options - comparison options, see {@link ToleranceOptions}
      * @returns array of intersection points
      */
-    intersect(shape: AnyShape): Point[] {
+    intersect(shape: AnyShape, options?: ToleranceOptions): Point[] {
         if (isPoint(shape)) {
-            return adoptEach(this, this.contains(shape) ? [shape] : []);
+            return adoptEach(this, this.contains(shape, options) ? [shape] : []);
         }
 
         if (isSegment(shape)) {
-            return adoptEach(this, intersectRay2Segment(this, shape));
+            return adoptEach(this, intersectRay2Segment(this, shape, options));
         }
 
         if (isLine(shape)) {
-            return adoptEach(this, intersectRay2Line(this, shape));
+            return adoptEach(this, intersectRay2Line(this, shape, options));
         }
 
         if (isRay(shape)) {
-            return adoptEach(this, intersectRay2Ray(this, shape));
+            return adoptEach(this, intersectRay2Ray(this, shape, options));
         }
 
         if (isBox(shape)) {
@@ -221,12 +224,12 @@ export class Ray extends Shape {
         }
 
         if (isRect(shape)) {
-            return adoptEach(this, intersectRay2Box(this, shape));
+            return adoptEach(this, intersectRay2Box(this, shape, options));
         }
 
         // Higher-ranked shapes answer by call-back (ADR 0001, section 3)
         if (isCircle(shape) || isArc(shape) || isPolygon(shape) || isMultiline(shape)) {
-            return adoptEach(this, (shape as unknown as IntersectHook).intersect(this));
+            return adoptEach(this, (shape as unknown as IntersectHook).intersect(this, options));
         }
         // A Vector is not a shape (P3.16)
         if (kindOf(shape) === 'vector') throw Errors.UNSUPPORTED_SHAPE_TYPE;

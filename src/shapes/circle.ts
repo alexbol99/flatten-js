@@ -30,7 +30,7 @@ import type {Rect} from './rect';
 import type {Polygon} from './polygon';
 import type {Multiline} from './multiline';
 import type {PlanarSet} from '../data_structures/planar_set';
-import type {AnyShape, DistanceResult, DistanceFromHook, IntersectHook} from '../types';
+import type {AnyShape, DistanceResult, DistanceFromHook, IntersectHook, ToleranceOptions} from '../types';
 
 /**
  * Class representing a circle
@@ -114,15 +114,19 @@ export class Circle extends Shape {
      * Multiline when it contains every edge (holes do not matter). A Line or a Ray is unbounded and
      * never contained.
      * @param shape - test shape
+     * @param options - comparison options, see {@link ToleranceOptions}
      * @throws {Error} BOX_IS_NOT_A_SHAPE for a Box, UNSUPPORTED_SHAPE_TYPE for a Vector or another value
      */
-    contains(shape: AnyShape): boolean {
+    contains(shape: AnyShape, options?: ToleranceOptions): boolean {
         if (isPoint(shape)) {
-            return LE(shape.distanceTo(this.pc)[0], this.r);
+            return LE(shape.distanceTo(this.pc, options)[0], this.r, options);
         }
 
         if (isSegment(shape)) {
-            return LE(shape.start.distanceTo(this.pc)[0], this.r) && LE(shape.end.distanceTo(this.pc)[0], this.r);
+            return (
+                LE(shape.start.distanceTo(this.pc, options)[0], this.r, options) &&
+                LE(shape.end.distanceTo(this.pc, options)[0], this.r, options)
+            );
         }
 
         if (isArc(shape)) {
@@ -133,35 +137,38 @@ export class Circle extends Shape {
             const dy = shape.pc.y - this.pc.y;
             const d = Math.sqrt(dx * dx + dy * dy);
             if (d === 0) {
-                return LE(shape.r, this.r);
+                return LE(shape.r, this.r, options);
             }
             const far = new Point(shape.pc.x + (shape.r * dx) / d, shape.pc.y + (shape.r * dy) / d);
-            if (shape.contains(far)) {
-                return LE(d + shape.r, this.r);
+            if (shape.contains(far, options)) {
+                return LE(d + shape.r, this.r, options);
             }
-            return LE(shape.start.distanceTo(this.pc)[0], this.r) && LE(shape.end.distanceTo(this.pc)[0], this.r);
+            return (
+                LE(shape.start.distanceTo(this.pc, options)[0], this.r, options) &&
+                LE(shape.end.distanceTo(this.pc, options)[0], this.r, options)
+            );
         }
 
         if (isCircle(shape)) {
             // Contained when its farthest point is inside or on this circle (touching from inside counts)
-            return LE(shape.pc.distanceTo(this.pc)[0] + shape.r, this.r);
+            return LE(shape.pc.distanceTo(this.pc, options)[0] + shape.r, this.r, options);
         }
 
         switch (kindOf(shape)) {
             case 'rect': {
                 const {x, y, width, height} = shape as Rect;
                 return (
-                    containsXY(this, x, y) &&
-                    containsXY(this, x + width, y) &&
-                    containsXY(this, x + width, y + height) &&
-                    containsXY(this, x, y + height)
+                    containsXY(this, x, y, options) &&
+                    containsXY(this, x + width, y, options) &&
+                    containsXY(this, x + width, y + height, options) &&
+                    containsXY(this, x, y + height, options)
                 );
             }
             case 'polygon':
             case 'multiline': {
                 // Edges of a polygon are segments and arcs; a multiline may also hold a line or a ray
                 for (const edge of (shape as Polygon | Multiline).edges) {
-                    if (!this.contains(edge.shape)) return false;
+                    if (!this.contains(edge.shape, options)) return false;
                 }
                 return true;
             }
@@ -205,30 +212,31 @@ export class Circle extends Shape {
     /**
      * Returns array of intersection points between circle and other shape
      * @param shape Shape of the one of supported types
+     * @param options - comparison options, see {@link ToleranceOptions}
      */
-    intersect(shape: AnyShape): Point[] {
+    intersect(shape: AnyShape, options?: ToleranceOptions): Point[] {
         // kindOf() does not narrow its argument: each case casts to the class of its brand
         switch (kindOf(shape)) {
             case 'box':
                 throw Errors.BOX_IS_NOT_A_SHAPE;
             case 'point':
-                return adoptEach(this, this.contains(shape) ? [shape as Point] : []);
+                return adoptEach(this, this.contains(shape, options) ? [shape as Point] : []);
             case 'line':
-                return adoptEach(this, intersectLine2Circle(shape as Line, this));
+                return adoptEach(this, intersectLine2Circle(shape as Line, this, options));
             case 'ray':
-                return adoptEach(this, intersectRay2Circle(shape as Ray, this));
+                return adoptEach(this, intersectRay2Circle(shape as Ray, this, options));
             case 'segment':
-                return adoptEach(this, intersectSegment2Circle(shape as Segment, this));
+                return adoptEach(this, intersectSegment2Circle(shape as Segment, this, options));
             case 'circle':
-                return adoptEach(this, intersectCircle2Circle(shape as Circle, this));
+                return adoptEach(this, intersectCircle2Circle(shape as Circle, this, options));
             case 'rect':
-                return adoptEach(this, intersectCircle2Box(this, shape as Rect));
+                return adoptEach(this, intersectCircle2Box(this, shape as Rect, options));
             case 'arc':
-                return adoptEach(this, intersectArc2Circle(shape as Arc, this));
+                return adoptEach(this, intersectArc2Circle(shape as Arc, this, options));
             // Higher-ranked shapes answer by call-back (ADR 0001, section 3)
             case 'polygon':
             case 'multiline':
-                return adoptEach(this, (shape as unknown as IntersectHook).intersect(this));
+                return adoptEach(this, (shape as unknown as IntersectHook).intersect(this, options));
         }
         // A Vector is not a shape (P3.16)
         if (kindOf(shape) === 'vector') throw Errors.UNSUPPORTED_SHAPE_TYPE;
@@ -242,19 +250,20 @@ export class Circle extends Shape {
      * the same result as <code>shape.distanceTo(this)</code> in 1.x. Lets the lower-ranked classes answer
      * <code>distanceTo()</code> by calling back, without importing this class (ADR 0001, section 3).
      * @param shape
+     * @param options - comparison options, see {@link ToleranceOptions}
      * @returns [distance, shortest segment from the shape to this shape]
      * @internal
      * @ignore
      */
-    distanceFrom(shape: AnyShape): DistanceResult {
+    distanceFrom(shape: AnyShape, options?: ToleranceOptions): DistanceResult {
         if (isPoint(shape)) {
-            return point2circle(shape, this);
+            return point2circle(shape, this, options);
         }
         if (isSegment(shape)) {
-            return segment2circle(shape, this);
+            return segment2circle(shape, this, options);
         }
         if (isLine(shape)) {
-            const [distance, shortest_segment] = circle2line(this, shape);
+            const [distance, shortest_segment] = circle2line(this, shape, options);
             return [distance, shortest_segment.reverse()];
         }
         // Other shapes are not supported: undefined, as in 1.x
@@ -264,36 +273,37 @@ export class Circle extends Shape {
     /**
      * Calculate distance and shortest segment from circle to shape and return array [distance, shortest segment]
      * @param shape Shape of the one of supported types Point, Line, Circle, Segment, Arc, Rect, Polygon or Planar Set
+     * @param options - comparison options, see {@link ToleranceOptions}
      * @returns [distance, shortest segment between circle and shape (started at circle, ended at shape)]
      */
-    distanceTo(shape: AnyShape | PlanarSet): DistanceResult {
+    distanceTo(shape: AnyShape | PlanarSet, options?: ToleranceOptions): DistanceResult {
         // kindOf() does not narrow its argument: each case casts to the class of its brand
         switch (kindOf(shape)) {
             case 'box':
                 throw Errors.BOX_IS_NOT_A_SHAPE;
             case 'point': {
-                const [distance, shortest_segment] = point2circle(shape as Point, this);
+                const [distance, shortest_segment] = point2circle(shape as Point, this, options);
                 return adoptDistance(this, [distance, shortest_segment.reverse()]);
             }
             case 'circle':
-                return adoptDistance(this, circle2circle(this, shape as Circle));
+                return adoptDistance(this, circle2circle(this, shape as Circle, options));
             case 'line':
-                return adoptDistance(this, circle2line(this, shape as Line));
+                return adoptDistance(this, circle2line(this, shape as Line, options));
             case 'segment': {
-                const [distance, shortest_segment] = segment2circle(shape as Segment, this);
+                const [distance, shortest_segment] = segment2circle(shape as Segment, this, options);
                 return adoptDistance(this, [distance, shortest_segment.reverse()]);
             }
             case 'arc': {
-                const [distance, shortest_segment] = arc2circle(shape as Arc, this);
+                const [distance, shortest_segment] = arc2circle(shape as Arc, this, options);
                 return adoptDistance(this, [distance, shortest_segment.reverse()]);
             }
             case 'planarset':
-                return adoptDistance(this, shape2planarSet(this, shape as PlanarSet));
+                return adoptDistance(this, shape2planarSet(this, shape as PlanarSet, undefined, options));
             // Higher-ranked shapes answer by call-back (ADR 0001, section 3)
             case 'rect':
             case 'polygon':
             case 'multiline':
-                return adoptDistance(this, (shape as unknown as DistanceFromHook).distanceFrom(this));
+                return adoptDistance(this, (shape as unknown as DistanceFromHook).distanceFrom(this, options));
         }
         rejectNonShape(shape);
         // Other shapes are not supported: undefined, as in 1.x
@@ -350,9 +360,12 @@ function adoptOne<T>(owner: object, shape: T): T {
     return shape == null || (owner as AdoptOwner).adopt === undefined ? shape : (owner as AdoptOwner).adopt!(shape);
 }
 
-/** True if the point (x, y) is inside the circle or on it, with the tolerance of Circle.contains() */
-function containsXY(circle: Circle, x: number, y: number): boolean {
+/**
+ * True if the point (x, y) is inside the circle or on it, with the tolerance of Circle.contains()
+ * @param options - comparison options, see {@link ToleranceOptions}
+ */
+function containsXY(circle: Circle, x: number, y: number, options?: ToleranceOptions): boolean {
     const dx = x - circle.pc.x;
     const dy = y - circle.pc.y;
-    return LE(Math.sqrt(dx * dx + dy * dy), circle.r);
+    return LE(Math.sqrt(dx * dx + dy * dy), circle.r, options);
 }

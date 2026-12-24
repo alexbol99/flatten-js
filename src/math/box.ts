@@ -6,7 +6,7 @@ import type {SVGAttributes} from '../utils/attributes';
 import {Errors} from '../utils/errors';
 import {KIND, kindOf} from '../utils/kind';
 import {reject1xShapes} from '../utils/legacy';
-import {EQ, LT} from '../utils/utils';
+import {getTolerance} from '../utils/utils';
 import type {Matrix} from './matrix';
 import type {PointLike} from '../types';
 import type {IntervalLike} from '@flatten-js/interval-tree';
@@ -17,9 +17,10 @@ import type {IntervalLike} from '@flatten-js/interval-tree';
  * @private
  */
 function cornerLessThan(pt1: PointLike, pt2: PointLike): boolean {
-    if (LT(pt1.y, pt2.y)) return true;
-    if (EQ(pt1.y, pt2.y) && LT(pt1.x, pt2.x)) return true;
-    return false;
+    // The hot path of every index search: the tolerance is read once, without the options of LT and EQ
+    const tolerance = getTolerance();
+    const dy = pt1.y - pt2.y;
+    return dy < -tolerance || (dy > -tolerance && dy < tolerance && pt1.x - pt2.x < -tolerance);
 }
 
 /**
@@ -27,7 +28,10 @@ function cornerLessThan(pt1: PointLike, pt2: PointLike): boolean {
  * @private
  */
 function cornerEqualTo(pt1: PointLike, pt2: PointLike): boolean {
-    return EQ(pt1.x, pt2.x) && EQ(pt1.y, pt2.y);
+    const tolerance = getTolerance();
+    const dx = pt1.x - pt2.x;
+    const dy = pt1.y - pt2.y;
+    return dx < tolerance && dx > -tolerance && dy < tolerance && dy > -tolerance;
 }
 
 const inRange = (v: number, min: number, max: number): boolean => v >= min && v <= max;

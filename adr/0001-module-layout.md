@@ -223,7 +223,9 @@ The brand is a safety net. The real fix is to stop loading two copies:
 - **The same file loaded twice.** Vitest can load it once through Vite and once
   through Node (issue #316). No exports map prevents that; the brands cover it.
 - **Tolerance.** It is one value per page or process, kept on `globalThis` under
-  a `Symbol.for` key, so `setTolerance()` applies to every 2.x copy.
+  a `Symbol.for` key, so `setTolerance()` applies to every 2.x copy. A call with
+  `{tolerance}` (P4.5) gets its own value as a parameter, passed down to every
+  comparison; it never changes the shared one.
 - **Two versions installed.** Packages built on core
   (`@flatten-js/spatial-graph` and downstream libraries) declare it as a
   `peerDependency`, never as a `dependency`: `^2.0.0` if they use `isPoint()` and

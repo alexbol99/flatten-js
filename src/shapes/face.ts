@@ -13,12 +13,13 @@ import {Arc} from './arc';
 import {Edge} from './edge';
 import type {ArcLengthOwner, PolygonEdge} from './edge';
 import {Polygon} from './polygon';
-import {EQ_0, LT, getTolerance} from '../utils/utils';
+import {EQ_0, LT, searchMargin} from '../utils/utils';
 import type {Orientation} from '../utils/constants';
 import type {Circle} from './circle';
 import type {Rect} from './rect';
 import type {PlanarSet} from '../data_structures/planar_set';
 import type {ShapeJSON} from './shape';
+import type {ToleranceOptions} from '../types';
 
 /** A point given as a pair of numbers */
 export type NumericPair = [number, number];
@@ -436,17 +437,13 @@ export class Face extends CircularLinkedList<PolygonEdge> {
      * When the integral ("signed area") will be negative, direction is counterclockwise,
      * when positive - clockwise and when it is zero, polygon is not orientable.
      * See {@link https://mathinsight.org/greens_theorem_find_area}
+     * @param options - comparison options, see {@link ToleranceOptions}
      */
-    orientation(): Orientation {
+    orientation(options?: ToleranceOptions): Orientation {
+        // Only the orientation found with the library tolerance is cached
+        if (options?.tolerance !== undefined) return orientationOfArea(this.signedArea(), options);
         if (this._orientation === undefined) {
-            const area = this.signedArea();
-            if (EQ_0(area)) {
-                this._orientation = ORIENTATION.NOT_ORIENTABLE;
-            } else if (LT(area, 0)) {
-                this._orientation = ORIENTATION.CCW;
-            } else {
-                this._orientation = ORIENTATION.CW;
-            }
+            this._orientation = orientationOfArea(this.signedArea());
         }
         return this._orientation;
     }
@@ -456,21 +453,27 @@ export class Face extends CircularLinkedList<PolygonEdge> {
      * NOTE: this method is incomplete because it does not exclude touching points.
      * Self intersection test should check if polygon change orientation in the test point.
      * @param edges - reference to polygon edges to provide search index
+     * @param options - comparison options, see {@link ToleranceOptions}
      */
-    isSimple(edges: PlanarSet<PolygonEdge>): boolean {
-        const ip = Face.getSelfIntersections(this, edges, true);
+    isSimple(edges: PlanarSet<PolygonEdge>, options?: ToleranceOptions): boolean {
+        const ip = Face.getSelfIntersections(this, edges, true, options);
         return ip.length === 0;
     }
 
     /** @internal */
-    static getSelfIntersections(face: Face, edges: PlanarSet<PolygonEdge>, exitOnFirst = false): Point[] {
+    static getSelfIntersections(
+        face: Face,
+        edges: PlanarSet<PolygonEdge>,
+        exitOnFirst = false,
+        options?: ToleranceOptions
+    ): Point[] {
         const int_points = [];
 
         // calculate intersections
         for (const edge1 of face) {
             // Request edges of polygon in the box of edge1, extended by the tolerance,
             // so that edges touching within DP_TOL are compared too (issue #207)
-            const resp = edges.search(edge1.box.extend(getTolerance()));
+            const resp = edges.search(edge1.box.extend(searchMargin(options)));
 
             // for each edge2 in response
             for (const edge2 of resp) {
@@ -485,13 +488,15 @@ export class Face extends CircularLinkedList<PolygonEdge> {
                     continue;
 
                 // calculate intersections between edge1 and edge2
-                const ip = edge1.shape.intersect(edge2.shape);
+                const ip = edge1.shape.intersect(edge2.shape, options);
 
                 // for each intersection point
                 for (const pt of ip) {
                     // skip start-end connections
-                    if (pt.equalTo(edge1.start) && pt.equalTo(edge2.end) && edge2 === edge1.prev) continue;
-                    if (pt.equalTo(edge1.end) && pt.equalTo(edge2.start) && edge2 === edge1.next) continue;
+                    if (pt.equalTo(edge1.start, options) && pt.equalTo(edge2.end, options) && edge2 === edge1.prev)
+                        continue;
+                    if (pt.equalTo(edge1.end, options) && pt.equalTo(edge2.start, options) && edge2 === edge1.next)
+                        continue;
 
                     int_points.push(pt);
 
@@ -509,12 +514,13 @@ export class Face extends CircularLinkedList<PolygonEdge> {
     /**
      * Returns edge which contains given point
      * @param pt - test point
+     * @param options - comparison options, see {@link ToleranceOptions}
      */
-    findEdgeByPoint(pt: Point): PolygonEdge | undefined {
+    findEdgeByPoint(pt: Point, options?: ToleranceOptions): PolygonEdge | undefined {
         let edgeFound;
         for (const edge of this) {
-            if (pt.equalTo(edge.shape.start)) continue;
-            if (pt.equalTo(edge.shape.end) || edge.shape.contains(pt)) {
+            if (pt.equalTo(edge.shape.start, options)) continue;
+            if (pt.equalTo(edge.shape.end, options) || edge.shape.contains(pt, options)) {
                 edgeFound = edge;
                 break;
             }
@@ -544,4 +550,9 @@ export class Face extends CircularLinkedList<PolygonEdge> {
         svgStr += ` z`;
         return svgStr;
     }
+}
+
+function orientationOfArea(area: number, options?: ToleranceOptions): Orientation {
+    if (EQ_0(area, options)) return ORIENTATION.NOT_ORIENTABLE;
+    return LT(area, 0, options) ? ORIENTATION.CCW : ORIENTATION.CW;
 }
