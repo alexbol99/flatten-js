@@ -21,7 +21,7 @@ import type {Arc} from './arc';
 import type {Rect} from './rect';
 import type {ShapeJSON} from './shape';
 import type {ArcLengthOwner, EdgeShape, MultilineEdge, MultilineEdgeShape} from './edge';
-import type {AnyShape, DistanceResult, PointLike} from '../types';
+import type {AnyShape, DistanceResult, PointLike, ToleranceOptions} from '../types';
 
 /**
  * Class Multiline represent connected path of [edges]{@link Edge}, where each edge may be
@@ -234,12 +234,13 @@ export class Multiline<S extends MultilineEdgeShape = MultilineEdgeShape> extend
      * Split edge and add new vertex, return new edge inserted
      * @param pt - point on edge that will be added as new vertex
      * @param edge - edge to split
+     * @param options - comparison options, see {@link ToleranceOptions}
      */
-    addVertex(pt: Point, edge: Edge<S>): Edge<S> | undefined {
+    addVertex(pt: Point, edge: Edge<S>, options?: ToleranceOptions): Edge<S> | undefined {
         // Issue #267: split the edge with respect to the direction of the multiline.
         // Plain shape.split() does not know that the first ray is traversed from infinity to its origin,
         // and Ray.split() returns a single ray when the point is its origin
-        const shapes = this.splitEdgeShape(edge, pt);
+        const shapes = this.splitEdgeShape(edge, pt, options);
 
         if (shapes[0] === null)
             // point incident to edge start vertex, return previous edge (undefined at the start of the multiline)
@@ -293,20 +294,21 @@ export class Multiline<S extends MultilineEdgeShape = MultilineEdgeShape> extend
      * The original multiline may be restored from the parts with
      * <code>new Multiline([...before.toShapes(), ...after.toShapes()])</code>
      * @param ip - split point, or array of points to be added as new vertices
+     * @param options - comparison options, see {@link ToleranceOptions}
      */
-    split(ip: Point): [this | null, this | null] | [];
-    split(ip: Point[]): this;
-    split(ip: Point | Point[]): [this | null, this | null] | [] | this {
+    split(ip: Point, options?: ToleranceOptions): [this | null, this | null] | [];
+    split(ip: Point[], options?: ToleranceOptions): this;
+    split(ip: Point | Point[], options?: ToleranceOptions): [this | null, this | null] | [] | this {
         // New form (issue #196): split by a single point into two multilines, like other shapes do
         if (isPoint(ip)) {
-            return this.splitByPoint(ip);
+            return this.splitByPoint(ip, options);
         }
 
         // Original form: add points as vertices and return mutated multiline
         for (const pt of ip as Point[]) {
             // A point off the multiline gives undefined, and addVertex() throws TypeError, as in 1.x
-            const edge = this.findEdgeByPoint(pt) as Edge<S>;
-            this.addVertex(pt, edge);
+            const edge = this.findEdgeByPoint(pt, options) as Edge<S>;
+            this.addVertex(pt, edge, options);
         }
         return this;
     }
@@ -314,15 +316,16 @@ export class Multiline<S extends MultilineEdgeShape = MultilineEdgeShape> extend
     /**
      * Split multiline by a point into two new multilines, see {@link Multiline#split}
      * @param pt - split point
+     * @param options - comparison options, see {@link ToleranceOptions}
      * @returns [before, after], or empty array if point does not belong to multiline
      * @internal Helper of split()
      */
-    splitByPoint(pt: Point): [this | null, this | null] | [] {
-        const edge = this.findEdgeByPoint(pt);
+    splitByPoint(pt: Point, options?: ToleranceOptions): [this | null, this | null] | [] {
+        const edge = this.findEdgeByPoint(pt, options);
         if (edge === undefined) return [];
 
         // Split the edge that contains the point into the part before and the part after the point
-        const [head, tail] = this.splitEdgeShape(edge, pt);
+        const [head, tail] = this.splitEdgeShape(edge, pt, options);
 
         // Edges before and after the split edge are copied without changes
         const before: MultilineEdgeShape[] = [];
@@ -347,15 +350,20 @@ export class Multiline<S extends MultilineEdgeShape = MultilineEdgeShape> extend
      * Part is null when the point is incident to the start or to the end of the edge.
      * @param edge - edge of this multiline that contains the point
      * @param pt - split point
+     * @param options - comparison options, see {@link ToleranceOptions}
      * @internal Helper of split() and addVertex()
      */
-    splitEdgeShape(edge: MultilineEdge, pt: Point): [MultilineEdgeShape | null, MultilineEdgeShape | null] {
+    splitEdgeShape(
+        edge: MultilineEdge,
+        pt: Point,
+        options?: ToleranceOptions
+    ): [MultilineEdgeShape | null, MultilineEdgeShape | null] {
         const shape = edge.shape;
 
         if (isLine(shape)) {
             // A line may only be the single edge of the multiline. Line.split(pt) returns two opposite rays:
             // the first one goes from the point back to infinity, the second one goes forward
-            return shape.split(pt) as [Ray, Ray];
+            return shape.split(pt, options) as [Ray, Ray];
         }
 
         if (isRay(shape)) {
@@ -363,17 +371,17 @@ export class Multiline<S extends MultilineEdgeShape = MultilineEdgeShape> extend
                 // The first ray of the multiline is traversed from infinity towards its origin,
                 // which is the start of the next edge. So its origin is the end of the edge,
                 // the part before the point remains a ray and the part after the point is a segment
-                if (shape.pt.equalTo(pt)) return [shape.clone(), null];
+                if (shape.pt.equalTo(pt, options)) return [shape.clone(), null];
                 return [new Ray(pt, shape.norm), new Segment(pt, shape.pt)];
             }
             // The last ray (or the single ray) is traversed from its origin to infinity.
             // Unlike Ray.split(), return null for the empty part to be consistent with segments and arcs
-            if (shape.pt.equalTo(pt)) return [null, shape.clone()];
+            if (shape.pt.equalTo(pt, options)) return [null, shape.clone()];
             return [new Segment(shape.pt, pt), new Ray(pt, shape.norm)];
         }
 
         // Segment or arc: split() already returns [head, tail] with null for empty part
-        return (shape as Segment | Arc).split(pt);
+        return (shape as Segment | Arc).split(pt, options);
     }
 
     /**
@@ -388,9 +396,10 @@ export class Multiline<S extends MultilineEdgeShape = MultilineEdgeShape> extend
      * Resulting multilines keep the direction of the original multiline and are
      * returned in the order they appear along it. The original multiline is not mutated.
      * @param polygon - clipping polygon
+     * @param options - comparison options, see {@link ToleranceOptions}
      * @returns array of multilines inside the polygon, empty if there are none
      */
-    clip(polygon: Polygon): this[] {
+    clip(polygon: Polygon, options?: ToleranceOptions): this[] {
         if (this.isEmpty() || polygon.isEmpty()) return [];
 
         // Intersections are computed and applied per edge rather than collected into one
@@ -406,8 +415,8 @@ export class Multiline<S extends MultilineEdgeShape = MultilineEdgeShape> extend
         };
 
         for (const edge of this) {
-            const ip: Point[] = Intersection.intersectEdge2Polygon(edge, polygon);
-            let pieces = splitShapeByPoints(edge.shape, ip);
+            const ip: Point[] = Intersection.intersectEdge2Polygon(edge, polygon, options);
+            let pieces = splitShapeByPoints(edge.shape, ip, options);
             if (isRay(edge.shape) && edge === this.first && edge !== this.last) {
                 // splitShapeByPoints() returns pieces of a ray from its origin to infinity, but the first ray
                 // of the multiline is traversed from infinity to its origin (see splitEdgeShape()).
@@ -419,7 +428,7 @@ export class Multiline<S extends MultilineEdgeShape = MultilineEdgeShape> extend
             for (const piece of pieces) {
                 // null marks an unbounded piece (tail of a ray or line), always outside a polygon.
                 // setEdgeInclusion() uses ray shooting with library tolerance
-                if (piece !== null && setEdgeInclusion(new Edge(piece), polygon) === INSIDE) {
+                if (piece !== null && setEdgeInclusion(new Edge(piece), polygon, options) === INSIDE) {
                     chain.push(piece);
                 } else {
                     closeChain();
@@ -433,11 +442,12 @@ export class Multiline<S extends MultilineEdgeShape = MultilineEdgeShape> extend
     /**
      * Returns edge which contains given point
      * @param pt
+     * @param options - comparison options, see {@link ToleranceOptions}
      */
-    findEdgeByPoint(pt: Point): Edge<S> | undefined {
+    findEdgeByPoint(pt: Point, options?: ToleranceOptions): Edge<S> | undefined {
         let edgeFound;
         for (const edge of this) {
-            if (edge.shape.contains(pt)) {
+            if (edge.shape.contains(pt, options)) {
                 edgeFound = edge;
                 break;
             }
@@ -450,12 +460,13 @@ export class Multiline<S extends MultilineEdgeShape = MultilineEdgeShape> extend
      * the same result as <code>shape.distanceTo(this)</code> in 1.x. Lets the lower-ranked classes answer
      * <code>distanceTo()</code> by calling back, without importing this class (ADR 0001, section 3).
      * @param shape
+     * @param options - comparison options, see {@link ToleranceOptions}
      * @returns [distance, shortest segment from the shape to this shape]
      * @internal
      */
-    distanceFrom(shape: AnyShape): DistanceResult {
+    distanceFrom(shape: AnyShape, options?: ToleranceOptions): DistanceResult {
         if (isPoint(shape) || isSegment(shape) || isCircle(shape) || isArc(shape)) {
-            return shape2multiline(shape, this);
+            return shape2multiline(shape, this, options);
         }
         // Other shapes are not supported: undefined, as in 1.x
         return undefined as unknown as DistanceResult;
@@ -464,31 +475,32 @@ export class Multiline<S extends MultilineEdgeShape = MultilineEdgeShape> extend
     /**
      * Calculate distance and shortest segment from any shape to multiline
      * @param shape
+     * @param options - comparison options, see {@link ToleranceOptions}
      * @returns [distance, shortest segment from this multiline to the shape]
      */
-    distanceTo(shape: AnyShape): DistanceResult {
+    distanceTo(shape: AnyShape, options?: ToleranceOptions): DistanceResult {
         if (isPoint(shape)) {
-            const [dist, shortest_segment] = shape2multiline(shape, this);
+            const [dist, shortest_segment] = shape2multiline(shape, this, options);
             return adoptDistance(this, [dist, shortest_segment.reverse()]);
         }
 
         if (isLine(shape)) {
-            const [dist, shortest_segment] = shape2multiline(shape, this);
+            const [dist, shortest_segment] = shape2multiline(shape, this, options);
             return adoptDistance(this, [dist, shortest_segment.reverse()]);
         }
 
         if (isCircle(shape)) {
-            const [dist, shortest_segment] = shape2multiline(shape, this);
+            const [dist, shortest_segment] = shape2multiline(shape, this, options);
             return adoptDistance(this, [dist, shortest_segment.reverse()]);
         }
 
         if (isSegment(shape)) {
-            const [dist, shortest_segment] = shape2multiline(shape, this);
+            const [dist, shortest_segment] = shape2multiline(shape, this, options);
             return adoptDistance(this, [dist, shortest_segment.reverse()]);
         }
 
         if (isArc(shape)) {
-            const [dist, shortest_segment] = shape2multiline(shape, this);
+            const [dist, shortest_segment] = shape2multiline(shape, this, options);
             return adoptDistance(this, [dist, shortest_segment.reverse()]);
         }
 
@@ -497,12 +509,12 @@ export class Multiline<S extends MultilineEdgeShape = MultilineEdgeShape> extend
         }
 
         if (isRect(shape)) {
-            const [dist, shortest_segment] = shape2multiline(new Polygon(shape), this);
+            const [dist, shortest_segment] = shape2multiline(new Polygon(shape), this, options);
             return adoptDistance(this, [dist, shortest_segment.reverse()]);
         }
 
         if (isMultiline(shape)) {
-            return adoptDistance(this, multiline2multiline(this, shape));
+            return adoptDistance(this, multiline2multiline(this, shape, options));
         }
 
         reject1xShapes(shape);
@@ -512,26 +524,28 @@ export class Multiline<S extends MultilineEdgeShape = MultilineEdgeShape> extend
     /**
      * Calculate intersection of multiline with other shape
      * @param shape
+     * @param options - comparison options, see {@link ToleranceOptions}
      */
-    intersect(shape: AnyShape): Point[] {
+    intersect(shape: AnyShape, options?: ToleranceOptions): Point[] {
         if (isBox(shape)) {
             throw Errors.BOX_IS_NOT_A_SHAPE;
         }
         if (isMultiline(shape)) {
-            return adoptEach(this, Intersection.intersectMultiline2Multiline(this, shape));
+            return adoptEach(this, Intersection.intersectMultiline2Multiline(this, shape, options));
         } else {
             reject1xShapes(shape);
-            return adoptEach(this, Intersection.intersectShape2Multiline(shape, this));
+            return adoptEach(this, Intersection.intersectShape2Multiline(shape, this, options));
         }
     }
 
     /**
      * Return true if multiline contains the shape: no point of shape lies outside
      * @param shape
+     * @param options - comparison options, see {@link ToleranceOptions}
      */
-    contains(shape: AnyShape): boolean {
+    contains(shape: AnyShape, options?: ToleranceOptions): boolean {
         if (isPoint(shape)) {
-            return this.edges.some(edge => edge.shape.contains(shape));
+            return this.edges.some(edge => edge.shape.contains(shape, options));
         }
 
         reject1xShapes(shape);

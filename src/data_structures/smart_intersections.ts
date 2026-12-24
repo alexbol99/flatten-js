@@ -14,11 +14,11 @@ import type {Face} from '../shapes/face';
 import type {Point} from '../shapes/point';
 import type {Polygon} from '../shapes/polygon';
 import type {Inclusion, Overlap} from '../utils/constants';
-import type {IntersectionPoint, Intersections} from '../types';
+import type {IntersectionPoint, Intersections, ToleranceOptions} from '../types';
 
 /** Polygon or multiline: both split an edge at a point with addVertex() */
 interface VertexContainer {
-    addVertex(pt: Point, edge: MultilineEdge): MultilineEdge;
+    addVertex(pt: Point, edge: MultilineEdge, options?: ToleranceOptions): MultilineEdge;
 }
 
 /** Pair of overlapping boundary chains, one in each polygon */
@@ -59,10 +59,15 @@ export function edgeAfter<E extends MultilineEdge>(int_point: IntersectionPoint<
     return int_point.edge_after;
 }
 
-export function addToIntPoints<E extends MultilineEdge>(edge: E, pt: Point, int_points: IntersectionPoint<E>[]): void {
+export function addToIntPoints<E extends MultilineEdge>(
+    edge: E,
+    pt: Point,
+    int_points: IntersectionPoint<E>[],
+    options?: ToleranceOptions
+): void {
     const id = int_points.length;
     // Segment, Arc and Line give two parts (null for an empty one), Ray gives 0, 1 or 2 parts
-    let shapes = edge.shape.split(pt) as Array<MultilineEdgeShape | null>;
+    let shapes = edge.shape.split(pt, options) as Array<MultilineEdgeShape | null>;
 
     // if (shapes.length < 2) return;
     if (shapes.length === 0) return; // Point does not belong to edge ?
@@ -83,10 +88,10 @@ export function addToIntPoints<E extends MultilineEdge>(edge: E, pt: Point, int_
     }
 
     let is_vertex = Constants.NOT_VERTEX;
-    if (Utils.EQ(len, 0)) {
+    if (Utils.EQ(len, 0, options)) {
         is_vertex |= Constants.START_VERTEX;
     }
-    if (Utils.EQ(len, edge.shape.length)) {
+    if (Utils.EQ(len, edge.shape.length, options)) {
         is_vertex |= Constants.END_VERTEX;
     }
     // Fix intersection point which is end point of the last edge
@@ -100,7 +105,7 @@ export function addToIntPoints<E extends MultilineEdge>(edge: E, pt: Point, int_
         // The leading ray is traversed from infinity towards its origin, where the next edge starts
         // with arc length 0 (see Multiline.setArcLength). Points farther from the origin come first,
         // so splitByIntersections() always splits the part of the ray that still contains the next points
-        arc_length = -edge.shape.start!.distanceTo(pt)[0];
+        arc_length = -edge.shape.start!.distanceTo(pt, options)[0];
     } else {
         arc_length =
             is_vertex & Constants.END_VERTEX && edge.next && edge.next.arc_length === 0 ? 0 : edge.arc_length + len;
@@ -164,7 +169,8 @@ function compareFn(ip1: IntersectionPoint<MultilineEdge>, ip2: IntersectionPoint
 }
 
 export function filterDuplicatedIntersections<E1 extends MultilineEdge, E2 extends MultilineEdge>(
-    intersections: Intersections<E1, E2>
+    intersections: Intersections<E1, E2>,
+    options?: ToleranceOptions
 ): void {
     if (intersections.int_points1.length < 2) return;
 
@@ -182,7 +188,7 @@ export function filterDuplicatedIntersections<E1 extends MultilineEdge, E2 exten
 
         for (let j = i + 1; j < intersections.int_points1_sorted.length; j++) {
             int_point_cur1 = intersections.int_points1_sorted[j];
-            if (!Utils.EQ(int_point_cur1.arc_length, int_point_ref1.arc_length)) {
+            if (!Utils.EQ(int_point_cur1.arc_length, int_point_ref1.arc_length, options)) {
                 break;
             }
             if (int_point_cur1.id === -1) continue;
@@ -213,7 +219,7 @@ export function filterDuplicatedIntersections<E1 extends MultilineEdge, E2 exten
 
         if (
             int_point_ref2.id === -1 /* can't be reference if already deleted */ ||
-            !Utils.EQ(int_point_cur2.arc_length, int_point_ref2.arc_length)
+            !Utils.EQ(int_point_cur2.arc_length, int_point_ref2.arc_length, options)
         ) {
             int_point_ref2 = int_point_cur2;
             int_point_ref1 = intersections.int_points1[int_point_ref2.id];
@@ -275,8 +281,13 @@ export function initializeInclusionFlags(int_points: IntersectionPoint<Multiline
  * (1.x <code>Edge.setInclusion</code>.)
  * @param edge
  * @param polygon
+ * @param options - comparison options, see {@link ToleranceOptions}
  */
-export function setEdgeInclusion(edge: Edge<MultilineEdgeShape>, polygon: Polygon): Inclusion {
+export function setEdgeInclusion(
+    edge: Edge<MultilineEdgeShape>,
+    polygon: Polygon,
+    options?: ToleranceOptions
+): Inclusion {
     if (edge.bv !== undefined) return edge.bv;
 
     if (isLine(edge.shape) || isRay(edge.shape)) {
@@ -286,10 +297,10 @@ export function setEdgeInclusion(edge: Edge<MultilineEdgeShape>, polygon: Polygo
 
     // A segment or an arc (lines and rays returned above): both ends are set
     if (edge.bvStart === undefined) {
-        edge.bvStart = ray_shoot(polygon, edge.start!);
+        edge.bvStart = ray_shoot(polygon, edge.start!, options);
     }
     if (edge.bvEnd === undefined) {
-        edge.bvEnd = ray_shoot(polygon, edge.end!);
+        edge.bvEnd = ray_shoot(polygon, edge.end!, options);
     }
     /* At least one end outside - the whole edge outside */
     if (edge.bvStart === Constants.OUTSIDE || edge.bvEnd == Constants.OUTSIDE) {
@@ -301,7 +312,7 @@ export function setEdgeInclusion(edge: Edge<MultilineEdgeShape>, polygon: Polygo
     }
     /* Both are boundary - check the middle point */
     else {
-        edge.bv = ray_shoot(polygon, edge.middle());
+        edge.bv = ray_shoot(polygon, edge.middle(), options);
     }
     return edge.bv;
 }
@@ -311,23 +322,32 @@ export function setEdgeInclusion(edge: Edge<MultilineEdgeShape>, polygon: Polygo
  * A flag already set by a previous chain is kept. (1.x <code>Edge.setOverlap</code>.)
  * @param edge1
  * @param edge2
+ * @param options - comparison options, see {@link ToleranceOptions}
  */
-export function setEdgeOverlap(edge1: Edge<MultilineEdgeShape>, edge2: Edge<MultilineEdgeShape>): void {
-    const flag = Edge.getOverlap(edge1.shape, edge2.shape);
+export function setEdgeOverlap(
+    edge1: Edge<MultilineEdgeShape>,
+    edge2: Edge<MultilineEdgeShape>,
+    options?: ToleranceOptions
+): void {
+    const flag = Edge.getOverlap(edge1.shape, edge2.shape, options);
 
     /* Do not update overlap flag if already set on previous chain */
     if (edge1.overlap === undefined) edge1.overlap = flag;
     if (edge2.overlap === undefined) edge2.overlap = flag;
 }
 
-export function calculateInclusionFlags(int_points: IntersectionPoint<MultilineEdge>[], polygon: Polygon): void {
+export function calculateInclusionFlags(
+    int_points: IntersectionPoint<MultilineEdge>[],
+    polygon: Polygon,
+    options?: ToleranceOptions
+): void {
     for (const int_point of int_points) {
-        if (int_point.edge_before) setEdgeInclusion(int_point.edge_before, polygon);
-        if (int_point.edge_after) setEdgeInclusion(int_point.edge_after, polygon);
+        if (int_point.edge_before) setEdgeInclusion(int_point.edge_before, polygon, options);
+        if (int_point.edge_after) setEdgeInclusion(int_point.edge_after, polygon, options);
     }
 }
 
-export function setOverlappingFlags(intersections: Intersections<PolygonEdge>): void {
+export function setOverlappingFlags(intersections: Intersections<PolygonEdge>, options?: ToleranceOptions): void {
     // Keep the order along polygon1, but consider each pair of faces separately.
     // A contact with another face must not interrupt an overlapping boundary.
     const facePairs = new Map<
@@ -361,16 +381,28 @@ export function setOverlappingFlags(intersections: Intersections<PolygonEdge>): 
             for (let i = 0; i < pools.length; i++) {
                 for (const [from1, from2] of pools[i]) {
                     for (const [to1, to2] of pools[(i + 1) % pools.length]) {
-                        const chain1 = boundaryChain(from1.edge_after, to1.edge_before);
+                        const chain1 = boundaryChain(from1.edge_after, to1.edge_before, undefined, undefined, options);
                         if (!chain1) continue;
 
-                        const same = boundaryChain(from2.edge_after, to2.edge_before, chain1[0].shape);
-                        if (same && matchingBoundaryChains(chain1, same, false)) {
+                        const same = boundaryChain(
+                            from2.edge_after,
+                            to2.edge_before,
+                            chain1[0].shape,
+                            undefined,
+                            options
+                        );
+                        if (same && matchingBoundaryChains(chain1, same, false, options)) {
                             matches.push({chain1, chain2: same, flag: Constants.OVERLAP_SAME});
                             continue;
                         }
-                        const opposite = boundaryChain(to2.edge_after, from2.edge_before, chain1[0].shape, true);
-                        if (opposite && matchingBoundaryChains(chain1, opposite, true)) {
+                        const opposite = boundaryChain(
+                            to2.edge_after,
+                            from2.edge_before,
+                            chain1[0].shape,
+                            true,
+                            options
+                        );
+                        if (opposite && matchingBoundaryChains(chain1, opposite, true, options)) {
                             matches.push({chain1, chain2: opposite, flag: Constants.OVERLAP_OPPOSITE});
                         }
                     }
@@ -400,7 +432,7 @@ export function setOverlappingFlags(intersections: Intersections<PolygonEdge>): 
             (ambiguousFaces.has(chain1[0].face) || ambiguousFaces.has(chain2[0].face))
         )
             continue;
-        markOverlappingChains(chain1, chain2, flag);
+        markOverlappingChains(chain1, chain2, flag, options);
     }
 }
 
@@ -408,7 +440,8 @@ function boundaryChain(
     first: PolygonEdge | undefined,
     last: PolygonEdge | undefined,
     referenceShape?: EdgeShape,
-    reverse = false
+    reverse = false,
+    options?: ToleranceOptions
 ): PolygonEdge[] | undefined {
     if (!first || !last || first.bv !== Constants.BOUNDARY || last.bv !== Constants.BOUNDARY) {
         return undefined;
@@ -420,8 +453,8 @@ function boundaryChain(
         const length = Math.min(referenceShape.length, candidate.length);
         if (
             length > 0 &&
-            (!referenceShape.start.equalTo(candidate.start) ||
-                !referenceShape.pointAtLength(length / 2)!.equalTo(candidate.pointAtLength(length / 2)!))
+            (!referenceShape.start.equalTo(candidate.start, options) ||
+                !referenceShape.pointAtLength(length / 2)!.equalTo(candidate.pointAtLength(length / 2)!, options))
         ) {
             return undefined;
         }
@@ -437,7 +470,12 @@ function boundaryChain(
     return undefined;
 }
 
-function matchingBoundaryChains(chain1: PolygonEdge[], chain2: PolygonEdge[], reverse: boolean): boolean {
+function matchingBoundaryChains(
+    chain1: PolygonEdge[],
+    chain2: PolygonEdge[],
+    reverse: boolean,
+    options?: ToleranceOptions
+): boolean {
     const shapes1: EdgeShape[] = chain1.map(edge => edge.shape).filter(shape => shape.length > 0);
     const shapes2: EdgeShape[] = (
         reverse
@@ -457,21 +495,23 @@ function matchingBoundaryChains(chain1: PolygonEdge[], chain2: PolygonEdge[], re
     while (shape1 && shape2) {
         // Coordinate-wise equality can hold even when lengths differ by more
         // than the tolerance. Accept that match before attempting a split.
-        if (Edge.getOverlap(shape1, shape2) === Constants.OVERLAP_SAME) {
+        if (Edge.getOverlap(shape1, shape2, options) === Constants.OVERLAP_SAME) {
             shape1 = shapes1[++i];
             shape2 = shapes2[++j];
-        } else if (Utils.EQ(shape1.length, shape2.length)) {
+        } else if (Utils.EQ(shape1.length, shape2.length, options)) {
             return false;
         } else if (shape1.length < shape2.length) {
-            if (!shape2.contains(shape1.end)) return false;
-            const [prefix, remainder]: [EdgeShape | null, EdgeShape | null] = shape2.split(shape1.end);
-            if (!prefix || !remainder || Edge.getOverlap(shape1, prefix) !== Constants.OVERLAP_SAME) return false;
+            if (!shape2.contains(shape1.end, options)) return false;
+            const [prefix, remainder]: [EdgeShape | null, EdgeShape | null] = shape2.split(shape1.end, options);
+            if (!prefix || !remainder || Edge.getOverlap(shape1, prefix, options) !== Constants.OVERLAP_SAME)
+                return false;
             shape1 = shapes1[++i];
             shape2 = remainder;
         } else {
-            if (!shape1.contains(shape2.end)) return false;
-            const [prefix, remainder]: [EdgeShape | null, EdgeShape | null] = shape1.split(shape2.end);
-            if (!prefix || !remainder || Edge.getOverlap(prefix, shape2) !== Constants.OVERLAP_SAME) return false;
+            if (!shape1.contains(shape2.end, options)) return false;
+            const [prefix, remainder]: [EdgeShape | null, EdgeShape | null] = shape1.split(shape2.end, options);
+            if (!prefix || !remainder || Edge.getOverlap(prefix, shape2, options) !== Constants.OVERLAP_SAME)
+                return false;
             shape1 = remainder;
             shape2 = shapes2[++j];
         }
@@ -479,9 +519,14 @@ function matchingBoundaryChains(chain1: PolygonEdge[], chain2: PolygonEdge[], re
     return !shape1 && !shape2;
 }
 
-function markOverlappingChains(chain1: PolygonEdge[], chain2: PolygonEdge[], flag: Overlap): void {
+function markOverlappingChains(
+    chain1: PolygonEdge[],
+    chain2: PolygonEdge[],
+    flag: Overlap,
+    options?: ToleranceOptions
+): void {
     if (chain1.length === 1 && chain2.length === 1) {
-        setEdgeOverlap(chain1[0], chain2[0]);
+        setEdgeOverlap(chain1[0], chain2[0], options);
         return;
     }
     // Removal still operates between all intersection points, so every edge in
@@ -496,7 +541,8 @@ function markOverlappingChains(chain1: PolygonEdge[], chain2: PolygonEdge[], fla
 export function intPointsPoolCount(
     int_points: IntersectionPoint<MultilineEdge>[],
     cur_int_point_num: number,
-    cur_face: Face | undefined
+    cur_face: Face | undefined,
+    options?: ToleranceOptions
 ): number {
     let int_point_next: IntersectionPoint<MultilineEdge>;
 
@@ -515,7 +561,7 @@ export function intPointsPoolCount(
         int_point_next = int_points[i];
 
         if (!(
-            int_point_next.pt.equalTo(int_point_current.pt) &&
+            int_point_next.pt.equalTo(int_point_current.pt, options) &&
             int_point_next.edge_before === int_point_current.edge_before &&
             int_point_next.edge_after === int_point_current.edge_after
         )) {
@@ -527,9 +573,21 @@ export function intPointsPoolCount(
     return int_points_pool_num;
 }
 
-export function splitByIntersections(polygon: Polygon, int_points: IntersectionPoint<PolygonEdge>[] | undefined): void;
-export function splitByIntersections(polygon: Multiline, int_points: IntersectionPoint[] | undefined): void;
-export function splitByIntersections(polygon: Polygon | Multiline, int_points: IntersectionPoint[] | undefined): void {
+export function splitByIntersections(
+    polygon: Polygon,
+    int_points: IntersectionPoint<PolygonEdge>[] | undefined,
+    options?: ToleranceOptions
+): void;
+export function splitByIntersections(
+    polygon: Multiline,
+    int_points: IntersectionPoint[] | undefined,
+    options?: ToleranceOptions
+): void;
+export function splitByIntersections(
+    polygon: Polygon | Multiline,
+    int_points: IntersectionPoint[] | undefined,
+    options?: ToleranceOptions
+): void {
     if (!int_points) return;
     for (const int_point of int_points) {
         // Every point refers to its edge until the split
@@ -541,10 +599,10 @@ export function splitByIntersections(polygon: Polygon | Multiline, int_points: I
         const edgeStart = leadingRay ? undefined : edge.shape.start;
         const edgeEnd = leadingRay ? edge.shape.start : edge.shape.end;
         int_point.is_vertex = Constants.NOT_VERTEX;
-        if (edgeStart && edgeStart.equalTo(int_point.pt)) {
+        if (edgeStart && edgeStart.equalTo(int_point.pt, options)) {
             int_point.is_vertex |= Constants.START_VERTEX;
         }
-        if (edgeEnd && edgeEnd.equalTo(int_point.pt)) {
+        if (edgeEnd && edgeEnd.equalTo(int_point.pt, options)) {
             int_point.is_vertex |= Constants.END_VERTEX;
         }
 
@@ -561,7 +619,7 @@ export function splitByIntersections(polygon: Polygon | Multiline, int_points: I
             continue;
         }
 
-        const newEdge = (polygon as VertexContainer).addVertex(int_point.pt, edge);
+        const newEdge = (polygon as VertexContainer).addVertex(int_point.pt, edge, options);
         int_point.edge_before = newEdge;
     }
 

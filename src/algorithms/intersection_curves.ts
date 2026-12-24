@@ -11,16 +11,17 @@ import type {Arc} from '../shapes/arc';
 import type {Point} from '../shapes/point';
 import type {Ray} from '../shapes/ray';
 import type {Segment} from '../shapes/segment';
+import type {ToleranceOptions} from '../types';
 
-export function intersectLine2Circle(line: Line, circle: Circle): Point[] {
+export function intersectLine2Circle(line: Line, circle: Circle, options?: ToleranceOptions): Point[] {
     const ip: Point[] = [];
-    const prj = circle.pc.projectionOn(line); // projection of circle center on a line
-    const dist = circle.pc.distanceTo(prj)[0]; // distance from circle center to projection
+    const prj = circle.pc.projectionOn(line, options); // projection of circle center on a line
+    const dist = circle.pc.distanceTo(prj, options)[0]; // distance from circle center to projection
 
-    if (EQ(dist, circle.r)) {
+    if (EQ(dist, circle.r, options)) {
         // line tangent to circle - return single intersection point
         ip.push(prj);
-    } else if (LT(dist, circle.r)) {
+    } else if (LT(dist, circle.r, options)) {
         // return two intersection points
         const delta = Math.sqrt(circle.r * circle.r - dist * dist);
         let v_trans: Vector, pt: Point;
@@ -36,17 +37,17 @@ export function intersectLine2Circle(line: Line, circle: Circle): Point[] {
     return ip;
 }
 
-export function intersectLine2Arc(line: Line, arc: Arc): Point[] {
+export function intersectLine2Arc(line: Line, arc: Arc, options?: ToleranceOptions): Point[] {
     const ip: Point[] = [];
 
-    if (intersectLine2Box(line, arc.box).length === 0) {
+    if (intersectLine2Box(line, arc.box, options).length === 0) {
         return ip;
     }
 
     const circle = new Circle(arc.pc, arc.r);
-    const ip_tmp = intersectLine2Circle(line, circle);
+    const ip_tmp = intersectLine2Circle(line, circle, options);
     for (const pt of ip_tmp) {
-        if (pt.on(arc)) {
+        if (pt.on(arc, options)) {
             ip.push(pt);
         }
     }
@@ -54,25 +55,25 @@ export function intersectLine2Arc(line: Line, arc: Arc): Point[] {
     return ip;
 }
 
-export function intersectSegment2Circle(segment: Segment, circle: Circle): Point[] {
+export function intersectSegment2Circle(segment: Segment, circle: Circle, options?: ToleranceOptions): Point[] {
     const ips: Point[] = [];
 
     // Special case of zero length segment
-    if (segment.isZeroLength()) {
-        const [dist] = segment.ps.distanceTo(circle.pc);
-        if (EQ(dist, circle.r)) {
+    if (segment.isZeroLength(options)) {
+        const [dist] = segment.ps.distanceTo(circle.pc, options);
+        if (EQ(dist, circle.r, options)) {
             ips.push(segment.ps);
         }
         return ips;
     }
 
     // Non zero-length segment
-    const line = new Line(segment.ps, segment.pe);
+    const line = new Line(segment.ps, segment.pe, options);
 
-    const ips_tmp = intersectLine2Circle(line, circle);
+    const ips_tmp = intersectLine2Circle(line, circle, options);
 
     for (const ip of ips_tmp) {
-        if (ip.on(segment)) {
+        if (ip.on(segment, options)) {
             ips.push(ip);
         }
     }
@@ -80,32 +81,32 @@ export function intersectSegment2Circle(segment: Segment, circle: Circle): Point
     return ips;
 }
 
-export function intersectSegment2Arc(segment: Segment, arc: Arc): Point[] {
+export function intersectSegment2Arc(segment: Segment, arc: Arc, options?: ToleranceOptions): Point[] {
     const ip: Point[] = [];
 
     // Special case of zero-length segment
-    if (segment.isZeroLength()) {
-        if (segment.ps.on(arc)) {
+    if (segment.isZeroLength(options)) {
+        if (segment.ps.on(arc, options)) {
             ip.push(segment.ps);
         }
         return ip;
     }
 
     // Non-zero length segment
-    const line = new Line(segment.ps, segment.pe);
+    const line = new Line(segment.ps, segment.pe, options);
     const circle = new Circle(arc.pc, arc.r);
 
-    const ip_tmp = intersectLine2Circle(line, circle);
+    const ip_tmp = intersectLine2Circle(line, circle, options);
 
     for (const pt of ip_tmp) {
-        if (pt.on(segment) && pt.on(arc)) {
+        if (pt.on(segment, options) && pt.on(arc, options)) {
             ip.push(pt);
         }
     }
     return ip;
 }
 
-export function intersectCircle2Circle(circle1: Circle, circle2: Circle): Point[] {
+export function intersectCircle2Circle(circle1: Circle, circle2: Circle, options?: ToleranceOptions): Point[] {
     const ip: Point[] = [];
 
     const vec = new Vector(circle1.pc, circle2.pc);
@@ -114,21 +115,21 @@ export function intersectCircle2Circle(circle1: Circle, circle2: Circle): Point[
     const r2 = circle2.r;
 
     // Degenerated circle
-    if (EQ_0(r1) || EQ_0(r2)) return ip;
+    if (EQ_0(r1, options) || EQ_0(r2, options)) return ip;
 
     // In case of equal circles return one leftmost point
-    if (EQ_0(vec.x) && EQ_0(vec.y) && EQ(r1, r2)) {
+    if (EQ_0(vec.x, options) && EQ_0(vec.y, options) && EQ(r1, r2, options)) {
         ip.push(circle1.pc.translate(-r1, 0));
         return ip;
     }
 
-    const dist = circle1.pc.distanceTo(circle2.pc)[0];
+    const dist = circle1.pc.distanceTo(circle2.pc, options)[0];
 
-    if (GT(dist, r1 + r2))
+    if (GT(dist, r1 + r2, options))
         // circles too far, no intersections
         return ip;
 
-    if (LT(dist, Math.abs(r1 - r2)))
+    if (LT(dist, Math.abs(r1 - r2), options))
         // one circle is contained within another, no intersections
         return ip;
 
@@ -140,8 +141,8 @@ export function intersectCircle2Circle(circle1: Circle, circle2: Circle): Point[
 
     // Case of touching from outside or from inside - single intersection point
     // The point lies towards circle2's center, unless circle1 is the inner circle
-    const touchingOutside = EQ(dist, r1 + r2);
-    if (touchingOutside || EQ(dist, Math.abs(r1 - r2))) {
+    const touchingOutside = EQ(dist, r1 + r2, options);
+    if (touchingOutside || EQ(dist, Math.abs(r1 - r2), options)) {
         const dir = touchingOutside || r1 > r2 ? 1 : -1;
         pt = circle1.pc.translate(dir * r1 * vec.x, dir * r1 * vec.y);
         ip.push(pt);
@@ -170,89 +171,91 @@ export function intersectCircle2Circle(circle1: Circle, circle2: Circle): Point[
     return ip;
 }
 
-export function intersectCircle2Box(circle: Circle, box: BoxLike): Point[] {
+export function intersectCircle2Box(circle: Circle, box: BoxLike, options?: ToleranceOptions): Point[] {
     const ips: Point[] = [];
     for (const seg of boxToSegments(box)) {
-        ips.push(...intersectSegment2Circle(seg, circle));
+        ips.push(...intersectSegment2Circle(seg, circle, options));
     }
     // Adjacent sides share a corner, so an intersection at a corner is found twice
-    return uniquePoints(ips);
+    return uniquePoints(ips, options);
 }
 
-export function intersectArc2Arc(arc1: Arc, arc2: Arc): Point[] {
+export function intersectArc2Arc(arc1: Arc, arc2: Arc, options?: ToleranceOptions): Point[] {
     const ip: Point[] = [];
 
     // Special case: overlapping arcs
     // May return up to 4 intersection points
-    if (arc1.pc.equalTo(arc2.pc) && EQ(arc1.r, arc2.r)) {
+    if (arc1.pc.equalTo(arc2.pc, options) && EQ(arc1.r, arc2.r, options)) {
         let pt: Point;
 
         pt = arc1.start;
-        if (pt.on(arc2)) ip.push(pt);
+        if (pt.on(arc2, options)) ip.push(pt);
 
         pt = arc1.end;
-        if (pt.on(arc2)) ip.push(pt);
+        if (pt.on(arc2, options)) ip.push(pt);
 
         pt = arc2.start;
-        if (pt.on(arc1)) ip.push(pt);
+        if (pt.on(arc1, options)) ip.push(pt);
 
         pt = arc2.end;
-        if (pt.on(arc1)) ip.push(pt);
+        if (pt.on(arc1, options)) ip.push(pt);
 
         // Endpoints of the two arcs may coincide (e.g. equal arcs, or arcs touching
         // at an end), and a full-circle arc has start equal to end
-        return uniquePoints(ip);
+        return uniquePoints(ip, options);
     }
 
     // Common case
     const circle1 = new Circle(arc1.pc, arc1.r);
     const circle2 = new Circle(arc2.pc, arc2.r);
-    const ip_tmp = circle1.intersect(circle2);
+    const ip_tmp = circle1.intersect(circle2, options);
     for (const pt of ip_tmp) {
-        if (pt.on(arc1) && pt.on(arc2)) {
+        if (pt.on(arc1, options) && pt.on(arc2, options)) {
             ip.push(pt);
         }
     }
     return ip;
 }
 
-export function intersectArc2Circle(arc: Arc, circle: Circle): Point[] {
+export function intersectArc2Circle(arc: Arc, circle: Circle, options?: ToleranceOptions): Point[] {
     const ip: Point[] = [];
 
     // Case when arc center incident to circle center
     // Return arc's end points as 2 intersection points
-    if (circle.pc.equalTo(arc.pc) && EQ(circle.r, arc.r)) {
+    if (circle.pc.equalTo(arc.pc, options) && EQ(circle.r, arc.r, options)) {
         ip.push(arc.start);
         ip.push(arc.end);
         // A full-circle arc has start equal to end
-        return uniquePoints(ip);
+        return uniquePoints(ip, options);
     }
 
     // Common case
     const circle1 = circle;
     const circle2 = new Circle(arc.pc, arc.r);
-    const ip_tmp = intersectCircle2Circle(circle1, circle2);
+    const ip_tmp = intersectCircle2Circle(circle1, circle2, options);
     for (const pt of ip_tmp) {
-        if (pt.on(arc)) {
+        if (pt.on(arc, options)) {
             ip.push(pt);
         }
     }
     return ip;
 }
 
-export function intersectArc2Box(arc: Arc, box: BoxLike): Point[] {
+export function intersectArc2Box(arc: Arc, box: BoxLike, options?: ToleranceOptions): Point[] {
     const ips: Point[] = [];
     for (const seg of boxToSegments(box)) {
-        ips.push(...intersectSegment2Arc(seg, arc));
+        ips.push(...intersectSegment2Arc(seg, arc, options));
     }
     // Adjacent sides share a corner, so an intersection at a corner is found twice
-    return uniquePoints(ips);
+    return uniquePoints(ips, options);
 }
 
-export function intersectRay2Arc(ray: Ray, arc: Arc): Point[] {
-    return intersectLine2Arc(createLineFromRay(ray), arc).filter(pt => ray.contains(pt));
+export function intersectRay2Arc(ray: Ray, arc: Arc, options?: ToleranceOptions): Point[] {
+    return intersectLine2Arc(createLineFromRay(ray, options), arc, options).filter(pt => ray.contains(pt, options));
 }
 
-export function intersectRay2Circle(ray: Ray, circle: Circle): Point[] {
-    return intersectLine2Circle(createLineFromRay(ray), circle).filter(pt => ray.contains(pt));
+export function intersectRay2Circle(ray: Ray, circle: Circle, options?: ToleranceOptions): Point[] {
+    return intersectLine2Circle(createLineFromRay(ray, options), circle, options).filter(pt =>
+        ray.contains(pt, options)
+    );
 }

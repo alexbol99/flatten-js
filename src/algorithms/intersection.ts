@@ -4,7 +4,7 @@
  */
 
 import {isArc, isLine, isSegment} from '../utils/kind';
-import {getTolerance} from '../utils/utils';
+import {searchMargin} from '../utils/utils';
 import {
     intersectSegment2Line,
     intersectSegment2Segment,
@@ -59,58 +59,62 @@ import type {Point} from '../shapes/point';
 import type {Polygon} from '../shapes/polygon';
 import type {Ray} from '../shapes/ray';
 import type {Segment} from '../shapes/segment';
-import type {AnyShape, IntersectHook} from '../types';
+import type {AnyShape, IntersectHook, ToleranceOptions} from '../types';
 
 // The edge is a polygon edge: its shape is a segment or an arc
-export function intersectEdge2Segment(edge: Edge, segment: Segment): Point[] {
+export function intersectEdge2Segment(edge: Edge, segment: Segment, options?: ToleranceOptions): Point[] {
     return edge.isSegment
-        ? intersectSegment2Segment(edge.shape as Segment, segment)
-        : intersectSegment2Arc(segment, edge.shape as Arc);
+        ? intersectSegment2Segment(edge.shape as Segment, segment, options)
+        : intersectSegment2Arc(segment, edge.shape as Arc, options);
 }
 
-export function intersectEdge2Arc(edge: Edge, arc: Arc): Point[] {
-    return edge.isSegment ? intersectSegment2Arc(edge.shape as Segment, arc) : intersectArc2Arc(edge.shape as Arc, arc);
-}
-
-export function intersectEdge2Line(edge: Edge, line: Line): Point[] {
+export function intersectEdge2Arc(edge: Edge, arc: Arc, options?: ToleranceOptions): Point[] {
     return edge.isSegment
-        ? intersectSegment2Line(edge.shape as Segment, line)
-        : intersectLine2Arc(line, edge.shape as Arc);
+        ? intersectSegment2Arc(edge.shape as Segment, arc, options)
+        : intersectArc2Arc(edge.shape as Arc, arc, options);
 }
 
-export function intersectEdge2Ray(edge: Edge, ray: Ray): Point[] {
-    return edge.isSegment ? intersectRay2Segment(ray, edge.shape as Segment) : intersectRay2Arc(ray, edge.shape as Arc);
-}
-
-export function intersectEdge2Circle(edge: Edge, circle: Circle): Point[] {
+export function intersectEdge2Line(edge: Edge, line: Line, options?: ToleranceOptions): Point[] {
     return edge.isSegment
-        ? intersectSegment2Circle(edge.shape as Segment, circle)
-        : intersectArc2Circle(edge.shape as Arc, circle);
+        ? intersectSegment2Line(edge.shape as Segment, line, options)
+        : intersectLine2Arc(line, edge.shape as Arc, options);
 }
 
-export function intersectSegment2Polygon(segment: Segment, polygon: Polygon): Point[] {
+export function intersectEdge2Ray(edge: Edge, ray: Ray, options?: ToleranceOptions): Point[] {
+    return edge.isSegment
+        ? intersectRay2Segment(ray, edge.shape as Segment, options)
+        : intersectRay2Arc(ray, edge.shape as Arc, options);
+}
+
+export function intersectEdge2Circle(edge: Edge, circle: Circle, options?: ToleranceOptions): Point[] {
+    return edge.isSegment
+        ? intersectSegment2Circle(edge.shape as Segment, circle, options)
+        : intersectArc2Circle(edge.shape as Arc, circle, options);
+}
+
+export function intersectSegment2Polygon(segment: Segment, polygon: Polygon, options?: ToleranceOptions): Point[] {
     const ip: Point[] = [];
 
     for (const edge of polygon.edges) {
-        ip.push(...intersectEdge2Segment(edge, segment));
+        ip.push(...intersectEdge2Segment(edge, segment, options));
     }
 
     // Adjacent edges share a vertex, so an intersection at a vertex is found twice
-    return uniquePoints(ip);
+    return uniquePoints(ip, options);
 }
 
-export function intersectArc2Polygon(arc: Arc, polygon: Polygon): Point[] {
+export function intersectArc2Polygon(arc: Arc, polygon: Polygon, options?: ToleranceOptions): Point[] {
     const ip: Point[] = [];
 
     for (const edge of polygon.edges) {
-        ip.push(...intersectEdge2Arc(edge, arc));
+        ip.push(...intersectEdge2Arc(edge, arc, options));
     }
 
     // Adjacent edges share a vertex, so an intersection at a vertex is found twice
-    return uniquePoints(ip);
+    return uniquePoints(ip, options);
 }
 
-export function intersectLine2Polygon(line: Line, polygon: Polygon): Point[] {
+export function intersectLine2Polygon(line: Line, polygon: Polygon, options?: ToleranceOptions): Point[] {
     const ip: Point[] = [];
 
     if (polygon.isEmpty()) {
@@ -118,13 +122,13 @@ export function intersectLine2Polygon(line: Line, polygon: Polygon): Point[] {
     }
 
     for (const edge of polygon.edges) {
-        ip.push(...intersectEdge2Line(edge, line));
+        ip.push(...intersectEdge2Line(edge, line, options));
     }
 
-    return line.sortPoints(uniquePoints(ip));
+    return line.sortPoints(uniquePoints(ip, options));
 }
 
-export function intersectCircle2Polygon(circle: Circle, polygon: Polygon): Point[] {
+export function intersectCircle2Polygon(circle: Circle, polygon: Polygon, options?: ToleranceOptions): Point[] {
     const ip: Point[] = [];
 
     if (polygon.isEmpty()) {
@@ -132,33 +136,33 @@ export function intersectCircle2Polygon(circle: Circle, polygon: Polygon): Point
     }
 
     for (const edge of polygon.edges) {
-        ip.push(...intersectEdge2Circle(edge, circle));
+        ip.push(...intersectEdge2Circle(edge, circle, options));
     }
 
     // Adjacent edges share a vertex, so an intersection at a vertex is found twice
-    return uniquePoints(ip);
+    return uniquePoints(ip, options);
 }
 
 // edge1 is an edge of a polygon or a multiline, edge2 is a polygon edge
-export function intersectEdge2Edge(edge1: MultilineEdge, edge2: Edge): Point[] {
+export function intersectEdge2Edge(edge1: MultilineEdge, edge2: Edge, options?: ToleranceOptions): Point[] {
     if (edge1.isSegment) {
-        return intersectEdge2Segment(edge2, edge1.shape as Segment);
+        return intersectEdge2Segment(edge2, edge1.shape as Segment, options);
     } else if (edge1.isArc) {
-        return intersectEdge2Arc(edge2, edge1.shape as Arc);
+        return intersectEdge2Arc(edge2, edge1.shape as Arc, options);
     } else if (edge1.isLine) {
-        return intersectEdge2Line(edge2, edge1.shape as Line);
+        return intersectEdge2Line(edge2, edge1.shape as Line, options);
     } else if (edge1.isRay) {
-        return intersectEdge2Ray(edge2, edge1.shape as Ray);
+        return intersectEdge2Ray(edge2, edge1.shape as Ray, options);
     }
     return [];
 }
 
-export function intersectEdge2Polygon(edge: MultilineEdge, polygon: Polygon): Point[] {
+export function intersectEdge2Polygon(edge: MultilineEdge, polygon: Polygon, options?: ToleranceOptions): Point[] {
     const ip: Point[] = [];
 
     // Box tests are exact: extend the edge box by the tolerance so that edges which
     // touch within DP_TOL are still tested for intersection (issue #207)
-    const box = edge.shape.box.extend(getTolerance());
+    const box = edge.shape.box.extend(searchMargin(options));
 
     if (polygon.isEmpty() || box.not_intersect(polygon.box)) {
         return ip;
@@ -167,14 +171,18 @@ export function intersectEdge2Polygon(edge: MultilineEdge, polygon: Polygon): Po
     const resp_edges = polygon.edges.search(box);
 
     for (const resp_edge of resp_edges) {
-        ip.push(...intersectEdge2Edge(edge, resp_edge));
+        ip.push(...intersectEdge2Edge(edge, resp_edge, options));
     }
 
     // Adjacent polygon edges share a vertex, so an intersection at a vertex is found twice
-    return uniquePoints(ip);
+    return uniquePoints(ip, options);
 }
 
-export function intersectMultiline2Polygon(multiline: Multiline, polygon: Polygon): Point[] {
+export function intersectMultiline2Polygon(
+    multiline: Multiline,
+    polygon: Polygon,
+    options?: ToleranceOptions
+): Point[] {
     const ip: Point[] = [];
 
     if (polygon.isEmpty() || multiline.size === 0) {
@@ -183,14 +191,14 @@ export function intersectMultiline2Polygon(multiline: Multiline, polygon: Polygo
 
     for (const edge of multiline) {
         // Accumulate with push: re-spreading the whole array for every edge was O(n^2)
-        for (const pt of intersectEdge2Polygon(edge, polygon)) ip.push(pt);
+        for (const pt of intersectEdge2Polygon(edge, polygon, options)) ip.push(pt);
     }
 
     // Adjacent multiline edges share a vertex, so a vertex on the polygon boundary is found twice
-    return uniquePoints(ip);
+    return uniquePoints(ip, options);
 }
 
-export function intersectPolygon2Polygon(polygon1: Polygon, polygon2: Polygon): Point[] {
+export function intersectPolygon2Polygon(polygon1: Polygon, polygon2: Polygon, options?: ToleranceOptions): Point[] {
     const ip: Point[] = [];
 
     if (polygon1.isEmpty() || polygon2.isEmpty()) {
@@ -198,63 +206,69 @@ export function intersectPolygon2Polygon(polygon1: Polygon, polygon2: Polygon): 
     }
 
     // Polygons touching within DP_TOL may have exactly disjoint boxes (issue #207)
-    if (polygon1.box.extend(getTolerance()).not_intersect(polygon2.box)) {
+    if (polygon1.box.extend(searchMargin(options)).not_intersect(polygon2.box)) {
         return ip;
     }
 
     for (const edge1 of polygon1.edges) {
         // Accumulate with push: re-spreading the whole array for every edge was O(n^2)
-        for (const pt of intersectEdge2Polygon(edge1, polygon2)) ip.push(pt);
+        for (const pt of intersectEdge2Polygon(edge1, polygon2, options)) ip.push(pt);
     }
 
     // Adjacent edges of polygon1 share a vertex, so a vertex on polygon2 boundary is found twice
-    return uniquePoints(ip);
+    return uniquePoints(ip, options);
 }
 
-export function intersectShape2Polygon(shape: AnyShape, polygon: Polygon): Point[] {
+export function intersectShape2Polygon(shape: AnyShape, polygon: Polygon, options?: ToleranceOptions): Point[] {
     if (isLine(shape)) {
-        return intersectLine2Polygon(shape, polygon);
+        return intersectLine2Polygon(shape, polygon, options);
     } else if (isSegment(shape)) {
-        return intersectSegment2Polygon(shape, polygon);
+        return intersectSegment2Polygon(shape, polygon, options);
     } else if (isArc(shape)) {
-        return intersectArc2Polygon(shape, polygon);
+        return intersectArc2Polygon(shape, polygon, options);
     } else {
         return [];
     }
 }
 
-export function intersectRay2Polygon(ray: Ray, polygon: Polygon): Point[] {
-    return intersectLine2Polygon(createLineFromRay(ray), polygon).filter(pt => ray.contains(pt));
+export function intersectRay2Polygon(ray: Ray, polygon: Polygon, options?: ToleranceOptions): Point[] {
+    return intersectLine2Polygon(createLineFromRay(ray, options), polygon, options).filter(pt =>
+        ray.contains(pt, options)
+    );
 }
 
-export function intersectShape2Shape(shape1: AnyShape, shape2: AnyShape): Point[] {
+export function intersectShape2Shape(shape1: AnyShape, shape2: AnyShape, options?: ToleranceOptions): Point[] {
     // Every shape of the library has intersect(); anything else is rejected
     if (
         (shape1 as Partial<IntersectHook>).intersect &&
         (shape1 as Partial<IntersectHook>).intersect instanceof Function
     ) {
-        return (shape1 as IntersectHook).intersect(shape2);
+        return (shape1 as IntersectHook).intersect(shape2, options);
     }
     throw Errors.UNSUPPORTED_SHAPE_TYPE;
 }
 
-export function intersectShape2Multiline(shape: AnyShape, multiline: Multiline): Point[] {
+export function intersectShape2Multiline(shape: AnyShape, multiline: Multiline, options?: ToleranceOptions): Point[] {
     const ip: Point[] = [];
     for (const edge of multiline) {
-        for (const pt of intersectShape2Shape(shape, edge.shape)) ip.push(pt);
+        for (const pt of intersectShape2Shape(shape, edge.shape, options)) ip.push(pt);
     }
     // Adjacent multiline edges share a vertex, so an intersection at a vertex is found twice (issue #200)
-    return uniquePoints(ip);
+    return uniquePoints(ip, options);
 }
 
-export function intersectMultiline2Multiline(multiline1: Multiline, multiline2: Multiline): Point[] {
+export function intersectMultiline2Multiline(
+    multiline1: Multiline,
+    multiline2: Multiline,
+    options?: ToleranceOptions
+): Point[] {
     const ip: Point[] = [];
     for (const edge1 of multiline1) {
         for (const edge2 of multiline2) {
-            ip.push(...intersectShape2Shape(edge1.shape, edge2.shape));
+            ip.push(...intersectShape2Shape(edge1.shape, edge2.shape, options));
         }
     }
     // Adjacent edges of either multiline share a vertex, so an intersection at a vertex is found
     // up to four times (issue #200)
-    return uniquePoints(ip);
+    return uniquePoints(ip, options);
 }

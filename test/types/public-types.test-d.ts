@@ -21,6 +21,9 @@ import {
     isEdge,
     isMultiline,
     isPlanarSet,
+    BooleanOperations,
+    Utils,
+    ray_shoot,
     ORIENTATION,
     INSIDE,
     type AffineMatrix2D,
@@ -29,6 +32,7 @@ import {
     type PointLike,
     type Shape,
     type SVGAttributes,
+    type ToleranceOptions,
     type DE9IM,
     type DE9IMMatrix,
     type Orientation,
@@ -257,4 +261,23 @@ test('Matrix constructor forms', () => {
     expectTypeOf(matrix(1, 0, 0, 1)).toEqualTypeOf<Matrix>();
     // @ts-expect-error e and f are missing
     new Matrix({a: 1, b: 0, c: 0, d: 1});
+});
+
+test('per-call tolerance is an optional last argument', () => {
+    const options: ToleranceOptions = {tolerance: 1e-3};
+    const pt = new Point(1, 2);
+    const seg = new Segment(pt, new Point(3, 4));
+    const poly = new Polygon();
+    expectTypeOf(pt.equalTo(pt, options)).toEqualTypeOf<boolean>();
+    expectTypeOf(seg.contains(pt, {tolerance: 1e-3})).toEqualTypeOf<boolean>();
+    expectTypeOf(seg.intersect(seg, {})).toEqualTypeOf<Point[]>();
+    expectTypeOf(seg.distanceTo(pt, options)).toEqualTypeOf<DistanceResult>();
+    expectTypeOf(Relations.relate(poly, seg, options)).toEqualTypeOf<DE9IM>();
+    expectTypeOf(BooleanOperations.unify(poly, poly, options)).toEqualTypeOf<Polygon>();
+    expectTypeOf(ray_shoot).parameter(2).toEqualTypeOf<ToleranceOptions | undefined>();
+    expectTypeOf(Utils.EQ).parameter(2).toEqualTypeOf<ToleranceOptions | undefined>();
+    // @ts-expect-error the tolerance is a named option, not a number
+    pt.equalTo(pt, 1e-3);
+    // @ts-expect-error the tolerance is a number, not a string
+    seg.contains(pt, {tolerance: '1e-3'});
 });
