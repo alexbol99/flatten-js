@@ -3,7 +3,7 @@
 [![](https://data.jsdelivr.com/v1/package/npm/@flatten-js/core/badge)](https://www.jsdelivr.com/package/npm/@flatten-js/core)
 
 > [!NOTE]
-> **flatten-js 2.0 alpha is ready to try:** `npm install @flatten-js/core@next`. It brings TypeScript sources, real tree-shaking and extendable classes. See the [migration guide](https://github.com/alexbol99/flatten-js/blob/next/MIGRATION.md) and [tell us how it went](https://github.com/alexbol99/flatten-js/issues). The stable version is still 1.7.1, and projects on `^1.x` are not affected.
+> **flatten-js 2.0 alpha is ready to try:** `npm install @flatten-js/core@next`. It brings TypeScript sources, real tree-shaking and extendable classes. See the [migration guide](https://github.com/alexbol99/flatten-js/blob/next/MIGRATION.md) and [tell us how it went](https://github.com/alexbol99/flatten-js/discussions/341). The stable version is still 1.7.1, and projects on `^1.x` are not affected.
 
 # Javascript library for 2d geometry
 
