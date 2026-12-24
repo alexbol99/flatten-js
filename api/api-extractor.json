@@ -1,0 +1,37 @@
+// API report of the main entry (P4.6): api/core.api.md. See api/README.md.
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/api-extractor/v7/api-extractor.schema.json",
+  "projectFolder": "..",
+  "mainEntryPointFilePath": "<projectFolder>/dist/types/index.d.ts",
+  "newlineKind": "lf",
+  "compiler": {
+    "tsconfigFilePath": "<projectFolder>/tsconfig.types.json"
+  },
+  "apiReport": {
+    "enabled": true,
+    "reportFileName": "core.api.md",
+    "reportFolder": "<projectFolder>/api",
+    "reportTempFolder": "<projectFolder>/node_modules/.cache/api-extractor",
+    // Lists the declarations that are reachable but not exported, such as the pair functions behind
+    // Distance.point2circle: without this a change of their signature would not show in the report
+    "includeForgottenExports": true
+  },
+  "docModel": {"enabled": false},
+  "dtsRollup": {"enabled": false},
+  "tsdocMetadata": {"enabled": false},
+  "messages": {
+    "extractorMessageReporting": {
+      "default": {"logLevel": "warning"},
+      // Everything that is not @internal is public, so release tags would say nothing
+      "ae-missing-release-tag": {"logLevel": "none"},
+      "ae-forgotten-export": {"logLevel": "none"},
+      // Comment style is not part of the API; doc comments are the TSDoc pass (P5.1)
+      "ae-undocumented": {"logLevel": "none"},
+      "ae-setter-with-docs": {"logLevel": "none"},
+      "ae-unresolved-link": {"logLevel": "none"}
+    },
+    "tsdocMessageReporting": {
+      "default": {"logLevel": "none"}
+    }
+  }
+}

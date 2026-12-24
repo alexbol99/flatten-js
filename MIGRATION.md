@@ -1,7 +1,28 @@
 # Migrating from flatten-js 1.x to 2.0
 
-> Draft. The full guide is milestone P4.7 of the 2.0 plan. Sections are added here as the
-> breaking changes land, and every example is a test in `test/migration/`.
+This guide lists what changed from 1.7.1 and what to do about it. The examples are run as tests
+(`test/migration/`).
+
+2.0 needs Node.js 20 or newer. The `<script>` bundle (`dist/main.umd.js`) is still published and keeps the
+1.x global object, with the behavior changes below.
+
+## Upgrade steps
+
+1. Install 2.0. Until the final release it is under the `next` tag: `npm install @flatten-js/core@next`.
+2. Run `npm ls @flatten-js/core`. If another package brings in 1.x, its shapes cannot be mixed with 2.x
+   shapes: see [Two copies of the library](#two-copies-of-the-library).
+3. Fix the imports: see [Default import and factories](#default-import-and-factories-flatten-jscorecompat).
+   Code that uses only named classes, such as `import {Point, Polygon} from '@flatten-js/core'`, has nothing to change
+   here.
+4. If you pass a `Box` to a shape method, or call shape methods on it, use `Rect`: see [Box and Rect](#box-and-rect).
+5. If you call boolean operations, check that both polygons are wound the same way. 2.0 throws where 1.x returned
+   a wrong result: see [Boolean operations and relations](#boolean-operations-and-relations).
+6. If you extend the classes, read [Your own subclasses](#your-own-subclasses).
+7. Run the type checker and your tests, then look up what fails in [Smaller changes](#smaller-changes),
+   [TypeScript](#typescript) and [Hidden from the typings](#hidden-from-the-typings).
+
+Tests that compare text or whole objects can also fail because of [SVG output](#svg-output) and the new `box` of an
+empty polygon.
 
 ## Default import and factories: `@flatten-js/core/compat`
 
@@ -50,7 +71,8 @@ In 1.x, `Box` was both the bounding box of every shape and a rectangle shape. In
 
 `shape.box` (for example `polygon.box`) always returns the 2.0 `Box`, also when you use the default
 `Flatten` object. The default object keeps the 1.x class only as `Flatten.Box` / `Flatten.box`, for
-boxes that your code creates itself.
+boxes that your code creates itself. The named export `Box` is the 2.0 `Box` on both entries, so
+`import {Box} from '@flatten-js/core/compat'` does not give you the 1.x class.
 
 ```js
 import {Box, Point, Polygon, Rect, Segment} from '@flatten-js/core';
@@ -94,6 +116,70 @@ const m = new Matrix().translate(10, -5).rotate(Math.PI / 2);
 v.transform(m);                          // Vector {x: -2, y: 1}: the rotation only
 new Point(0, 0).translate(v);            // Point {x: 1, y: 2}: shapes still move by a vector
 ```
+
+## Your own subclasses
+
+In 1.x, `clone()`, `translate()`, `rotate()`, `split()` and the other methods returned the library class, also when
+you called them on a subclass. In 2.0 they return your subclass. They build the result with
+`new this.constructor(...)` and the arguments of the library class, for example `(x, y)` for a point.
+
+- **A subclass with the constructor of its base class** needs no change.
+- **A subclass with another constructor must override `create()`.** Otherwise these methods call your constructor with
+  the wrong arguments, which can throw or build a wrong shape.
+- **Extra fields are not copied.** Copy them in `create()` if the new shape should keep them.
+
+```js
+import {Point} from '@flatten-js/core';
+
+class NamedPoint extends Point {
+    constructor(label, x, y) {
+        super(x, y);
+        this.label = label;
+    }
+    create(x, y) {
+        return new NamedPoint(this.label, x, y);
+    }
+}
+
+new NamedPoint('A', 1, 2).translate(3, 0);   // NamedPoint {x: 4, y: 2, label: 'A'}
+```
+
+Results of another class, such as the points of `segment.intersect(line)`, are still library classes. To get your own
+classes there too, override `adopt(shape)`: every such result passes through it. Getters (`start`, `end`, `center`,
+`box`, `vertices`) and the edges and faces of a polygon do not.
+
+If your subclass already has a method called `create` or `adopt`, rename it.
+
+## Boolean operations and relations
+
+The orientation of a polygon is the direction its outer faces are wound: `polygon.orientation()`.
+
+| 1.x | 2.0 |
+| --- | --- |
+| `BooleanOperations.unify()`, `subtract()`, `intersect()`, `innerClip()` and `outerClip()` do not check the orientation of the polygons: a clockwise operand with a counterclockwise one usually gives a wrong result, often an empty polygon | throw `Errors.OPPOSITE_POLYGON_ORIENTATION` when the outer faces of the operands have opposite orientation. Call `polygon.reverse()` on one of them first (it changes the polygon itself; use `polygon.clone().reverse()` to keep the original) |
+| A boolean operation or relation on a polygon that has clockwise and counterclockwise islands gives a wrong result | throws `Errors.DIFFERENT_FACE_ORIENTATION`. Call `face.reverse()` on the islands (and their holes) that differ. `parseWKT()` returns such a polygon for a `MULTIPOLYGON` whose parts are wound differently |
+| `Relations` and `polygon.contains(otherPolygon)` can be wrong for polygons with opposite orientation: two equal squares are not `equal` | the answer does not depend on orientation |
+| `Relations.relate(line, circle)` (also with a rect or a polygon) holds the cut polygon itself in `E2I` (`I2E` with the arguments swapped), so `de9im.toString()` shows `*` there | holds `[polygon]` (`[]` if empty), an array like every other cell; `toString()` shows `T` or `F` there. The predicates (`intersect`, `touch`, `inside`...) are unchanged |
+| A boolean operation or `polygon.cut()` that loses track of an edge fails with a `TypeError` | throws `Errors.CANNOT_COMPLETE_BOOLEAN_OPERATION`, the error it throws for other failures |
+
+```js
+import {BooleanOperations, Polygon} from '@flatten-js/core';
+
+const a = new Polygon([[0, 0], [4, 0], [4, 4], [0, 4]]);
+const b = new Polygon([[2, 2], [2, 6], [6, 6], [6, 2]]);       // wound the other way
+if (a.orientation() !== b.orientation()) b.reverse();
+BooleanOperations.unify(a, b).area();                          // 28
+```
+
+## SVG output
+
+`svg()` returns the same text as before, except for:
+
+| 1.x | 2.0 |
+| --- | --- |
+| Attribute values are written as they are, so a `"` or `<` in a value breaks the markup | `&`, `<`, `>` and `"` are escaped. Do not escape values yourself, or they are escaped twice |
+| `{viewBox: ...}` is written as `view-box` | SVG's own camelCase attributes, such as `viewBox` and `preserveAspectRatio`, keep their names. Other names are still converted: `strokeWidth` becomes `stroke-width` |
+| `{stroke: null}` writes `stroke="black"` | leaves `stroke` out |
 
 ## Matrix from a 3x3 array or a DOMMatrix
 
@@ -151,21 +237,42 @@ uses the checks above, because 1.x does not export them.
 | `circle.center` returns the circle's own `pc` point, so changing it moves the circle | returns a copy, like `arc.center`; use `circle.pc` to reach the point itself |
 | `arc.distanceTo(line)` and `line.distanceTo(arc)` throw a TypeError when the circle point nearest to the line is outside the arc, and return the shortest segment reversed when it is on the arc | return the distance to the nearest arc end in the first case, and the segment from the receiver to the argument in both, like every other `distanceTo` |
 | `parseWKT()` of several `LINESTRING` records on separate lines returns the edges of all the lines | returns one `Multiline` per record (`Multiline[]`), as the 1.x typings said |
-| `Relations.relate(line, circle)` (also with a rect or a polygon) holds the cut polygon itself in `E2I` (`I2E` with the arguments swapped), so `de9im.toString()` shows `*` there | holds `[polygon]` (`[]` if empty), an array like every other cell; `toString()` shows `T` or `F` there. The predicates (`intersect`, `touch`, `inside`...) are unchanged |
-| A boolean operation or `polygon.cut()` that loses track of an edge fails with a `TypeError` | throws `Errors.CANNOT_COMPLETE_BOOLEAN_OPERATION`, the error it throws for other failures |
 | `circle.contains(shape)` returns `undefined` for a rect, a polygon or a multiline | supports them (true when every corner or edge is inside the circle or on it); returns `false` for a line or a ray, throws `Errors.BOX_IS_NOT_A_SHAPE` for a `Box` and `Errors.UNSUPPORTED_SHAPE_TYPE` for anything else |
 | `circle.contains(arc)` and `circle.contains(otherCircle)` return `false` when the arc or circle touches the circle from inside, or lies on it | return `true`: touching from inside counts as contained, as it already did for points, segments and polygons with straight edges |
 | `vector.normalize()` throws `Zero division` for any vector shorter than the tolerance (1e-6), and so do `angleTo()`, `projectionOn()`, `segment.tangentInStart()`, `arc.tangentInStart()`... | throws only for a vector of exactly zero length; a shorter vector is normalized. Check `vector.isZeroLength()` or `segment.isZeroLength()` first if you relied on the error |
 | `distanceTo()` between a segment shorter than the tolerance and a circle or an arc, or between circles or arcs with a radius up to the tolerance, throws or returns `undefined`; so do relations of such a segment with a circle, a rect or a polygon | return a result: the tiny segment, circle or arc is measured as a point |
-| `BooleanOperations.unify()`, `subtract()`, `intersect()`, `innerClip()` and `outerClip()` do not check the orientation of the polygons: a clockwise operand with a counterclockwise one usually gives a wrong result, often an empty polygon | throw `Errors.OPPOSITE_POLYGON_ORIENTATION` when the outer faces of the operands have opposite orientation. Call `polygon.reverse()` on one of them first (it changes the polygon itself; use `polygon.clone().reverse()` to keep the original) |
-| A boolean operation or relation on a polygon that has clockwise and counterclockwise islands gives a wrong result | throws `Errors.DIFFERENT_FACE_ORIENTATION`. Call `face.reverse()` on the islands (and their holes) that differ. `parseWKT()` returns such a polygon for a `MULTIPOLYGON` whose parts are wound differently |
-| `Relations` and `polygon.contains(otherPolygon)` can be wrong for polygons with opposite orientation: two equal squares are not `equal` | the answer does not depend on orientation |
 | `shape.distanceTo(value)` returns `undefined` for a value that is not a shape, such as a plain `{x, y}` | throws `Errors.UNSUPPORTED_SHAPE_TYPE`. Wrap a plain `{x, y}` with `new Point(value)` |
 | `segment.distanceToPoint(point)` returns the distance | removed; use `segment.distanceTo(point)[0]` |
+| `edge.setInclusion(polygon)`, `edge.setOverlap(otherEdge)` | removed; use `SmartIntersections.setEdgeInclusion(edge, polygon)` and `SmartIntersections.setEdgeOverlap(edge, otherEdge)` |
 
-## Types of edges
+## TypeScript
 
-TypeScript only; nothing changes at runtime.
+The declarations are now generated from the sources, so they are stricter than the hand-written 1.x ones where those
+were wrong. Nothing in this section changes at runtime.
+
+| 1.x | 2.0 |
+| --- | --- |
+| `import {DE9IM_matrix} from '@flatten-js/core'` and other 1.x type names | See the table of names below |
+| `import Flatten from '@flatten-js/core'`, `Flatten.Polygon` as a type | unchanged once the import is `@flatten-js/core/compat` |
+| `AnyShape` includes `Box` and `Vector` | It does not: neither is a shape any more. It includes `Rect` |
+| `arc.split(point)` is typed `[Arc \| undefined, Arc \| undefined]` | `[Arc \| null, Arc \| null]`, which is what it always returned |
+| The cells of `DE9IM` (`I2I`, `B2E`...) are typed as arrays | They may be `undefined`: a cell that was not computed. Use `de9im.I2I?.length` |
+| `edge.next`, `edge.prev`, `edge.face` are always set | `undefined` is possible on `Edge`, because a new edge is in no face. Use `PolygonEdge` for the edges of a polygon |
+
+These 1.x type names are exported from `@flatten-js/core/compat` only, as deprecated aliases:
+
+| 1.x name | Name on the main entry |
+| --- | --- |
+| `DE9IM_matrix`, `DE9IM_element` | `DE9IMMatrix`, `DE9IMElement` |
+| `EdgeRelationType` | `Inclusion` |
+| `EdgeOverlappingType` | `Overlap` |
+| `PlanarSetEntry` | `PlanarSetShape`, or `PlanarSetKeyedEntry` for `{key, value}` |
+| `ConstructorEdgeShape` | `Point \| Segment \| Arc` |
+| `MultilineShapes` | `MultilineEdgeShape[]` |
+| `RelationShape` | `AnyShape` |
+| `Interval`, `Comparable`, `Value` | none; `Interval` is exported by `@flatten-js/interval-tree` |
+
+### Edges of polygons and multilines
 
 - `PolygonEdge` is an edge of a polygon face, as `polygon.edges` and `face.edges` return it: `next`, `prev` and
   `face` are always set. The type of the same name on the compat entry is the looser 1.x one, which also takes a
@@ -202,5 +309,6 @@ unaffected. Most of them were never in the 1.x typings either.
 | `BooleanOperations.removeNotRelevantChains()`, `removeOldFaces()`, `restoreFaces()`, `BOOLEAN_UNION`, `BOOLEAN_INTERSECT`, `BOOLEAN_SUBTRACT` | `unify()`, `subtract()`, `intersect()` |
 | `face.merge_with_next_edge()`, `face.shapes2face()`, `Face.points2segments()`, `Face.getSelfIntersections()`, `multiline.getChain()`, `multiline.splitEdgeShape()`, `Line.points2norm()` | none: construction helpers |
 | `Utils.DECIMALS` | none (unused) |
+| `Errors.CANNOT_INVOKE_ABSTRACT_METHOD` | none: thrown by the methods of `Shape` that every shape overrides |
 
 `edge.arc_length` and `planarSet.index` stay public but are `readonly` in the typings.

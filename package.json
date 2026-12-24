@@ -55,6 +55,8 @@
     "golden:full": "cross-env GOLDEN=full vitest run test/golden/golden.js",
     "api:surface": "node scripts/api-surface/surface.js",
     "api:check": "node scripts/api-surface/surface.js --check",
+    "api:report": "api-extractor run --local -c api/api-extractor.json && api-extractor run --local -c api/api-extractor.compat.json",
+    "api:report:check": "api-extractor run -c api/api-extractor.json && api-extractor run -c api/api-extractor.compat.json",
     "size": "size-limit",
     "size:record": "size-limit --json > scripts/size/baseline.json",
     "bench": "node bench/run.mjs",
@@ -105,6 +107,7 @@
   "devDependencies": {
     "@arethetypeswrong/cli": "^0.18.5",
     "@eslint/js": "^10.0.1",
+    "@microsoft/api-extractor": "^7.61.2",
     "@rollup/plugin-node-resolve": "^16.0.3",
     "@rollup/plugin-typescript": "^12.3.1",
     "@size-limit/preset-small-lib": "^14.3.0",

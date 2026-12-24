@@ -1,0 +1,10 @@
+// API report of the compat entry: api/compat.api.md. See api/README.md.
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/api-extractor/v7/api-extractor.schema.json",
+  "extends": "./api-extractor.json",
+  "mainEntryPointFilePath": "<projectFolder>/dist/types/src/compat/index.d.ts",
+  "apiReport": {
+    "enabled": true,
+    "reportFileName": "compat.api.md"
+  }
+}
