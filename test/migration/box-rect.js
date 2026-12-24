@@ -45,6 +45,13 @@ describe('#Migration: Box and Rect', function () {
         const rotated = s.rotate(Math.PI / 2, s.box.center);
         expect(rotated.start.equalTo(new Point(60, 30))).to.equal(true);
     });
+    it('box.center becomes a Point with new Point(box.center)', function () {
+        const {center} = new Box(0, 0, 6, 8);
+        const origin = new Point(0, 0);
+        expect(new Point(center)).to.be.an.instanceof(Point);
+        expect(origin.distanceTo(new Point(center))[0]).to.equal(5);
+        expect(() => origin.distanceTo(center)).to.throw('Unsupported shape type');
+    });
     it('Rect transforms: translate and scale give a Rect, rotate and transform a Polygon', function () {
         const rect = new Rect(0, 0, 2, 1);
         expect(rect.translate(1, 1)).to.be.an.instanceof(Rect);

@@ -18,6 +18,9 @@ The check of faces inside one polygon (#325) raised the same five entries by ano
 the error classes and the check for 1.x shapes. This raised `Box` by 0.65 kB, and `Point`, `Segment`,
 `Arc` and compat `point` by 0.05 kB. The other entries already had both.
 
+`new Point({x, y})` and the error of `distanceTo()` for a value that is not a shape (#328) raised `Point`,
+`Segment` and compat `point` by another 0.05 kB.
+
 | Entry | P3.7 size | Limit | 1.7.1 |
 |---|---|---|---|
 | `import { Point }` | 5.61 kB | 6 kB | 20.65 kB |

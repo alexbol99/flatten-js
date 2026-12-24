@@ -10,7 +10,7 @@ import {Arc} from './arc';
 import {Matrix} from '../math/matrix';
 import {Errors} from '../utils/errors';
 import {KIND, kindOf, isArc, isCircle, isLine, isPoint, isSegment} from '../utils/kind';
-import {reject1xShapes} from '../utils/legacy';
+import {reject1xShapes, rejectNonShape} from '../utils/legacy';
 import {LE} from '../utils/utils';
 import {shape2planarSet} from '../algorithms/distance_linear';
 import {point2circle, segment2circle, circle2circle, circle2line, arc2circle} from '../algorithms/distance_curves';
@@ -295,9 +295,7 @@ export class Circle extends Shape {
             case 'multiline':
                 return adoptDistance(this, (shape as unknown as DistanceFromHook).distanceFrom(this));
         }
-        // A Vector is not a shape (P3.16)
-        if (kindOf(shape) === 'vector') throw Errors.UNSUPPORTED_SHAPE_TYPE;
-        reject1xShapes(shape);
+        rejectNonShape(shape);
         // Other shapes are not supported: undefined, as in 1.x
         return undefined as unknown as DistanceResult;
     }

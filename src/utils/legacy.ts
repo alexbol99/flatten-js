@@ -30,3 +30,17 @@ export function reject1xShapes(...values: unknown[]): void {
         if (is1xShape(v) || (Array.isArray(v) && v.some(is1xShape))) throw Errors.SHAPE_FROM_1X;
     }
 }
+
+/**
+ * Throws if the argument of a shape method is not a shape: a shape of a 1.x copy, a Vector (P3.16), or
+ * a value that is no flatten-js object at all, such as a plain {x, y} (#328). Other library objects pass:
+ * the caller decides what to do with a pair of shapes it does not support. Called as reject1xShapes(), only
+ * where an argument was not recognized.
+ * @param shape
+ * @throws {Error} SHAPE_FROM_1X, UNSUPPORTED_SHAPE_TYPE
+ */
+export function rejectNonShape(shape: unknown): void {
+    reject1xShapes(shape);
+    const kind = kindOf(shape);
+    if (kind === undefined || kind === 'vector') throw Errors.UNSUPPORTED_SHAPE_TYPE;
+}

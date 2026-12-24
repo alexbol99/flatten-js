@@ -36,6 +36,7 @@ import {Matrix} from '../math/matrix';
 import type {AffineMatrix2D, AffineMatrix3x3} from '../math/matrix';
 import {PlanarSet} from '../data_structures/planar_set';
 import {Point} from '../shapes/point';
+import type {PointLike} from '../types';
 import {Vector} from '../math/vector';
 import {Segment} from '../shapes/segment';
 import {Line} from '../shapes/line';
@@ -74,7 +75,7 @@ type ArgsConstructor<T> = new (...args: unknown[]) => T;
 export const point: {
     (x?: number, y?: number): Point;
     (arr: [number, number]): Point;
-    (pt: Point): Point;
+    (pt: PointLike): Point;
 } = (...args: unknown[]): Point => new (Point as ArgsConstructor<Point>)(...args);
 /**
  * Function to create vector equivalent to "new" constructor

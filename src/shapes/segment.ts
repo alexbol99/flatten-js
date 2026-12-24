@@ -26,7 +26,7 @@ import {
     isRay,
     isSegment
 } from '../utils/kind';
-import {reject1xShapes} from '../utils/legacy';
+import {reject1xShapes, rejectNonShape} from '../utils/legacy';
 import {EQ_0} from '../utils/utils';
 import {Matrix} from '../math/matrix';
 import {Box} from '../math/box';
@@ -267,9 +267,7 @@ export class Segment extends Shape {
             case 'multiline':
                 return adoptDistance(this, (shape as unknown as DistanceFromHook).distanceFrom(this));
         }
-        // A Vector is not a shape (P3.16)
-        if (kindOf(shape) === 'vector') throw Errors.UNSUPPORTED_SHAPE_TYPE;
-        reject1xShapes(shape);
+        rejectNonShape(shape);
         // Other shapes are not supported: undefined, as in 1.x
         return undefined as unknown as DistanceResult;
     }
