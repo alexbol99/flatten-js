@@ -13,6 +13,7 @@ import {
     Rect,
     Polygon,
     Multiline,
+    Edge,
     Matrix,
     PlanarSet,
     Relations,
@@ -31,7 +32,8 @@ import {
     type Overlap,
     type Inclusion,
     type WKTResult,
-    type MultilineEdgeShape
+    type MultilineEdgeShape,
+    type PolygonEdge
 } from '@flatten-js/core';
 import Flatten, {
     point,
@@ -42,10 +44,11 @@ import Flatten, {
     arc,
     polygon,
     matrix,
+    multiline,
     type DE9IM_matrix,
     type EdgeOverlappingType,
     type EdgeRelationType,
-    type PolygonEdge,
+    type PolygonEdge as PolygonEdge1x,
     type RelationShape
 } from '@flatten-js/core/compat';
 
@@ -89,7 +92,7 @@ test('constructor overloads', () => {
             [1, 1]
         ])
     ).toEqualTypeOf<Polygon>();
-    expectTypeOf(new Multiline([new Segment(0, 0, 1, 1)])).toEqualTypeOf<Multiline>();
+    expectTypeOf(new Multiline([new Segment(0, 0, 1, 1)])).toEqualTypeOf<Multiline<Segment>>();
     expectTypeOf(new PlanarSet<Segment>([new Segment()]).search(new Box(0, 0, 1, 1))).toEqualTypeOf<Segment[]>();
     expectTypeOf(new Point(new Box(0, 0, 2, 1).center)).toEqualTypeOf<Point>();
     // @ts-expect-error a plain {x, y} is not a shape, use new Point()
@@ -157,8 +160,60 @@ test('1.x type names on the compat entry', () => {
     expectTypeOf<DE9IM_matrix>().toEqualTypeOf<DE9IMMatrix>();
     expectTypeOf<EdgeOverlappingType>().toEqualTypeOf<Overlap>();
     expectTypeOf<EdgeRelationType>().toEqualTypeOf<Inclusion>();
-    expectTypeOf<Flatten.PolygonEdge>().toEqualTypeOf<PolygonEdge>();
+    expectTypeOf<Flatten.PolygonEdge>().toEqualTypeOf<PolygonEdge1x>();
     expectTypeOf<Polygon>().toMatchTypeOf<RelationShape>();
+});
+
+test('PolygonEdge: an edge of a face, always linked', () => {
+    const [edge] = new Polygon(new Box(0, 0, 1, 1)).edges;
+    expectTypeOf(edge).toEqualTypeOf<PolygonEdge>();
+    expectTypeOf(edge.next).toEqualTypeOf<PolygonEdge>();
+    expectTypeOf(edge.prev.start).toEqualTypeOf<Point>();
+    // The compat type of the same name is looser: it also takes an edge that is in no face yet
+    expectTypeOf<PolygonEdge>().toExtend<PolygonEdge1x>();
+    expectTypeOf(new Edge(new Segment())).toExtend<PolygonEdge1x>();
+    expectTypeOf(new Edge(new Segment())).not.toExtend<PolygonEdge>();
+});
+
+test('Multiline is typed by its edge shapes', () => {
+    const seg = new Segment(0, 0, 1, 0);
+    const arc1 = new Arc(new Point(), 1, 0, Math.PI, true);
+    const ray = new Ray(new Point(), new Vector(0, 1));
+    const ln = new Line(new Point(), new Point(1, 1));
+
+    const m = new Multiline([seg, seg]);
+    expectTypeOf(m.edges[0].start).toEqualTypeOf<Point>();
+    expectTypeOf([...m][0].end).toEqualTypeOf<Point>();
+    expectTypeOf(m.toShapes()).toEqualTypeOf<Segment[]>();
+    expectTypeOf(m.translate(1, 1)).toEqualTypeOf<Multiline<Segment>>();
+    expectTypeOf(m.clip(new Polygon())).toEqualTypeOf<Multiline<Segment>[]>();
+    expectTypeOf(m.findEdgeByPoint(new Point())!.start).toEqualTypeOf<Point>();
+    expectTypeOf(new Multiline([seg, arc1])).toEqualTypeOf<Multiline<Segment | Arc>>();
+    expectTypeOf(new Multiline([seg, arc1]).edges[0].start).toEqualTypeOf<Point>();
+
+    // A ray or a line has no start or no end, and splitting it gives edges of another class
+    expectTypeOf(new Multiline([ln])).toEqualTypeOf<Multiline>();
+    expectTypeOf(new Multiline([ray, seg])).toEqualTypeOf<Multiline>();
+    expectTypeOf(new Multiline([ray, seg]).edges[0].start).toEqualTypeOf<Point | undefined>();
+    // @ts-expect-error a ray is not a segment
+    new Multiline<Segment>([ray]);
+
+    // An empty multiline, and an array typed as any shapes, stay a multiline of any edges
+    expectTypeOf(new Multiline()).toEqualTypeOf<Multiline>();
+    expectTypeOf(new Multiline([])).toEqualTypeOf<Multiline>();
+    expectTypeOf(new Multiline([] as MultilineEdgeShape[])).toEqualTypeOf<Multiline>();
+
+    // A plain Multiline takes any of them
+    expectTypeOf(m).toExtend<Multiline>();
+    expectTypeOf(m).toExtend<AnyShape>();
+    const parsed = parseWKT('LINESTRING (0 0, 1 1)');
+    if (parsed instanceof Multiline) expectTypeOf(parsed.edges[0].start).toEqualTypeOf<Point>();
+
+    expectTypeOf(multiline([seg])).toEqualTypeOf<Multiline<Segment>>();
+    expectTypeOf(multiline([ray, seg])).toEqualTypeOf<Multiline>();
+    expectTypeOf(multiline()).toEqualTypeOf<Multiline>();
+    expectTypeOf<Flatten.Multiline>().toEqualTypeOf<Multiline>();
+    expectTypeOf<Flatten.Multiline<Segment>>().toEqualTypeOf<Multiline<Segment>>();
 });
 
 test('Matrix constructor forms', () => {

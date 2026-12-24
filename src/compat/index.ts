@@ -33,6 +33,7 @@ import {
 } from '../utils/constants';
 import {Errors} from '../utils/errors';
 import {Matrix} from '../math/matrix';
+import type {EdgeShape, MultilineEdgeShape} from '../shapes/edge';
 import type {AffineMatrix2D, AffineMatrix3x3} from '../math/matrix';
 import {PlanarSet} from '../data_structures/planar_set';
 import {Point} from '../shapes/point';
@@ -58,6 +59,8 @@ import type * as Compat1x from './types';
 
 export * from '../../index';
 export type * from './types';
+// Named, because both entries above export a PolygonEdge: the compat entry keeps the looser 1.x one
+export type {PolygonEdge} from './types';
 
 /**
  * Constructor whose overloads are parsed at runtime from <code>...args</code>: the factories pass
@@ -148,9 +151,11 @@ export const matrix: {
  * Shortcut function to create multiline
  * @param args
  */
-export const multiline: (...args: ConstructorParameters<typeof Multiline>) => Multiline = (
-    ...args: unknown[]
-): Multiline => new (Multiline as ArgsConstructor<Multiline>)(...args);
+export const multiline: {
+    (shapes?: []): Multiline;
+    <S extends EdgeShape>(shapes: S[]): Multiline<S>;
+    (shapes: MultilineEdgeShape[]): Multiline;
+} = (...args: unknown[]) => new (Multiline as ArgsConstructor<Multiline>)(...args) as Multiline<never>;
 /**
  * Shortcut method to create new polygon
  */
@@ -251,7 +256,7 @@ declare namespace Flatten {
     type Rect = Main.Rect;
     type Edge = Main.Edge;
     type Face = Main.Face;
-    type Multiline = Main.Multiline;
+    type Multiline<S extends Main.MultilineEdgeShape = Main.MultilineEdgeShape> = Main.Multiline<S>;
     type Polygon = Main.Polygon;
     type Inversion = Main.Inversion;
     type Matrix = Main.Matrix;

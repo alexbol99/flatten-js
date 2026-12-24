@@ -10,7 +10,7 @@ import type {AnyShape} from '../types';
  * Result of parseWKT(): one shape, an array of shapes for MULTI and collection types and for several
  * records on separate lines, or an empty array.
  */
-export type WKTResult = Point | Point[] | Multiline | Multiline[] | Polygon | AnyShape[];
+export type WKTResult = Point | Point[] | Multiline<Segment> | Multiline<Segment>[] | Polygon | AnyShape[];
 
 // POINT (30 10)
 // MULTIPOINT (10 40, 40 30, 20 20, 30 10)
@@ -60,7 +60,7 @@ function parseMultiPoint(multipointStr: string): Point[] {
     return splitComponents(multipointStr).map(str => parseSinglePoint(str.startsWith('(') ? unwrap(str) : str));
 }
 
-function parseLineString(lineStr: string): Multiline {
+function parseLineString(lineStr: string): Multiline<Segment> {
     const points = splitComponents(lineStr).map(parseSinglePoint);
     const segments: Segment[] = [];
     for (let i = 0; i < points.length - 1; i++) {
@@ -69,7 +69,7 @@ function parseLineString(lineStr: string): Multiline {
     return new Multiline(segments);
 }
 
-function parseMultiLineString(multilineStr: string): Multiline[] {
+function parseMultiLineString(multilineStr: string): Multiline<Segment>[] {
     return splitComponents(multilineStr).map(str => parseLineString(unwrap(str)));
 }
 
@@ -106,7 +106,7 @@ function parseArrayOfPoints(str: string): Point[] {
     return arr.map(parseSinglePoint);
 }
 
-function parseArrayOfLineStrings(str: string): Multiline[] {
+function parseArrayOfLineStrings(str: string): Multiline<Segment>[] {
     // Every line was checked to hold a LINESTRING (...)
     const arr = str.split('\n').map(x => x.match(/\(([^)]+)\)/)![1]);
     // One multiline per record (1.x returned the edges of all the lines)

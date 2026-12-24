@@ -76,7 +76,7 @@ export {
 } from './src/utils/constants';
 
 // Types only: these names have no runtime value. 1.x type names that 2.0 renamed or dropped
-// (DE9IM_matrix, EdgeOverlappingType, PolygonEdge...) are kept as deprecated aliases on the compat
+// (DE9IM_matrix, EdgeOverlappingType...) are kept as deprecated aliases on the compat
 // entry only (src/compat/types.ts).
 export type {AnyShape, DistanceResult, PointLike} from './src/types';
 export type {Shape, ShapeJSON} from './src/shapes/shape';
@@ -87,7 +87,7 @@ export type {default as LinkedList, LinkedListElement} from './src/data_structur
 export type {default as CircularLinkedList} from './src/data_structures/circular_linked_list';
 export type {default as DE9IM, DE9IMElement, DE9IMMatrix} from './src/data_structures/de9im';
 export type {PlanarSetShape, PlanarSetKeyedEntry} from './src/data_structures/planar_set';
-export type {EdgeShape, MultilineEdgeShape, MultilineEdge} from './src/shapes/edge';
+export type {EdgeShape, PolygonEdge, MultilineEdgeShape, MultilineEdge} from './src/shapes/edge';
 export type {NumericPair, LoopOfShapes} from './src/shapes/face';
 export type {MultiLoopOfShapes} from './src/shapes/polygon';
 export type {WKTResult} from './src/utils/parseWKT';

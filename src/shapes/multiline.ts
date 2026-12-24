@@ -20,14 +20,17 @@ import type {SVGAttributes} from '../utils/attributes';
 import type {Arc} from './arc';
 import type {Rect} from './rect';
 import type {ShapeJSON} from './shape';
-import type {ArcLengthOwner, MultilineEdge, MultilineEdgeShape} from './edge';
+import type {ArcLengthOwner, EdgeShape, MultilineEdge, MultilineEdgeShape} from './edge';
 import type {AnyShape, DistanceResult, PointLike} from '../types';
 
 /**
  * Class Multiline represent connected path of [edges]{@link Edge}, where each edge may be
  * [segment]{@link Segment}, [arc]{@link Arc}, [line]{@link Line} or [ray]{@link Ray}
+ * @typeParam S - shape of the edges. <code>Multiline</code> is a multiline of any edges. A multiline built
+ * from segments and arcs only is typed by them, for example <code>Multiline&lt;Segment&gt;</code>, and
+ * <code>edge.start</code> and <code>edge.end</code> of its edges are always points
  */
-export class Multiline extends LinkedList<MultilineEdge> {
+export class Multiline<S extends MultilineEdgeShape = MultilineEdgeShape> extends LinkedList<Edge<S>> {
     /**
      * Type brand, see src/utils/kind.ts
      * @ignore
@@ -45,8 +48,14 @@ export class Multiline extends LinkedList<MultilineEdge> {
      * segments and arcs, a ray as the first and as the last shape, or a single line
      * @param shapes - array of shapes
      */
-    constructor(shapes?: MultilineEdgeShape[]);
-    // Constructor arguments are parsed at runtime, as in 1.x; the overload above is the typed form
+    // An empty multiline may get any edges later
+    constructor(shapes?: []);
+    // Segments and arcs only: S is inferred from the shapes
+    constructor(shapes: (S & EdgeShape)[]);
+    // With a ray or a line S is not inferred and stays the default. Splitting a line gives rays, and
+    // splitting a ray gives a segment, so Multiline<Line> would become wrong after split()
+    constructor(shapes: MultilineEdgeShape extends S ? MultilineEdgeShape[] : never);
+    // Constructor arguments are parsed at runtime, as in 1.x; the overloads above are the typed forms
     constructor(...args: unknown[]) {
         super();
         this.isInfinite = false;
@@ -54,7 +63,7 @@ export class Multiline extends LinkedList<MultilineEdge> {
         if (args.length === 1 && args[0] instanceof Array && args[0].length > 0) {
             // there may be only one line and
             // only first and last may be rays
-            const shapes = args[0] as MultilineEdgeShape[];
+            const shapes = args[0] as S[];
             const L = shapes.length;
             // One brand read per shape, at read sites of their own: the shared isSegment()/isArc()/..
             // helpers are megamorphic in mixed workloads, see ADR 0001 section 4
@@ -100,7 +109,7 @@ export class Multiline extends LinkedList<MultilineEdge> {
     /**
      * (Getter) Return array of edges
      */
-    get edges(): MultilineEdge[] {
+    get edges(): Edge<S>[] {
         return [...this];
     }
 
@@ -226,7 +235,7 @@ export class Multiline extends LinkedList<MultilineEdge> {
      * @param pt - point on edge that will be added as new vertex
      * @param edge - edge to split
      */
-    addVertex(pt: Point, edge: MultilineEdge): MultilineEdge | undefined {
+    addVertex(pt: Point, edge: Edge<S>): Edge<S> | undefined {
         // Issue #267: split the edge with respect to the direction of the multiline.
         // Plain shape.split() does not know that the first ray is traversed from infinity to its origin,
         // and Ray.split() returns a single ray when the point is its origin
@@ -240,14 +249,15 @@ export class Multiline extends LinkedList<MultilineEdge> {
             // point incident to edge end vertex, return edge itself
             return edge;
 
-        const newEdge: MultilineEdge = new Edge(shapes[0]!);
+        // A part of a segment or an arc has the class of the edge; with rays and lines S is any edge shape
+        const newEdge = new Edge(shapes[0] as S);
         const edgeBefore = edge.prev;
 
         /* Insert first split edge into linked list after edgeBefore */
         this.insert(newEdge, edgeBefore); // edge.face ?
 
         // Update edge shape with second split edge keeping links
-        edge.shape = shapes[1]!;
+        edge.shape = shapes[1] as S;
 
         return newEdge;
     }
@@ -295,7 +305,7 @@ export class Multiline extends LinkedList<MultilineEdge> {
         // Original form: add points as vertices and return mutated multiline
         for (const pt of ip as Point[]) {
             // A point off the multiline gives undefined, and addVertex() throws TypeError, as in 1.x
-            const edge = this.findEdgeByPoint(pt) as MultilineEdge;
+            const edge = this.findEdgeByPoint(pt) as Edge<S>;
             this.addVertex(pt, edge);
         }
         return this;
@@ -424,7 +434,7 @@ export class Multiline extends LinkedList<MultilineEdge> {
      * Returns edge which contains given point
      * @param pt
      */
-    findEdgeByPoint(pt: Point): MultilineEdge | undefined {
+    findEdgeByPoint(pt: Point): Edge<S> | undefined {
         let edgeFound;
         for (const edge of this) {
             if (edge.shape.contains(pt)) {
@@ -562,8 +572,8 @@ export class Multiline extends LinkedList<MultilineEdge> {
     /**
      * Transform multiline into array of shapes
      */
-    toShapes(): MultilineEdgeShape[] {
-        return this.edges.map(edge => edge.shape.clone());
+    toShapes(): S[] {
+        return this.edges.map(edge => edge.shape.clone() as S);
     }
 
     /**
