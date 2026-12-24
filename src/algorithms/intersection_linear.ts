@@ -179,8 +179,17 @@ export function intersectSegment2Segment(seg1: Segment, seg2: Segment): Point[] 
 }
 
 export function snapToSegmentEndpoints(pt: Point, seg1: Segment, seg2: Segment): Point {
-    for (const endpoint of [seg1.ps, seg1.pe, seg2.ps, seg2.pe]) {
-        if (pt.equalTo(endpoint)) {
+    // Snap only to an endpoint that also lies on the other segment. An endpoint can be equal to the
+    // intersection point coordinate-wise and still be farther than the tolerance from the other segment,
+    // when that segment passes close to it. Snapping to it would return a point off one of the segments (issue #329)
+    const candidates: [Point, Segment][] = [
+        [seg1.ps, seg2],
+        [seg1.pe, seg2],
+        [seg2.ps, seg1],
+        [seg2.pe, seg1]
+    ];
+    for (const [endpoint, other] of candidates) {
+        if (pt.equalTo(endpoint) && endpoint.on(other)) {
             return endpoint;
         }
     }

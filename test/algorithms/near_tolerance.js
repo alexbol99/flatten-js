@@ -153,6 +153,32 @@ describe('#Geometry near the tolerance', function () {
             expect(BooleanOperations.unify(square(), other).area()).to.be.closeTo(28, 1e-5);
             expect(BooleanOperations.subtract(square(), other).area()).to.be.closeTo(12, 1e-5);
         });
+        describe('segment passing within the tolerance of a vertex, but not through it (issue #329)', function () {
+            const triangle = () =>
+                new Polygon([
+                    [0, 0],
+                    [10, 0],
+                    [0, 10]
+                ]);
+            // passes 1.1e-6 below the vertex (0, 10): the vertex is 1.07e-6 away from the segment
+            const segment = () => new Segment(new Point(4, 10.9999989), new Point(-8, 7.9999989));
+
+            it('intersection with an edge is a point on both segments', function () {
+                const edge = new Segment(new Point(10, 0), new Point(0, 10));
+                const ip = segment().intersect(edge);
+                expect(ip.length).to.equal(1);
+                expect(segment().contains(ip[0])).to.equal(true);
+                expect(edge.contains(ip[0])).to.equal(true);
+            });
+            it('Relations.relate() returns a result', function () {
+                const de9im = Relations.relate(segment(), triangle());
+                expect(de9im.I2I.length).to.equal(0);
+                expect(de9im.I2E.length).to.be.greaterThan(0);
+            });
+            it('polygon.contains() returns false', function () {
+                expect(triangle().contains(segment())).to.equal(false);
+            });
+        });
     });
 
     it('a line through two points equal up to the tolerance is still rejected', function () {
