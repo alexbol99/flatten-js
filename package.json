@@ -39,6 +39,7 @@
   "files": [
     "dist",
     "src",
+    "codemod",
     "index.ts"
   ],
   "scripts": {
@@ -116,6 +117,7 @@
     "eslint-config-prettier": "^10.2.0",
     "flatten-js-1x": "npm:@flatten-js/core@1.7.1",
     "globals": "^17.15.0",
+    "jscodeshift": "^17.4.1",
     "jsdoc": "^3.6.3",
     "minami": "^1.2.3",
     "prettier": "^3.10.2",
