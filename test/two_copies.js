@@ -75,6 +75,8 @@ describe('#Two copies of the library', function () {
             expect(new A.Point(0, 5).distanceTo(seg)[0]).to.equal(5);
             expect(new A.Segment(1, -1, 1, 1).intersect(seg)).to.have.length(1);
             expect(square(A, 0, 0, 4).contains(new B.Point(2, 2))).to.be.true;
+            expect(new A.Box(0, 0, 4, 4).contains(new B.Point(2, 2))).to.be.true;
+            expect(new A.Box(0, 0, 4, 4).contains(new B.Box(1, 1, 2, 2))).to.be.true;
         });
         it('boolean operations and relations', function () {
             expect(A.BooleanOperations.unify(square(A, 0, 0, 4), square(B, 2, 2, 4)).area()).to.equal(28);
@@ -145,6 +147,7 @@ describe('#Shapes of a 1.x copy', function () {
         }
         expect(() => A.Relations.relate(square(A, 0, 0, 4), poly1)).to.throw(MESSAGE);
         expect(() => square(A, 0, 0, 4).contains(p1)).to.throw(MESSAGE);
+        expect(() => new A.Box(0, 0, 4, 4).contains(seg1)).to.throw(MESSAGE);
     });
     it('constructors throw it instead of ignoring the shape', function () {
         expect(() => new A.Segment(p1, new V1.Point(1, 1))).to.throw(MESSAGE);

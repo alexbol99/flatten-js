@@ -25,6 +25,15 @@ describe('#Migration: Box and Rect', function () {
         expect(new Point(6, 1).distanceTo(rect)[0]).to.equal(2);
         expect(rect.contains(new Point(1, 1))).to.equal(true);
     });
+    it('box.contains takes a point or a box, and throws for other shapes', function () {
+        const box = new Box(0, 0, 4, 2);
+        const segment = new Segment(new Point(1, 1), new Point(2, 1));
+        expect(box.contains(new Point(1, 1))).to.equal(true);
+        expect(box.contains({x: 1, y: 1})).to.equal(true);
+        expect(box.contains(segment.box)).to.equal(true);
+        expect(() => box.contains(segment)).to.throw('Unsupported shape type');
+        expect(new Rect(box).contains(segment)).to.equal(true);
+    });
     it('a Box passed as a shape throws a message that names Rect', function () {
         const box = new Box(0, 0, 1, 1);
         expect(() => new Segment(new Point(0.5, -1), new Point(0.5, 2)).intersect(box)).to.throw(
