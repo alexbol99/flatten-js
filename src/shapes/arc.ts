@@ -471,7 +471,7 @@ export class Arc extends Shape {
         const newEnd = this.end.transform(matrix);
         const newCenter = this.pc.transform(matrix);
         let newDirection = this.counterClockwise;
-        if (matrix.a * matrix.d < 0) {
+        if (matrix.a * matrix.d - matrix.b * matrix.c < 0) {
             newDirection = !newDirection;
         }
         return arcSE(this, newCenter, newStart, newEnd, newDirection);

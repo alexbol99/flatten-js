@@ -150,6 +150,8 @@ uses the checks above, because 1.x does not export them.
 | `ray.split(ray.start)` returns `[ray]`, the ray itself | returns `[copy]`, a new ray equal to it, like every other split result |
 | `circle.center` returns the circle's own `pc` point, so changing it moves the circle | returns a copy, like `arc.center`; use `circle.pc` to reach the point itself |
 | `arc.distanceTo(line)` and `line.distanceTo(arc)` throw a TypeError when the circle point nearest to the line is outside the arc, and return the shortest segment reversed when it is on the arc | return the distance to the nearest arc end in the first case, and the segment from the receiver to the argument in both, like every other `distanceTo` |
+| `circle.transform(matrix)` keeps the radius, whatever the scale of the matrix is | scales the radius too, like `arc.transform()` |
+| `arc.transform(matrix)` keeps the direction of the arc when the matrix swaps x and y, so the result is the other part of the circle | reverses the direction, as for the other reflections |
 | `parseWKT()` of several `LINESTRING` records on separate lines returns the edges of all the lines | returns one `Multiline` per record (`Multiline[]`), as the 1.x typings said |
 | `Relations.relate(line, circle)` (also with a rect or a polygon) holds the cut polygon itself in `E2I` (`I2E` with the arguments swapped), so `de9im.toString()` shows `*` there | holds `[polygon]` (`[]` if empty), an array like every other cell; `toString()` shows `T` or `F` there. The predicates (`intersect`, `touch`, `inside`...) are unchanged |
 | A boolean operation or `polygon.cut()` that loses track of an edge fails with a `TypeError` | throws `Errors.CANNOT_COMPLETE_BOOLEAN_OPERATION`, the error it throws for other failures |

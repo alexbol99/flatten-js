@@ -199,7 +199,9 @@ export class Circle extends Shape {
      * @param matrix - affine transformation matrix
      */
     transform(matrix: Matrix = new Matrix()): this {
-        return this.create(this.pc.transform(matrix), this.r);
+        // Square root of the factor by which the matrix scales areas, this is the scale if it is uniform
+        const scale = Math.sqrt(Math.abs(matrix.a * matrix.d - matrix.b * matrix.c));
+        return this.create(this.pc.transform(matrix), this.r * scale);
     }
 
     /**
