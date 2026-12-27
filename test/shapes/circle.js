@@ -5,7 +5,7 @@ import Flatten from '../../src/compat/index';
 
 import {Point, Vector, Circle, Line, Segment, Arc, Polygon, Edge, Face, Ray, Rect, Box, Multiline} from '../../index';
 
-import {point, vector, circle, line, segment, arc, ray} from '../../src/compat/index';
+import {point, vector, circle, line, segment, arc, matrix, ray} from '../../src/compat/index';
 
 describe('#Flatten.Circle', function () {
     it('May create new instance of Circle', function () {
@@ -113,6 +113,20 @@ describe('#Flatten.Circle', function () {
     it('Can return circle bounding box', function () {
         let circle = new Circle(new Point(0, 0), 2);
         expect(circle.box).to.deep.equal({xmin: -2, ymin: -2, xmax: 2, ymax: 2});
+    });
+    it('Can scale the radius of a circle using transformation matrix', function () {
+        const c = new Circle(new Point(3, 4), 2);
+        const scaled = c.transform(
+            matrix()
+                .translate(1, -2)
+                .rotate(Math.PI / 3)
+                .scale(3, 3)
+        );
+        expect(scaled.r).to.be.closeTo(6, Flatten.DP_TOL);
+
+        const mirrored = c.transform(matrix().scale(-0.5, 0.5));
+        expect(mirrored.pc.equalTo(point(-1.5, 2))).to.be.true;
+        expect(mirrored.r).to.be.closeTo(1, Flatten.DP_TOL);
     });
     it('Can transform circle into closed CCW arc', function () {
         let circle = new Circle(new Point(0, 0), 2);

@@ -473,7 +473,7 @@
     "translate(10,-5)": {"pc":{"x":10,"y":-5,"name":"point"},"r":10,"name":"circle"},
     "rotate(pi/6)": {"pc":{"x":0,"y":0,"name":"point"},"r":10,"name":"circle"},
     "rotate(pi/3,center 2,3)": {"pc":{"x":3.598076211353316,"y":-0.23205080756887764,"name":"point"},"r":10,"name":"circle"},
-    "scale(2,2)": {"pc":{"x":0,"y":0,"name":"point"},"r":10,"name":"circle"},
+    "scale(2,2)": {"pc":{"x":0,"y":0,"name":"point"},"r":20,"name":"circle"},
     "scale(2,0.5)": {"pc":{"x":0,"y":0,"name":"point"},"r":10,"name":"circle"},
     "mirror(x)": {"pc":{"x":0,"y":0,"name":"point"},"r":10,"name":"circle"}
    },
