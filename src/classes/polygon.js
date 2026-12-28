@@ -65,7 +65,7 @@ export class Polygon {
                 if (argsArray.every(el => {
                     return el instanceof Array && el.length === 2 && typeof (el[0]) === "number" && typeof (el[1]) === "number"
                 })) {
-                    this.faces.add(new Flatten.Face(this, argsArray));    // one-loop polygon as array of pairs of numbers
+                    this.addFace(argsArray);    // one-loop polygon as array of pairs of numbers
                 } else {
                     for (let loop of argsArray) {   // multi-loop polygon
                         /* Check extra level of nesting for GeoJSON-style multi polygons */
@@ -74,15 +74,15 @@ export class Polygon {
                                 return el instanceof Array && el.length === 2 && typeof (el[0]) === "number" && typeof (el[1]) === "number"
                             })) {
                             for (let loop1 of loop) {
-                                this.faces.add(new Flatten.Face(this, loop1));
+                                this.addFace(loop1);
                             }
                         } else {
-                            this.faces.add(new Flatten.Face(this, loop));
+                            this.addFace(loop);
                         }
                     }
                 }
             } else {
-                this.faces.add(new Flatten.Face(this, argsArray));    // one-loop polygon
+                this.addFace(argsArray);    // one-loop polygon
             }
         }
     }
@@ -173,12 +173,16 @@ export class Polygon {
      * 2) array of shapes (segments and arcs) which describe closed path <br/>
      * 3) circle - will be added as counterclockwise arc <br/>
      * 4) box - will be added as counterclockwise rectangle <br/>
-     * You can chain method face.reverse() is you need to change direction of the creates face
+     * You can chain method face.reverse() is you need to change direction of the creates face <br/>
+     * If all the points are equal within the tolerance, the new face has no edges. It is returned, but not added to polygon
      * @returns {Face}
      */
     addFace(...args) {
         let face = new Flatten.Face(this, ...args);
-        this.faces.add(face);
+        // A face without edges has no box, which breaks the spatial index of faces (issue #350)
+        if (!face.isEmpty()) {
+            this.faces.add(face);
+        }
         return face;
     }
 

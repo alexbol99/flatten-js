@@ -281,6 +281,8 @@ export class Face extends CircularLinkedList {
      * clockwise, it becomes counterclockwise and vice versa
      */
     reverse() {
+        if (this.isEmpty()) return;
+
         // collect edges in revert order with reverted shapes
         let edges = [];
         let edge_tmp = this.last;
