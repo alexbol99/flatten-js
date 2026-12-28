@@ -245,6 +245,12 @@ describe('#Flatten.Point', function () {
         expect(svg.search("id")).to.not.equal(-1);
         expect(svg.search("class")).to.not.equal(-1);
     });
+    it('Method svg() writes the radius attribute only once', function () {
+        let pt = new Point(-2, 2);
+        let svg = pt.svg({r: 5});
+        expect(svg).to.include('r="5"');
+        expect(svg.match(/\sr="/g).length).to.equal(1);
+    });
     it('May stringify and parse point', function () {
         let pt = new Point(-20, 30);
         let str = JSON.stringify(pt);
