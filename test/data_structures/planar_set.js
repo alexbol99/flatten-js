@@ -18,6 +18,20 @@ describe('#Data_structures.PlanarSet', function () {
         let planarSet = new PlanarSet();
         expect(planarSet).to.be.an.instanceof(PlanarSet);
     });
+    it('May construct new instance of PlanarSet from shapes', function () {
+        const segment = new Segment(1, 2, 4, 5);
+        const circle = new Circle(new Point(30, 30), 5);
+        for (const shapes of [[segment, circle, segment], new Set([segment, circle])]) {
+            const planarSet = new PlanarSet(shapes);
+            expect(planarSet.size).to.equal(2);
+            expect(planarSet.search(circle.box)).to.deep.equal([circle]);
+            expect(planarSet.hit(new Point(1, 2))).to.deep.equal([segment]);
+            expect(planarSet.delete(circle)).to.equal(true);
+            expect(planarSet.search(circle.box)).to.deep.equal([]);
+        }
+        expect(new PlanarSet(null).size).to.equal(0);
+        expect(new PlanarSet([]).size).to.equal(0);
+    });
     it('May add planar objects', function () {
         let planarSet = new PlanarSet();
         let segment = new Segment(1, 2, 4, 5);

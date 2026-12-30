@@ -162,7 +162,8 @@ export function intersectSegment2Segment(seg1: Segment, seg2: Segment): Point[] 
             const u = q_p.cross(r) / r_cross_s;
 
             if (GE(t, 0) && LE(t, 1) && GE(u, 0) && LE(u, 1)) {
-                ip.push(snapToSegmentEndpoints(seg1.ps.translate(r.multiply(t)), seg1, seg2));
+                const pt = snapToSegmentEndpoints(seg1.ps.translate(r.multiply(t)), seg1, seg2);
+                if (pt) ip.push(pt);
             }
         }
     } else {
@@ -171,20 +172,40 @@ export function intersectSegment2Segment(seg1: Segment, seg2: Segment): Point[] 
         const new_ip = intersectLine2Line(line1, line2);
         if (new_ip.length > 0) {
             if (isPointInSegmentBox(new_ip[0], seg1) && isPointInSegmentBox(new_ip[0], seg2)) {
-                ip.push(snapToSegmentEndpoints(new_ip[0], seg1, seg2));
+                const pt = snapToSegmentEndpoints(new_ip[0], seg1, seg2);
+                if (pt) ip.push(pt);
             }
         }
     }
     return ip;
 }
 
-export function snapToSegmentEndpoints(pt: Point, seg1: Segment, seg2: Segment): Point {
-    for (const endpoint of [seg1.ps, seg1.pe, seg2.ps, seg2.pe]) {
-        if (pt.equalTo(endpoint)) {
-            return endpoint;
+/**
+ * Snap the crossing point of the lines through two segments to an endpoint that lies on the other segment.
+ * <code>equalTo()</code> compares x and y separately and two tolerances add up, so an endpoint equal to the point
+ * may still be off the other segment: snapping to it would return a point off that segment (issue #329).
+ * If no endpoint fits, the point itself is returned.
+ * Returns undefined when the point is next to an endpoint and off one of the segments, i.e. past its end:
+ * then the segments do not meet. Away from the endpoints a point off a segment is only a rounding error of
+ * large coordinates (issue #55), so it is kept.
+ * @param pt - crossing point, inside the boxes of both segments up to the tolerance
+ * @param seg1
+ * @param seg2
+ */
+export function snapToSegmentEndpoints(pt: Point, seg1: Segment, seg2: Segment): Point | undefined {
+    let nearEnd = false;
+    for (const [seg, other] of [
+        [seg1, seg2],
+        [seg2, seg1]
+    ]) {
+        for (const endpoint of [seg.ps, seg.pe]) {
+            if (pt.equalTo(endpoint)) {
+                if (endpoint.on(other)) return endpoint;
+                nearEnd = true;
+            }
         }
     }
-    return pt;
+    return nearEnd && !(pt.on(seg1) && pt.on(seg2)) ? undefined : pt;
 }
 
 export function isPointInSegmentBox(point: Point, segment: Segment): boolean {
