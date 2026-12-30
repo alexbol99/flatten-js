@@ -1743,15 +1743,12 @@ Flatten.multiline = multiline;
  * @returns {INSIDE|OUTSIDE|BOUNDARY}
  */
 function ray_shoot(polygon, point) {
-    let contains = undefined;
-
     // 1. Quick reject
     // if (polygon.box.not_intersect(point.box)) {
     //     return Flatten.OUTSIDE;
     // }
 
     let ray = new Flatten.Ray(point);
-    let line = new Flatten.Line(ray.pt, ray.norm);
 
     // 2. Locate relevant edges of the polygon
     const searchBox = new Flatten.Box(
@@ -1776,194 +1773,77 @@ function ray_shoot(polygon, point) {
         }
     }
 
-    // Use half-open crossings for segment-only faces containing tiny segments.
-    // This preserves crossings through chains whose total length exceeds tolerance.
-    const segmentFaces = new Set();
-    const checkedFaces = new Set();
+    // 3. Count the edges that cross the ray, with no tolerance: the point is not on the boundary here,
+    // so it lies clearly on one side of every edge. Each vertex is either above the ray or not, and both
+    // edges that share it get the same answer. So a ray that passes through a vertex, runs along an edge
+    // or grazes an arc never counts a crossing twice or loses one, however close the contact is.
+    let inside = false;
     for (const edge of resp_edges) {
-        if (edge.isSegment && EQ_0(edge.length) && !checkedFaces.has(edge.face)) {
-            checkedFaces.add(edge.face);
-            if ([...edge.face].every(faceEdge => faceEdge.isSegment)) segmentFaces.add(edge.face);
-        }
-    }
-    let segmentCounter = 0;
-    for (const edge of resp_edges) {
-        if (!segmentFaces.has(edge.face)) continue;
-        const start = edge.start;
-        const end = edge.end;
-        if ((start.y > point.y) !== (end.y > point.y)) {
-            const t = (point.y - start.y) / (end.y - start.y);
-            if (start.x + t * (end.x - start.x) > point.x) segmentCounter++;
+        // The start is taken from the previous edge: the two may differ by a rounding error
+        const start = (edge.prev || edge).end;
+        if (edge.shape instanceof Flatten.Segment) {
+            if (segmentCrossesRay(start, edge.end, point)) inside = !inside;
+        } else if (arcCrossesRay(edge.shape, start.y, edge.end.y, point)) {
+            inside = !inside;
         }
     }
 
-    let faces = [...polygon.faces];
-
-    // 3. Calculate intersections
-    let intersections = [];
-    for (let edge of resp_edges) {
-        // Segment-only faces with tiny edges were counted above.
-        if (segmentFaces.has(edge.face)) continue;
-        // A tolerance-zero edge has no tangent and contributes no crossing.
-        if (EQ_0(edge.length)) continue;
-        for (let ip of ray.intersect(edge.shape)) {
-
-            // If intersection is equal to query point then point lays on boundary
-            if (ip.equalTo(point)) {
-                return BOUNDARY$1;
-            }
-
-            intersections.push({
-                pt: ip,
-                edge: edge,
-                face_index: faces.indexOf(edge.face)
-            });
-        }
-    }
-
-    // 4. Sort intersection in x-ascending order
-    intersections.sort((i1, i2) => {
-        if (LT(i1.pt.x, i2.pt.x)) {
-            return -1;
-        }
-        if (GT(i1.pt.x, i2.pt.x)) {
-            return 1;
-        }
-        if (i1.face_index < i2.face_index) {
-            return -1
-        }
-        if (i1.face_index > i2.face_index) {
-            return 1
-        }
-        if (i1.edge.arc_length < i2.edge.arc_length) {
-            return -1
-        }
-        if (i1.edge.arc_length > i2.edge.arc_length) {
-            return 1
-        }
-        return 0;
-    });
-
-    // 5. Count real intersections, exclude touching.
-    // When the ray passes through a vertex, the boundary may also run along the ray for a while
-    // (collinear segments, issue #229). Such a contact is a crossing only if the boundary
-    // arrives from one side of the ray and leaves to the other side. Each contact is counted once,
-    // keyed by the first edge that leaves the ray, however many of its points the ray hit.
-    let counter = segmentCounter;
-    const countedContacts = new Set();
-    // Walk results per direction, shared by all hits on the same run of edges on the ray,
-    // so that a long run is traversed once rather than once per hit
-    const offLineBackward = new Map();
-    const offLineForward = new Map();
-
-    for (const intersection of intersections) {
-        const {pt, edge} = intersection;
-        const shape = edge.shape;
-
-        let edge_before, edge_after;
-        if (pt.equalTo(shape.start)) {
-            edge_before = edge.prev;
-            edge_after = edge;
-        } else if (pt.equalTo(shape.end)) {
-            edge_before = edge;
-            edge_after = edge.next;
-        } else {        /* intersection point is not a vertex */
-            if (shape instanceof Flatten.Segment) {
-                if (!isOnRayLine(edge, line)) counter++;
-            } else {
-                /* Check if ray does not touch the curve in the extremal (top or bottom) point */
-                let box = shape.box;
-                if (!(EQ(pt.y, box.ymin) ||
-                    EQ(pt.y, box.ymax))) {
-                    counter++;
-                }
-            }
-            continue;
-        }
-
-        // Step over zero-length edges and edges lying on the ray on both sides of the vertex
-        const edge_in = skipEdgesOnRayLine(edge_before, line, false, offLineBackward);
-        const edge_out = skipEdgesOnRayLine(edge_after, line, true, offLineForward);
-        if (edge_in === undefined || edge_out === undefined) continue;  // whole face lies on the ray
-
-        if (countedContacts.has(edge_out)) continue;     // same contact already reached from another edge
-        countedContacts.add(edge_out);
-
-        if (sideOfRayLine(edge_in, line, false) !== sideOfRayLine(edge_out, line, true)) {
-            counter++;
-        }
-    }
-
-    // 6. Odd or even?
-    contains = counter % 2 === 1 ? INSIDE$2 : OUTSIDE$1;
-    return contains;
+    // 4. Odd or even?
+    return inside ? INSIDE$2 : OUTSIDE$1;
 }
+
 /**
- * True if the edge has no extent off the ray line: zero length, or a segment with both ends on the line.
- * @param {Edge} edge
- * @param {Line} line - supporting line of the ray
+ * True if the segment crosses the horizontal ray that goes from the point to the right.
+ * The upper end is excluded and the lower end is included, so that a shared vertex is counted once.
+ * @param {Point} start
+ * @param {Point} end
+ * @param {Point} point - start of the ray
  * @returns {boolean}
  */
-function isOnRayLine(edge, line) {
-    if (EQ_0(edge.length)) return true;
-    return edge.shape instanceof Flatten.Segment &&
-        edge.shape.start.on(line) && edge.shape.end.on(line);
+function segmentCrossesRay(start, end, point) {
+    if (start.y > point.y === end.y > point.y) return false;
+    const t = (point.y - start.y) / (end.y - start.y);
+    return start.x + t * (end.x - start.x) > point.x;
 }
 
 /**
- * Walk along the face from the given edge (forward or backward) while edges lie on the ray line.
- * @param {Edge} edge - first edge to check
- * @param {Line} line - supporting line of the ray
- * @param {boolean} forward - walk direction
- * @param {Map<Edge, Edge|undefined>} cache - results of earlier walks in the same direction for this ray
- * @returns {Edge|undefined} first edge that leaves the line, or undefined if the whole face lies on it
+ * True if the arc crosses the horizontal ray that goes from the point to the right an odd number of times.
+ * The arc is cut at its top and bottom points into parts that only rise or only fall, and each part is
+ * counted as a segment is.
+ * @param {Arc} arc
+ * @param {number} startY - y of the vertex where the arc starts
+ * @param {number} endY - y of the vertex where the arc ends
+ * @param {Point} point - start of the ray, not on the arc
+ * @returns {boolean}
  */
-function skipEdgesOnRayLine(edge, line, forward, cache) {
-    const visited = [];
-    let current = edge;
-    let result;
-    while (true) {
-        if (cache.has(current)) {
-            result = cache.get(current);
-            break;
-        }
-        if (!isOnRayLine(current, line)) {
-            result = current;
-            break;
-        }
-        visited.push(current);
-        current = forward ? current.next : current.prev;
-        if (current === edge) {
-            result = undefined;
-            break;
-        }
-    }
-    for (const visitedEdge of visited) cache.set(visitedEdge, result);
-    return result;
-}
+function arcCrossesRay(arc, startY, endY, point) {
+    const {pc, r, sweep} = arc;
+    const insideCircle = Math.hypot(point.x - pc.x, point.y - pc.y) < r;
+    // Is the point to the left of the right / of the left half of the circle, at the height of the point
+    const leftOfRightHalf = insideCircle || point.x < pc.x;
+    const leftOfLeftHalf = !insideCircle && point.x < pc.x;
 
-/**
- * Side of the ray line to which the edge goes from its vertex on the line.
- * @param {Edge} edge - edge that does not lie on the line
- * @param {Line} line - supporting line of the ray
- * @param {boolean} fromStart - true if the vertex is the start of the edge, false if it is the end
- * @returns {boolean} true if the edge goes to the left of the line (along the line normal)
- */
-function sideOfRayLine(edge, line, fromStart) {
-    const shape = edge.shape;
-    if (shape instanceof Flatten.Segment) {
-        // A segment that is not on the line has its other end off the line
-        return (fromStart ? shape.end : shape.start).leftTo(line);
+    // Angles are measured from the bottom point in the direction of the arc:
+    // the bottom is at 0, 2PI, .. and the top is at PI, 3PI, ..
+    const fromBottom = (arc.counterClockwise ? 1 : -1) * (arc.startAngle + Math.PI / 2);
+    const startAngle = fromBottom - Math.floor(fromBottom / PIx2) * PIx2;
+    const endAngle = startAngle + sweep;
+
+    let crosses = false;
+    let above = startY > point.y;
+    // Number of the half of the circle: even halves go up, odd halves go down
+    for (let half = Math.floor(startAngle / Math.PI); ; half++) {
+        const goesUp = half % 2 === 0;
+        const isLast = (half + 1) * Math.PI >= endAngle;
+        const nextY = isLast ? endY : goesUp ? pc.y + r : pc.y - r;
+        const nextAbove = nextY > point.y;
+        // A counterclockwise arc goes up along the right half, a clockwise arc along the left half
+        if (above !== nextAbove && (goesUp === arc.counterClockwise ? leftOfRightHalf : leftOfLeftHalf)) {
+            crosses = !crosses;
+        }
+        if (isLast) return crosses;
+        above = nextAbove;
     }
-    // Arc: follow its tangent at the vertex. If the arc really touches the line there
-    // (center at distance r from the line), it bends towards its center.
-    // A tangent that is only nearly parallel to the ray (very large radius) keeps its own sign.
-    const tangent = fromStart ? shape.tangentInStart() : shape.tangentInEnd();
-    const dot = tangent.dot(line.norm);
-    if (!EQ_0(dot)) return dot > 0;
-    const centerDistance = Math.abs(new Flatten.Vector(line.pt, shape.pc).dot(line.norm));
-    if (EQ(centerDistance, shape.r)) return shape.pc.leftTo(line);
-    return dot > 0;
 }
 
 /**
@@ -5556,9 +5436,10 @@ let Point$2 = class Point extends Shape {
      * @returns {String}
      */
     svg(attrs = {}) {
-        const r = attrs.r ?? 3;            // default radius - 3
+        const {r: radius, ...rest} = attrs;
+        const r = radius ?? 3;             // default radius - 3
         return `\n<circle cx="${this.x}" cy="${this.y}" r="${r}"
-            ${convertToString({fill: "red", ...attrs})} />`;
+            ${convertToString({fill: "red", ...rest})} />`;
     }
 };
 
@@ -6705,9 +6586,7 @@ let Circle$1 = class Circle extends Shape {
         }
 
         if (shape instanceof Flatten.Circle) {
-            return this.intersect(shape).length === 0 &&
-                Flatten.Utils.LE(shape.r, this.r) &&
-                Flatten.Utils.LE(shape.center.distanceTo(this.center)[0], this.r);
+            return Flatten.Utils.LE(shape.center.distanceTo(this.center)[0] + shape.r, this.r);
         }
 
         /* TODO: box, polygon */
