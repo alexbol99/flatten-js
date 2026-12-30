@@ -59,10 +59,10 @@ export class PlanarSet<T extends PlanarSetShape = PlanarSetShape> extends Set<T>
      * Each object should have a <b>box</b> property
      */
     constructor(shapes?: Iterable<T> | null) {
-        super(shapes);
+        // Not super(shapes): Set would call add() before the index exists
+        super();
         this.index = new IntervalTree<T, Box>();
-        // Inserts each shape as a key with no value, as 1.x does
-        this.forEach(shape => this.index.insert(shape as unknown as Box));
+        for (const shape of shapes ?? []) this.add(shape);
     }
 
     /**

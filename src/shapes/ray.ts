@@ -164,8 +164,9 @@ export class Ray extends Shape {
         }
         /* Ray contains point if vector to point is orthogonal to the ray normal vector
             and cross product from vector to point is positive */
-        const vec = new Vector(this.pt, pt);
-        return EQ_0(this.norm.dot(vec)) && GE(vec.cross(this.norm), 0);
+        // The normal may have any length: divide by it, so that distances are compared with the tolerance
+        const vec = new Vector(this.pt, pt).multiply(1 / this.norm.length);
+        return EQ_0(vec.dot(this.norm)) && GE(vec.cross(this.norm), 0);
     }
 
     /**
