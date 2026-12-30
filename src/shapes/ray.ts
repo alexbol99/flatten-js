@@ -62,7 +62,8 @@ export class Ray extends Shape {
      * @param norm - normal vector
      */
     constructor(pt?: Point, norm?: Vector);
-    // Constructor arguments are parsed at runtime, as in 1.x; the overload above is the typed form
+    constructor(ray: Ray);
+    // Constructor arguments are parsed at runtime, as in 1.x; the overloads above are the typed forms
     constructor(...args: unknown[]) {
         super();
         // Brand checks are read inline here, not through isPoint()/isVector(): this read site sees
@@ -72,6 +73,14 @@ export class Ray extends Shape {
         this.norm = new Vector(0, 1);
 
         if (args.length === 0) {
+            return;
+        }
+
+        // A ray or its JSON
+        if (args.length === 1 && args[0] instanceof Object && (args[0] as Ray).name === 'ray') {
+            const {pt, norm} = args[0] as Ray;
+            this.pt = new Point(pt.x, pt.y);
+            this.norm = new Vector(norm.x, norm.y);
             return;
         }
 
@@ -165,8 +174,9 @@ export class Ray extends Shape {
         }
         /* Ray contains point if vector to point is orthogonal to the ray normal vector
             and cross product from vector to point is positive */
-        const vec = new Vector(this.pt, pt);
-        return EQ_0(this.norm.dot(vec), options) && GE(vec.cross(this.norm), 0, options);
+        // The normal may have any length: divide by it, so that distances are compared with the tolerance
+        const vec = new Vector(this.pt, pt).multiply(1 / this.norm.length);
+        return EQ_0(vec.dot(this.norm), options) && GE(vec.cross(this.norm), 0, options);
     }
 
     /**
@@ -276,10 +286,12 @@ export class Ray extends Shape {
      */
     svg(box: BoxLike, attrs: SVGAttributes = {}): string {
         const line = new Line(this.pt, this.norm);
-        let ip = intersectLine2Box(line, box);
-        ip = ip.filter(pt => this.contains(pt));
-        if (ip.length === 0 || ip.length === 2) return '';
-        const segment = new Segment(this.pt, ip[0]);
+        const ip = line.sortPoints(intersectLine2Box(line, box).filter(pt => this.contains(pt)));
+        if (ip.length === 0) return '';
+        // A ray that starts outside the box is drawn from the point where it enters the box
+        const {x, y} = this.pt;
+        const inside = x >= box.xmin && x <= box.xmax && y >= box.ymin && y <= box.ymax;
+        const segment = new Segment(inside ? this.pt : ip[0], ip[ip.length - 1]);
         return segment.svg(attrs);
     }
 }

@@ -98,6 +98,7 @@ number of inclusion levels is unlimited.
 Orientation of islands and holes is matter for calculation
 of relationships and boolean operations, holes should have orientation opposite to islands.
 It means that for proper results faces in a polygon should be **orientable**: they should not have self-intersections.
+A face may touch itself at a point.
 Faces also should not overlap each other. Method ```isValid()``` checks if polygon fit these rules.
 
 Constructor of the polygon object accept various inputs:

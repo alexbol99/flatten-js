@@ -5,7 +5,7 @@ import Flatten from '../../src/compat/index';
 
 import {Point, Vector, Circle, Line, Segment, Arc, Polygon, Edge, Face, Ray, Rect, Box, Multiline} from '../../index';
 
-import {point, vector, circle, line, segment, arc, ray} from '../../src/compat/index';
+import {point, vector, circle, line, segment, arc, matrix, ray} from '../../src/compat/index';
 
 describe('#Flatten.Circle', function () {
     it('May create new instance of Circle', function () {
@@ -113,6 +113,37 @@ describe('#Flatten.Circle', function () {
     it('Can return circle bounding box', function () {
         let circle = new Circle(new Point(0, 0), 2);
         expect(circle.box).to.deep.equal({xmin: -2, ymin: -2, xmax: 2, ymax: 2});
+    });
+    it('Can scale the radius of a circle using transformation matrix', function () {
+        const c = new Circle(new Point(3, 4), 2);
+        const scaled = c.transform(
+            matrix()
+                .translate(1, -2)
+                .rotate(Math.PI / 3)
+                .scale(3, 3)
+        );
+        expect(scaled.r).to.be.closeTo(6, Flatten.DP_TOL);
+
+        const mirrored = c.transform(matrix().scale(-0.5, 0.5));
+        expect(mirrored.pc.equalTo(point(-1.5, 2))).to.be.true;
+        expect(mirrored.r).to.be.closeTo(1, Flatten.DP_TOL);
+    });
+    it('Transformation that makes an ellipse of a circle or an arc throws', function () {
+        const c = new Circle(new Point(1, 1), 2);
+        const a = arc(point(1, 1), 2, 0, Math.PI / 2, true);
+        const round = new Polygon(c);
+        const skew = matrix(1, 0, 0.5, 1, 0, 0);
+        for (const shape of [c, a, round, new Multiline([a])]) {
+            for (const m of [matrix().scale(2, 1), skew, matrix().scale(2e-4, 1e-4)]) {
+                expect(() => shape.transform(m)).to.throw('Operation is not supported');
+            }
+        }
+        expect(() => round.scale(2, 1)).to.throw('Operation is not supported');
+        // small and large even scales are fine, a polygon of segments scales in any way
+        expect(c.transform(matrix().rotate(1).scale(1e-4, -1e-4)).r).to.be.closeTo(2e-4, 1e-12);
+        expect(c.transform(matrix().rotate(1).scale(1e6, 1e6)).r).to.be.closeTo(2e6, 1e-3);
+        expect(c.transform(matrix().scale(0, 0)).r).to.equal(0);
+        expect(new Polygon(new Box(0, 0, 1, 1)).scale(2, 1).area()).to.equal(2);
     });
     it('Can transform circle into closed CCW arc', function () {
         let circle = new Circle(new Point(0, 0), 2);

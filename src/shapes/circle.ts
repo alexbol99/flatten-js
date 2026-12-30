@@ -11,7 +11,7 @@ import {Matrix} from '../math/matrix';
 import {Errors} from '../utils/errors';
 import {KIND, kindOf, isArc, isCircle, isLine, isPoint, isSegment} from '../utils/kind';
 import {reject1xShapes, rejectNonShape} from '../utils/legacy';
-import {LE} from '../utils/utils';
+import {EQ_0, LE} from '../utils/utils';
 import {shape2planarSet} from '../algorithms/distance_linear';
 import {point2circle, segment2circle, circle2circle, circle2line, arc2circle} from '../algorithms/distance_curves';
 import {
@@ -204,9 +204,10 @@ export class Circle extends Shape {
     /**
      * Return new circle transformed using affine transformation matrix
      * @param matrix - affine transformation matrix
+     * @throws {Error} OPERATION_IS_NOT_SUPPORTED if the matrix turns circles into ellipses (uneven scale or skew)
      */
     transform(matrix: Matrix = new Matrix()): this {
-        return this.create(this.pc.transform(matrix), this.r);
+        return this.create(this.pc.transform(matrix), this.r * uniformScale(matrix));
     }
 
     /**
@@ -322,6 +323,21 @@ export class Circle extends Shape {
         return `\n<circle cx="${this.pc.x}" cy="${this.pc.y}" r="${this.r}"
                 ${convertToString({fill: 'none', ...attrs})} />`;
     }
+}
+
+/**
+ * Scale of a matrix that maps circles to circles: rotation, reflection, translation and even scale
+ * @throws {Error} OPERATION_IS_NOT_SUPPORTED for any other matrix, it maps a circle to an ellipse
+ */
+export function uniformScale({a, b, c, d}: Matrix): number {
+    // Images of the unit vectors: a circle stays a circle if they have equal length and are perpendicular.
+    // Compared to the scale itself, so that a small or a large scale is not judged differently
+    const x2 = a * a + b * b;
+    const y2 = c * c + d * d;
+    if (!EQ_0((x2 - y2) / (x2 + y2 || 1)) || !EQ_0((a * c + b * d) / (x2 + y2 || 1))) {
+        throw Errors.OPERATION_IS_NOT_SUPPORTED;
+    }
+    return Math.sqrt(x2);
 }
 
 /** Constructor of a Circle subclass, as create() calls it */

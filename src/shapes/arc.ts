@@ -8,11 +8,11 @@ import {Point} from './point';
 import {Vector} from '../math/vector';
 import {Segment} from './segment';
 import {Box} from '../math/box';
-import {Circle} from './circle';
+import {Circle, uniformScale} from './circle';
 import {Matrix} from '../math/matrix';
 import {PIx2} from '../utils/constants';
 import {KIND, kindOf} from '../utils/kind';
-import {EQ, LE} from '../utils/utils';
+import {EQ, EQ_0, LE, searchMargin} from '../utils/utils';
 import {Errors} from '../utils/errors';
 import {reject1xShapes, rejectNonShape} from '../utils/legacy';
 import {shape2planarSet} from '../algorithms/distance_linear';
@@ -184,7 +184,8 @@ export class Arc extends Shape {
 
         if (pt.equalTo(this.start, options)) return true;
 
-        const angle = new Vector(this.pc, pt).slope;
+        // not the start point: an arc to the point is short, but not a full circle
+        const angle = shortArcAngle(this.startAngle, new Vector(this.pc, pt).slope, this.counterClockwise, options);
         const test_arc = new Arc(this.pc, this.r, this.startAngle, angle, this.counterClockwise);
         return LE(sweepAngle(test_arc, options) * this.r, sweepAngle(this, options) * this.r, options);
     }
@@ -202,10 +203,23 @@ export class Arc extends Shape {
         if (this.end.equalTo(pt, options)) return [this.clone(), null];
 
         const angle = new Vector(this.pc, pt).slope;
+        const {startAngle, endAngle, counterClockwise} = this;
 
         return [
-            this.create(this.pc, this.r, this.startAngle, angle, this.counterClockwise),
-            this.create(this.pc, this.r, angle, this.endAngle, this.counterClockwise)
+            this.create(
+                this.pc,
+                this.r,
+                startAngle,
+                shortArcAngle(startAngle, angle, counterClockwise, options),
+                counterClockwise
+            ),
+            this.create(
+                this.pc,
+                this.r,
+                shortArcAngle(endAngle, angle, !counterClockwise, options),
+                endAngle,
+                counterClockwise
+            )
         ];
     }
 
@@ -369,6 +383,10 @@ export class Arc extends Shape {
         if (endAngle < 0) {
             endAngle += PIx2;
         }
+        // 2*PI is the same direction as 0. A clockwise arc from 2*PI was compared with the crossing at 0,
+        // a full turn away, and was not broken at all, so its box missed the extreme points
+        if (startAngle === PIx2) startAngle = 0;
+        if (endAngle === PIx2) endAngle = 0;
 
         // set up the loop
         let prev = startAngle;
@@ -443,14 +461,24 @@ export class Arc extends Shape {
     /**
      * Return new arc transformed using affine transformation matrix <br/>
      * @param matrix - affine transformation matrix
+     * @throws {Error} OPERATION_IS_NOT_SUPPORTED if the matrix turns circles into ellipses (uneven scale or skew)
      */
     transform(matrix: Matrix = new Matrix()): this {
+        uniformScale(matrix); // throws if the result is not an arc
         const newStart = this.start.transform(matrix);
         const newEnd = this.end.transform(matrix);
         const newCenter = this.pc.transform(matrix);
         let newDirection = this.counterClockwise;
-        if (matrix.a * matrix.d < 0) {
+        if (matrix.a * matrix.d - matrix.b * matrix.c < 0) {
             newDirection = !newDirection;
+        }
+        const {sweep} = this;
+        if (EQ_0(sweep) && !newStart.equalTo(newEnd)) {
+            // Short arc of a large radius: arcSE() would take ends with nearly the same angle for a full circle
+            const radius = new Vector(newCenter, newStart);
+            const startAngle = radius.slope;
+            const endAngle = newDirection ? startAngle + sweep : startAngle - sweep;
+            return this.create(newCenter, radius.length, startAngle, endAngle, newDirection);
         }
         return arcSE(this, newCenter, newStart, newEnd, newDirection);
     }
@@ -497,22 +525,21 @@ export class Arc extends Shape {
     }
 
     /**
-     * Sort given array of points from arc start to end, assuming all points lay on the arc
+     * Sort given array of points from arc start to end in the direction of the arc,
+     * assuming all points lay on the arc
      * @param pts array of points
+     * @param options - comparison options, see {@link ToleranceOptions}
      * @returns new array sorted
      */
-    sortPoints(pts: Point[]): Point[] {
-        return pts.slice().sort((pt1, pt2) => {
-            const slope1 = new Vector(this.pc, pt1).slope;
-            const slope2 = new Vector(this.pc, pt2).slope;
-            if (slope1 < slope2) {
-                return -1;
-            }
-            if (slope1 > slope2) {
-                return 1;
-            }
-            return 0;
-        });
+    sortPoints(pts: Point[], options?: ToleranceOptions): Point[] {
+        // angle passed from the start of the arc to the point, from 0 to 2*PI
+        const angle = (pt: Point): number => {
+            // rounding may put the start point just before the start, almost a full turn away
+            if (this.start.equalTo(pt, options)) return 0;
+            const diff = new Vector(this.pc, pt).slope - this.startAngle;
+            return (((this.counterClockwise ? diff : -diff) % PIx2) + PIx2) % PIx2;
+        };
+        return pts.slice().sort((pt1, pt2) => angle(pt1) - angle(pt2));
     }
 
     get name(): 'arc' {
@@ -582,6 +609,26 @@ type ArcConstructor<T> = new (
     counterClockwise: boolean
 ) => T;
 
+/**
+ * End angle of an arc from <code>startAngle</code>, when its ends are known to be different points.
+ * An arc whose angles differ by a full turn up to the tolerance is a full circle, see {@link Arc#sweep}. If the arc
+ * is in fact short, its end angle is moved by a full turn, next to the start angle. Other angles are not changed.
+ * A call with a smaller tolerance still uses the library one here, because Arc#sweep of the result will.
+ * @ignore
+ */
+function shortArcAngle(
+    startAngle: number,
+    endAngle: number,
+    counterClockwise: boolean,
+    options?: ToleranceOptions
+): number {
+    const turn = counterClockwise ? endAngle - startAngle : startAngle - endAngle;
+    if (!(Math.abs(Math.abs(turn) - PIx2) < searchMargin(options))) return endAngle;
+    // a little more than a full turn forward, or a little less than a full turn backward
+    const isShort = turn > PIx2 || (turn < 0 && turn > -PIx2);
+    return isShort ? endAngle - Math.sign(endAngle - startAngle) * PIx2 : endAngle;
+}
+
 /** Arc as arcSE() sees it: create() returns the type of the owner */
 interface ArcFactory<T> {
     create(pc: Point, r: number, startAngle: number, endAngle: number, counterClockwise: boolean): T;
@@ -597,8 +644,8 @@ function arcSE<T extends Arc>(owner: T, center: Point, start: Point, end: Point,
     const startAngle = new Vector(center, start).slope;
     let endAngle = new Vector(center, end).slope;
     if (EQ(startAngle, endAngle)) {
-        endAngle += 2 * Math.PI;
-        counterClockwise = true;
+        // Full circle. Its direction matters: a round hole of a polygon is a clockwise circle
+        endAngle += PIx2;
     }
     const r = new Vector(center, start).length;
 

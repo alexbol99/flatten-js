@@ -8,6 +8,7 @@ import {Point} from './point';
 import {Segment} from './segment';
 import {Line} from './line';
 import {Ray} from './ray';
+import {Arc} from './arc';
 import {Edge} from './edge';
 import {setEdgeInclusion} from '../data_structures/smart_intersections';
 import {Polygon} from './polygon';
@@ -17,7 +18,6 @@ import {reject1xShapes} from '../utils/legacy';
 import {Matrix} from '../math/matrix';
 import {splitShapeByPoints} from '../algorithms/split';
 import type {SVGAttributes} from '../utils/attributes';
-import type {Arc} from './arc';
 import type {Rect} from './rect';
 import type {ShapeJSON} from './shape';
 import type {ArcLengthOwner, EdgeShape, MultilineEdge, MultilineEdgeShape} from './edge';
@@ -46,7 +46,7 @@ export class Multiline<S extends MultilineEdgeShape = MultilineEdgeShape> extend
     /**
      * Multiline is constructed from an array of shapes, each one starting where the previous one ends:
      * segments and arcs, a ray as the first and as the last shape, or a single line
-     * @param shapes - array of shapes
+     * @param shapes - array of shapes, or their JSON, as <code>multiline.toJSON()</code> writes it
      */
     // An empty multiline may get any edges later
     constructor(shapes?: []);
@@ -55,6 +55,8 @@ export class Multiline<S extends MultilineEdgeShape = MultilineEdgeShape> extend
     // With a ray or a line S is not inferred and stays the default. Splitting a line gives rays, and
     // splitting a ray gives a segment, so Multiline<Line> would become wrong after split()
     constructor(shapes: MultilineEdgeShape extends S ? MultilineEdgeShape[] : never);
+    // The names in the JSON tell the shapes at runtime only
+    constructor(shapes: MultilineEdgeShape extends S ? ShapeJSON[] : never);
     // Constructor arguments are parsed at runtime, as in 1.x; the overloads above are the typed forms
     constructor(...args: unknown[]) {
         super();
@@ -63,11 +65,15 @@ export class Multiline<S extends MultilineEdgeShape = MultilineEdgeShape> extend
         if (args.length === 1 && args[0] instanceof Array && args[0].length > 0) {
             // there may be only one line and
             // only first and last may be rays
-            const shapes = args[0] as S[];
+            let shapes = args[0] as S[];
             const L = shapes.length;
             // One brand read per shape, at read sites of their own: the shared isSegment()/isArc()/..
             // helpers are megamorphic in mixed workloads, see ADR 0001 section 4
             const kind = (s: unknown) => (s == null ? undefined : (s as {[KIND]?: string})[KIND]);
+            if (kind(shapes[0]) === undefined) {
+                reject1xShapes(shapes);
+                shapes = (args[0] as ShapeJSON[]).map(shapeFromJSON) as S[];
+            }
             const anyShape = (s: unknown) => {
                 const k = kind(s);
                 return k === 'segment' || k === 'arc' || k === 'ray' || k === 'line';
@@ -696,6 +702,23 @@ function rayExitPoint(ray: Ray, box: Box | Rect): Point | undefined {
         }
     }
     return exitPoint;
+}
+
+/** Shape of an edge from its JSON. Other values are returned as they are */
+function shapeFromJSON(json: ShapeJSON): MultilineEdgeShape {
+    const shape = json as unknown as MultilineEdgeShape;
+    switch (json?.name) {
+        case 'segment':
+            return new Segment(shape as Segment);
+        case 'arc':
+            return new Arc(shape as Arc);
+        case 'ray':
+            return new Ray(shape as Ray);
+        case 'line':
+            return new Line(shape as Line);
+        default:
+            return shape;
+    }
 }
 
 // adopt() helpers (P3.8): pass results of another class through the receiver's adopt() hook.

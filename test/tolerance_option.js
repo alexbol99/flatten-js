@@ -6,6 +6,7 @@ import {
     Circle,
     Distance,
     Edge,
+    Errors,
     Inversion,
     Line,
     Matrix,
@@ -143,12 +144,13 @@ describe('#Per-call tolerance option', function () {
         [
             'Face.isSimple',
             o => {
-                // The boundary comes back to 0.001 from the first edge
+                // The boundary comes back and runs along the first edge, 0.001 from it
                 const polygon = new Polygon([
                     [0, 0],
                     [4, 0],
                     [4, 4],
-                    [2, 0.001],
+                    [3, 0.001],
+                    [1, 0.001],
                     [0, 4]
                 ]);
                 return [...polygon.faces][0].isSimple(polygon.edges, o);
@@ -208,11 +210,25 @@ describe('#Per-call tolerance option', function () {
                     [0, 0],
                     [4, 0],
                     [4, 4],
-                    [2, 0.001],
+                    [3, 0.001],
+                    [1, 0.001],
                     [0, 4]
                 ]).isValid(o),
             true,
             false
+        ],
+        [
+            'Polygon.cut with a multiline that comes back to 0.001 from itself',
+            o => {
+                const back = new Multiline([seg(-1, 0.5, 2, 0.5), seg(2, 0.5, 2, 2), seg(2, 2, 0.5, 0.501)]);
+                try {
+                    return square(0, 0, 1).cut(back, o).faces.size > 0;
+                } catch (error) {
+                    return error.message;
+                }
+            },
+            true,
+            Errors.OPERATION_IS_NOT_SUPPORTED.message
         ],
         ['Polygon.cut', o => cut(square(0, 0, 1).cut(new Multiline([seg(-1, 0.001, 2, 0.001)]), o)), 2, 1],
         ['Polygon.cutWithLine', o => cut(square(0, 0, 1).cutWithLine(new Line(p(0, 0.001), p(1, 0.001)), o)), 2, 1],

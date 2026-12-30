@@ -3,7 +3,7 @@
 import {expect} from 'chai';
 import Flatten from '../../src/compat/index';
 
-import {Point, Vector, Circle, Line, Segment, Arc, Polygon, Edge, Face, Ray, Rect} from '../../index';
+import {Point, Vector, Circle, Line, Segment, Arc, Polygon, Edge, Face, Ray, Rect, Matrix} from '../../index';
 import {point, vector, circle, line, segment, arc, matrix, ray} from '../../src/compat/index';
 
 describe('#Flatten.Arc', function () {
@@ -115,7 +115,26 @@ describe('#Flatten.Arc', function () {
         expect(Flatten.Utils.EQ(box.xmax, 275)).to.equal(true);
         expect(Flatten.Utils.EQ(box.ymax, 275)).to.equal(true);
     });
+    it('Getter arc.box returns arc bounding box when an end angle is 2*PI', function () {
+        for (const [start, end, ccw] of [
+            [2 * Math.PI, Math.PI, false],
+            [Math.PI, 2 * Math.PI, true]
+        ]) {
+            // lower half of the circle
+            const {box} = new Arc(new Point(1, 2), 2, start, end, ccw);
+            expect(box.xmin).to.be.closeTo(-1, 1e-9);
+            expect(box.xmax).to.be.closeTo(3, 1e-9);
+            expect(box.ymin).to.be.closeTo(0, 1e-9);
+            expect(box.ymax).to.be.closeTo(2, 1e-9);
+        }
+    });
     describe('#Flatten.Arc.breakToFunctional', function () {
+        it('Break a clockwise arc that starts at 2*PI like the same arc that starts at 0', function () {
+            const arc1 = new Arc(new Point(), 1, 2 * Math.PI, Math.PI, false);
+            const arc2 = new Arc(new Point(), 1, 0, Math.PI, false);
+            expect(arc1.breakToFunctional().length).to.equal(2);
+            expect(arc1.breakToFunctional()).to.deep.equal(arc2.breakToFunctional());
+        });
         it('Case 1. No intersection with axes', function () {
             let arc = new Arc(new Point(), 1, Math.PI / 6, Math.PI / 3, true);
             let f_arcs = arc.breakToFunctional();
@@ -201,6 +220,40 @@ describe('#Flatten.Arc', function () {
             let arc = new Arc(new Point(), 1, 2 * Math.PI * 1.4999998, 0.000001, true);
             let f_arcs = arc.breakToFunctional();
             expect(f_arcs.length).to.equal(4);
+        });
+    });
+    describe('short part of an arc with a large radius', function () {
+        // Longer than the tolerance, but its angle is below it, on both sides of the zero angle
+        const PART = 5e-6;
+        const r = 20;
+        const pointAt = angle => new Point(1 + r * Math.cos(angle), 2 + r * Math.sin(angle));
+        const start = -PART / r / 2;
+        const arcs = [
+            new Arc(new Point(1, 2), r, start + 2 * Math.PI, 2, true),
+            new Arc(new Point(1, 2), r, start, 2, true)
+        ];
+        const pt = pointAt(PART / r / 2);
+
+        it('is not split into a full circle', function () {
+            for (const arc of [...arcs, ...arcs.map(arc => arc.reverse())]) {
+                const lengths = arc.split(pt).map(part => part.length);
+                expect(Math.min(...lengths)).to.be.closeTo(PART, 1e-9);
+                expect(Math.max(...lengths)).to.be.closeTo(arc.length - PART, 1e-9);
+            }
+        });
+        it('is contained in the arc', function () {
+            for (const arc of arcs) expect(arc.contains(pt)).to.equal(true);
+        });
+        it('is not transformed to a full circle', function () {
+            const [part] = arcs[0].split(pt);
+            expect(part.translate(3, 4).length).to.be.closeTo(PART, 1e-9);
+            expect(part.rotate(1).length).to.be.closeTo(PART, 1e-9);
+            expect(part.transform(new Matrix(1, 0, 0, -1, 0, 0)).length).to.be.closeTo(PART, 1e-9);
+        });
+        it('a full circle is still a full circle after split and transform', function () {
+            const full = new Arc(new Point(1, 2), r, 0, 2 * Math.PI, true);
+            expect(full.translate(3, 4).sweep).to.equal(2 * Math.PI);
+            expect(full.split(pointAt(1)).map(part => part.sweep)[1]).to.be.closeTo(2 * Math.PI - 1, 1e-9);
         });
     });
     describe('#Flatten.Arc.intersect', function () {
@@ -330,6 +383,28 @@ describe('#Flatten.Arc', function () {
         let middle = arc.middle();
         expect(middle.equalTo(point(5, 0))).to.be.true;
     });
+    it('Keeps direction of a full circle when it is moved, and reverses it when mirrored', () => {
+        for (const ccw of [true, false]) {
+            for (const start of [0, 1, Math.PI, 2 * Math.PI]) {
+                const full = arc(point(5, 5), 2, start, start + (ccw ? 2 : -2) * Math.PI, ccw);
+                for (const moved of [
+                    full.translate(1, 2),
+                    full.rotate(1, point(3, 0)),
+                    full.transform(matrix().scale(3, 3))
+                ]) {
+                    expect(moved.counterClockwise).to.equal(ccw);
+                    expect(moved.sweep).to.be.closeTo(2 * Math.PI, Flatten.DP_TOL);
+                }
+                expect(full.transform(matrix().scale(-1, 1)).counterClockwise).to.equal(!ccw);
+            }
+        }
+    });
+    it('Static arcSE() with equal start and end makes a full circle in the given direction', () => {
+        const [center, start] = [point(0, 0), point(3, 0)];
+        expect(Arc.arcSE(center, start, start, true).counterClockwise).to.equal(true);
+        expect(Arc.arcSE(center, start, start, false).counterClockwise).to.equal(false);
+        expect(Arc.arcSE(center, start, start, false).sweep).to.be.closeTo(2 * Math.PI, Flatten.DP_TOL);
+    });
     it('Can reverse arc', function () {
         let arc = new Arc(point(), 5, Math.PI / 4, (3 * Math.PI) / 4, Flatten.CCW);
         let reversed_arc = arc.reverse();
@@ -347,6 +422,26 @@ describe('#Flatten.Arc', function () {
         expect(a2.center.x).to.be.closeTo(-a1.center.x, Flatten.DP_TOL);
         expect(a2.center.y).to.be.closeTo(a1.center.y, Flatten.DP_TOL);
         expect(a2.counterClockwise).to.be.equal(!a1.counterClockwise);
+    });
+    it('Can mirror arc by a line that is not parallel to an axis', () => {
+        const a1 = arc(point(1, 0), 2, 0, Math.PI / 2, true);
+        // swaps x and y
+        const mirrored = a1.transform(matrix(0, 1, 1, 0, 0, 0));
+        const middle = a1.middle();
+        expect(mirrored.counterClockwise).to.be.equal(false);
+        expect(mirrored.sweep).to.be.closeTo(a1.sweep, Flatten.DP_TOL);
+        expect(mirrored.middle().equalTo(point(middle.y, middle.x))).to.be.true;
+
+        // two reflections are a rotation
+        const rotated = a1.transform(
+            matrix()
+                .rotate(Math.PI / 3)
+                .scale(-1, 1)
+                .rotate(Math.PI / 2)
+                .scale(-1, 1)
+        );
+        expect(rotated.counterClockwise).to.be.equal(true);
+        expect(rotated.sweep).to.be.closeTo(a1.sweep, Flatten.DP_TOL);
     });
     it('Method svg() without parameters creates svg string with default attributes', function () {
         let arc = new Arc(point(), 5, Math.PI / 4, (3 * Math.PI) / 4, Flatten.CCW);
@@ -466,6 +561,63 @@ describe('#Flatten.Arc', function () {
 
             expect(dist).to.equal(1);
             expect(shortest_segment).to.deep.equal({ps: {x: 2, y: 0.5}, pe: {x: 1, y: 0.5}});
+        });
+    });
+    describe('#Flatten.Arc.sortPoints() sorts from the start of the arc to its end (issue #360)', function () {
+        const deg = Math.PI / 180;
+        const center = new Point(3, -2);
+        const at = angle => new Point(3 + 10 * Math.cos(angle * deg), -2 + 10 * Math.sin(angle * deg));
+        const arcOf = (start, end, counterClockwise) => new Arc(center, 10, start * deg, end * deg, counterClockwise);
+
+        const cases = [
+            ['counterclockwise', arcOf(20, 160, true), [40, 90, 140]],
+            ['clockwise', arcOf(160, 20, false), [140, 90, 40]],
+            ['counterclockwise through angle 0', arcOf(300, 120, true), [330, 30, 90]],
+            ['clockwise through angle 0', arcOf(60, 240, false), [30, 330, 270]],
+            ['full circle', arcOf(180, 540, true), [270, 0, 90]],
+            ['clockwise full circle', arcOf(180, -180, false), [90, 0, 270]],
+            ['negative start angle', arcOf(-60, 120, true), [330, 30, 90]],
+            ['start angle above 2*PI', arcOf(660, 840, true), [330, 30, 90]]
+        ];
+        for (const [name, arc, angles] of cases) {
+            it(name, function () {
+                const [p1, p2, p3] = angles.map(at);
+                for (const points of [
+                    [p1, p2, p3],
+                    [p3, p2, p1],
+                    [p2, p3, p1]
+                ]) {
+                    const input = points.slice();
+                    const sorted = arc.sortPoints(points);
+                    expect(sorted.map(pt => [p1, p2, p3].indexOf(pt))).to.deep.equal([0, 1, 2]);
+                    expect(points).to.deep.equal(input);
+                }
+            });
+        }
+        it('start and end points of the arc come first and last', function () {
+            for (const arc of [arcOf(300, 120, true), arcOf(120, 300, false), arcOf(0, 90, true)]) {
+                const {start, end} = arc;
+                const middle = arc.middle();
+                expect(arc.sortPoints([end, middle, start])).to.deep.equal([start, middle, end]);
+            }
+        });
+        it('start point comes first when rounding puts it just before the start', function () {
+            const arc = new Arc(new Point(0, 0), 1, 0, Math.PI / 2, true);
+            const start = new Point(1, -1e-12);
+            const end = new Point(0, 1);
+            expect(arc.sortPoints([end, start])).to.deep.equal([start, end]);
+        });
+        it('splitting at the sorted points one after another gives pieces that cover the arc once', function () {
+            for (const [, arc, angles] of cases) {
+                let rest = arc;
+                let length = 0;
+                for (const pt of arc.sortPoints([angles[1], angles[0], angles[2]].map(at))) {
+                    const [before, after] = rest.split(pt);
+                    length += before.length;
+                    rest = after;
+                }
+                expect(length + rest.length).to.be.closeTo(arc.length, 1e-9);
+            }
         });
     });
 });

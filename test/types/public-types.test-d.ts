@@ -206,6 +206,9 @@ test('Multiline is typed by its edge shapes', () => {
     // @ts-expect-error a ray is not a segment
     new Multiline<Segment>([ray]);
 
+    // The shapes in JSON are not known to the compiler
+    expectTypeOf(new Multiline(new Multiline([seg]).toJSON())).toEqualTypeOf<Multiline>();
+
     // An empty multiline, and an array typed as any shapes, stay a multiline of any edges
     expectTypeOf(new Multiline()).toEqualTypeOf<Multiline>();
     expectTypeOf(new Multiline([])).toEqualTypeOf<Multiline>();

@@ -43,7 +43,7 @@ import type {PolygonEdge} from './edge';
 import {Face} from './face';
 import {point2polygon, shape2polygon} from '../algorithms/distance_polygon';
 import {shape2planarSet} from '../algorithms/distance_linear';
-import {LT} from '../utils/utils';
+import {LT, getTolerance} from '../utils/utils';
 import {Errors} from '../utils/errors';
 import {reject1xShapes, rejectNonShape} from '../utils/legacy';
 import type {Orientation} from '../utils/constants';
@@ -122,7 +122,7 @@ export class Polygon {
                         );
                     })
                 ) {
-                    this.faces.add(new Face(this, loops as NumericPair[])); // one-loop polygon as array of pairs of numbers
+                    this.addFace(loops as NumericPair[]); // one-loop polygon as array of pairs of numbers
                 } else {
                     for (const loop of loops) {
                         // multi-loop polygon
@@ -140,15 +140,15 @@ export class Polygon {
                             })
                         ) {
                             for (const loop1 of loop as NumericPair[][]) {
-                                this.faces.add(new Face(this, loop1));
+                                this.addFace(loop1);
                             }
                         } else {
-                            this.faces.add(new Face(this, loop as LoopOfShapes));
+                            this.addFace(loop as LoopOfShapes);
                         }
                     }
                 }
             } else {
-                this.faces.add(new Face(this, argsArray as LoopOfShapes | Circle | Box | Rect)); // one-loop polygon
+                this.addFace(argsArray as LoopOfShapes | Circle | Box | Rect); // one-loop polygon
             }
         } else {
             reject1xShapes(...args);
@@ -238,7 +238,8 @@ export class Polygon {
     /**
      * Return true if polygon is valid for boolean operations
      * Polygon is valid if <br/>
-     * 1. All faces are simple polygons (there are no self-intersected polygons) <br/>
+     * 1. All faces are simple polygons (there are no self-intersected polygons).
+     * A face may touch itself at a point, but its edges may not cross or overlap <br/>
      * 2. All faces are orientable and there is no island inside island or hole inside hole - TODO <br/>
      * 3. There is no intersections between faces (excluding touching) - TODO <br/>
      * @param options - comparison options, see {@link ToleranceOptions}
@@ -272,11 +273,16 @@ export class Polygon {
      * 2) array of shapes (segments and arcs) which describe closed path <br/>
      * 3) circle - will be added as counterclockwise arc <br/>
      * 4) box - will be added as counterclockwise rectangle <br/>
-     * You can chain method face.reverse() is you need to change direction of the creates face
+     * You can chain method face.reverse() is you need to change direction of the created face <br/>
+     * If all the points are equal within the tolerance, the new face has no edges: it is returned, but not added to
+     * the polygon
      */
     addFace(...args: FaceArgs): Face {
         const face = new Face(this, ...args);
-        this.faces.add(face);
+        // A face without edges has an empty box and breaks everything that walks its edges (issue #350)
+        if (!face.isEmpty()) {
+            this.faces.add(face);
+        }
         return face;
     }
 
@@ -388,6 +394,13 @@ export class Polygon {
         // Update edge shape with second split edge keeping links
         edge.shape = shapes[1];
 
+        if (edge === edge.face.first) {
+            // The face starts at the new vertex now, and the new edge is its last one
+            edge.face.setArcLength();
+        } else {
+            edge.face.setOneEdgeArcLength(edge);
+        }
+
         // Add updated edge to the edges container and 2d index
         this.edges.add(edge);
 
@@ -402,17 +415,31 @@ export class Polygon {
     removeEndVertex(edge: PolygonEdge): void {
         const edge_next = edge.next;
         if (edge_next === edge) return;
-        edge.face.merge_with_next_edge(edge);
+        const face = edge.face;
+        // Both indexes are keyed by box: take the old boxes out before the edge changes
+        this.edges.delete(edge);
         this.edges.delete(edge_next);
+        this.faces.index.remove(face.box, face);
+
+        face.merge_with_next_edge(edge);
+        face._box = undefined;
+        face._orientation = undefined;
+
+        this.edges.add(edge);
+        // Through the index and not delete() and add(), to keep the order of the faces
+        this.faces.index.insert(face.box, face);
     }
 
     /**
      * Cut polygon with multiline and return a new polygon
      * The cutting is done by intersection of multiline with edges of the polygon.
+     * @throws {Error} OPERATION_IS_NOT_SUPPORTED if the multiline crosses or touches itself
      * @param multiline
      * @param options - comparison options, see {@link ToleranceOptions}
      */
     cut(multiline: Multiline, options?: ToleranceOptions): this {
+        if (crossesItself(multiline, options)) throw Errors.OPERATION_IS_NOT_SUPPORTED;
+
         const polygons = this.splitToIslands(options);
         const result = polygons
             .flatMap(polygon => polygon._cutSingleIsland(multiline, options))
@@ -886,6 +913,22 @@ export class Polygon {
         svgStr += `" >\n</path>`;
         return svgStr;
     }
+}
+
+/** True if edges of a multiline have a common point, except the vertex between two neighbors */
+function crossesItself(multiline: Multiline, options?: ToleranceOptions): boolean {
+    const edges = multiline.edges;
+    // Without options the boxes are compared exactly; a given tolerance can be wider than the gap between them
+    const margin = options === undefined ? 0 : getTolerance(options);
+    const boxes = edges.map(edge => edge.box.extend(margin));
+    for (let i = 0; i < edges.length; i++) {
+        for (let j = i + 1; j < edges.length; j++) {
+            if (boxes[i].not_intersect(boxes[j])) continue;
+            const ip: Point[] = edges[i].shape.intersect(edges[j].shape, options);
+            if (ip.some(pt => j > i + 1 || !edges[j].start!.equalTo(pt, options))) return true;
+        }
+    }
+    return false;
 }
 
 // adopt() helpers (P3.8): pass results of another class through the receiver's adopt() hook.

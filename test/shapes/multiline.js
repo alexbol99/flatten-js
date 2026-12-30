@@ -667,4 +667,30 @@ describe('#Flatten.Multiline', function () {
             expect(parts[0].last.end.equalTo(point(100, 50))).to.be.true;
         });
     });
+    describe('construct from JSON', function () {
+        const seg = segment(point(0, 0), point(4, 0));
+        const arc = new Flatten.Arc(point(4, 1), 1, (3 * Math.PI) / 2, Math.PI / 2, true);
+        const check = shapes => {
+            const multiline = new Flatten.Multiline(shapes);
+            const copy = new Flatten.Multiline(JSON.parse(JSON.stringify(multiline)));
+            expect(copy.toJSON()).to.deep.equal(multiline.toJSON());
+            expect(copy.isInfinite).to.equal(multiline.isInfinite);
+            expect(copy.length).to.equal(multiline.length);
+            copy.edges.forEach((edge, i) => expect(edge.shape).to.be.an.instanceof(shapes[i].constructor));
+        };
+        it('segments and arcs', function () {
+            check([seg, arc]);
+        });
+        it('rays at both ends', function () {
+            check([ray(point(0, 0), vector(0, -1)), seg, ray(point(4, 0), vector(0, 1))]);
+        });
+        it('a line', function () {
+            check([line(point(1, 2), vector(0, 1))]);
+        });
+        it('throws for JSON of other shapes', function () {
+            for (const json of [{name: 'circle', pc: {x: 0, y: 0}, r: 1}, {}, null, 5]) {
+                expect(() => new Flatten.Multiline([json])).to.throw(Errors.ILLEGAL_PARAMETERS.message);
+            }
+        });
+    });
 });

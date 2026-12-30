@@ -505,6 +505,36 @@ describe('#Algorithms.Boolean Operations', function () {
             expect([...myPoly.faces][0].orientation()).to.equal(Flatten.ORIENTATION.CCW);
             expect([...myPoly.faces][1].orientation()).to.equal(Flatten.ORIENTATION.CW);
         });
+        it('Can subtract a circle that passes through a vertex of the polygon', function () {
+            const cases = [
+                [
+                    [
+                        [6, 5],
+                        [1, 1],
+                        [2, 1],
+                        [3, 2]
+                    ],
+                    [1, 2],
+                    2,
+                    0.915519
+                ],
+                [
+                    [
+                        [7, 4],
+                        [1, 5],
+                        [1, 1],
+                        [4, 1]
+                    ],
+                    [1, 2],
+                    4,
+                    2.947266
+                ]
+            ];
+            for (const [vertices, [x, y], r, area] of cases) {
+                const disk = new Polygon([circle(point(x, y), r).toArc(true)]);
+                expect(subtract(new Polygon(vertices), disk).area()).to.be.closeTo(area, 1e-6);
+            }
+        });
         it('Can perform subtract. Fixed: Issue #55 case 0', function () {
             'use strict';
 

@@ -3,17 +3,18 @@
  */
 
 import CircularLinkedList from '../data_structures/circular_linked_list';
-import {CCW, ORIENTATION} from '../utils/constants';
+import {CCW, ORIENTATION, PIx2} from '../utils/constants';
 import {KIND, isArc, isBox, isCircle, isEdge, isFace, isPoint, isRect, isSegment} from '../utils/kind';
 import {reject1xShapes} from '../utils/legacy';
 import {Box} from '../math/box';
+import {Vector} from '../math/vector';
 import {Point} from './point';
 import {Segment} from './segment';
 import {Arc} from './arc';
 import {Edge} from './edge';
 import type {ArcLengthOwner, PolygonEdge} from './edge';
 import {Polygon} from './polygon';
-import {EQ_0, LT, searchMargin} from '../utils/utils';
+import {EQ, EQ_0, LT, searchMargin} from '../utils/utils';
 import type {Orientation} from '../utils/constants';
 import type {Circle} from './circle';
 import type {Rect} from './rect';
@@ -343,6 +344,8 @@ export class Face extends CircularLinkedList<PolygonEdge> {
      * clockwise, it becomes counterclockwise and vice versa
      */
     reverse(): void {
+        if (this.isEmpty()) return;
+
         // collect edges in revert order with reverted shapes
         const edges = [];
         let edge_tmp = this.last;
@@ -449,22 +452,27 @@ export class Face extends CircularLinkedList<PolygonEdge> {
     }
 
     /**
-     * Returns true if face of the polygon is simple (no self-intersection points found)
-     * NOTE: this method is incomplete because it does not exclude touching points.
-     * Self intersection test should check if polygon change orientation in the test point.
+     * Returns true if face of the polygon is simple: its edges do not cross and do not overlap each other.
+     * A face that touches itself at a point is simple.
      * @param edges - reference to polygon edges to provide search index
      * @param options - comparison options, see {@link ToleranceOptions}
      */
     isSimple(edges: PlanarSet<PolygonEdge>, options?: ToleranceOptions): boolean {
-        const ip = Face.getSelfIntersections(this, edges, true, options);
+        const skip = (edge1: PolygonEdge, edge2: PolygonEdge, pt: Point) => isTouching(edge1, edge2, pt, options);
+        const ip = Face.getSelfIntersections(this, edges, true, skip, options);
         return ip.length === 0;
     }
 
-    /** @internal */
+    /**
+     * Common points of edges of the face, except the vertices between two neighbors
+     * @param skip - leaves out the points for which it returns true
+     * @internal
+     */
     static getSelfIntersections(
         face: Face,
         edges: PlanarSet<PolygonEdge>,
         exitOnFirst = false,
+        skip?: (edge1: PolygonEdge, edge2: PolygonEdge, pt: Point) => boolean,
         options?: ToleranceOptions
     ): Point[] {
         const int_points = [];
@@ -497,6 +505,8 @@ export class Face extends CircularLinkedList<PolygonEdge> {
                         continue;
                     if (pt.equalTo(edge1.end, options) && pt.equalTo(edge2.start, options) && edge2 === edge1.next)
                         continue;
+
+                    if (skip?.(edge1, edge2, pt)) continue;
 
                     int_points.push(pt);
 
@@ -555,4 +565,51 @@ export class Face extends CircularLinkedList<PolygonEdge> {
 function orientationOfArea(area: number, options?: ToleranceOptions): Orientation {
     if (EQ_0(area, options)) return ORIENTATION.NOT_ORIENTABLE;
     return LT(area, 0, options) ? ORIENTATION.CCW : ORIENTATION.CW;
+}
+
+/** Direction of an edge at a point, and how much it bends to the left there */
+type Heading = [slope: number, curvature: number];
+
+/** The two headings from a point of the face boundary: back along the boundary and forward */
+function headings(edge: PolygonEdge, pt: Point, options?: ToleranceOptions): [Heading, Heading] {
+    const heading = ({shape}: PolygonEdge, forward: boolean): Heading => {
+        if (isSegment(shape)) {
+            return [forward ? shape.slope : new Vector(shape.end, shape.start).slope, 0];
+        }
+        // Counterclockwise move along the circle turns to the left of the radius
+        const ccw = shape.counterClockwise === forward;
+        const radius = new Vector(shape.pc, pt);
+        return [(ccw ? radius.rotate90CCW() : radius.rotate90CW()).slope, (ccw ? 1 : -1) / shape.r];
+    };
+    return [
+        heading(pt.equalTo(edge.start, options) ? edge.prev : edge, false),
+        heading(pt.equalTo(edge.end, options) ? edge.next : edge, true)
+    ];
+}
+
+/** Order of two headings counterclockwise from the base one: by slope, then by curvature. 0 if they are equal */
+function compareHeadings(base: Heading, h1: Heading, h2: Heading, options?: ToleranceOptions): number {
+    const angle = ([slope, curvature]: Heading): number => {
+        const angle = (slope - base[0] + PIx2) % PIx2;
+        // The same slope as the base: bending to the right of it means almost a full turn
+        if (EQ_0(angle, options) || EQ(angle, PIx2, options)) return LT(curvature, base[1], options) ? PIx2 : 0;
+        return angle;
+    };
+    const diff = angle(h1) - angle(h2);
+    if (!EQ_0(diff, options)) return diff;
+    return EQ(h1[1], h2[1], options) ? 0 : h1[1] - h2[1];
+}
+
+/**
+ * True if the boundary of a face touches itself at the common point of two edges, and does not cross or
+ * overlap itself: both headings of one edge are on the same side of the other one
+ */
+function isTouching(edge1: PolygonEdge, edge2: PolygonEdge, pt: Point, options?: ToleranceOptions): boolean {
+    const [back, forward] = headings(edge1, pt, options);
+    const sides = headings(edge2, pt, options).map(heading =>
+        compareHeadings(back, heading, back, options) === 0
+            ? 0
+            : Math.sign(compareHeadings(back, heading, forward, options))
+    );
+    return sides[0] !== 0 && sides[0] === sides[1];
 }
