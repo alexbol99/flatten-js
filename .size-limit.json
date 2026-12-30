@@ -15,7 +15,7 @@
     "name": "import { Arc }",
     "path": "dist/main.mjs",
     "import": "{ Arc }",
-    "limit": "9.35 kB"
+    "limit": "9.4 kB"
   },
   {
     "name": "import { Matrix }",

@@ -521,22 +521,20 @@ export class Arc extends Shape {
     }
 
     /**
-     * Sort given array of points from arc start to end, assuming all points lay on the arc
+     * Sort given array of points from arc start to end in the direction of the arc,
+     * assuming all points lay on the arc
      * @param pts array of points
      * @returns new array sorted
      */
     sortPoints(pts: Point[]): Point[] {
-        return pts.slice().sort((pt1, pt2) => {
-            const slope1 = new Vector(this.pc, pt1).slope;
-            const slope2 = new Vector(this.pc, pt2).slope;
-            if (slope1 < slope2) {
-                return -1;
-            }
-            if (slope1 > slope2) {
-                return 1;
-            }
-            return 0;
-        });
+        // angle passed from the start of the arc to the point, from 0 to 2*PI
+        const angle = (pt: Point): number => {
+            // rounding may put the start point just before the start, almost a full turn away
+            if (this.start.equalTo(pt)) return 0;
+            const diff = new Vector(this.pc, pt).slope - this.startAngle;
+            return (((this.counterClockwise ? diff : -diff) % PIx2) + PIx2) % PIx2;
+        };
+        return pts.slice().sort((pt1, pt2) => angle(pt1) - angle(pt2));
     }
 
     get name(): 'arc' {
