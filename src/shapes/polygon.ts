@@ -122,7 +122,7 @@ export class Polygon {
                         );
                     })
                 ) {
-                    this.faces.add(new Face(this, loops as NumericPair[])); // one-loop polygon as array of pairs of numbers
+                    this.addFace(loops as NumericPair[]); // one-loop polygon as array of pairs of numbers
                 } else {
                     for (const loop of loops) {
                         // multi-loop polygon
@@ -140,15 +140,15 @@ export class Polygon {
                             })
                         ) {
                             for (const loop1 of loop as NumericPair[][]) {
-                                this.faces.add(new Face(this, loop1));
+                                this.addFace(loop1);
                             }
                         } else {
-                            this.faces.add(new Face(this, loop as LoopOfShapes));
+                            this.addFace(loop as LoopOfShapes);
                         }
                     }
                 }
             } else {
-                this.faces.add(new Face(this, argsArray as LoopOfShapes | Circle | Box | Rect)); // one-loop polygon
+                this.addFace(argsArray as LoopOfShapes | Circle | Box | Rect); // one-loop polygon
             }
         } else {
             reject1xShapes(...args);
@@ -271,11 +271,16 @@ export class Polygon {
      * 2) array of shapes (segments and arcs) which describe closed path <br/>
      * 3) circle - will be added as counterclockwise arc <br/>
      * 4) box - will be added as counterclockwise rectangle <br/>
-     * You can chain method face.reverse() is you need to change direction of the creates face
+     * You can chain method face.reverse() is you need to change direction of the created face <br/>
+     * If all the points are equal within the tolerance, the new face has no edges: it is returned, but not added to
+     * the polygon
      */
     addFace(...args: FaceArgs): Face {
         const face = new Face(this, ...args);
-        this.faces.add(face);
+        // A face without edges has an empty box and breaks everything that walks its edges (issue #350)
+        if (!face.isEmpty()) {
+            this.faces.add(face);
+        }
         return face;
     }
 
@@ -386,6 +391,13 @@ export class Polygon {
         // Update edge shape with second split edge keeping links
         edge.shape = shapes[1];
 
+        if (edge === edge.face.first) {
+            // The face starts at the new vertex now, and the new edge is its last one
+            edge.face.setArcLength();
+        } else {
+            edge.face.setOneEdgeArcLength(edge);
+        }
+
         // Add updated edge to the edges container and 2d index
         this.edges.add(edge);
 
@@ -400,16 +412,30 @@ export class Polygon {
     removeEndVertex(edge: PolygonEdge): void {
         const edge_next = edge.next;
         if (edge_next === edge) return;
-        edge.face.merge_with_next_edge(edge);
+        const face = edge.face;
+        // Both indexes are keyed by box: take the old boxes out before the edge changes
+        this.edges.delete(edge);
         this.edges.delete(edge_next);
+        this.faces.index.remove(face.box, face);
+
+        face.merge_with_next_edge(edge);
+        face._box = undefined;
+        face._orientation = undefined;
+
+        this.edges.add(edge);
+        // Through the index and not delete() and add(), to keep the order of the faces
+        this.faces.index.insert(face.box, face);
     }
 
     /**
      * Cut polygon with multiline and return a new polygon
      * The cutting is done by intersection of multiline with edges of the polygon.
+     * @throws {Error} OPERATION_IS_NOT_SUPPORTED if the multiline crosses or touches itself
      * @param multiline
      */
     cut(multiline: Multiline): this {
+        if (crossesItself(multiline)) throw Errors.OPERATION_IS_NOT_SUPPORTED;
+
         const polygons = this.splitToIslands();
         const result = polygons
             .flatMap(polygon => polygon._cutSingleIsland(multiline))
@@ -871,6 +897,20 @@ export class Polygon {
         svgStr += `" >\n</path>`;
         return svgStr;
     }
+}
+
+/** True if edges of a multiline have a common point, except the vertex between two neighbors */
+function crossesItself(multiline: Multiline): boolean {
+    const edges = multiline.edges;
+    const boxes = edges.map(edge => edge.box);
+    for (let i = 0; i < edges.length; i++) {
+        for (let j = i + 1; j < edges.length; j++) {
+            if (boxes[i].not_intersect(boxes[j])) continue;
+            const ip: Point[] = edges[i].shape.intersect(edges[j].shape);
+            if (ip.some(pt => j > i + 1 || !edges[j].start!.equalTo(pt))) return true;
+        }
+    }
+    return false;
 }
 
 // adopt() helpers (P3.8): pass results of another class through the receiver's adopt() hook.
