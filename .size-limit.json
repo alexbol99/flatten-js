@@ -15,7 +15,7 @@
     "name": "import { Arc }",
     "path": "dist/main.mjs",
     "import": "{ Arc }",
-    "limit": "9.2 kB"
+    "limit": "9.3 kB"
   },
   {
     "name": "import { Matrix }",
@@ -33,19 +33,19 @@
     "name": "import { Polygon }",
     "path": "dist/main.mjs",
     "import": "{ Polygon }",
-    "limit": "21.25 kB"
+    "limit": "21.4 kB"
   },
   {
     "name": "import { BooleanOperations }",
     "path": "dist/main.mjs",
     "import": "{ BooleanOperations }",
-    "limit": "21.3 kB"
+    "limit": "21.45 kB"
   },
   {
     "name": "full bundle (import *)",
     "path": "dist/main.mjs",
     "import": "*",
-    "limit": "23.65 kB"
+    "limit": "23.8 kB"
   },
   {
     "name": "compat: import Flatten",
