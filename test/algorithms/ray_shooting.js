@@ -291,4 +291,42 @@ describe('#Algorithms.Ray_Shooting', function() {
             expect(ray_shoot(A, point(-1.587, -0.4445))).to.equal(Flatten.OUTSIDE);
         });
     });
+    describe('ray that grazes an arc within the tolerance', function () {
+        // Copper pour and trace with round end caps, tscircuit/checks#588 and circuit-json-util#360.
+        // The top of the end cap is at y = 9.000001, and the pour has a vertex at y = 9, 61 mm to the left.
+        const trace = capsule(-7.11539641921472, -3.14, 4.94960458078528, 8.925001, 0.075);
+        const pourVertex = point(-56.8, 9);
+
+        function capsule(x1, y1, x2, y2, r) {
+            const angle = Math.atan2(y2 - y1, x2 - x1);
+            const first = arc(point(x1, y1), r, angle + Math.PI / 2, angle - Math.PI / 2, true);
+            const second = arc(point(x2, y2), r, angle - Math.PI / 2, angle + Math.PI / 2, true);
+            return new Polygon([first, segment(first.end, second.start), second, segment(second.end, first.start)]);
+        }
+
+        it('does not contain a point far outside (tscircuit/checks#588)', function () {
+            expect(trace.distanceTo(pourVertex)[0]).to.be.greaterThan(50);
+            expect(trace.contains(pourVertex)).to.equal(false);
+            expect(trace.reverse().contains(pourVertex)).to.equal(false);
+        });
+        it('contains a point inside when the ray grazes an arc of a hole', function () {
+            const pour = new Polygon([point(-63, -10), point(20, -10), point(20, 20), point(-63, 20)]);
+            pour.addFace([...trace.edges].map(edge => edge.shape));
+            expect(ray_shoot(pour, pourVertex)).to.equal(Flatten.INSIDE);
+        });
+        it('gives the right answer at any height near the top and the bottom of a round cap', function () {
+            for (const angle of [0, 0.3, Math.PI / 4, Math.PI / 2, 2, Math.PI, 4, 5.5]) {
+                const [x, y] = [10 * Math.cos(angle), 10 * Math.sin(angle)];
+                const shape = capsule(0, 0, x, y, 0.5);
+                for (const height of [0.5, -0.5, y + 0.5, y - 0.5]) {
+                    for (const offset of [0, 1e-12, 3e-7, 9.9e-7, 1e-6, 1.01e-6, 1e-5]) {
+                        for (const sign of [1, -1]) {
+                            const pt = point(-50, height + sign * offset);
+                            expect(ray_shoot(shape, pt), `angle ${angle}, y ${pt.y}`).to.equal(Flatten.OUTSIDE);
+                        }
+                    }
+                }
+            }
+        });
+    });
 });
