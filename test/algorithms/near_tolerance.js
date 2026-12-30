@@ -155,6 +155,61 @@ describe('#Geometry near the tolerance', function () {
         });
     });
 
+    describe('boundaries of two polygons closer than a few tolerances', function () {
+        const polygon = vertices => new Polygon(vertices.map(([x, y]) => new Point(x, y)));
+        const check = (a, b, common) => {
+            const [p, q] = [polygon(a), polygon(b)];
+            const [areaP, areaQ] = [p.area(), q.area()];
+            expect(BooleanOperations.unify(p, q).area()).to.be.closeTo(areaP + areaQ - common, 1e-3);
+            expect(BooleanOperations.intersect(p, q).area()).to.be.closeTo(common, 1e-3);
+            expect(BooleanOperations.subtract(p, q).area()).to.be.closeTo(areaP - common, 1e-3);
+            expect(BooleanOperations.subtract(q, p).area()).to.be.closeTo(areaQ - common, 1e-3);
+            expect(() => Relations.relate(p, q)).to.not.throw();
+        };
+
+        it('unify() keeps both polygons when a vertex of one touches an edge of the other', function () {
+            const square = [
+                [0, 0],
+                [10, 0],
+                [10, 10],
+                [0, 10]
+            ];
+            const triangle = [
+                [3, 1.2e-6],
+                [-2, -5],
+                [8, -6]
+            ];
+            check(square, triangle, 0);
+            check(triangle, square, 0);
+        });
+        it('a vertex of the second polygon next to an edge of the first', function () {
+            const a = [
+                [5.89, -6.23],
+                [3.05, 6.73],
+                [-8.86, -2.04]
+            ];
+            const b = [
+                [3.7, -2.77],
+                [3.9923365, 2.4297557],
+                [3.51, 9.72]
+            ];
+            check(a, b, 1.303966);
+        });
+        it('two vertices of one polygon next to vertices of the other', function () {
+            const a = [
+                [-8.5, 3.66],
+                [-1.02, -6.93],
+                [6.44, 3.56]
+            ];
+            const b = [
+                [-8.4999985, 3.6599983],
+                [5.19, -1.56],
+                [6.4400011, 3.5600012]
+            ];
+            check(a, b, 33.045168);
+        });
+    });
+
     it('a line through two points equal up to the tolerance is still rejected', function () {
         expect(() => new Line(new Point(1, 1), new Point(1 + TINY, 1))).to.throw(Errors.ILLEGAL_PARAMETERS.message);
     });

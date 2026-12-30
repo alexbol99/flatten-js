@@ -17,6 +17,7 @@ import {
     initializeInclusionFlags,
     calculateInclusionFlags,
     setOverlappingFlags,
+    resolveBoundaryFlags,
     intPointsPoolCount,
     splitByIntersections,
     edgeBefore,
@@ -222,6 +223,9 @@ function filterNotRelevantEdges(
 
     // Set overlapping flags for boundary chains: SAME or OPPOSITE
     setOverlappingFlags(intersections);
+
+    // Set flags of the remaining boundary chains by the other polygon. It is reversed for subtraction
+    resolveBoundaryFlags(intersections, op === BOOLEAN_SUBTRACT);
 
     // remove not relevant chains between intersection points
     removeNotRelevantChains(res_poly, op, intersections.int_points1_sorted, true);
