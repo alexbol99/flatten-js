@@ -30,6 +30,9 @@ bundle by 0.15 kB.
 The check in `polygon.cut()` for a multiline that crosses itself raised `Polygon`, `BooleanOperations`, compat
 `Flatten` and the full bundle by another 0.05 to 0.15 kB.
 
+Reading a `Ray` and a `Multiline` from JSON, and drawing a ray that starts outside the box, raised every entry with
+`Ray` in it by about 0.05 kB, and `Polygon`, `BooleanOperations` and the full bundle by 0.1 to 0.15 kB.
+
 | Entry | P3.7 size | Limit | 1.7.1 |
 |---|---|---|---|
 | `import { Point }` | 5.61 kB | 6 kB | 20.65 kB |
