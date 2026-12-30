@@ -31,6 +31,13 @@ describe('#Flatten.Circle', function() {
         let circle = new Circle(new Point(0,0), 2);
         expect(circle.contains(pt)).to.equal(true);
     });
+    it('Contains circles that touch the boundary from inside', function () {
+        const outer = circle(point(0, 0), 5);
+        expect(outer.contains(circle(point(3, 0), 2))).to.be.true;
+        expect(outer.contains(outer.clone())).to.be.true;
+        expect(outer.contains(circle(point(4, 0), 2))).to.be.false;
+        expect(outer.contains(circle(point(7, 0), 2))).to.be.false;
+    });
     it('Can return circle bounding box', function () {
         let circle = new Circle(new Point(0,0), 2);
         expect(circle.box).to.deep.equal({xmin:-2, ymin:-2, xmax:2, ymax:2});

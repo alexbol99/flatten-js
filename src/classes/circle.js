@@ -102,9 +102,7 @@ export class Circle extends Shape {
         }
 
         if (shape instanceof Flatten.Circle) {
-            return this.intersect(shape).length === 0 &&
-                Flatten.Utils.LE(shape.r, this.r) &&
-                Flatten.Utils.LE(shape.center.distanceTo(this.center)[0], this.r);
+            return Flatten.Utils.LE(shape.center.distanceTo(this.center)[0] + shape.r, this.r);
         }
 
         /* TODO: box, polygon */
