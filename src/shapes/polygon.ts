@@ -322,11 +322,8 @@ export class Polygon {
 
             if (unassignedEdgeFound) {
                 let last = first!;
-                let steps = 0;
                 do {
                     last = last.next;
-                    // A ring has no more edges than the polygon, otherwise it never comes back to its first edge
-                    if (steps++ > this.edges.size) throw Errors.CANNOT_COMPLETE_BOOLEAN_OPERATION;
                 } while (last.next !== first);
 
                 this.addFace(first!, last);
@@ -433,29 +430,12 @@ export class Polygon {
     /**
      * Cut polygon with multiline and return a new polygon
      * The cutting is done by intersection of multiline with edges of the polygon.
-     * A multiline that crosses itself cuts chain by chain, where a chain is its part inside the polygon.
-     * @throws {Error} CANNOT_COMPLETE_BOOLEAN_OPERATION if one chain crosses or touches itself inside the polygon
+     * @throws {Error} OPERATION_IS_NOT_SUPPORTED if the multiline crosses or touches itself
      * @param multiline
      */
     cut(multiline: Multiline): this {
-        if (!crossesItself(multiline)) return this._cutIslands(multiline);
+        if (crossesItself(multiline)) throw Errors.OPERATION_IS_NOT_SUPPORTED;
 
-        // Two cuts that cross or meet at one point of the boundary cannot be linked into the faces together.
-        // Make them one by one: the next chain cuts the parts left by the previous one
-        const chains = multiline.clip(this);
-        if (chains.some(crossesItself)) throw Errors.CANNOT_COMPLETE_BOOLEAN_OPERATION;
-        // The first chain may start inside the polygon and then divides only parts that the other chains made
-        return [...chains, ...chains.slice(0, 1)].reduce(
-            (polygon: this, chain) => polygon._cutIslands(chain),
-            this.clone()
-        );
-    }
-
-    /**
-     * Cut every island of the polygon with a multiline
-     * @internal
-     */
-    _cutIslands(multiline: Multiline): this {
         const polygons = this.splitToIslands();
         const result = polygons
             .flatMap(polygon => polygon._cutSingleIsland(multiline))

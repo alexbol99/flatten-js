@@ -27,8 +27,8 @@ The check for uneven scale in `transform()` of circles and arcs, and the updates
 in `addVertex()` and `removeEndVertex()`, raised `Arc` by 0.1 kB and `Polygon`, `BooleanOperations` and the full
 bundle by 0.15 kB.
 
-`polygon.cut()` with a multiline that crosses itself raised `Polygon`, `BooleanOperations`, compat `Flatten` and the
-full bundle by another 0.1 to 0.2 kB.
+The check in `polygon.cut()` for a multiline that crosses itself raised `Polygon`, `BooleanOperations`, compat
+`Flatten` and the full bundle by another 0.05 to 0.15 kB.
 
 | Entry | P3.7 size | Limit | 1.7.1 |
 |---|---|---|---|

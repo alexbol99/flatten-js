@@ -1286,18 +1286,11 @@ describe('#Flatten.Polygon', function () {
     describe('cut() with a multiline that crosses itself', function () {
         const path = (...points) =>
             new Multiline(points.slice(1).map((p, i) => segment(point(...points[i]), point(...p))));
-        const areas = polygon => [...polygon.faces].map(face => face.area()).sort((a, b) => a - b);
-        const expectAreas = (polygon, expected) => {
-            expect(polygon.isValid()).to.equal(true);
-            expect(polygon.faces.size).to.equal(expected.length);
-            areas(polygon).forEach((area, i) => expect(area).to.be.closeTo(expected[i], 1e-9));
-        };
-        const square = () => new Polygon(box(0, 0, 10, 10));
+        const square = new Polygon(box(0, 0, 10, 10));
+        const expectThrow = (polygon, multiline) =>
+            expect(() => polygon.cut(multiline)).to.throw('Operation is not supported');
 
-        it('two cuts that cross inside the polygon make four parts', function () {
-            expectAreas(square().cut(path([-1, 2], [11, 8], [11, 2], [-1, 8])), [12.5, 12.5, 37.5, 37.5]);
-        });
-        it('two cuts that meet at one point of the boundary do not run forever', function () {
+        it('throws when the cuts meet at one point of the boundary (it ran forever)', function () {
             const polygon = new Polygon(
                 [
                     [5, 5],
@@ -1309,28 +1302,20 @@ describe('#Flatten.Polygon', function () {
                     [7, 4]
                 ].map(p => point(...p))
             );
-            expectAreas(polygon.cut(path([4, 5], [8, 3], [4, 4], [4, 8])), [1.2, 1.8, 11.5]);
+            expectThrow(polygon, path([4, 5], [8, 3], [4, 4], [4, 8]));
         });
-        it('the first cut may start inside the polygon', function () {
-            // from (5, 5) up and out, then back through the first cut
-            expectAreas(square().cut(path([5, 5], [5, 11], [-1, 11], [-1, 7], [11, 7])), [15, 15, 70]);
+        it('throws when the cuts cross inside the polygon', function () {
+            expectThrow(square, path([-1, 2], [11, 8], [11, 2], [-1, 8]));
         });
-        it('works when the multiline starts and ends with a ray', function () {
-            const cross = new Multiline([
-                new Ray(point(12, 2), vector(0, -1)),
-                segment(point(12, 2), point(5, 12)),
-                new Ray(point(5, 12), vector(1, 0))
-            ]);
-            const result = square().cut(cross);
-            // the rays cross at (5, 2), and the segment cuts off the corner
-            expect(result.faces.size).to.equal(5);
-            expect(result.area()).to.be.closeTo(100, 1e-9);
+        it('throws when the multiline is closed', function () {
+            expectThrow(square, path([5, 5], [15, 5], [15, 15], [5, 5]));
         });
-        it('throws when one cut makes a loop inside the polygon', function () {
-            const loop = path([-1, 5], [7, 5], [7, 8], [4, 8], [4, -1]);
-            expect(() => square().cut(loop)).to.throw('Cannot complete boolean operation');
-            // the loop is outside of this polygon
-            expectAreas(new Polygon(box(0, 0, 3, 10)).cut(loop), [15, 15]);
+        it('throws when the multiline goes back over itself', function () {
+            expectThrow(square, path([-1, 5], [11, 5], [4, 5]));
+        });
+        it('cuts when the multiline only turns', function () {
+            const result = square.cut(path([-1, 2], [11, 2], [11, 8], [-1, 8]));
+            expect([...result.faces].map(face => face.area()).sort((a, b) => a - b)).to.deep.equal([20, 20, 60]);
         });
     });
     describe('#Intersections', function () {
