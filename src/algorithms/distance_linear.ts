@@ -2,7 +2,7 @@ import * as Intersection from './intersection_linear';
 import {Segment} from '../shapes/segment';
 import {Vector} from '../math/vector';
 import {isPlanarSet} from '../utils/kind';
-import {GT, GE, LT} from '../utils/utils';
+import {GT, LT} from '../utils/utils';
 import type {Line} from '../shapes/line';
 import type {Point} from '../shapes/point';
 import type {PlanarSet, PlanarSetShape} from '../data_structures/planar_set';
@@ -58,7 +58,9 @@ export function point2segment(pt: Point, segment: Segment): DistanceResult {
     const end_sp = -v_seg.dot(v_pe2pt);
     /* minus dot product v_seg * v_pe2pt */
 
-    if (GE(start_sp, 0) && GE(end_sp, 0)) {
+    // Exact comparison: the products are lengths multiplied by the segment length, so a tolerance here
+    // would let a very short segment reach far past its ends
+    if (start_sp >= 0 && end_sp >= 0) {
         /* point inside segment scope */
         const v_unit = segment.tangentInStart(); // new Vector(v_seg.x / this.length, v_seg.y / this.length);
         /* unit vector ||v_unit|| = 1 */

@@ -33,25 +33,25 @@
     "name": "import { Polygon }",
     "path": "dist/main.mjs",
     "import": "{ Polygon }",
-    "limit": "21.55 kB"
+    "limit": "21.75 kB"
   },
   {
     "name": "import { BooleanOperations }",
     "path": "dist/main.mjs",
     "import": "{ BooleanOperations }",
-    "limit": "21.65 kB"
+    "limit": "21.85 kB"
   },
   {
     "name": "full bundle (import *)",
     "path": "dist/main.mjs",
     "import": "*",
-    "limit": "24.05 kB"
+    "limit": "24.15 kB"
   },
   {
     "name": "compat: import Flatten",
     "path": "dist/compat.mjs",
     "import": "Flatten",
-    "limit": "23.9 kB"
+    "limit": "24.1 kB"
   },
   {
     "name": "compat: import { point }",
