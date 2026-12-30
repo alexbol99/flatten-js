@@ -153,6 +153,53 @@ describe('#Geometry near the tolerance', function () {
             expect(BooleanOperations.unify(square(), other).area()).to.be.closeTo(28, 1e-5);
             expect(BooleanOperations.subtract(square(), other).area()).to.be.closeTo(12, 1e-5);
         });
+        describe('segment passing within the tolerance of a vertex, but not through it (issue #329)', function () {
+            const triangle = () =>
+                new Polygon([
+                    [0, 0],
+                    [10, 0],
+                    [0, 10]
+                ]);
+            // passes 1.1e-6 below the vertex (0, 10): the vertex is 1.07e-6 away from the segment
+            const segment = () => new Segment(new Point(4, 10.9999989), new Point(-8, 7.9999989));
+
+            it('intersection with an edge is a point on both segments', function () {
+                const edge = new Segment(new Point(10, 0), new Point(0, 10));
+                const ip = segment().intersect(edge);
+                expect(ip.length).to.equal(1);
+                expect(segment().contains(ip[0])).to.equal(true);
+                expect(edge.contains(ip[0])).to.equal(true);
+            });
+            it('Relations.relate() returns a result', function () {
+                const de9im = Relations.relate(segment(), triangle());
+                expect(de9im.I2I.length).to.equal(0);
+                expect(de9im.I2E.length).to.be.greaterThan(0);
+            });
+            it('polygon.contains() returns false', function () {
+                expect(triangle().contains(segment())).to.equal(false);
+            });
+
+            describe('segment ending just before the vertex', function () {
+                // The line through the segment crosses the line through the edge x = 0 next to the vertex (0, 0),
+                // 1.24e-6 past the end of the segment, but less than the tolerance away from it by x and by y
+                const end = () => new Point(9.9e-7, -1.53e-6);
+                const segments = () => [new Segment(new Point(4, -3), end()), new Segment(end(), new Point(4, -3))];
+
+                it('has no intersection with the edge, in any order', function () {
+                    const edge = new Segment(new Point(0, 10), new Point(0, 0));
+                    for (const seg of segments()) {
+                        expect(seg.intersect(edge)).to.deep.equal([]);
+                        expect(edge.intersect(seg)).to.deep.equal([]);
+                    }
+                });
+                it('Relations.relate() and polygon.contains() return a result', function () {
+                    for (const seg of segments()) {
+                        expect(Relations.disjoint(seg, triangle())).to.equal(true);
+                        expect(triangle().contains(seg)).to.equal(false);
+                    }
+                });
+            });
+        });
     });
 
     it('a line through two points equal up to the tolerance is still rejected', function () {

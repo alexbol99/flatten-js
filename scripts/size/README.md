@@ -30,6 +30,9 @@ bundle by 0.15 kB.
 The check in `polygon.cut()` for a multiline that crosses itself raised `Polygon`, `BooleanOperations`, compat
 `Flatten` and the full bundle by another 0.05 to 0.15 kB.
 
+The check that an intersection of two segments near a vertex lies on both of them (#329) raised every entry that
+includes `Segment` by 0.05 to 0.1 kB.
+
 | Entry | P3.7 size | Limit | 1.7.1 |
 |---|---|---|---|
 | `import { Point }` | 5.61 kB | 6 kB | 20.65 kB |
