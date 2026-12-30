@@ -178,6 +178,27 @@ describe('#Geometry near the tolerance', function () {
             it('polygon.contains() returns false', function () {
                 expect(triangle().contains(segment())).to.equal(false);
             });
+
+            describe('segment ending just before the vertex', function () {
+                // The line through the segment crosses the line through the edge x = 0 next to the vertex (0, 0),
+                // 1.24e-6 past the end of the segment, but less than the tolerance away from it by x and by y
+                const end = () => new Point(9.9e-7, -1.53e-6);
+                const segments = () => [new Segment(new Point(4, -3), end()), new Segment(end(), new Point(4, -3))];
+
+                it('has no intersection with the edge, in any order', function () {
+                    const edge = new Segment(new Point(0, 10), new Point(0, 0));
+                    for (const seg of segments()) {
+                        expect(seg.intersect(edge)).to.deep.equal([]);
+                        expect(edge.intersect(seg)).to.deep.equal([]);
+                    }
+                });
+                it('Relations.relate() and polygon.contains() return a result', function () {
+                    for (const seg of segments()) {
+                        expect(Relations.disjoint(seg, triangle())).to.equal(true);
+                        expect(triangle().contains(seg)).to.equal(false);
+                    }
+                });
+            });
         });
     });
 
