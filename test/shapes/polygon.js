@@ -1292,6 +1292,28 @@ describe('#Flatten.Polygon', function () {
         expect(result.faces.size).to.equal(4);
         expect(result.edges.size).to.equal(16);
     });
+    it('Keeps a round hole when it is moved, rotated, scaled or mirrored', () => {
+        const square = new Polygon(box(0, 0, 10, 10));
+        const donut = BooleanOperations.subtract(square, new Polygon(circle(point(5, 5), 2)));
+        const area = 100 - 4 * Math.PI;
+        expect(donut.area()).to.be.closeTo(area, 1e-6);
+        for (const [moved, scale] of [
+            [donut.translate(vector(1, 1)), 1],
+            [donut.rotate(1), 1],
+            [donut.transform(matrix().scale(3, 3)), 3],
+            [donut.transform(matrix().scale(-1, 1)), 1]
+        ]) {
+            expect(moved.area()).to.be.closeTo(area * scale * scale, 1e-6);
+            const [outer, hole] = [...moved.faces].map(face => face.orientation());
+            expect(outer).to.equal(-hole);
+        }
+        const moved = donut.translate(vector(20, 0));
+        expect(BooleanOperations.unify(donut, moved).area()).to.be.closeTo(2 * area, 1e-6);
+        expect(BooleanOperations.intersect(moved, new Polygon(box(20, 0, 25, 10))).area()).to.be.closeTo(
+            area / 2,
+            1e-6
+        );
+    });
     describe('#Polygon.cut with infinite multilines (issues #196, #267)', function () {
         const ray = Flatten.ray;
         // signature of a polygon to compare results: number of faces and sorted face areas
