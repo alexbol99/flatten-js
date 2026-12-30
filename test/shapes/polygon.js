@@ -5,7 +5,7 @@
 import {expect} from 'chai';
 import Flatten, {arc, matrix, Rect} from '../../src/compat/index';
 
-import {Point, Circle, Line, Segment, Arc, Box, Polygon, Edge, PlanarSet, Multiline} from '../../index';
+import {Point, Circle, Line, Ray, Segment, Arc, Box, Polygon, Edge, PlanarSet, Multiline} from '../../index';
 import {point, vector, circle, line, segment, box, multiline} from '../../src/compat/index';
 import {intersectPolygon2Polygon, intersectMultiline2Polygon} from '../../src/algorithms/intersection';
 import * as BooleanOperations from '../../src/algorithms/boolean_op';
@@ -536,6 +536,48 @@ describe('#Flatten.Polygon', function () {
         }
         expect(union.faces.size).to.equal(1);
         expect(union.edges.size).to.equal(4);
+    });
+    it('removeEndVertex() keeps the search indexes and the boxes up to date', function () {
+        const house = new Polygon([point(0, 0), point(5, 0), point(10, 0), point(10, 10), point(5, 15), point(0, 10)]);
+        house.addFace([point(2, 2), point(2, 4), point(4, 4), point(4, 2)]);
+        const face = [...house.faces][0];
+        expect(face.box.ymax).to.equal(15);
+        house.removeEndVertex(face.edges.find(edge => edge.end.equalTo(point(5, 0))));
+        house.removeEndVertex(face.edges.find(edge => edge.end.equalTo(point(5, 15))));
+
+        expect(house.edges.size).to.equal(8);
+        expect([...house.faces][0]).to.equal(face);
+        expect(house.contains(point(7, 0))).to.equal(true);
+        expect(house.contains(point(7, 10))).to.equal(true);
+        expect(house.contains(point(5, 12))).to.equal(false);
+        expect(house.edges.search(new Box(7, -1, 8, 1)).length).to.equal(1);
+        expect(face.box.ymax).to.equal(10);
+        expect(house.faces.search(new Box(4, 12, 5, 13)).length).to.equal(0);
+        house.deleteFace(face);
+        expect(house.edges.search(new Box(-1, -1, 20, 20)).length).to.equal(4);
+        expect(house.faces.search(new Box(-1, -1, 20, 20)).length).to.equal(1);
+    });
+    it('addVertex() keeps the perimeter and arc lengths of the face', function () {
+        for (let i = 0; i < 4; i++) {
+            const polygon = new Polygon(box(0, 0, 10, 10));
+            const face = [...polygon.faces][0];
+            const edge = face.edges[i];
+            polygon.addVertex(edge.shape.pointAtLength(3), edge);
+            polygon.addVertex(edge.shape.pointAtLength(3), edge);
+            expect(face.size).to.equal(6);
+            expect(face.perimeter).to.equal(40);
+            let length = 0;
+            for (const e of face) {
+                expect(e.arc_length).to.equal(length);
+                length += e.length;
+            }
+            for (const at of [0, 12, 25, 39]) {
+                expect(face.pointAtLength(at).on(polygon)).to.equal(true);
+            }
+        }
+        const round = new Polygon(circle(point(0, 0), 1));
+        round.addVertex(point(1, 0), [...round.edges][0]);
+        expect([...round.faces][0].perimeter).to.be.closeTo(2 * Math.PI, 1e-9);
     });
     it('Can calculate inclusion flag of the edge', function () {
         'use strict';
@@ -1241,6 +1283,41 @@ describe('#Flatten.Polygon', function () {
             expect(int_points[0].arc_length < int_points[1].arc_length).to.be.true;
         });
     });
+    describe('cut() with a multiline that crosses itself', function () {
+        const path = (...points) =>
+            new Multiline(points.slice(1).map((p, i) => segment(point(...points[i]), point(...p))));
+        const square = new Polygon(box(0, 0, 10, 10));
+        const expectThrow = (polygon, multiline) =>
+            expect(() => polygon.cut(multiline)).to.throw('Operation is not supported');
+
+        it('throws when the cuts meet at one point of the boundary (it ran forever)', function () {
+            const polygon = new Polygon(
+                [
+                    [5, 5],
+                    [3, 5],
+                    [2, 5],
+                    [2, 1],
+                    [5, 2],
+                    [6, 2],
+                    [7, 4]
+                ].map(p => point(...p))
+            );
+            expectThrow(polygon, path([4, 5], [8, 3], [4, 4], [4, 8]));
+        });
+        it('throws when the cuts cross inside the polygon', function () {
+            expectThrow(square, path([-1, 2], [11, 8], [11, 2], [-1, 8]));
+        });
+        it('throws when the multiline is closed', function () {
+            expectThrow(square, path([5, 5], [15, 5], [15, 15], [5, 5]));
+        });
+        it('throws when the multiline goes back over itself', function () {
+            expectThrow(square, path([-1, 5], [11, 5], [4, 5]));
+        });
+        it('cuts when the multiline only turns', function () {
+            const result = square.cut(path([-1, 2], [11, 2], [11, 8], [-1, 8]));
+            expect([...result.faces].map(face => face.area()).sort((a, b) => a - b)).to.deep.equal([20, 20, 60]);
+        });
+    });
     describe('#Intersections', function () {
         it('Can perform intersection between polygons', function () {
             const poly1 = new Polygon([point(0, 0), point(150, 0), point(150, 30), point(0, 30)]);
@@ -1274,6 +1351,53 @@ describe('#Flatten.Polygon', function () {
 
         expect(dist).to.equal(2);
         expect(shortest_segment).to.deep.equal({ps: {x: 3, y: 0}, pe: {x: 1, y: 0}});
+    });
+    describe('Issue #350 Face without edges', function () {
+        const square = [point(0, 0), point(4, 0), point(4, 4), point(0, 4)];
+        const farSquare = [point(10, 0), point(14, 0), point(14, 4), point(10, 4)];
+        // all points are equal within the tolerance
+        const crumb = [point(1, 1), point(1, 1 + 1e-9), point(1 - 1e-9, 1)];
+
+        it('addFace returns a face without edges but does not add it to polygon', function () {
+            const polygon = new Polygon();
+            const face = polygon.addFace(crumb);
+            expect(face.size).to.equal(0);
+            expect(polygon.faces.size).to.equal(0);
+            expect(polygon.edges.size).to.equal(0);
+            expect(polygon.isEmpty()).to.equal(true);
+            expect(() => face.reverse()).to.not.throw();
+        });
+        it('addFace keeps the other faces, whatever the order', function () {
+            for (const loops of [
+                [square, crumb, farSquare],
+                [crumb, square, farSquare],
+                [square, farSquare, crumb]
+            ]) {
+                const polygon = new Polygon();
+                loops.forEach(loop => polygon.addFace(loop));
+                expect(polygon.faces.size).to.equal(2);
+                expect(polygon.edges.size).to.equal(8);
+                expect(polygon.area()).to.equal(32);
+                expect(polygon.isValid()).to.equal(true);
+                expect(polygon.clone().faces.size).to.equal(2);
+                expect(polygon.svg()).to.be.a('string');
+            }
+        });
+        it('Constructor leaves out a loop without edges', function () {
+            const pairs = loop => loop.map(({x, y}) => [x, y]);
+            expect(new Polygon(crumb).faces.size).to.equal(0);
+            expect(new Polygon(pairs(crumb)).faces.size).to.equal(0);
+            expect(new Polygon([square, crumb]).faces.size).to.equal(1);
+            expect(new Polygon([pairs(square), pairs(crumb)]).faces.size).to.equal(1);
+            expect(new Polygon([[pairs(square), pairs(crumb)], [pairs(farSquare)]]).faces.size).to.equal(2);
+        });
+        it('parseWKT leaves out a ring without edges', function () {
+            const ring = '(1 1, 1 1.000000001, 0.999999999 1, 1 1)';
+            const polygon = Flatten.parseWKT(`POLYGON ((0 0, 4 0, 4 4, 0 4, 0 0), ${ring})`);
+            expect(polygon.faces.size).to.equal(1);
+            expect(polygon.area()).to.equal(16);
+            expect(Flatten.parseWKT(`POLYGON (${ring}, ${ring})`).faces.size).to.equal(0);
+        });
     });
     describe('#SVG output', function () {
         it('Can create path element', function () {
