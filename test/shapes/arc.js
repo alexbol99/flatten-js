@@ -330,6 +330,28 @@ describe('#Flatten.Arc', function () {
         let middle = arc.middle();
         expect(middle.equalTo(point(5, 0))).to.be.true;
     });
+    it('Keeps direction of a full circle when it is moved, and reverses it when mirrored', () => {
+        for (const ccw of [true, false]) {
+            for (const start of [0, 1, Math.PI, 2 * Math.PI]) {
+                const full = arc(point(5, 5), 2, start, start + (ccw ? 2 : -2) * Math.PI, ccw);
+                for (const moved of [
+                    full.translate(1, 2),
+                    full.rotate(1, point(3, 0)),
+                    full.transform(matrix().scale(3, 3))
+                ]) {
+                    expect(moved.counterClockwise).to.equal(ccw);
+                    expect(moved.sweep).to.be.closeTo(2 * Math.PI, Flatten.DP_TOL);
+                }
+                expect(full.transform(matrix().scale(-1, 1)).counterClockwise).to.equal(!ccw);
+            }
+        }
+    });
+    it('Static arcSE() with equal start and end makes a full circle in the given direction', () => {
+        const [center, start] = [point(0, 0), point(3, 0)];
+        expect(Arc.arcSE(center, start, start, true).counterClockwise).to.equal(true);
+        expect(Arc.arcSE(center, start, start, false).counterClockwise).to.equal(false);
+        expect(Arc.arcSE(center, start, start, false).sweep).to.be.closeTo(2 * Math.PI, Flatten.DP_TOL);
+    });
     it('Can reverse arc', function () {
         let arc = new Arc(point(), 5, Math.PI / 4, (3 * Math.PI) / 4, Flatten.CCW);
         let reversed_arc = arc.reverse();
