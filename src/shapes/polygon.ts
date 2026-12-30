@@ -391,6 +391,13 @@ export class Polygon {
         // Update edge shape with second split edge keeping links
         edge.shape = shapes[1];
 
+        if (edge === edge.face.first) {
+            // The face starts at the new vertex now, and the new edge is its last one
+            edge.face.setArcLength();
+        } else {
+            edge.face.setOneEdgeArcLength(edge);
+        }
+
         // Add updated edge to the edges container and 2d index
         this.edges.add(edge);
 
@@ -405,8 +412,19 @@ export class Polygon {
     removeEndVertex(edge: PolygonEdge): void {
         const edge_next = edge.next;
         if (edge_next === edge) return;
-        edge.face.merge_with_next_edge(edge);
+        const face = edge.face;
+        // Both indexes are keyed by box: take the old boxes out before the edge changes
+        this.edges.delete(edge);
         this.edges.delete(edge_next);
+        this.faces.index.remove(face.box, face);
+
+        face.merge_with_next_edge(edge);
+        face._box = undefined;
+        face._orientation = undefined;
+
+        this.edges.add(edge);
+        // Through the index and not delete() and add(), to keep the order of the faces
+        this.faces.index.insert(face.box, face);
     }
 
     /**

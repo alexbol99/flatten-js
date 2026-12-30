@@ -537,6 +537,48 @@ describe('#Flatten.Polygon', function () {
         expect(union.faces.size).to.equal(1);
         expect(union.edges.size).to.equal(4);
     });
+    it('removeEndVertex() keeps the search indexes and the boxes up to date', function () {
+        const house = new Polygon([point(0, 0), point(5, 0), point(10, 0), point(10, 10), point(5, 15), point(0, 10)]);
+        house.addFace([point(2, 2), point(2, 4), point(4, 4), point(4, 2)]);
+        const face = [...house.faces][0];
+        expect(face.box.ymax).to.equal(15);
+        house.removeEndVertex(face.edges.find(edge => edge.end.equalTo(point(5, 0))));
+        house.removeEndVertex(face.edges.find(edge => edge.end.equalTo(point(5, 15))));
+
+        expect(house.edges.size).to.equal(8);
+        expect([...house.faces][0]).to.equal(face);
+        expect(house.contains(point(7, 0))).to.equal(true);
+        expect(house.contains(point(7, 10))).to.equal(true);
+        expect(house.contains(point(5, 12))).to.equal(false);
+        expect(house.edges.search(new Box(7, -1, 8, 1)).length).to.equal(1);
+        expect(face.box.ymax).to.equal(10);
+        expect(house.faces.search(new Box(4, 12, 5, 13)).length).to.equal(0);
+        house.deleteFace(face);
+        expect(house.edges.search(new Box(-1, -1, 20, 20)).length).to.equal(4);
+        expect(house.faces.search(new Box(-1, -1, 20, 20)).length).to.equal(1);
+    });
+    it('addVertex() keeps the perimeter and arc lengths of the face', function () {
+        for (let i = 0; i < 4; i++) {
+            const polygon = new Polygon(box(0, 0, 10, 10));
+            const face = [...polygon.faces][0];
+            const edge = face.edges[i];
+            polygon.addVertex(edge.shape.pointAtLength(3), edge);
+            polygon.addVertex(edge.shape.pointAtLength(3), edge);
+            expect(face.size).to.equal(6);
+            expect(face.perimeter).to.equal(40);
+            let length = 0;
+            for (const e of face) {
+                expect(e.arc_length).to.equal(length);
+                length += e.length;
+            }
+            for (const at of [0, 12, 25, 39]) {
+                expect(face.pointAtLength(at).on(polygon)).to.equal(true);
+            }
+        }
+        const round = new Polygon(circle(point(0, 0), 1));
+        round.addVertex(point(1, 0), [...round.edges][0]);
+        expect([...round.faces][0].perimeter).to.be.closeTo(2 * Math.PI, 1e-9);
+    });
     it('Can calculate inclusion flag of the edge', function () {
         'use strict';
         let points = [point(100, 20), point(200, 20), point(200, 40), point(100, 40)];
