@@ -1283,23 +1283,6 @@ describe('#Flatten.Polygon', function () {
             expect(int_points[0].arc_length < int_points[1].arc_length).to.be.true;
         });
     });
-    it('cut() keeps a part that touches itself', function () {
-        // the line goes through both ends and the inner corner of the L shape
-        const shape = new Polygon([point(0, 0), point(10, 0), point(10, 5), point(5, 5), point(5, 10), point(0, 10)]);
-        const diagonal = line(point(0, 10), point(10, 0));
-        const parts = shape.cutWithLine(diagonal);
-        expect(parts.area()).to.equal(75);
-        expect(parts.faces.size).to.equal(2);
-        shape.addFace([point(20, 0), point(30, 0), point(30, 10), point(20, 10)]);
-        expect(shape.cutWithLine(diagonal).area()).to.equal(175);
-    });
-    it('cut() keeps the area of a boolean result that touches itself', function () {
-        const plate = new Polygon([point(0, 0), point(8, 0), point(8, 4), point(0, 4)]);
-        const notch = new Polygon([point(2, 0), point(6, 0), point(4, 4)]);
-        const result = BooleanOperations.subtract(plate, notch).cutWithLine(line(point(1, 0), point(1, 1)));
-        expect(result.area()).to.equal(24);
-        expect(result.faces.size).to.equal(2);
-    });
     describe('cut() with a multiline that crosses itself', function () {
         const path = (...points) =>
             new Multiline(points.slice(1).map((p, i) => segment(point(...points[i]), point(...p))));

@@ -459,7 +459,7 @@ export class Polygon {
         const polygons = this.splitToIslands();
         const result = polygons
             .flatMap(polygon => polygon._cutSingleIsland(multiline))
-            .filter(polygon => !polygon.isEmpty());
+            .filter(polygon => polygon.isValid() && polygon.isEmpty() === false);
         return this.createFromArray(result);
     }
 
