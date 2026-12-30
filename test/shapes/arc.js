@@ -563,4 +563,61 @@ describe('#Flatten.Arc', function () {
             expect(shortest_segment).to.deep.equal({ps: {x: 2, y: 0.5}, pe: {x: 1, y: 0.5}});
         });
     });
+    describe('#Flatten.Arc.sortPoints() sorts from the start of the arc to its end (issue #360)', function () {
+        const deg = Math.PI / 180;
+        const center = new Point(3, -2);
+        const at = angle => new Point(3 + 10 * Math.cos(angle * deg), -2 + 10 * Math.sin(angle * deg));
+        const arcOf = (start, end, counterClockwise) => new Arc(center, 10, start * deg, end * deg, counterClockwise);
+
+        const cases = [
+            ['counterclockwise', arcOf(20, 160, true), [40, 90, 140]],
+            ['clockwise', arcOf(160, 20, false), [140, 90, 40]],
+            ['counterclockwise through angle 0', arcOf(300, 120, true), [330, 30, 90]],
+            ['clockwise through angle 0', arcOf(60, 240, false), [30, 330, 270]],
+            ['full circle', arcOf(180, 540, true), [270, 0, 90]],
+            ['clockwise full circle', arcOf(180, -180, false), [90, 0, 270]],
+            ['negative start angle', arcOf(-60, 120, true), [330, 30, 90]],
+            ['start angle above 2*PI', arcOf(660, 840, true), [330, 30, 90]]
+        ];
+        for (const [name, arc, angles] of cases) {
+            it(name, function () {
+                const [p1, p2, p3] = angles.map(at);
+                for (const points of [
+                    [p1, p2, p3],
+                    [p3, p2, p1],
+                    [p2, p3, p1]
+                ]) {
+                    const input = points.slice();
+                    const sorted = arc.sortPoints(points);
+                    expect(sorted.map(pt => [p1, p2, p3].indexOf(pt))).to.deep.equal([0, 1, 2]);
+                    expect(points).to.deep.equal(input);
+                }
+            });
+        }
+        it('start and end points of the arc come first and last', function () {
+            for (const arc of [arcOf(300, 120, true), arcOf(120, 300, false), arcOf(0, 90, true)]) {
+                const {start, end} = arc;
+                const middle = arc.middle();
+                expect(arc.sortPoints([end, middle, start])).to.deep.equal([start, middle, end]);
+            }
+        });
+        it('start point comes first when rounding puts it just before the start', function () {
+            const arc = new Arc(new Point(0, 0), 1, 0, Math.PI / 2, true);
+            const start = new Point(1, -1e-12);
+            const end = new Point(0, 1);
+            expect(arc.sortPoints([end, start])).to.deep.equal([start, end]);
+        });
+        it('splitting at the sorted points one after another gives pieces that cover the arc once', function () {
+            for (const [, arc, angles] of cases) {
+                let rest = arc;
+                let length = 0;
+                for (const pt of arc.sortPoints([angles[1], angles[0], angles[2]].map(at))) {
+                    const [before, after] = rest.split(pt);
+                    length += before.length;
+                    rest = after;
+                }
+                expect(length + rest.length).to.be.closeTo(arc.length, 1e-9);
+            }
+        });
+    });
 });
