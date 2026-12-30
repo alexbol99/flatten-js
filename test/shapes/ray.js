@@ -225,4 +225,41 @@ describe('#Flatten.Ray', function () {
         expect(pieces[0].start.equalTo(r.start)).to.be.true;
         expect(pieces[0].norm.equalTo(r.norm)).to.be.true;
     });
+    it('May be constructed from its JSON or from another ray', function () {
+        const r = new Ray(new Point(1, 2), new Vector(3, 4));
+        for (const copy of [new Ray(JSON.parse(JSON.stringify(r))), new Ray(r)]) {
+            expect(copy.toJSON()).to.deep.equal(r.toJSON());
+            expect(copy.pt).to.be.an.instanceof(Point);
+            expect(copy.pt).to.not.equal(r.pt);
+            expect(copy.norm).to.be.an.instanceof(Vector);
+        }
+    });
+    describe('svg()', function () {
+        const box = new Box(0, 0, 10, 10);
+        const up = new Vector(0, 1); // normal of a ray that goes to the right
+        const ends = (x, y, norm) =>
+            (new Ray(new Point(x, y), norm).svg(box).match(/[xy][12]="[^"]*"/g) || []).map(s => +s.slice(4, -1));
+
+        it('starts at the ray start when it is inside the box', function () {
+            expect(ends(4, 5, up)).to.deep.equal([4, 5, 10, 5]);
+        });
+        it('starts where the ray enters the box when the ray starts outside', function () {
+            expect(ends(-5, 5, up)).to.deep.equal([0, 5, 10, 5]);
+            expect(ends(15, 5, up.invert())).to.deep.equal([10, 5, 0, 5]);
+        });
+        it('draws a ray that starts on the side of the box', function () {
+            expect(ends(0, 5, up)).to.deep.equal([0, 5, 10, 5]);
+        });
+        it('draws a ray along the diagonal and along the side of the box', function () {
+            expect(ends(-5, -5, new Vector(-1, 1))).to.deep.equal([0, 0, 10, 10]);
+            expect(ends(-5, 0, up)).to.deep.equal([0, 0, 10, 0]);
+        });
+        it('does not leave the box when the ray only touches a corner', function () {
+            expect(ends(-5, 5, new Vector(-1, 1))).to.deep.equal([0, 10, 0, 10]);
+        });
+        it('is empty when the ray misses the box or goes away from it', function () {
+            expect(new Ray(new Point(-5, 15), up).svg(box)).to.equal('');
+            expect(new Ray(new Point(15, 5), up).svg(box)).to.equal('');
+        });
+    });
 });

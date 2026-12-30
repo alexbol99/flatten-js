@@ -3,7 +3,7 @@
 import {expect} from 'chai';
 import Flatten from '../../src/compat/index';
 
-import {Point, Vector, Circle, Line, Segment, Arc, Polygon, Edge, Face, Ray, Rect} from '../../index';
+import {Point, Vector, Circle, Line, Segment, Arc, Polygon, Edge, Face, Ray, Rect, Matrix} from '../../index';
 import {point, vector, circle, line, segment, arc, matrix, ray} from '../../src/compat/index';
 
 describe('#Flatten.Arc', function () {
@@ -115,7 +115,26 @@ describe('#Flatten.Arc', function () {
         expect(Flatten.Utils.EQ(box.xmax, 275)).to.equal(true);
         expect(Flatten.Utils.EQ(box.ymax, 275)).to.equal(true);
     });
+    it('Getter arc.box returns arc bounding box when an end angle is 2*PI', function () {
+        for (const [start, end, ccw] of [
+            [2 * Math.PI, Math.PI, false],
+            [Math.PI, 2 * Math.PI, true]
+        ]) {
+            // lower half of the circle
+            const {box} = new Arc(new Point(1, 2), 2, start, end, ccw);
+            expect(box.xmin).to.be.closeTo(-1, 1e-9);
+            expect(box.xmax).to.be.closeTo(3, 1e-9);
+            expect(box.ymin).to.be.closeTo(0, 1e-9);
+            expect(box.ymax).to.be.closeTo(2, 1e-9);
+        }
+    });
     describe('#Flatten.Arc.breakToFunctional', function () {
+        it('Break a clockwise arc that starts at 2*PI like the same arc that starts at 0', function () {
+            const arc1 = new Arc(new Point(), 1, 2 * Math.PI, Math.PI, false);
+            const arc2 = new Arc(new Point(), 1, 0, Math.PI, false);
+            expect(arc1.breakToFunctional().length).to.equal(2);
+            expect(arc1.breakToFunctional()).to.deep.equal(arc2.breakToFunctional());
+        });
         it('Case 1. No intersection with axes', function () {
             let arc = new Arc(new Point(), 1, Math.PI / 6, Math.PI / 3, true);
             let f_arcs = arc.breakToFunctional();
@@ -201,6 +220,40 @@ describe('#Flatten.Arc', function () {
             let arc = new Arc(new Point(), 1, 2 * Math.PI * 1.4999998, 0.000001, true);
             let f_arcs = arc.breakToFunctional();
             expect(f_arcs.length).to.equal(4);
+        });
+    });
+    describe('short part of an arc with a large radius', function () {
+        // Longer than the tolerance, but its angle is below it, on both sides of the zero angle
+        const PART = 5e-6;
+        const r = 20;
+        const pointAt = angle => new Point(1 + r * Math.cos(angle), 2 + r * Math.sin(angle));
+        const start = -PART / r / 2;
+        const arcs = [
+            new Arc(new Point(1, 2), r, start + 2 * Math.PI, 2, true),
+            new Arc(new Point(1, 2), r, start, 2, true)
+        ];
+        const pt = pointAt(PART / r / 2);
+
+        it('is not split into a full circle', function () {
+            for (const arc of [...arcs, ...arcs.map(arc => arc.reverse())]) {
+                const lengths = arc.split(pt).map(part => part.length);
+                expect(Math.min(...lengths)).to.be.closeTo(PART, 1e-9);
+                expect(Math.max(...lengths)).to.be.closeTo(arc.length - PART, 1e-9);
+            }
+        });
+        it('is contained in the arc', function () {
+            for (const arc of arcs) expect(arc.contains(pt)).to.equal(true);
+        });
+        it('is not transformed to a full circle', function () {
+            const [part] = arcs[0].split(pt);
+            expect(part.translate(3, 4).length).to.be.closeTo(PART, 1e-9);
+            expect(part.rotate(1).length).to.be.closeTo(PART, 1e-9);
+            expect(part.transform(new Matrix(1, 0, 0, -1, 0, 0)).length).to.be.closeTo(PART, 1e-9);
+        });
+        it('a full circle is still a full circle after split and transform', function () {
+            const full = new Arc(new Point(1, 2), r, 0, 2 * Math.PI, true);
+            expect(full.translate(3, 4).sweep).to.equal(2 * Math.PI);
+            expect(full.split(pointAt(1)).map(part => part.sweep)[1]).to.be.closeTo(2 * Math.PI - 1, 1e-9);
         });
     });
     describe('#Flatten.Arc.intersect', function () {
