@@ -128,6 +128,23 @@ describe('#Flatten.Circle', function () {
         expect(mirrored.pc.equalTo(point(-1.5, 2))).to.be.true;
         expect(mirrored.r).to.be.closeTo(1, Flatten.DP_TOL);
     });
+    it('Transformation that makes an ellipse of a circle or an arc throws', function () {
+        const c = new Circle(new Point(1, 1), 2);
+        const a = arc(point(1, 1), 2, 0, Math.PI / 2, true);
+        const round = new Polygon(c);
+        const skew = matrix(1, 0, 0.5, 1, 0, 0);
+        for (const shape of [c, a, round, new Multiline([a])]) {
+            for (const m of [matrix().scale(2, 1), skew, matrix().scale(2e-4, 1e-4)]) {
+                expect(() => shape.transform(m)).to.throw('Operation is not supported');
+            }
+        }
+        expect(() => round.scale(2, 1)).to.throw('Operation is not supported');
+        // small and large even scales are fine, a polygon of segments scales in any way
+        expect(c.transform(matrix().rotate(1).scale(1e-4, -1e-4)).r).to.be.closeTo(2e-4, 1e-12);
+        expect(c.transform(matrix().rotate(1).scale(1e6, 1e6)).r).to.be.closeTo(2e6, 1e-3);
+        expect(c.transform(matrix().scale(0, 0)).r).to.equal(0);
+        expect(new Polygon(new Box(0, 0, 1, 1)).scale(2, 1).area()).to.equal(2);
+    });
     it('Can transform circle into closed CCW arc', function () {
         let circle = new Circle(new Point(0, 0), 2);
         let arc = circle.toArc(true);
