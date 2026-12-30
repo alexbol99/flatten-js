@@ -8,7 +8,7 @@ import {Point} from './point';
 import {Vector} from '../math/vector';
 import {Segment} from './segment';
 import {Box} from '../math/box';
-import {Circle} from './circle';
+import {Circle, uniformScale} from './circle';
 import {Matrix} from '../math/matrix';
 import {PIx2} from '../utils/constants';
 import {KIND, kindOf} from '../utils/kind';
@@ -477,13 +477,15 @@ export class Arc extends Shape {
     /**
      * Return new arc transformed using affine transformation matrix <br/>
      * @param matrix - affine transformation matrix
+     * @throws {Error} OPERATION_IS_NOT_SUPPORTED if the matrix turns circles into ellipses (uneven scale or skew)
      */
     transform(matrix: Matrix = new Matrix()): this {
+        uniformScale(matrix); // throws if the result is not an arc
         const newStart = this.start.transform(matrix);
         const newEnd = this.end.transform(matrix);
         const newCenter = this.pc.transform(matrix);
         let newDirection = this.counterClockwise;
-        if (matrix.a * matrix.d < 0) {
+        if (matrix.a * matrix.d - matrix.b * matrix.c < 0) {
             newDirection = !newDirection;
         }
         const {sweep} = this;

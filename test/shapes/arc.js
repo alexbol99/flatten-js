@@ -401,6 +401,26 @@ describe('#Flatten.Arc', function () {
         expect(a2.center.y).to.be.closeTo(a1.center.y, Flatten.DP_TOL);
         expect(a2.counterClockwise).to.be.equal(!a1.counterClockwise);
     });
+    it('Can mirror arc by a line that is not parallel to an axis', () => {
+        const a1 = arc(point(1, 0), 2, 0, Math.PI / 2, true);
+        // swaps x and y
+        const mirrored = a1.transform(matrix(0, 1, 1, 0, 0, 0));
+        const middle = a1.middle();
+        expect(mirrored.counterClockwise).to.be.equal(false);
+        expect(mirrored.sweep).to.be.closeTo(a1.sweep, Flatten.DP_TOL);
+        expect(mirrored.middle().equalTo(point(middle.y, middle.x))).to.be.true;
+
+        // two reflections are a rotation
+        const rotated = a1.transform(
+            matrix()
+                .rotate(Math.PI / 3)
+                .scale(-1, 1)
+                .rotate(Math.PI / 2)
+                .scale(-1, 1)
+        );
+        expect(rotated.counterClockwise).to.be.equal(true);
+        expect(rotated.sweep).to.be.closeTo(a1.sweep, Flatten.DP_TOL);
+    });
     it('Method svg() without parameters creates svg string with default attributes', function () {
         let arc = new Arc(point(), 5, Math.PI / 4, (3 * Math.PI) / 4, Flatten.CCW);
         let svg = arc.svg();
