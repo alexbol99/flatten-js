@@ -56,6 +56,17 @@ describe('#Flatten.Ray', function () {
             expect(() => r.transform(matrix)).to.throw(Flatten.Errors.ILLEGAL_PARAMETERS.message);
         }
     });
+    it('Contains the same points for a normal of any length', function () {
+        // direction (0.8, -0.6)
+        for (const length of [1e-4, 1e-3, 1, 1e3, 1e7]) {
+            const r = new Ray(new Point(1, 2), new Vector(0.6 * length, 0.8 * length));
+            const at = (along, off) => new Point(1 + 0.8 * along + 0.6 * off, 2 - 0.6 * along + 0.8 * off);
+            expect(r.contains(at(5, 0)), `on the ray, normal ${length}`).to.equal(true);
+            expect(r.contains(at(5, 5e-7)), `within the tolerance, normal ${length}`).to.equal(true);
+            expect(r.contains(at(5, 5e-4)), `off the ray, normal ${length}`).to.equal(false);
+            expect(r.contains(at(-5e-4, 0)), `behind the start, normal ${length}`).to.equal(false);
+        }
+    });
     it('May return bounding box of ray', function () {
         let ray = new Ray(point(2, 2));
         expect(ray.box).to.be.deep.equal({xmin: 2, ymin: 2, xmax: Number.POSITIVE_INFINITY, ymax: 2});
