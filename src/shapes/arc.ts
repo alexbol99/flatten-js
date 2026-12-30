@@ -12,7 +12,7 @@ import {Circle, uniformScale} from './circle';
 import {Matrix} from '../math/matrix';
 import {PIx2} from '../utils/constants';
 import {KIND, kindOf} from '../utils/kind';
-import {EQ, LE} from '../utils/utils';
+import {EQ, EQ_0, LE} from '../utils/utils';
 import {Errors} from '../utils/errors';
 import {reject1xShapes, rejectNonShape} from '../utils/legacy';
 import {shape2planarSet} from '../algorithms/distance_linear';
@@ -210,7 +210,8 @@ export class Arc extends Shape {
 
         if (pt.equalTo(this.start)) return true;
 
-        const angle = new Vector(this.pc, pt).slope;
+        // not the start point: an arc to the point is short, but not a full circle
+        const angle = shortArcAngle(this.startAngle, new Vector(this.pc, pt).slope, this.counterClockwise);
         const test_arc = new Arc(this.pc, this.r, this.startAngle, angle, this.counterClockwise);
         return LE(test_arc.length, this.length);
     }
@@ -227,10 +228,17 @@ export class Arc extends Shape {
         if (this.end.equalTo(pt)) return [this.clone(), null];
 
         const angle = new Vector(this.pc, pt).slope;
+        const {startAngle, endAngle, counterClockwise} = this;
 
         return [
-            this.create(this.pc, this.r, this.startAngle, angle, this.counterClockwise),
-            this.create(this.pc, this.r, angle, this.endAngle, this.counterClockwise)
+            this.create(
+                this.pc,
+                this.r,
+                startAngle,
+                shortArcAngle(startAngle, angle, counterClockwise),
+                counterClockwise
+            ),
+            this.create(this.pc, this.r, shortArcAngle(endAngle, angle, !counterClockwise), endAngle, counterClockwise)
         ];
     }
 
@@ -391,6 +399,10 @@ export class Arc extends Shape {
         if (endAngle < 0) {
             endAngle += PIx2;
         }
+        // 2*PI is the same direction as 0. A clockwise arc from 2*PI was compared with the crossing at 0,
+        // a full turn away, and was not broken at all, so its box missed the extreme points
+        if (startAngle === PIx2) startAngle = 0;
+        if (endAngle === PIx2) endAngle = 0;
 
         // set up the loop
         let prev = startAngle;
@@ -475,6 +487,14 @@ export class Arc extends Shape {
         let newDirection = this.counterClockwise;
         if (matrix.a * matrix.d - matrix.b * matrix.c < 0) {
             newDirection = !newDirection;
+        }
+        const {sweep} = this;
+        if (EQ_0(sweep) && !newStart.equalTo(newEnd)) {
+            // Short arc of a large radius: arcSE() would take ends with nearly the same angle for a full circle
+            const radius = new Vector(newCenter, newStart);
+            const startAngle = radius.slope;
+            const endAngle = newDirection ? startAngle + sweep : startAngle - sweep;
+            return this.create(newCenter, radius.length, startAngle, endAngle, newDirection);
         }
         return arcSE(this, newCenter, newStart, newEnd, newDirection);
     }
@@ -570,6 +590,20 @@ type ArcConstructor<T> = new (
     endAngle: number,
     counterClockwise: boolean
 ) => T;
+
+/**
+ * End angle of an arc from <code>startAngle</code>, when its ends are known to be different points.
+ * An arc whose angles differ by a full turn up to the tolerance is a full circle, see {@link Arc#sweep}. If the arc
+ * is in fact short, its end angle is moved by a full turn, next to the start angle. Other angles are not changed.
+ * @ignore
+ */
+function shortArcAngle(startAngle: number, endAngle: number, counterClockwise: boolean): number {
+    const turn = counterClockwise ? endAngle - startAngle : startAngle - endAngle;
+    if (!EQ(Math.abs(turn), PIx2)) return endAngle;
+    // a little more than a full turn forward, or a little less than a full turn backward
+    const isShort = turn > PIx2 || (turn < 0 && turn > -PIx2);
+    return isShort ? endAngle - Math.sign(endAngle - startAngle) * PIx2 : endAngle;
+}
 
 /** Arc as arcSE() sees it: create() returns the type of the owner */
 interface ArcFactory<T> {
