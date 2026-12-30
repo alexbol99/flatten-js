@@ -1275,6 +1275,53 @@ describe('#Flatten.Polygon', function () {
         expect(dist).to.equal(2);
         expect(shortest_segment).to.deep.equal({ps: {x: 3, y: 0}, pe: {x: 1, y: 0}});
     });
+    describe('Issue #350 Face without edges', function () {
+        const square = [point(0, 0), point(4, 0), point(4, 4), point(0, 4)];
+        const farSquare = [point(10, 0), point(14, 0), point(14, 4), point(10, 4)];
+        // all points are equal within the tolerance
+        const crumb = [point(1, 1), point(1, 1 + 1e-9), point(1 - 1e-9, 1)];
+
+        it('addFace returns a face without edges but does not add it to polygon', function () {
+            const polygon = new Polygon();
+            const face = polygon.addFace(crumb);
+            expect(face.size).to.equal(0);
+            expect(polygon.faces.size).to.equal(0);
+            expect(polygon.edges.size).to.equal(0);
+            expect(polygon.isEmpty()).to.equal(true);
+            expect(() => face.reverse()).to.not.throw();
+        });
+        it('addFace keeps the other faces, whatever the order', function () {
+            for (const loops of [
+                [square, crumb, farSquare],
+                [crumb, square, farSquare],
+                [square, farSquare, crumb]
+            ]) {
+                const polygon = new Polygon();
+                loops.forEach(loop => polygon.addFace(loop));
+                expect(polygon.faces.size).to.equal(2);
+                expect(polygon.edges.size).to.equal(8);
+                expect(polygon.area()).to.equal(32);
+                expect(polygon.isValid()).to.equal(true);
+                expect(polygon.clone().faces.size).to.equal(2);
+                expect(polygon.svg()).to.be.a('string');
+            }
+        });
+        it('Constructor leaves out a loop without edges', function () {
+            const pairs = loop => loop.map(({x, y}) => [x, y]);
+            expect(new Polygon(crumb).faces.size).to.equal(0);
+            expect(new Polygon(pairs(crumb)).faces.size).to.equal(0);
+            expect(new Polygon([square, crumb]).faces.size).to.equal(1);
+            expect(new Polygon([pairs(square), pairs(crumb)]).faces.size).to.equal(1);
+            expect(new Polygon([[pairs(square), pairs(crumb)], [pairs(farSquare)]]).faces.size).to.equal(2);
+        });
+        it('parseWKT leaves out a ring without edges', function () {
+            const ring = '(1 1, 1 1.000000001, 0.999999999 1, 1 1)';
+            const polygon = Flatten.parseWKT(`POLYGON ((0 0, 4 0, 4 4, 0 4, 0 0), ${ring})`);
+            expect(polygon.faces.size).to.equal(1);
+            expect(polygon.area()).to.equal(16);
+            expect(Flatten.parseWKT(`POLYGON (${ring}, ${ring})`).faces.size).to.equal(0);
+        });
+    });
     describe('#SVG output', function () {
         it('Can create path element', function () {
             const poly = new Polygon([point(0, 0), point(150, 0), point(150, 30), point(0, 30)]);

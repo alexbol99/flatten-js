@@ -122,7 +122,7 @@ export class Polygon {
                         );
                     })
                 ) {
-                    this.faces.add(new Face(this, loops as NumericPair[])); // one-loop polygon as array of pairs of numbers
+                    this.addFace(loops as NumericPair[]); // one-loop polygon as array of pairs of numbers
                 } else {
                     for (const loop of loops) {
                         // multi-loop polygon
@@ -140,15 +140,15 @@ export class Polygon {
                             })
                         ) {
                             for (const loop1 of loop as NumericPair[][]) {
-                                this.faces.add(new Face(this, loop1));
+                                this.addFace(loop1);
                             }
                         } else {
-                            this.faces.add(new Face(this, loop as LoopOfShapes));
+                            this.addFace(loop as LoopOfShapes);
                         }
                     }
                 }
             } else {
-                this.faces.add(new Face(this, argsArray as LoopOfShapes | Circle | Box | Rect)); // one-loop polygon
+                this.addFace(argsArray as LoopOfShapes | Circle | Box | Rect); // one-loop polygon
             }
         } else {
             reject1xShapes(...args);
@@ -271,11 +271,16 @@ export class Polygon {
      * 2) array of shapes (segments and arcs) which describe closed path <br/>
      * 3) circle - will be added as counterclockwise arc <br/>
      * 4) box - will be added as counterclockwise rectangle <br/>
-     * You can chain method face.reverse() is you need to change direction of the creates face
+     * You can chain method face.reverse() is you need to change direction of the created face <br/>
+     * If all the points are equal within the tolerance, the new face has no edges: it is returned, but not added to
+     * the polygon
      */
     addFace(...args: FaceArgs): Face {
         const face = new Face(this, ...args);
-        this.faces.add(face);
+        // A face without edges has an empty box and breaks everything that walks its edges (issue #350)
+        if (!face.isEmpty()) {
+            this.faces.add(face);
+        }
         return face;
     }
 
