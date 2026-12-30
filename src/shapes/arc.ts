@@ -620,8 +620,8 @@ function arcSE<T extends Arc>(owner: T, center: Point, start: Point, end: Point,
     const startAngle = new Vector(center, start).slope;
     let endAngle = new Vector(center, end).slope;
     if (EQ(startAngle, endAngle)) {
-        endAngle += 2 * Math.PI;
-        counterClockwise = true;
+        // Full circle. Its direction matters: a round hole of a polygon is a clockwise circle
+        endAngle += PIx2;
     }
     const r = new Vector(center, start).length;
 

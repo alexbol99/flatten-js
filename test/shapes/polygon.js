@@ -724,6 +724,80 @@ describe('#Flatten.Polygon', function () {
         ]);
         expect(polygon.isValid()).to.be.false;
     });
+    describe('isValid() for a face that touches, crosses or overlaps itself (issue #358)', function () {
+        const face = (...points) => new Polygon(points.map(p => point(...p)));
+        // every polygon also reversed, moved and rotated, and starting from each of its edges
+        const expectValid = (polygon, valid) => {
+            const shapes = [...polygon.faces][0].shapes;
+            for (let i = 0; i < shapes.length; i++) {
+                const turned = new Polygon([...shapes.slice(i), ...shapes.slice(0, i)]);
+                for (const p of [turned, turned.clone().reverse(), turned.rotate(0.7).translate(vector(3, -5))]) {
+                    expect(p.isValid()).to.equal(valid);
+                }
+            }
+        };
+        const notched = face([0, 0], [2, 0], [4, 4], [6, 0], [8, 0], [8, 4], [0, 4]);
+
+        it('a vertex on another edge is valid', function () {
+            expectValid(notched, true);
+        });
+        it('two vertices at one point are valid, one part next to the other or inside it', function () {
+            expectValid(face([0, 0], [5, 5], [10, 5], [10, 10], [5, 5], [0, 5]), true);
+            expectValid(face([0, 0], [10, 0], [10, 10], [0, 0], [6, 4], [6, 2]), true);
+        });
+        it('three vertices at one point are valid', function () {
+            expectValid(face([0, 0], [4, 1], [4, 2], [0, 0], [1, 4], [-1, 4], [0, 0], [-4, 1], [-4, -1]), true);
+        });
+        it('two separate touching points are valid', function () {
+            expectValid(face([0, 0], [2, 0], [4, 4], [6, 0], [8, 0], [10, 4], [12, 0], [14, 0], [14, 4], [0, 4]), true);
+        });
+        it('crossing edges are not valid', function () {
+            expectValid(face([0, 0], [10, 10], [10, 0], [0, 10]), false);
+        });
+        it('crossing at a vertex is not valid', function () {
+            // at a vertex of both chains, and at a vertex of one of them
+            expectValid(face([0, 0], [5, 5], [10, 10], [10, 0], [5, 5], [0, 10]), false);
+            expectValid(face([0, 0], [5, 5], [10, 10], [10, 0], [0, 10]), false);
+        });
+        it('overlapping edges are not valid', function () {
+            // the notch goes along the far side, and a hole joined by a double edge
+            expectValid(face([0, 0], [2, 0], [3, 4], [5, 4], [6, 0], [8, 0], [8, 4], [0, 4]), false);
+            expectValid(face([0, 0], [9, 0], [9, 9], [0, 9], [0, 0], [3, 3], [3, 6], [6, 6], [6, 3], [3, 3]), false);
+        });
+        it('arcs may touch an edge or each other from both sides, but not cross', function () {
+            const bump = (r, ccw) => arc(point(4, 4 - r), r, Math.PI, 0, ccw);
+            // the arch over [4 - r, 4 + r] is tangent to the far side when r is 3
+            const arch = (top, right = 8) =>
+                new Polygon([
+                    segment(0, 0, 1, 0),
+                    segment(1, 0, 1, 1),
+                    bump(3, false),
+                    segment(7, 1, 7, 0),
+                    segment(7, 0, right, 0),
+                    segment(right, 0, right, top),
+                    segment(right, top, 0, top),
+                    segment(0, top, 0, 0)
+                ]);
+            expectValid(arch(4), true);
+            expectValid(arch(5), true);
+            expectValid(arch(3.5), false);
+
+            // circles with one common point, one inside the other or side by side
+            const loop = (x, r, ccw) =>
+                arc(point(x, 0), Math.abs(r), r > 0 ? Math.PI : 0, r > 0 ? -Math.PI : 2 * Math.PI, ccw);
+            expectValid(new Polygon([loop(5, 5, true), loop(2, 2, true)]), true);
+            expectValid(new Polygon([loop(5, 5, true), loop(2, 2, false)]), true);
+            expectValid(new Polygon([loop(5, 5, true), loop(-2, -2, true)]), true);
+        });
+        it('cut() keeps a polygon that touches itself', function () {
+            expect(notched.cutWithLine(line(point(1, 0), point(1, 1))).area()).to.equal(24);
+            const shape = face([0, 0], [10, 0], [10, 5], [5, 5], [5, 10], [0, 10]);
+            shape.addFace([point(20, 0), point(30, 0), point(30, 10), point(20, 10)]);
+            const parts = shape.cutWithLine(line(point(0, 10), point(10, 0)));
+            expect(parts.area()).to.equal(175);
+            expect(parts.isValid()).to.equal(true);
+        });
+    });
     describe('#Flatten.Polygon.intersect(shape) methods', function () {
         it('Intersect arc with polygon', function () {
             let points = [
@@ -1217,6 +1291,28 @@ describe('#Flatten.Polygon', function () {
         const result = input.cut(cutline);
         expect(result.faces.size).to.equal(4);
         expect(result.edges.size).to.equal(16);
+    });
+    it('Keeps a round hole when it is moved, rotated, scaled or mirrored', () => {
+        const square = new Polygon(box(0, 0, 10, 10));
+        const donut = BooleanOperations.subtract(square, new Polygon(circle(point(5, 5), 2)));
+        const area = 100 - 4 * Math.PI;
+        expect(donut.area()).to.be.closeTo(area, 1e-6);
+        for (const [moved, scale] of [
+            [donut.translate(vector(1, 1)), 1],
+            [donut.rotate(1), 1],
+            [donut.transform(matrix().scale(3, 3)), 3],
+            [donut.transform(matrix().scale(-1, 1)), 1]
+        ]) {
+            expect(moved.area()).to.be.closeTo(area * scale * scale, 1e-6);
+            const [outer, hole] = [...moved.faces].map(face => face.orientation());
+            expect(outer).to.equal(-hole);
+        }
+        const moved = donut.translate(vector(20, 0));
+        expect(BooleanOperations.unify(donut, moved).area()).to.be.closeTo(2 * area, 1e-6);
+        expect(BooleanOperations.intersect(moved, new Polygon(box(20, 0, 25, 10))).area()).to.be.closeTo(
+            area / 2,
+            1e-6
+        );
     });
     describe('#Polygon.cut with infinite multilines (issues #196, #267)', function () {
         const ray = Flatten.ray;
