@@ -238,7 +238,8 @@ export class Polygon {
     /**
      * Return true if polygon is valid for boolean operations
      * Polygon is valid if <br/>
-     * 1. All faces are simple polygons (there are no self-intersected polygons) <br/>
+     * 1. All faces are simple polygons (there are no self-intersected polygons).
+     * A face may touch itself at a point, but its edges may not cross or overlap <br/>
      * 2. All faces are orientable and there is no island inside island or hole inside hole - TODO <br/>
      * 3. There is no intersections between faces (excluding touching) - TODO <br/>
      */
