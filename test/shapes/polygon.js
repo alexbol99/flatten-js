@@ -5,7 +5,7 @@
 import {expect} from 'chai';
 import Flatten, {arc, matrix, Rect} from '../../src/compat/index';
 
-import {Point, Circle, Line, Segment, Arc, Box, Polygon, Edge, PlanarSet, Multiline} from '../../index';
+import {Point, Circle, Line, Ray, Segment, Arc, Box, Polygon, Edge, PlanarSet, Multiline} from '../../index';
 import {point, vector, circle, line, segment, box, multiline} from '../../src/compat/index';
 import {intersectPolygon2Polygon, intersectMultiline2Polygon} from '../../src/algorithms/intersection';
 import * as BooleanOperations from '../../src/algorithms/boolean_op';
@@ -1299,6 +1299,56 @@ describe('#Flatten.Polygon', function () {
         const result = BooleanOperations.subtract(plate, notch).cutWithLine(line(point(1, 0), point(1, 1)));
         expect(result.area()).to.equal(24);
         expect(result.faces.size).to.equal(2);
+    });
+    describe('cut() with a multiline that crosses itself', function () {
+        const path = (...points) =>
+            new Multiline(points.slice(1).map((p, i) => segment(point(...points[i]), point(...p))));
+        const areas = polygon => [...polygon.faces].map(face => face.area()).sort((a, b) => a - b);
+        const expectAreas = (polygon, expected) => {
+            expect(polygon.isValid()).to.equal(true);
+            expect(polygon.faces.size).to.equal(expected.length);
+            areas(polygon).forEach((area, i) => expect(area).to.be.closeTo(expected[i], 1e-9));
+        };
+        const square = () => new Polygon(box(0, 0, 10, 10));
+
+        it('two cuts that cross inside the polygon make four parts', function () {
+            expectAreas(square().cut(path([-1, 2], [11, 8], [11, 2], [-1, 8])), [12.5, 12.5, 37.5, 37.5]);
+        });
+        it('two cuts that meet at one point of the boundary do not run forever', function () {
+            const polygon = new Polygon(
+                [
+                    [5, 5],
+                    [3, 5],
+                    [2, 5],
+                    [2, 1],
+                    [5, 2],
+                    [6, 2],
+                    [7, 4]
+                ].map(p => point(...p))
+            );
+            expectAreas(polygon.cut(path([4, 5], [8, 3], [4, 4], [4, 8])), [1.2, 1.8, 11.5]);
+        });
+        it('the first cut may start inside the polygon', function () {
+            // from (5, 5) up and out, then back through the first cut
+            expectAreas(square().cut(path([5, 5], [5, 11], [-1, 11], [-1, 7], [11, 7])), [15, 15, 70]);
+        });
+        it('works when the multiline starts and ends with a ray', function () {
+            const cross = new Multiline([
+                new Ray(point(12, 2), vector(0, -1)),
+                segment(point(12, 2), point(5, 12)),
+                new Ray(point(5, 12), vector(1, 0))
+            ]);
+            const result = square().cut(cross);
+            // the rays cross at (5, 2), and the segment cuts off the corner
+            expect(result.faces.size).to.equal(5);
+            expect(result.area()).to.be.closeTo(100, 1e-9);
+        });
+        it('throws when one cut makes a loop inside the polygon', function () {
+            const loop = path([-1, 5], [7, 5], [7, 8], [4, 8], [4, -1]);
+            expect(() => square().cut(loop)).to.throw('Cannot complete boolean operation');
+            // the loop is outside of this polygon
+            expectAreas(new Polygon(box(0, 0, 3, 10)).cut(loop), [15, 15]);
+        });
     });
     describe('#Intersections', function () {
         it('Can perform intersection between polygons', function () {
