@@ -391,6 +391,10 @@ export class Arc extends Shape {
         if (endAngle < 0) {
             endAngle += PIx2;
         }
+        // 2*PI is the same direction as 0. A clockwise arc from 2*PI was compared with the crossing at 0,
+        // a full turn away, and was not broken at all, so its box missed the extreme points
+        if (startAngle === PIx2) startAngle = 0;
+        if (endAngle === PIx2) endAngle = 0;
 
         // set up the loop
         let prev = startAngle;

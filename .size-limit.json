@@ -33,7 +33,7 @@
     "name": "import { Polygon }",
     "path": "dist/main.mjs",
     "import": "{ Polygon }",
-    "limit": "21.15 kB"
+    "limit": "21.2 kB"
   },
   {
     "name": "import { BooleanOperations }",

@@ -115,7 +115,26 @@ describe('#Flatten.Arc', function () {
         expect(Flatten.Utils.EQ(box.xmax, 275)).to.equal(true);
         expect(Flatten.Utils.EQ(box.ymax, 275)).to.equal(true);
     });
+    it('Getter arc.box returns arc bounding box when an end angle is 2*PI', function () {
+        for (const [start, end, ccw] of [
+            [2 * Math.PI, Math.PI, false],
+            [Math.PI, 2 * Math.PI, true]
+        ]) {
+            // lower half of the circle
+            const {box} = new Arc(new Point(1, 2), 2, start, end, ccw);
+            expect(box.xmin).to.be.closeTo(-1, 1e-9);
+            expect(box.xmax).to.be.closeTo(3, 1e-9);
+            expect(box.ymin).to.be.closeTo(0, 1e-9);
+            expect(box.ymax).to.be.closeTo(2, 1e-9);
+        }
+    });
     describe('#Flatten.Arc.breakToFunctional', function () {
+        it('Break a clockwise arc that starts at 2*PI like the same arc that starts at 0', function () {
+            const arc1 = new Arc(new Point(), 1, 2 * Math.PI, Math.PI, false);
+            const arc2 = new Arc(new Point(), 1, 0, Math.PI, false);
+            expect(arc1.breakToFunctional().length).to.equal(2);
+            expect(arc1.breakToFunctional()).to.deep.equal(arc2.breakToFunctional());
+        });
         it('Case 1. No intersection with axes', function () {
             let arc = new Arc(new Point(), 1, Math.PI / 6, Math.PI / 3, true);
             let f_arcs = arc.breakToFunctional();
