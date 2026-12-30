@@ -33,6 +33,9 @@ The check in `polygon.cut()` for a multiline that crosses itself raised `Polygon
 The check that an intersection of two segments near a vertex lies on both of them (#329) raised every entry that
 includes `Segment` by 0.05 to 0.1 kB.
 
+`face.isSimple()` tells touching from crossing (#358). This raised `Polygon`, `BooleanOperations`, compat `Flatten` and
+the full bundle by 0.2 to 0.25 kB.
+
 | Entry | P3.7 size | Limit | 1.7.1 |
 |---|---|---|---|
 | `import { Point }` | 5.61 kB | 6 kB | 20.65 kB |
