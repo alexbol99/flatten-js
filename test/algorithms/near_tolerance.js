@@ -25,6 +25,25 @@ const TINY = 5e-7; // half of the default tolerance
 const tinySegment = (x, y) => new Segment(new Point(x, y), new Point(x + TINY, y));
 
 describe('#Geometry near the tolerance', function () {
+    describe('short segments', function () {
+        it('do not contain points past their ends', function () {
+            for (const length of [1e-1, 1e-3, 1e-5]) {
+                const segment = new Segment(new Point(0, 0), new Point(length, 0));
+                for (const past of [length / 2, 2e-6]) {
+                    for (const x of [length + past, -past]) {
+                        const pt = new Point(x, 0);
+                        expect(segment.contains(pt), `length ${length}, x ${x}`).to.equal(false);
+                        expect(segment.distanceTo(pt)[0]).to.be.closeTo(past, 1e-12);
+                    }
+                }
+                expect(segment.contains(new Point(length / 2, 0))).to.equal(true);
+                // within the tolerance of an end
+                expect(segment.contains(new Point(length + TINY, 0))).to.equal(true);
+                expect(segment.contains(new Point(-TINY, 0))).to.equal(true);
+            }
+        });
+    });
+
     describe('directions', function () {
         it('normalize() works for a vector shorter than the tolerance', function () {
             const v = new Vector(3e-8, 4e-8).normalize();
