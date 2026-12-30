@@ -343,6 +343,8 @@ export class Face extends CircularLinkedList<PolygonEdge> {
      * clockwise, it becomes counterclockwise and vice versa
      */
     reverse(): void {
+        if (this.isEmpty()) return;
+
         // collect edges in revert order with reverted shapes
         const edges = [];
         let edge_tmp = this.last;

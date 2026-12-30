@@ -21,6 +21,15 @@ the error classes and the check for 1.x shapes. This raised `Box` by 0.65 kB, an
 `new Point({x, y})` and the error of `distanceTo()` for a value that is not a shape (#328) raised `Point`,
 `Segment` and compat `point` by another 0.05 kB.
 
+Leaving a face without edges out of the polygon (#350) raised `Polygon` and compat `Flatten` by 0.1 kB.
+
+The check for uneven scale in `transform()` of circles and arcs, and the updates of arc lengths and search indexes
+in `addVertex()` and `removeEndVertex()`, raised `Arc` by 0.1 kB and `Polygon`, `BooleanOperations` and the full
+bundle by 0.15 kB.
+
+The check in `polygon.cut()` for a multiline that crosses itself raised `Polygon`, `BooleanOperations`, compat
+`Flatten` and the full bundle by another 0.05 to 0.15 kB.
+
 `face.isSimple()` tells touching from crossing (#358). This raised `Polygon`, `BooleanOperations`, compat `Flatten` and
 the full bundle by 0.2 to 0.25 kB.
 
