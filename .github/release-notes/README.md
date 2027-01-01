@@ -7,8 +7,7 @@ Notes for each GitHub release, one file per version: `vX.Y.Z.md`
 
 1. Add `vX.Y.Z.md` here with the release notes.
 2. Bump the version: `npm version X.Y.Z --no-git-tag-version`.
-3. Rebuild the bundles with `npm run build` and, when the API or README changed, the docs with `npm run generate-docs`.
-4. Commit everything as `chore: release X.Y.Z` and push the commit to master.
+3. Commit everything as `chore: release X.Y.Z` and push the commit to master.
 
 The `release` workflow (`.github/workflows/publish.yml`) then runs the tests, publishes to npm,
 and creates the annotated tag `vX.Y.Z` and the GitHub release with these notes.
@@ -33,3 +32,6 @@ To check the publish path without publishing, run the `release` workflow by hand
 (Actions > release > Run workflow) and optionally give a version such as
 `2.0.0-alpha.0`. It builds, tests and runs `npm publish --dry-run` with the
 dist-tag that version would get.
+
+For the final 2.0.0, also switch the examples from `@flatten-js/core@next` to 2.0: both `package.json` files, both
+pages in `examples/browser`, `examples/README.md` and the `CDN` pattern in `scripts/examples/check.mjs`.

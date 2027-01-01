@@ -13,7 +13,7 @@ on:
     branches: [next]
     paths:
       - 'src/**'
-      - 'index.js'
+      - 'index.ts'
       - 'test/golden/**'
       - 'package-lock.json'
       - '.github/workflows/golden-full.yml'
@@ -21,7 +21,7 @@ on:
     branches: [next]
     paths:
       - 'src/**'
-      - 'index.js'
+      - 'index.ts'
       - 'test/golden/**'
       - 'package-lock.json'
       - '.github/workflows/golden-full.yml'
