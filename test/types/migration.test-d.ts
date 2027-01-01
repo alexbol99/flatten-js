@@ -4,6 +4,7 @@ import {
     Arc,
     Box,
     Edge,
+    Errors,
     Line,
     Point,
     Polygon,
@@ -11,10 +12,13 @@ import {
     Segment,
     SmartIntersections,
     Vector,
+    isFlattenError,
     type AnyShape,
     type BoxLike,
     type DE9IMElement,
     type DE9IMMatrix,
+    type FlattenError,
+    type FlattenErrorCode,
     type Inclusion,
     type IntersectionPoint,
     type Intersections,
@@ -48,4 +52,15 @@ test('types named by public signatures are exported', () => {
         .parameter(0)
         .toEqualTypeOf<IntersectionPoint<PolygonEdge>>();
     expectTypeOf(SmartIntersections.setOverlappingFlags).parameter(0).toEqualTypeOf<Intersections<PolygonEdge>>();
+});
+
+test('errors have a typed code', () => {
+    expectTypeOf(Errors.ZERO_DIVISION).toEqualTypeOf<FlattenError>();
+    expectTypeOf(Errors.ILLEGAL_PARAMETERS).toExtend<TypeError>();
+    const error: unknown = Errors.ZERO_DIVISION;
+    if (isFlattenError(error)) {
+        expectTypeOf(error.code).toEqualTypeOf<FlattenErrorCode>();
+        // @ts-expect-error Not a code of the library
+        void (error.code === 'ZERO_DIVISON');
+    }
 });
