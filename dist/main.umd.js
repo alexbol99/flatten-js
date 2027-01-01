@@ -626,7 +626,8 @@
 
                 if (Flatten.Utils.GE(t, 0) && Flatten.Utils.LE(t, 1) &&
                     Flatten.Utils.GE(u, 0) && Flatten.Utils.LE(u, 1)) {
-                    ip.push(snapToSegmentEndpoints(seg1.ps.translate(r.multiply(t)), seg1, seg2));
+                    const pt = snapToSegmentEndpoints(seg1.ps.translate(r.multiply(t)), seg1, seg2);
+                    if (pt) ip.push(pt);
                 }
             }
         } else {                /* not incident and not parallel - potential intersection */
@@ -634,20 +635,39 @@
             let new_ip = intersectLine2Line(line1, line2);
             if (new_ip.length > 0) {
                 if (isPointInSegmentBox(new_ip[0], seg1) && isPointInSegmentBox(new_ip[0], seg2)) {
-                    ip.push(snapToSegmentEndpoints(new_ip[0], seg1, seg2));
+                    const pt = snapToSegmentEndpoints(new_ip[0], seg1, seg2);
+                    if (pt) ip.push(pt);
                 }
             }
         }
         return ip;
     }
 
+    /**
+     * Snap the crossing point of the lines through two segments to an endpoint that lies on the other segment.
+     * equalTo() compares x and y separately and two tolerances add up, so an endpoint equal to the point
+     * may still be off the other segment: snapping to it would return a point off that segment (issue #329).
+     * If no endpoint fits, the point itself is returned.
+     * Returns undefined when the point is next to an endpoint and off one of the segments, i.e. past its end:
+     * then the segments do not meet. Away from the endpoints a point off a segment is only a rounding error of
+     * large coordinates (issue #55), so it is kept.
+     * @param {Point} pt - crossing point, inside the boxes of both segments up to the tolerance
+     * @param {Segment} seg1
+     * @param {Segment} seg2
+     * @returns {Point|undefined}
+     * @private
+     */
     function snapToSegmentEndpoints(pt, seg1, seg2) {
-        for (const endpoint of [seg1.ps, seg1.pe, seg2.ps, seg2.pe]) {
-            if (pt.equalTo(endpoint)) {
-                return endpoint;
+        let nearEnd = false;
+        for (const [seg, other] of [[seg1, seg2], [seg2, seg1]]) {
+            for (const endpoint of [seg.ps, seg.pe]) {
+                if (pt.equalTo(endpoint)) {
+                    if (endpoint.on(other)) return endpoint;
+                    nearEnd = true;
+                }
             }
         }
-        return pt;
+        return nearEnd && !(pt.on(seg1) && pt.on(seg2)) ? undefined : pt;
     }
 
     function isPointInSegmentBox(point, segment) {
@@ -1773,8 +1793,12 @@
         }
 
         // 2.5 Check if boundary
+        // Also treat points equalTo() a vertex as boundary: Point.equalTo() checks x and y
+        // separately, whereas edge.shape.contains() uses Euclidean distance, so points in the
+        // corners of the tolerance box around a vertex would otherwise miss splitting and be
+        // classified as outside (issue #368).
         for (let edge of resp_edges) {
-            if (edge.shape.contains(point)) {
+            if (edge.shape.contains(point) || edge.start.equalTo(point) || edge.end.equalTo(point)) {
                 return BOUNDARY$1;
             }
         }
@@ -7102,6 +7126,10 @@
             if (endAngle < 0) {
                 endAngle += PIx2;
             }
+            // 2*PI is the same direction as 0. A clockwise arc from 2*PI was compared with the crossing at 0,
+            // a full turn away, and was not broken at all, so its box missed the extreme points
+            if (startAngle === PIx2) startAngle = 0;
+            if (endAngle === PIx2) endAngle = 0;
 
             // set up the loop
             let prev = startAngle;
@@ -7197,8 +7225,8 @@
             let startAngle = vector(center, start).slope;
             let endAngle = vector(center, end).slope;
             if (Flatten.Utils.EQ(startAngle, endAngle)) {
+                // Full circle. Its direction matters: a round hole of a polygon is a clockwise circle
                 endAngle += 2 * Math.PI;
-                counterClockwise = true;
             }
             let r = vector(center, start).length;
 
