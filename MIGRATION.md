@@ -358,6 +358,8 @@ uses the checks above, because 1.x does not export them.
 The declarations are now generated from the sources, so they are stricter than the hand-written 1.x ones where those
 were wrong. Nothing in this section changes at runtime.
 
+They need TypeScript 4.7 or newer, and `@flatten-js/core/compat` needs TypeScript 5.0 or newer.
+
 | 1.x | 2.0 |
 | --- | --- |
 | `import {DE9IM_matrix} from '@flatten-js/core'` and other 1.x type names | See the table of names below |
