@@ -254,6 +254,27 @@ describe('#Codemod v2', function () {
         });
     });
 
+    it('reports Inversion, which is in neither entry, and leaves it as it is', function () {
+        for (const [before, after] of [
+            [
+                `import {Inversion, point} from '@flatten-js/core';\nnew Inversion(c).inverse(point(1, 2));\n`,
+                `import {Inversion, Point} from '@flatten-js/core';\nnew Inversion(c).inverse(new Point(1, 2));\n`
+            ],
+            [`import {inversion} from '@flatten-js/core';\ninversion(c);\n`],
+            [`export {Inversion} from '@flatten-js/core';\n`],
+            [
+                `import Flatten from '@flatten-js/core';\nFlatten.inversion(c);\n`,
+                `import * as Flatten from '@flatten-js/core';\nFlatten.inversion(c);\n`
+            ]
+        ]) {
+            const reports = check(before, after || before);
+            expect(reports).to.have.length(1);
+            expect(reports[0]).to.include('@flatten-js/inversion');
+        }
+        const typed = `import * as Flatten from '@flatten-js/core';\nlet i: Flatten.Inversion;\n`;
+        expect(check(typed, typed, 'file.ts')).to.have.length(1);
+    });
+
     it('knows the exports of both entries', function () {
         const source = fs.readFileSync(new URL('../../index.ts', import.meta.url), 'utf8');
         const types = [...source.matchAll(/^export type \{([^}]*)\}/gm)].flatMap(([, names]) =>

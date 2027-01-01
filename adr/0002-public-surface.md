@@ -26,7 +26,7 @@ audit of a private floor-plan consumer (`test/consumers/floorplan.js`).
 | Entry | Exports |
 | --- | --- |
 | `@flatten-js/core` (`index.ts`, `dist/main.*`) | Named exports only: the classes, `Utils`, `Errors`, `Distance`, `BooleanOperations`, `Relations`, `SmartIntersections`, `ray_shoot`, `parseWKT`, `isWktString` and the constants. No default export, no lowercase factories. |
-| `@flatten-js/core/compat` (`src/compat/index.ts`, `dist/compat.*`) | Every named export of the main entry, the lowercase factories (`point()`, `segment()`... `inversion()`), and the default `Flatten` object with every 1.x member, including `Flatten.DP_TOL` (get and set) and the 1.x `Flatten.Box`. |
+| `@flatten-js/core/compat` (`src/compat/index.ts`, `dist/compat.*`) | Every named export of the main entry, the lowercase factories (`point()`, `segment()`...), and the default `Flatten` object with every 1.x member except `Inversion` (section 5), including `Flatten.DP_TOL` (get and set) and the 1.x `Flatten.Box`. |
 
 - The compat entry re-exports the main entry's objects. Both entries import the same
   files, so `compat.Point === main.Point` and shapes cross the entries (checked by
@@ -130,6 +130,14 @@ It also showed public signatures that name types which were not exported, so the
 - `Flatten.Box` typings: resolved in P3.14. The type `Flatten.Box` and the value are the 1.x Box;
   the named `Box` export of both entries is the 2.0 Box. Confirmed by Alex (2026-12-22): a 1.x
   named `Box` on the compat entry would break code that mixes the two entries.
+
+### 5. Removed before the freeze (2027-01-01)
+
+- `Inversion` and `inversion()` left both entries and the UMD bundle. They build on the public API only and no known
+  consumer uses them, so they move to their own package, `@flatten-js/inversion`. The compat entry does not keep them:
+  it would have to carry a second copy of the class or depend on a package that depends on core.
+- `matrix.fromMatrix3x3()` is removed: `new Matrix(matrix3x3)` does the same and checks its argument. Both entries share
+  the `Matrix` class, so the compat entry does not have the method either.
 
 ## Consequences
 

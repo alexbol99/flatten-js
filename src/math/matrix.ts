@@ -111,16 +111,6 @@ export class Matrix {
     }
 
     /**
-     * Return new matrix from 3x3 affine transformation matrix
-     * @param matrix3x3
-     */
-    fromMatrix3x3(matrix3x3: AffineMatrix3x3): this {
-        const [a, c, tx] = matrix3x3[0];
-        const [b, d, ty] = matrix3x3[1];
-        return this.create(a, b, c, d, tx, ty);
-    }
-
-    /**
      * Return 3x3 affine transformation matrix
      */
     toMatrix3x3(): AffineMatrix3x3 {

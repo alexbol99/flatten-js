@@ -245,13 +245,7 @@ const cases = [
             translate: m => m.translate(1, 1),
             rotate: m => m.rotate(1, 1, 1),
             scale: m => m.scale(2, 2),
-            cofactor: m => m.cofactor(),
-            fromMatrix3x3: m =>
-                m.fromMatrix3x3([
-                    [1, 0, 1],
-                    [0, 1, 1],
-                    [0, 0, 1]
-                ])
+            cofactor: m => m.cofactor()
         }
     ]
 ];

@@ -7,7 +7,6 @@ import {
     Distance,
     Edge,
     Errors,
-    Inversion,
     Line,
     Matrix,
     Multiline,
@@ -243,12 +242,6 @@ describe('#Per-call tolerance option', function () {
             o => SmartIntersections.setEdgeInclusion(new Edge(seg(0.2, 0.001, 0.8, 0.001)), square(0, 0, 1), o),
             INSIDE,
             BOUNDARY
-        ],
-        [
-            'Inversion.inverse',
-            o => new Inversion(new Circle(p(0, 0), 1)).inverse(new Circle(p(1.001, 0), 1), o).name,
-            'circle',
-            'line'
         ],
 
         ['Relations.equal', o => Relations.equal(square(0, 0, 1), square(0.001, 0, 1), o), false, true],

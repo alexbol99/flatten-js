@@ -9,22 +9,7 @@ import Flatten from '../src/compat/index';
 import * as FlattenModule from '../src/compat/index';
 import * as Constants from '../src/utils/constants';
 
-import {
-    Point,
-    Vector,
-    Circle,
-    Line,
-    Segment,
-    Arc,
-    Box,
-    Polygon,
-    Edge,
-    Face,
-    Ray,
-    Matrix,
-    Distance,
-    Inversion
-} from '../index';
+import {Point, Vector, Circle, Line, Segment, Arc, Box, Polygon, Edge, Face, Ray, Matrix, Distance} from '../index';
 
 describe('#Flatten-JS', function () {
     it('Namespace Flatten defined', function () {
@@ -71,9 +56,6 @@ describe('#Flatten-JS', function () {
     });
     it('Namespace Distance defined', function () {
         expect(Distance).to.exist;
-    });
-    it('Class Inverse defined', function () {
-        expect(Inversion).to.exist;
     });
     it('Constant PIx2 is defined and equals 2*PI', function () {
         expect(Flatten.PIx2).to.equal(Constants.PIx2);

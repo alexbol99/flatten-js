@@ -22,7 +22,8 @@ here only if code that worked around the bug has to change.
    a wrong result: see [Boolean operations and relations](#boolean-operations-and-relations).
 6. If you catch errors of the library by type or message, see [Errors](#errors).
 7. If you extend the classes, read [Your own subclasses](#your-own-subclasses).
-8. Run the type checker and your tests, then look up what fails in [Smaller changes](#smaller-changes),
+8. If you use `Inversion`, see [Inversion](#inversion).
+9. Run the type checker and your tests, then look up what fails in [Smaller changes](#smaller-changes),
    [TypeScript](#typescript) and [Hidden from the typings](#hidden-from-the-typings).
 
 Tests that compare text or whole objects can also fail because of [SVG output](#svg-output) and the new `box` of an
@@ -63,7 +64,7 @@ working, and the codemod prints the file and the line. This happens when
 - the code creates a `Flatten.Box`, which is a shape in 1.x (see [Box and Rect](#box-and-rect)).
 
 It also prints the lines that use the named `Box` export: that one is the 2.0 bounding box, so check whether the code
-needs a `Rect`. The other changes in this guide are not automated. The codemod does not read `.vue` or `.svelte`
+needs a `Rect`, and the lines that use [`Inversion`](#inversion), which it leaves as they are. The other changes in this guide are not automated. The codemod does not read `.vue` or `.svelte`
 files. Lines get a little longer, so run your formatter afterwards.
 
 ## Default import and factories: `@flatten-js/core/compat`
@@ -78,6 +79,7 @@ enough; both entries share the same classes, so shapes from one work with the ot
 | `import {point, segment} from '@flatten-js/core'` | `import {point, segment} from '@flatten-js/core/compat'`, or `new Point(...)`, `new Segment(...)` from the main entry |
 | `const Flatten = require('@flatten-js/core')` with `Flatten.point(...)` | `require('@flatten-js/core/compat')` |
 | `import {Point, Polygon} from '@flatten-js/core'` | unchanged |
+| `Inversion`, `inversion()` | in neither entry: see [Inversion](#inversion) |
 
 ```js
 import Flatten, {point, segment} from '@flatten-js/core/compat';
@@ -256,7 +258,7 @@ In TypeScript the types are `FlattenError` and `FlattenErrorCode`.
 
 ## Matrix from a 3x3 array or a DOMMatrix
 
-New in 2.0, nothing to migrate: besides `new Matrix(a, b, c, d, tx, ty)`, the constructor (and the compat
+New in 2.0: besides `new Matrix(a, b, c, d, tx, ty)`, the constructor (and the compat
 `matrix()` factory) accepts
 
 - a 3x3 array of rows, as `matrix.toMatrix3x3()` returns it;
@@ -271,6 +273,19 @@ import {Matrix} from '@flatten-js/core';
 new Matrix([[1, 0, 10], [0, 1, 20], [0, 0, 1]]);        // Matrix {a: 1, b: 0, c: 0, d: 1, tx: 10, ty: 20}
 new Matrix({a: 1, b: 0, c: 0, d: 1, e: 10, f: 20});     // the same
 ```
+
+This replaces `matrix.fromMatrix3x3()`, which is removed: write `new Matrix(matrix3x3)` instead of
+`new Matrix().fromMatrix3x3(matrix3x3)`.
+
+## Inversion
+
+The class `Inversion` and the factory `inversion()` are no longer in `@flatten-js/core`, in `@flatten-js/core/compat` or
+in the `<script>` bundle. They move to a separate package, `@flatten-js/inversion`, where the class has the same methods:
+
+| 1.x | 2.0 |
+| --- | --- |
+| `import {Inversion} from '@flatten-js/core'` | `import {Inversion} from '@flatten-js/inversion'` |
+| `inversion(circle)`, `Flatten.inversion(circle)` | `new Inversion(circle)` |
 
 ## Per-call tolerance
 
