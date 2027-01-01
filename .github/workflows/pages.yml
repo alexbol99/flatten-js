@@ -1,0 +1,113 @@
+name: Docs site
+
+# Builds and deploys https://alexbol99.github.io/flatten-js/: the 1.x docs, the 2.0 docs and the Storybook.
+# scripts/docs/build-site.mjs builds it and describes its layout.
+#
+# - Pull request to next: builds the site, deploys nothing.
+# - Push to next: asks for a run of this workflow on master, because the github-pages environment of the
+#   repository accepts deployments from the default branch only.
+# - Push to master, or a manual run on master: builds the site from next as long as master is 1.x, and from
+#   master once it is 2.x, and deploys it.
+#
+# The file must be the same on master and next. Nothing is deployed until the source in
+# Settings > Pages > Build and deployment is "GitHub Actions"; before that the site is docs/ of master.
+
+on:
+  pull_request:
+    branches: [next]
+  push:
+    branches: [master, next]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Build docs site
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0 # the 1.x docs come from the latest v1.* tag
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run docs:site
+
+  source:
+    name: Check Pages source
+    if: github.event_name != 'pull_request' && github.repository == 'alexbol99/flatten-js'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: read
+    outputs:
+      enabled: ${{ steps.source.outputs.enabled }}
+    steps:
+      - id: source
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          type=$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq .build_type)
+          if [ "$type" = "workflow" ]; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Nothing deployed: the Pages source is \"$type\", not \"GitHub Actions\""
+          fi
+
+  request:
+    name: Request deployment
+    needs: source
+    if: needs.source.outputs.enabled == 'true' && github.ref == 'refs/heads/next'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write # start the workflow on master
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run pages.yml --repo "$GITHUB_REPOSITORY" --ref master
+
+  build:
+    name: Build
+    needs: source
+    if: needs.source.outputs.enabled == 'true' && github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0 # the 1.x docs come from the latest v1.* tag
+      - name: Use next while master is 1.x
+        run: |
+          case "$(node -p "require('./package.json').version")" in
+            1.*) git checkout origin/next ;;
+          esac
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - run: npm ci
+      - run: npm run docs:site
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+
+  deploy:
+    name: Deploy
+    needs: build
+    runs-on: ubuntu-latest
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

@@ -35,6 +35,8 @@ first. This file adds what is not obvious from the code.
 - **Throw errors from `src/utils/errors.ts`.** Each has a typed `code`.
 - **Mark internal members `@internal`.** TypeScript `private` and `protected` are not used in the published types: they
   make the same class from two copies incompatible.
+- **Comment every public export and member.** The docs site is made from these comments. An `@example` is a complete
+  script that imports from `@flatten-js/core`; the tests run it and check each `expression; // => value` line.
 
 ## Geometry facts that cause bugs
 
@@ -47,4 +49,4 @@ first. This file adds what is not obvious from the code.
 ## Before you open a pull request
 
 Build, then run `npm test`, `npm run typecheck`, `npm run lint`, `npm run format:check`, `npm run lint:deps`,
-`npm run api:report:check` and `npm run size`. Fix a bug at its cause, not where it shows.
+`npm run api:report:check`, `npm run docs:check` and `npm run size`. Fix a bug at its cause, not where it shows.

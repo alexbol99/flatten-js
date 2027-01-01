@@ -21,6 +21,14 @@ import type {AnyShape, DistanceResult, DistanceFromHook, PointLike, ToleranceOpt
 /**
  *
  * Class representing a point
+ *
+ * @example
+ * import {Point, Segment} from '@flatten-js/core';
+ *
+ * const point = new Point(3, 4);
+ * point.distanceTo(new Point(0, 0))[0]; // => 5
+ * point.translate(1, -1).x; // => 4
+ * point.on(new Segment(0, 0, 6, 8)); // => true
  */
 export class Point extends Shape {
     /** x-coordinate (float number) */
@@ -107,12 +115,13 @@ export class Point extends Shape {
         return this.create(this.x, this.y);
     }
 
+    /** Array with a copy of the point */
     get vertices(): [this] {
         return [this.clone()];
     }
 
     /**
-     * Returns true if points are equal up to [getTolerance()]{@link DP_TOL} tolerance
+     * Returns true if points are equal up to the tolerance, see {@link Utils.setTolerance}
      * @param pt Query point
      * @param options - comparison options, see {@link ToleranceOptions}
      */
@@ -123,7 +132,7 @@ export class Point extends Shape {
     /**
      * Defines predicate "less than" between points. Returns true if the point is less than query points, false otherwise <br/>
      * By definition point1 < point2 if {point1.y < point2.y || point1.y == point2.y && point1.x < point2.x <br/>
-     * Numeric values compared with [getTolerance()]{@link DP_TOL} tolerance
+     * Numeric values compared with the tolerance, see {@link Utils.setTolerance}
      * @param pt Query point
      * @param options - comparison options, see {@link ToleranceOptions}
      */
@@ -229,6 +238,7 @@ export class Point extends Shape {
         throw Errors.UNSUPPORTED_SHAPE_TYPE;
     }
 
+    /** Name of the type, <code>"point"</code> */
     get name(): 'point' {
         return 'point';
     }

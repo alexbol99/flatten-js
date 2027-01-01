@@ -30,6 +30,12 @@ export type DE9IMMatrix = [
     DE9IMElement
 ];
 
+/**
+ * Intersection matrix of two shapes by the
+ * [DE-9IM model](https://en.wikipedia.org/wiki/DE-9IM), returned by {@link Relations.relate}. A cell says how a part
+ * of the first shape (its interior, boundary or exterior) meets a part of the second one: <code>I2B</code> is the
+ * intersection of the interior of the first shape with the boundary of the second.
+ */
 class DE9IM {
     /**
      * Array representing 3x3 intersection matrix
@@ -199,22 +205,27 @@ class DE9IM {
             .join('');
     }
 
+    /** Returns true if the shapes are topologically equal, see {@link Relations.equal} */
     equal(): boolean {
         return EQUAL.test(this.toString());
     }
 
+    /** Returns true if the shapes have at least one point in common, see {@link Relations.intersect} */
     intersect(): boolean {
         return INTERSECT.test(this.toString());
     }
 
+    /** Returns true if the shapes have common points, but their interiors do not intersect, see {@link Relations.touch} */
     touch(): boolean {
         return TOUCH.test(this.toString());
     }
 
+    /** Returns true if the first shape lies in the interior of the second, see {@link Relations.inside} */
     inside(): boolean {
         return INSIDE.test(this.toString());
     }
 
+    /** Returns true if every point of the first shape lies in the interior or on the boundary of the second, see {@link Relations.covered} */
     covered(): boolean {
         return COVERED.test(this.toString());
     }

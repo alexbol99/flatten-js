@@ -45,6 +45,14 @@ const inRange = (v: number, min: number, max: number): boolean => v >= min && v 
  * A box built with no arguments is empty: <code>xmin = ymin = +Infinity</code> and
  * <code>xmax = ymax = -Infinity</code>, so merging it with any box gives that box, and
  * <code>isEmpty</code> is true. (In 1.x its coordinates were <code>undefined</code>.)
+ *
+ * @example
+ * import {Box, Segment} from '@flatten-js/core';
+ *
+ * const box = new Segment(0, 0, 4, 3).box;
+ * box.width; // => 4
+ * box.merge(new Box(10, 10, 20, 20)).ymax; // => 20
+ * box.intersect(new Box(4, 3, 5, 5)); // => true
  */
 export class Box implements IntervalLike<PointLike> {
     /** Minimal x coordinate */
@@ -212,6 +220,7 @@ export class Box implements IntervalLike<PointLike> {
         return cornerEqualTo(this.low, other_box.low) && cornerEqualTo(this.high, other_box.high);
     }
 
+    /** Returns a copy of the box. Needed for the interval tree interface */
     output(): this {
         return this.clone();
     }
@@ -298,6 +307,7 @@ export class Box implements IntervalLike<PointLike> {
         return new_box;
     }
 
+    /** Name of the type, <code>"box"</code> */
     get name(): 'box' {
         return 'box';
     }
@@ -305,7 +315,18 @@ export class Box implements IntervalLike<PointLike> {
     /**
      * Return object with box coordinates and name, like 1.x <code>Shape.toJSON()</code>
      */
-    toJSON(): {xmin: number; ymin: number; xmax: number; ymax: number; name: 'box'} {
+    toJSON(): {
+        /** Minimal x coordinate */
+        xmin: number;
+        /** Minimal y coordinate */
+        ymin: number;
+        /** Maximal x coordinate */
+        xmax: number;
+        /** Maximal y coordinate */
+        ymax: number;
+        /** Name of the type */
+        name: 'box';
+    } {
         return Object.assign({}, this, {name: this.name});
     }
 

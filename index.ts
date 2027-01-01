@@ -1,5 +1,6 @@
 /**
- * Created by Alex Bol on 2/18/2017.
+ * @document MIGRATION.md
+ * @module
  */
 
 // Main entry of @flatten-js/core: named exports only, no side effects (ADR 0001, section 1).

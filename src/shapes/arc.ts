@@ -34,6 +34,15 @@ import type {AnyShape, DistanceResult, DistanceFromHook, IntersectHook, Toleranc
 
 /**
  * Class representing a circular arc
+ *
+ * @example
+ * import {Arc, CCW, Point} from '@flatten-js/core';
+ *
+ * // The upper half of a circle
+ * const arc = new Arc(new Point(0, 0), 5, 0, Math.PI, CCW);
+ * arc.length === 5 * Math.PI; // => true
+ * arc.contains(new Point(0, 5)); // => true
+ * arc.contains(new Point(0, -5)); // => false
  */
 export class Arc extends Shape {
     /**
@@ -150,6 +159,7 @@ export class Arc extends Shape {
         return this.pc.clone();
     }
 
+    /** Start and end points of the arc */
     get vertices(): [Point, Point] {
         return [this.start.clone(), this.end.clone()];
     }
@@ -542,6 +552,7 @@ export class Arc extends Shape {
         return pts.slice().sort((pt1, pt2) => angle(pt1) - angle(pt2));
     }
 
+    /** Name of the type, <code>"arc"</code> */
     get name(): 'arc' {
         return 'arc';
     }

@@ -7,7 +7,7 @@ export default tseslint.config(
     {
         ignores: [
             'dist/**',
-            'docs/**',
+            'site/**',
             'coverage/**',
             '**/node_modules/**',
             'examples/**/dist/**',

@@ -34,6 +34,14 @@ import type {AnyShape, DistanceResult, DistanceFromHook, IntersectHook, Toleranc
 
 /**
  * Class representing a circle
+ *
+ * @example
+ * import {Circle, Point, Segment} from '@flatten-js/core';
+ *
+ * const circle = new Circle(new Point(0, 0), 5);
+ * circle.contains(new Point(3, 4)); // => true
+ * circle.intersect(new Segment(-10, 0, 10, 0)).length; // => 2
+ * circle.distanceTo(new Point(8, 0))[0]; // => 3
  */
 export class Circle extends Shape {
     /**
@@ -108,7 +116,7 @@ export class Circle extends Shape {
 
     /**
      * Return true if circle contains shape: no point of shape lies outside of the circle. <br/>
-     * Supported shapes are Point, Segment, Arc, Circle, Rect, Polygon and Multiline (P3.16).
+     * Supported shapes are Point, Segment, Arc, Circle, Rect, Polygon and Multiline.
      * A shape that touches the circle from inside is contained.
      * A circle is convex, so it contains a Rect when it contains its four corners, and a Polygon or a
      * Multiline when it contains every edge (holes do not matter). A Line or a Ray is unbounded and
@@ -311,6 +319,7 @@ export class Circle extends Shape {
         return undefined as unknown as DistanceResult;
     }
 
+    /** Name of the type, <code>"circle"</code> */
     get name(): 'circle' {
         return 'circle';
     }

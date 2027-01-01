@@ -5,6 +5,9 @@ node_modules/
 dist/
 # Second copy of the declarations for test/types/two-copies.test-d.ts
 test/types/.second-copy/
+# Docs site (npm run docs, npm run docs:site)
+site/
+
 # The examples install the published package, without a lock file
 examples/**/package-lock.json
 

@@ -65,6 +65,11 @@ jobs:
       - name: Module groups (ADR 0001)
         run: npm run lint:deps
 
+      # Every public export and member has a comment, and the links in comments work.
+      # The examples in the comments run with the tests (test/docs/examples.js)
+      - name: API docs
+        run: npm run docs:check
+
   package:
     name: Package checks
     runs-on: ubuntu-latest

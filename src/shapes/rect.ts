@@ -38,12 +38,14 @@ const inRange = (v: number, min: number, max: number, margin: number) => v >= mi
 // A class declaration that emits no code, so that Rect can extend its type.
 // eslint-disable-next-line @typescript-eslint/no-unused-vars -- used as a type only (typeof ShapeWithoutRotate)
 declare abstract class ShapeWithoutRotate {
+    /** Hook for results of another class than this one, see {@link Shape#adopt} */
     adopt<T>(shape: T): T;
     get name(): string;
     get box(): Box;
     clone(): this;
     translate(...args: [PointLike] | [number, number]): this;
     scale(sx: number, sy: number): this;
+    /** Returns the own fields of the rectangle and its name, for <code>JSON.stringify()</code> */
     toJSON(): ShapeJSON;
     svg(attrs?: unknown): string;
 }
@@ -54,6 +56,14 @@ declare abstract class ShapeWithoutRotate {
  * It replaces the 1.x use of {@link Box} as a shape: Box is now only a bounding box.
  * <code>translate</code> and <code>scale</code> return a Rect; <code>rotate</code> and <code>transform</code>
  * may turn the rectangle, so they return a {@link Polygon}.
+ *
+ * @example
+ * import {Point, Rect, Segment} from '@flatten-js/core';
+ *
+ * const rect = new Rect(0, 0, 10, 5); // x, y, width, height
+ * rect.contains(new Point(10, 5)); // => true
+ * rect.intersect(new Segment(-5, 2, 15, 2)).length; // => 2
+ * rect.rotate(Math.PI / 4).area(); // => 50
  */
 // The base is Shape, typed as ShapeWithoutRotate: the emitted code is `extends Shape`, so the runtime
 // class chain and `rect instanceof Shape` are unchanged; only the type differs (P3.14: the published
@@ -382,6 +392,7 @@ export class Rect extends (Shape as unknown as typeof ShapeWithoutRotate) {
         return adoptOne(this, new Polygon(this).transform(m));
     }
 
+    /** Name of the type, <code>"rect"</code> */
     get name(): 'rect' {
         return 'rect';
     }

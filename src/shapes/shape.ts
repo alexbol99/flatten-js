@@ -8,6 +8,7 @@ type ShapeConstructor<T> = new (...args: unknown[]) => T;
 
 /** Result of <code>Shape.toJSON()</code>: the own fields of the shape, and its name */
 export interface ShapeJSON {
+    /** Name of the shape type */
     name: string;
     [key: string]: unknown;
 }
@@ -19,14 +20,17 @@ export interface ShapeJSON {
  * (name, box, clone, transform, svg) throw here, as in 1.x, so JavaScript subclasses keep working.
  */
 export abstract class Shape {
+    /** Name of the shape type in lower case, for example <code>"segment"</code>. <code>toJSON()</code> writes it */
     get name(): string {
         throw Errors.CANNOT_INVOKE_ABSTRACT_METHOD;
     }
 
+    /** Bounding box of the shape */
     get box(): Box {
         throw Errors.CANNOT_INVOKE_ABSTRACT_METHOD;
     }
 
+    /** Returns a copy of the shape */
     clone(): this {
         throw Errors.CANNOT_INVOKE_ABSTRACT_METHOD;
     }
@@ -106,6 +110,10 @@ export abstract class Shape {
         return this.transform(new Matrix().scale(sx, sy));
     }
 
+    /**
+     * Returns a new shape transformed by an affine transformation matrix
+     * @param args - the {@link Matrix}
+     */
     // Rest parameter, not (m: Matrix): keeps Shape.prototype.transform.length at 0, as in 1.x
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
     transform(...args: unknown[]): this {
@@ -121,6 +129,10 @@ export abstract class Shape {
         return Object.assign({}, this, {name: this.name}) as unknown as ShapeJSON;
     }
 
+    /**
+     * Returns a string that draws the shape as an SVG element
+     * @param attrs - attributes of the element, see {@link SVGAttributes}; Line and Ray take a box first
+     */
     // Parameter typed unknown: Line and Ray take (box, attrs), the other shapes (attrs)
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
     svg(attrs: unknown = {}): string {

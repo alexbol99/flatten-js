@@ -75,120 +75,135 @@ export function kindOf(s: unknown): Kind | undefined {
 }
 
 /**
- * @param s
- * @returns true if s is a Point (from any copy of the library)
+ * Checks that a value is a Point. Unlike <code>instanceof</code> it works for any loaded copy of the library
+ * @param s - value to check
+ * @returns true if s is a Point
  */
 export function isPoint(s: unknown): s is Point {
     return s != null && (s as {[KIND]?: Kind})[KIND] === 'point';
 }
 
 /**
- * @param s
- * @returns true if s is a Vector (from any copy of the library)
+ * Checks that a value is a Vector. Unlike <code>instanceof</code> it works for any loaded copy of the library
+ * @param s - value to check
+ * @returns true if s is a Vector
  */
 export function isVector(s: unknown): s is Vector {
     return s != null && (s as {[KIND]?: Kind})[KIND] === 'vector';
 }
 
 /**
- * @param s
- * @returns true if s is a Segment (from any copy of the library)
+ * Checks that a value is a Segment. Unlike <code>instanceof</code> it works for any loaded copy of the library
+ * @param s - value to check
+ * @returns true if s is a Segment
  */
 export function isSegment(s: unknown): s is Segment {
     return s != null && (s as {[KIND]?: Kind})[KIND] === 'segment';
 }
 
 /**
- * @param s
- * @returns true if s is a Line (from any copy of the library)
+ * Checks that a value is a Line. Unlike <code>instanceof</code> it works for any loaded copy of the library
+ * @param s - value to check
+ * @returns true if s is a Line
  */
 export function isLine(s: unknown): s is Line {
     return s != null && (s as {[KIND]?: Kind})[KIND] === 'line';
 }
 
 /**
- * @param s
- * @returns true if s is a Ray (from any copy of the library)
+ * Checks that a value is a Ray. Unlike <code>instanceof</code> it works for any loaded copy of the library
+ * @param s - value to check
+ * @returns true if s is a Ray
  */
 export function isRay(s: unknown): s is Ray {
     return s != null && (s as {[KIND]?: Kind})[KIND] === 'ray';
 }
 
 /**
- * @param s
- * @returns true if s is a Circle (from any copy of the library)
+ * Checks that a value is a Circle. Unlike <code>instanceof</code> it works for any loaded copy of the library
+ * @param s - value to check
+ * @returns true if s is a Circle
  */
 export function isCircle(s: unknown): s is Circle {
     return s != null && (s as {[KIND]?: Kind})[KIND] === 'circle';
 }
 
 /**
- * @param s
- * @returns true if s is an Arc (from any copy of the library)
+ * Checks that a value is an Arc. Unlike <code>instanceof</code> it works for any loaded copy of the library
+ * @param s - value to check
+ * @returns true if s is an Arc
  */
 export function isArc(s: unknown): s is Arc {
     return s != null && (s as {[KIND]?: Kind})[KIND] === 'arc';
 }
 
 /**
- * @param s
- * @returns true if s is a Box (from any copy of the library)
+ * Checks that a value is a Box. Unlike <code>instanceof</code> it works for any loaded copy of the library
+ * @param s - value to check
+ * @returns true if s is a Box
  */
 export function isBox(s: unknown): s is Box {
     return s != null && (s as {[KIND]?: Kind})[KIND] === 'box';
 }
 
 /**
- * @param s
- * @returns true if s is a Rect (from any copy of the library)
+ * Checks that a value is a Rect. Unlike <code>instanceof</code> it works for any loaded copy of the library
+ * @param s - value to check
+ * @returns true if s is a Rect
  */
 export function isRect(s: unknown): s is Rect {
     return s != null && (s as {[KIND]?: Kind})[KIND] === 'rect';
 }
 
 /**
- * @param s
- * @returns true if s is an Edge (from any copy of the library)
+ * Checks that a value is an Edge. Unlike <code>instanceof</code> it works for any loaded copy of the library
+ * @param s - value to check
+ * @returns true if s is an Edge
  */
 export function isEdge<T>(s: T): s is Narrowed<T, Edge<MultilineEdgeShape>, Edge> {
     return s != null && (s as {[KIND]?: Kind})[KIND] === 'edge';
 }
 
 /**
- * @param s
- * @returns true if s is a Face (from any copy of the library)
+ * Checks that a value is a Face. Unlike <code>instanceof</code> it works for any loaded copy of the library
+ * @param s - value to check
+ * @returns true if s is a Face
  */
 export function isFace(s: unknown): s is Face {
     return s != null && (s as {[KIND]?: Kind})[KIND] === 'face';
 }
 
 /**
- * @param s
- * @returns true if s is a Multiline (from any copy of the library)
+ * Checks that a value is a Multiline. Unlike <code>instanceof</code> it works for any loaded copy of the library
+ * @param s - value to check
+ * @returns true if s is a Multiline
  */
 export function isMultiline<T>(s: T): s is Narrowed<T, Multiline, Multiline> {
     return s != null && (s as {[KIND]?: Kind})[KIND] === 'multiline';
 }
 
 /**
- * @param s
- * @returns true if s is a Polygon (from any copy of the library)
+ * Checks that a value is a Polygon. Unlike <code>instanceof</code> it works for any loaded copy of the library
+ * @param s - value to check
+ * @returns true if s is a Polygon
  */
 export function isPolygon(s: unknown): s is Polygon {
     return s != null && (s as {[KIND]?: Kind})[KIND] === 'polygon';
 }
 
 /**
- * @param s
- * @returns true if s is a PlanarSet (from any copy of the library)
+ * Checks that a value is a PlanarSet. Unlike <code>instanceof</code> it works for any loaded copy of the library
+ * @param s - value to check
+ * @returns true if s is a PlanarSet
  */
 export function isPlanarSet<T>(s: T): s is Narrowed<T, PlanarSet<PlanarSetShape>, PlanarSet> {
     return s != null && (s as {[KIND]?: Kind})[KIND] === 'planarset';
 }
 
 /**
- * @param s
- * @returns true if s is a Matrix (from any copy of the library)
+ * Checks that a value is a Matrix. Unlike <code>instanceof</code> it works for any loaded copy of the library
+ * @param s - value to check
+ * @returns true if s is a Matrix
  */
 export function isMatrix(s: unknown): s is Matrix {
     return s != null && (s as {[KIND]?: Kind})[KIND] === 'matrix';

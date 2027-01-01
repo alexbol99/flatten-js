@@ -11,9 +11,13 @@ export type AffineMatrix3x3 = [[number, number, number], [number, number, number
  * <code>DOMMatrix</code>, <code>SVGMatrix</code> and the matrices of the transformation-matrix package have this form.
  */
 export interface AffineMatrix2D {
+    /** x' per unit of x */
     a: number;
+    /** y' per unit of x */
     b: number;
+    /** x' per unit of y */
     c: number;
+    /** y' per unit of y */
     d: number;
     /** translation by x, <code>tx</code> of a Matrix */
     e: number;
@@ -54,13 +58,28 @@ function affineParams(matrix: AffineMatrix3x3 | AffineMatrix2D | null): number[]
  * A =    b  d  ty
  *        0  0  1  ]
  * </pre>
+ *
+ * @example
+ * import {Matrix, Point, Segment} from '@flatten-js/core';
+ *
+ * // The last call is applied first: scale, then translate
+ * const matrix = new Matrix().translate(10, 20).scale(2, 2);
+ * const point = new Point(1, 1).transform(matrix);
+ * [point.x, point.y]; // => [12, 22]
+ * new Segment(0, 0, 3, 4).transform(matrix).length; // => 10
  */
 export class Matrix {
+    /** Position (0,0) of the matrix: scale by x */
     declare a: number;
+    /** Position (1,0) of the matrix */
     declare b: number;
+    /** Position (0,1) of the matrix */
     declare c: number;
+    /** Position (1,1) of the matrix: scale by y */
     declare d: number;
+    /** Translation by x */
     declare tx: number;
+    /** Translation by y */
     declare ty: number;
 
     /**
@@ -79,17 +98,23 @@ export class Matrix {
      * object <code>{a, b, c, d, e, f}</code> such as a <code>DOMMatrix</code>, where <code>e</code> and
      * <code>f</code> are the translation. Throws <code>Errors.ILLEGAL_PARAMETERS</code> if a number is
      * missing or the transformation is not affine (last row other than [0, 0, 1]).
-     * @param matrix3x3 - 3x3 affine matrix as an array of rows, or
-     * @param matrix2D - object with numbers a, b, c, d, e, f, or
-     * @param a - position(0,0)   sx*cos(alpha)
-     * @param b - position (0,1)  sx*sin(alpha)
-     * @param c - position (1,0)  -sy*sin(alpha)
-     * @param d - position (1,1)  sy*cos(alpha)
-     * @param tx - position (2,0) translation by x
-     * @param ty - position (2,1) translation by y
+     * @param matrix3x3 - 3x3 affine matrix as an array of rows
      */
     constructor(matrix3x3: AffineMatrix3x3);
+    /**
+     * Construct a matrix from an object with the six numbers, such as a <code>DOMMatrix</code>
+     * @param matrix2D - object with numbers a, b, c, d, e, f
+     */
     constructor(matrix2D: AffineMatrix2D);
+    /**
+     * Construct a matrix from its six numbers; the identity matrix if they are omitted
+     * @param a - sx*cos(alpha)
+     * @param b - sx*sin(alpha)
+     * @param c - -sy*sin(alpha)
+     * @param d - sy*cos(alpha)
+     * @param tx - translation by x
+     * @param ty - translation by y
+     */
     constructor(a?: number, b?: number, c?: number, d?: number, tx?: number, ty?: number);
     constructor(a: number | AffineMatrix3x3 | AffineMatrix2D = 1, b = 0, c = 0, d = 1, tx = 0, ty = 0) {
         if (typeof a == 'object') {
@@ -173,11 +198,15 @@ export class Matrix {
     /**
      * Return new matrix as a result of multiplication of the current matrix
      * by the matrix(1,0,0,1,tx,ty)
-     * @param vector - Translation by vector, or
+     * @param vector - Translation by vector
+     */
+    translate(vector: PointLike): this;
+    /**
+     * Return new matrix as a result of multiplication of the current matrix
+     * by the matrix(1,0,0,1,tx,ty)
      * @param tx - translation by x-axis
      * @param ty - translation by y-axis
      */
-    translate(vector: PointLike): this;
     translate(tx: number, ty: number): this;
     translate(...args: [PointLike] | [number, number]): this {
         let tx: number, ty: number;

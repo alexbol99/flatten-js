@@ -31,8 +31,17 @@ export type ArcLengthOwner = {arc_length: number};
 /**
  * Class representing an edge of polygon. Edge shape may be Segment or Arc.
  * Each edge contains references to the next and previous edges in the face of the polygon.
- * An edge of a [multiline]{@link Multiline} may also be a Ray or a Line, see {@link MultilineEdge}.
+ * An edge of a {@link Multiline | multiline} may also be a Ray or a Line, see {@link MultilineEdge}.
  * @typeParam S - shape of the edge, Segment or Arc for an edge of a polygon
+ *
+ * @example
+ * import {Point, Polygon} from '@flatten-js/core';
+ *
+ * const polygon = new Polygon([[0, 0], [10, 0], [10, 5], [0, 5]]);
+ * const edge = polygon.findEdgeByPoint(new Point(10, 2));
+ * edge.isSegment; // => true
+ * edge.length; // => 5
+ * edge.next.start.y; // => 5
  */
 export class Edge<S extends MultilineEdgeShape = EdgeShape> {
     /**
@@ -122,18 +131,22 @@ export class Edge<S extends MultilineEdgeShape = EdgeShape> {
         return this.shape.box;
     }
 
+    /** True if the shape of the edge is a Segment */
     get isSegment(): boolean {
         return isSegment(this.shape);
     }
 
+    /** True if the shape of the edge is an Arc */
     get isArc(): boolean {
         return isArc(this.shape);
     }
 
+    /** True if the shape of the edge is a Line (the only edge of a multiline) */
     get isLine(): boolean {
         return isLine(this.shape);
     }
 
+    /** True if the shape of the edge is a Ray (the first or the last edge of a multiline) */
     get isRay(): boolean {
         return isRay(this.shape);
     }
@@ -209,6 +222,7 @@ export class Edge<S extends MultilineEdgeShape = EdgeShape> {
         return undefined;
     }
 
+    /** Returns the SVG path commands that draw the edge from its start point, such as <code>L10,20</code> */
     svg() {
         if (isSegment(this.shape)) {
             return ` L${this.shape.end.x},${this.shape.end.y}`;
@@ -249,6 +263,7 @@ export class Edge<S extends MultilineEdgeShape = EdgeShape> {
         return undefined as unknown as string;
     }
 
+    /** Returns the JSON of the shape of the edge */
     toJSON(): ShapeJSON {
         return this.shape.toJSON();
     }
@@ -264,5 +279,5 @@ export interface PolygonEdge extends Edge<EdgeShape> {
     face: Face;
 }
 
-/** Edge of a [multiline]{@link Multiline}: its shape may also be a Ray or a Line */
+/** Edge of a {@link Multiline | multiline}: its shape may also be a Ray or a Line */
 export type MultilineEdge = Edge<MultilineEdgeShape>;

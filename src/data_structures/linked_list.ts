@@ -4,7 +4,9 @@ import {Errors} from '../utils/errors';
  * Element of a linked list: an object of any type that has properties next and prev.
  */
 export interface LinkedListElement<T> {
+    /** Next element; undefined for the last one of a non-circular list */
     next?: T;
+    /** Previous element; undefined for the first one of a non-circular list */
     prev?: T;
 }
 
@@ -16,14 +18,22 @@ export type AnyLinkedListElement = {next?: AnyLinkedListElement; prev?: AnyLinke
  * LinkedListElement - object of any type that has properties next and prev.
  */
 class LinkedList<T extends LinkedListElement<T> = AnyLinkedListElement> {
+    /** First element; undefined if the list is empty */
     declare first: T | undefined;
+    /** Last element; undefined if the list is empty */
     declare last: T | undefined;
 
+    /**
+     * Creates a list of the elements already linked from <code>first</code> to <code>last</code>; an empty one without arguments
+     * @param first - first element
+     * @param last - last element, by default the first one
+     */
     constructor(first?: T, last?: T) {
         this.first = first;
         this.last = last || this.first;
     }
 
+    /** Iterates over the elements from the first to the last */
     [Symbol.iterator](): Iterator<T> {
         let value: T | undefined = undefined;
         return {

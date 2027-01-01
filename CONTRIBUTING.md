@@ -28,6 +28,7 @@ npm test
 | `npm run typecheck` | TypeScript, for the sources and the type tests |
 | `npm run lint`, `npm run format` | ESLint; Prettier (writes the files) |
 | `npm run lint:deps` | Imports between modules follow [ADR 0001](adr/0001-module-layout.md) |
+| `npm run docs:check` | Every public export has a comment and the links in comments work. `npm run docs:site` builds the whole docs site in `site/` |
 | `npm run golden` | Compares results with the recorded ones, see [test/golden](test/golden/README.md). `golden:full` adds the large polygons and takes minutes |
 | `npm run api:report` | Updates the [API reports](api/README.md) after a change of the public API |
 | `npm run size` | Bundle sizes against their [limits](scripts/size/README.md) |

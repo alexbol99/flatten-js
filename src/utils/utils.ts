@@ -1,5 +1,7 @@
 /**
- * Created by Alex Bol on 2/18/2017.
+ * The comparison tolerance of the library, and comparisons of numbers that use it. Two numbers are equal when they
+ * differ by less than the tolerance, 0.000001 by default.
+ * @module
  */
 
 import {Errors} from './errors';
@@ -76,7 +78,7 @@ export function EQ_0(x: number, options?: ToleranceOptions): boolean {
 }
 
 /**
- * Returns *true* if two values are equal up to DP_TOL
+ * Returns *true* if two values are equal up to the tolerance
  * @param x
  * @param y
  * @param options - comparison options, see {@link ToleranceOptions}
@@ -87,7 +89,7 @@ export function EQ(x: number, y: number, options?: ToleranceOptions): boolean {
 }
 
 /**
- * Returns *true* if first argument greater than second argument up to DP_TOL
+ * Returns *true* if first argument greater than second argument up to the tolerance
  * @param x
  * @param y
  * @param options - comparison options, see {@link ToleranceOptions}
@@ -98,7 +100,7 @@ export function GT(x: number, y: number, options?: ToleranceOptions): boolean {
 }
 
 /**
- * Returns *true* if first argument greater than or equal to second argument up to DP_TOL
+ * Returns *true* if first argument greater than or equal to second argument up to the tolerance
  * @param x
  * @param y
  * @param options - comparison options, see {@link ToleranceOptions}
@@ -109,7 +111,7 @@ export function GE(x: number, y: number, options?: ToleranceOptions): boolean {
 }
 
 /**
- * Returns *true* if first argument less than second argument up to DP_TOL
+ * Returns *true* if first argument less than second argument up to the tolerance
  * @param x
  * @param y
  * @param options - comparison options, see {@link ToleranceOptions}
@@ -120,7 +122,7 @@ export function LT(x: number, y: number, options?: ToleranceOptions): boolean {
 }
 
 /**
- * Returns *true* if first argument less than or equal to second argument up to DP_TOL
+ * Returns *true* if first argument less than or equal to second argument up to the tolerance
  * @param x
  * @param y
  * @param options - comparison options, see {@link ToleranceOptions}
