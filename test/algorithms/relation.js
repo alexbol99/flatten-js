@@ -543,6 +543,25 @@ describe('#Algorithms.Relation', function() {
             expect(() => intersect(s, new Flatten.Ray(point(0, 0)))).to.throw(Error, 'Operation is not supported');
         });
     });
+    describe('segment starting just outside a slanted edge within the tolerance box (issue #375)', function () {
+        it('relates and contains the segment as starting on the boundary', function () {
+            const polygon = new Polygon([point(10, 0), point(0, 10), point(-10, 0), point(0, -10)]);
+            const seg = segment(5 + 0.78e-6, 5 + 0.78e-6, -3, -2);
+            expect(seg.intersect(polygon).length).to.equal(1);
+            const de9im = relate(seg, polygon);
+            expect(de9im.I2I.length).to.equal(1);
+            expect(de9im.I2E.length).to.equal(0);
+            expect(polygon.contains(seg)).to.equal(true);
+        });
+        it('keeps a segment starting beyond the tolerance box partially outside', function () {
+            const polygon = new Polygon([point(10, 0), point(0, 10), point(-10, 0), point(0, -10)]);
+            const seg = segment(5 + 1.01e-6, 5 + 1.01e-6, -3, -2);
+            const de9im = relate(seg, polygon);
+            expect(de9im.I2I.length).to.equal(1);
+            expect(de9im.I2E.length).to.equal(1);
+            expect(polygon.contains(seg)).to.equal(false);
+        });
+    });
     describe('segment passing within the tolerance of a vertex, but not through it (issue #329)', function () {
         const triangle = () => new Polygon([point(0, 0), point(10, 0), point(0, 10)]);
         // passes 1.1e-6 below the vertex (0, 10): the vertex is 1.07e-6 away from the segment

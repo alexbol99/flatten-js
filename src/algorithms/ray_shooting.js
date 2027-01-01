@@ -8,9 +8,10 @@ import * as Constants from '../utils/constants';
  * Implements ray shooting algorithm. Returns relation between point and polygon: inside, outside or boundary
  * @param {Polygon} polygon - polygon to test
  * @param {Point} point - point to test
+ * @param {boolean} [toleranceBox=false] - also treat an outside point equalTo() a point on a slanted edge as boundary
  * @returns {INSIDE|OUTSIDE|BOUNDARY}
  */
-export function ray_shoot(polygon, point) {
+export function ray_shoot(polygon, point, toleranceBox = false) {
     // 1. Quick reject
     // if (polygon.box.not_intersect(point.box)) {
     //     return Flatten.OUTSIDE;
@@ -39,9 +40,13 @@ export function ray_shoot(polygon, point) {
     // separately, whereas edge.shape.contains() uses Euclidean distance, so points in the
     // corners of the tolerance box around a vertex would otherwise miss splitting and be
     // classified as outside (issue #368).
+    let nearBoundary = false;
     for (let edge of resp_edges) {
         if (edge.shape.contains(point) || edge.start.equalTo(point) || edge.end.equalTo(point)) {
             return Constants.BOUNDARY;
+        }
+        if (toleranceBox && edge.shape instanceof Flatten.Segment && pointNearSegment(edge.shape, point)) {
+            nearBoundary = true;
         }
     }
 
@@ -60,8 +65,49 @@ export function ray_shoot(polygon, point) {
         }
     }
 
+    // A point outside the polygon but equalTo() a point on a slanted edge is on its boundary
+    // within the same axis-wise tolerance as issue #368 (issue #375)
+    if (toleranceBox && !inside && nearBoundary) {
+        return Constants.BOUNDARY;
+    }
+
     // 4. Odd or even?
     return inside ? Constants.INSIDE : Constants.OUTSIDE;
+}
+
+/**
+ * True if the tolerance box of the point (DP_TOL on each axis, as in Point.equalTo())
+ * intersects the segment. edge.shape.contains() uses Euclidean distance, so a point
+ * just outside a slanted edge can be equalTo() a point on the edge and still fail it.
+ * @param {Segment} segment
+ * @param {Point} point
+ * @returns {boolean}
+ */
+function pointNearSegment(segment, point) {
+    const tol = Flatten.DP_TOL;
+    let tmin = 0;
+    let tmax = 1;
+    for (const axis of ['x', 'y']) {
+        const start = segment.start[axis];
+        const delta = segment.end[axis] - start;
+        const low = point[axis] - tol;
+        const high = point[axis] + tol;
+        if (delta === 0) {
+            if (start <= low || start >= high) return false;
+        } else {
+            let t1 = (low - start) / delta;
+            let t2 = (high - start) / delta;
+            if (t1 > t2) {
+                const tmp = t1;
+                t1 = t2;
+                t2 = tmp;
+            }
+            tmin = Math.max(tmin, t1);
+            tmax = Math.min(tmax, t2);
+            if (tmin >= tmax) return false;
+        }
+    }
+    return true;
 }
 
 /**

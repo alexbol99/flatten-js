@@ -139,8 +139,9 @@ export class Edge {
      * Set inclusion flag of the edge with respect to another polygon
      * Inclusion flag is one of Flatten.INSIDE, Flatten.OUTSIDE, Flatten.BOUNDARY
      * @param polygon
+     * @param {boolean} [toleranceBox=false] - use the Point.equalTo() tolerance box for boundary checks
      */
-    setInclusion(polygon) {
+    setInclusion(polygon, toleranceBox = false) {
         if (this.bv !== undefined) return this.bv;
 
         if (this.shape instanceof Flatten.Line || this.shape instanceof Flatten.Ray) {
@@ -149,10 +150,10 @@ export class Edge {
         }
 
         if (this.bvStart === undefined) {
-            this.bvStart = ray_shoot(polygon, this.start);
+            this.bvStart = ray_shoot(polygon, this.start, toleranceBox);
         }
         if (this.bvEnd === undefined) {
-            this.bvEnd = ray_shoot(polygon, this.end);
+            this.bvEnd = ray_shoot(polygon, this.end, toleranceBox);
         }
         /* At least one end outside - the whole edge outside */
         if (this.bvStart === OUTSIDE || this.bvEnd == OUTSIDE) {
@@ -164,7 +165,7 @@ export class Edge {
         }
         /* Both are boundary - check the middle point */
         else {
-            let bvMiddle = ray_shoot(polygon, this.middle());
+            let bvMiddle = ray_shoot(polygon, this.middle(), toleranceBox);
             // let boundary = this.middle().distanceTo(polygon)[0] < 10*Flatten.DP_TOL;
             // let bvMiddle = boundary ? Flatten.BOUNDARY : ray_shoot(polygon, this.middle());
             this.bv = bvMiddle;
