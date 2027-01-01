@@ -9,7 +9,7 @@ import {Polygon} from './polygon';
 import {Errors} from '../utils/errors';
 import {KIND, kindOf, isArc, isBox, isCircle, isLine, isPoint, isRect, isSegment} from '../utils/kind';
 import {reject1xShapes} from '../utils/legacy';
-import {LT} from '../utils/utils';
+import {LT, getTolerance} from '../utils/utils';
 import {point2segment} from '../algorithms/distance_linear';
 import {
     boxToSegments,
@@ -26,9 +26,9 @@ import type {Circle} from './circle';
 import type {Arc} from './arc';
 import type {Multiline} from './multiline';
 import type {PlanarSet} from '../data_structures/planar_set';
-import type {AnyShape, DistanceResult, PointLike} from '../types';
+import type {AnyShape, DistanceResult, PointLike, ToleranceOptions} from '../types';
 
-const inRange = (v: number, min: number, max: number) => v >= min && v <= max;
+const inRange = (v: number, min: number, max: number, margin: number) => v >= min - margin && v <= max + margin;
 
 /**
  * Members Rect inherits from Shape, without <code>rotate()</code> and <code>transform()</code>: Rect
@@ -208,34 +208,37 @@ export class Rect extends (Shape as unknown as typeof ShapeWithoutRotate) {
     /**
      * Return true if rectangle contains shape: no point of shape lies outside the rectangle
      * @param shape - test shape
+     * @param options - comparison options, see {@link ToleranceOptions}
      */
-    contains(shape: AnyShape | Box): boolean {
+    contains(shape: AnyShape | Box, options?: ToleranceOptions): boolean {
+        // These tests are exact by default, as in 1.x; a tolerance given to the call widens the rectangle
+        const margin = options?.tolerance === undefined ? 0 : getTolerance(options);
         if (isPoint(shape)) {
-            return shape.x >= this.xmin && shape.x <= this.xmax && shape.y >= this.ymin && shape.y <= this.ymax;
+            return inRange(shape.x, this.xmin, this.xmax, margin) && inRange(shape.y, this.ymin, this.ymax, margin);
         }
 
         if (isSegment(shape)) {
-            return shape.vertices.every(vertex => this.contains(vertex));
+            return shape.vertices.every(vertex => this.contains(vertex, options));
         }
 
         if (isRect(shape) || isBox(shape)) {
             // Every corner of the other rectangle lies inside this one
             return (
-                inRange(shape.xmin, this.xmin, this.xmax) &&
-                inRange(shape.xmax, this.xmin, this.xmax) &&
-                inRange(shape.ymin, this.ymin, this.ymax) &&
-                inRange(shape.ymax, this.ymin, this.ymax)
+                inRange(shape.xmin, this.xmin, this.xmax, margin) &&
+                inRange(shape.xmax, this.xmin, this.xmax, margin) &&
+                inRange(shape.ymin, this.ymin, this.ymax, margin) &&
+                inRange(shape.ymax, this.ymin, this.ymax, margin)
             );
         }
 
         if (isCircle(shape)) {
-            return this.contains(shape.box);
+            return this.contains(shape.box, options);
         }
 
         if (isArc(shape)) {
             return (
-                shape.vertices.every(vertex => this.contains(vertex)) &&
-                this.toSegments().every(segment => shape.intersect(segment).length === 0)
+                shape.vertices.every(vertex => this.contains(vertex, options)) &&
+                this.toSegments().every(segment => shape.intersect(segment, options).length === 0)
             );
         }
 
@@ -245,9 +248,9 @@ export class Rect extends (Shape as unknown as typeof ShapeWithoutRotate) {
             case 'ray':
                 return false;
             case 'multiline':
-                return (shape as Multiline).toShapes().every(shape => this.contains(shape));
+                return (shape as Multiline).toShapes().every(shape => this.contains(shape, options));
             case 'polygon':
-                return this.contains((shape as Polygon).box);
+                return this.contains((shape as Polygon).box, options);
         }
         // A Vector is not a shape (P3.16)
         if (kindOf(shape) === 'vector') throw Errors.UNSUPPORTED_SHAPE_TYPE;
@@ -259,30 +262,31 @@ export class Rect extends (Shape as unknown as typeof ShapeWithoutRotate) {
     /**
      * Returns array of intersection points between the boundary of the rectangle and other shape
      * @param shape - Shape of the one of supported types
+     * @param options - comparison options, see {@link ToleranceOptions}
      */
-    intersect(shape: AnyShape): Point[] {
+    intersect(shape: AnyShape, options?: ToleranceOptions): Point[] {
         // kindOf() does not narrow its argument: each case casts to the class of its brand
         switch (kindOf(shape)) {
             case 'box':
                 throw Errors.BOX_IS_NOT_A_SHAPE;
             case 'point':
-                return adoptEach(this, this.contains(shape) ? [shape as Point] : []);
+                return adoptEach(this, this.contains(shape, options) ? [shape as Point] : []);
             case 'segment':
-                return adoptEach(this, intersectSegment2Box(shape as Segment, this));
+                return adoptEach(this, intersectSegment2Box(shape as Segment, this, options));
             case 'line':
-                return adoptEach(this, intersectLine2Box(shape as Line, this));
+                return adoptEach(this, intersectLine2Box(shape as Line, this, options));
             case 'ray':
-                return adoptEach(this, intersectRay2Box(shape as Ray, this));
+                return adoptEach(this, intersectRay2Box(shape as Ray, this, options));
             case 'circle':
-                return adoptEach(this, intersectCircle2Box(shape as Circle, this));
+                return adoptEach(this, intersectCircle2Box(shape as Circle, this, options));
             case 'arc':
-                return adoptEach(this, intersectArc2Box(shape as Arc, this));
+                return adoptEach(this, intersectArc2Box(shape as Arc, this, options));
             case 'rect':
-                return adoptEach(this, intersectBox2Box(this, shape as Rect));
+                return adoptEach(this, intersectBox2Box(this, shape as Rect, options));
             // Higher-ranked shapes answer by call-back (ADR 0001, section 3)
             case 'polygon':
             case 'multiline':
-                return adoptEach(this, (shape as Polygon | Multiline).intersect(this));
+                return adoptEach(this, (shape as Polygon | Multiline).intersect(this, options));
         }
         // A Vector is not a shape (P3.16)
         if (kindOf(shape) === 'vector') throw Errors.UNSUPPORTED_SHAPE_TYPE;
@@ -296,10 +300,11 @@ export class Rect extends (Shape as unknown as typeof ShapeWithoutRotate) {
      * Same result as 1.x <code>shape.distanceTo(box)</code>, which measured the distance to <code>new Polygon(box)</code>:
      * the nearest of the four sides, in the order of <code>toSegments()</code>.
      * @param shape
+     * @param options - comparison options, see {@link ToleranceOptions}
      * @returns [distance, shortest segment from the shape to this shape]
      * @internal
      */
-    distanceFrom(shape: AnyShape): DistanceResult {
+    distanceFrom(shape: AnyShape, options?: ToleranceOptions): DistanceResult {
         const point = isPoint(shape);
         if (!point && !isSegment(shape) && !isLine(shape) && !isCircle(shape) && !isArc(shape)) {
             // Other shapes are not supported: undefined, as in 1.x
@@ -309,9 +314,9 @@ export class Rect extends (Shape as unknown as typeof ShapeWithoutRotate) {
         for (const side of this.toSegments()) {
             // The check above is kept in a boolean, which does not narrow
             const [dist, shortest_segment] = point
-                ? point2segment(shape as Point, side)
-                : (shape as Segment | Line | Circle | Arc).distanceTo(side);
-            if (LT(dist, min_dist_and_segment[0])) {
+                ? point2segment(shape as Point, side, options)
+                : (shape as Segment | Line | Circle | Arc).distanceTo(side, options);
+            if (LT(dist, min_dist_and_segment[0], options)) {
                 min_dist_and_segment = [dist, shortest_segment];
             }
         }
@@ -321,14 +326,15 @@ export class Rect extends (Shape as unknown as typeof ShapeWithoutRotate) {
     /**
      * Calculate distance and shortest segment from rectangle to shape and return as array [distance, shortest segment]
      * @param shape Shape of the one of supported types Point, Line, Circle, Segment, Arc, Rect, Polygon or Planar Set
+     * @param options - comparison options, see {@link ToleranceOptions}
      * @returns [distance from rectangle to shape, shortest segment between rectangle and shape
      * (started at rectangle, ended at shape)]
      */
-    distanceTo(shape: AnyShape | PlanarSet): DistanceResult {
+    distanceTo(shape: AnyShape | PlanarSet, options?: ToleranceOptions): DistanceResult {
         // The four sides always give a closer result: the null segment is never returned
         let shortestDistanceInfo = [Number.MAX_SAFE_INTEGER, null] as unknown as DistanceResult;
         for (const side of this.toSegments()) {
-            const distanceInfo = side.distanceTo(shape);
+            const distanceInfo = side.distanceTo(shape, options);
             if (distanceInfo[0] < shortestDistanceInfo[0]) {
                 shortestDistanceInfo = distanceInfo;
             }

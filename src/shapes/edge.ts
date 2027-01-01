@@ -14,6 +14,7 @@ import type {Line} from './line';
 import type {Ray} from './ray';
 import type {Face} from './face';
 import type {ShapeJSON} from './shape';
+import type {ToleranceOptions} from '../types';
 
 /** Shape of a polygon edge */
 export type EdgeShape = Segment | Arc;
@@ -157,19 +158,25 @@ export class Edge<S extends MultilineEdgeShape = EdgeShape> {
     /**
      * Returns true if point belongs to the edge, false otherwise
      * @param pt - test point
+     * @param options - comparison options, see {@link ToleranceOptions}
      */
-    contains(pt: Point): boolean {
-        return this.shape.contains(pt);
+    contains(pt: Point, options?: ToleranceOptions): boolean {
+        return this.shape.contains(pt, options);
     }
 
     /**
      * Return the overlap direction of two coincident shapes without changing edges.
      * @param shape1
      * @param shape2
+     * @param options - comparison options, see {@link ToleranceOptions}
      * @returns OVERLAP_SAME, OVERLAP_OPPOSITE, or undefined
      * @internal
      */
-    static getOverlap(shape1: MultilineEdgeShape, shape2: MultilineEdgeShape): Overlap | undefined {
+    static getOverlap(
+        shape1: MultilineEdgeShape,
+        shape2: MultilineEdgeShape,
+        options?: ToleranceOptions
+    ): Overlap | undefined {
         const segment1 = isSegment(shape1);
         const segment2 = isSegment(shape2);
         const arc1 = isArc(shape1);
@@ -181,22 +188,22 @@ export class Edge<S extends MultilineEdgeShape = EdgeShape> {
         const s2 = shape2 as EdgeShape;
 
         // Matching endpoints determine a segment, but arcs can take different paths.
-        if (!(segment1 && segment2) && !s1.middle().equalTo(s2.middle())) return undefined;
+        if (!(segment1 && segment2) && !s1.middle().equalTo(s2.middle(), options)) return undefined;
 
-        if (s1.start.equalTo(s2.start) && s1.end.equalTo(s2.end)) {
+        if (s1.start.equalTo(s2.start, options) && s1.end.equalTo(s2.end, options)) {
             // Full circles have identical endpoints and midpoints in either direction.
             if (
                 arc1 &&
                 arc2 &&
-                EQ((s1 as Arc).sweep, PIx2) &&
-                EQ((s2 as Arc).sweep, PIx2) &&
+                EQ((s1 as Arc).sweep, PIx2, options) &&
+                EQ((s2 as Arc).sweep, PIx2, options) &&
                 (s1 as Arc).counterClockwise !== (s2 as Arc).counterClockwise
             ) {
                 return OVERLAP_OPPOSITE;
             }
             return OVERLAP_SAME;
         }
-        if (s1.start.equalTo(s2.end) && s1.end.equalTo(s2.start)) {
+        if (s1.start.equalTo(s2.end, options) && s1.end.equalTo(s2.start, options)) {
             return OVERLAP_OPPOSITE;
         }
         return undefined;

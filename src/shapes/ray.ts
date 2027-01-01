@@ -31,7 +31,7 @@ import {Vector} from '../math/vector';
 import type {Matrix} from '../math/matrix';
 import type {BoxLike} from '../algorithms/intersection_linear';
 import type {SVGAttributes} from '../utils/attributes';
-import type {AnyShape, IntersectHook, PointLike} from '../types';
+import type {AnyShape, IntersectHook, PointLike, ToleranceOptions} from '../types';
 
 /**
  * Class representing a ray (a half-infinite line).
@@ -62,7 +62,8 @@ export class Ray extends Shape {
      * @param norm - normal vector
      */
     constructor(pt?: Point, norm?: Vector);
-    // Constructor arguments are parsed at runtime, as in 1.x; the overload above is the typed form
+    constructor(ray: Ray);
+    // Constructor arguments are parsed at runtime, as in 1.x; the overloads above are the typed forms
     constructor(...args: unknown[]) {
         super();
         // Brand checks are read inline here, not through isPoint()/isVector(): this read site sees
@@ -72,6 +73,14 @@ export class Ray extends Shape {
         this.norm = new Vector(0, 1);
 
         if (args.length === 0) {
+            return;
+        }
+
+        // A ray or its JSON
+        if (args.length === 1 && args[0] instanceof Object && (args[0] as Ray).name === 'ray') {
+            const {pt, norm} = args[0] as Ray;
+            this.pt = new Point(pt.x, pt.y);
+            this.norm = new Vector(norm.x, norm.y);
             return;
         }
 
@@ -157,15 +166,17 @@ export class Ray extends Shape {
     /**
      * Returns true if point belongs to ray
      * @param pt Query point
+     * @param options - comparison options, see {@link ToleranceOptions}
      */
-    contains(pt: Point): boolean {
-        if (this.pt.equalTo(pt)) {
+    contains(pt: Point, options?: ToleranceOptions): boolean {
+        if (this.pt.equalTo(pt, options)) {
             return true;
         }
         /* Ray contains point if vector to point is orthogonal to the ray normal vector
             and cross product from vector to point is positive */
-        const vec = new Vector(this.pt, pt);
-        return EQ_0(this.norm.dot(vec)) && GE(vec.cross(this.norm), 0);
+        // The normal may have any length: divide by it, so that distances are compared with the tolerance
+        const vec = new Vector(this.pt, pt).multiply(1 / this.norm.length);
+        return EQ_0(vec.dot(this.norm), options) && GE(vec.cross(this.norm), 0, options);
     }
 
     /**
@@ -182,12 +193,13 @@ export class Ray extends Shape {
     /**
      * Split ray with point and return array of segment and new ray
      * @param pt
+     * @param options - comparison options, see {@link ToleranceOptions}
      */
-    split(pt: Point): [] | [this] | [Segment, this] {
-        if (!this.contains(pt)) return [];
+    split(pt: Point, options?: ToleranceOptions): [] | [this] | [Segment, this] {
+        if (!this.contains(pt, options)) return [];
 
         // A copy, not the ray itself, like the other pieces (2.0; 1.x returned this ray)
-        if (this.pt.equalTo(pt)) {
+        if (this.pt.equalTo(pt, options)) {
             return [this.clone()];
         }
 
@@ -197,23 +209,24 @@ export class Ray extends Shape {
     /**
      * Returns array of intersection points between ray and another shape
      * @param shape - Shape to intersect with ray
+     * @param options - comparison options, see {@link ToleranceOptions}
      * @returns array of intersection points
      */
-    intersect(shape: AnyShape): Point[] {
+    intersect(shape: AnyShape, options?: ToleranceOptions): Point[] {
         if (isPoint(shape)) {
-            return adoptEach(this, this.contains(shape) ? [shape] : []);
+            return adoptEach(this, this.contains(shape, options) ? [shape] : []);
         }
 
         if (isSegment(shape)) {
-            return adoptEach(this, intersectRay2Segment(this, shape));
+            return adoptEach(this, intersectRay2Segment(this, shape, options));
         }
 
         if (isLine(shape)) {
-            return adoptEach(this, intersectRay2Line(this, shape));
+            return adoptEach(this, intersectRay2Line(this, shape, options));
         }
 
         if (isRay(shape)) {
-            return adoptEach(this, intersectRay2Ray(this, shape));
+            return adoptEach(this, intersectRay2Ray(this, shape, options));
         }
 
         if (isBox(shape)) {
@@ -221,12 +234,12 @@ export class Ray extends Shape {
         }
 
         if (isRect(shape)) {
-            return adoptEach(this, intersectRay2Box(this, shape));
+            return adoptEach(this, intersectRay2Box(this, shape, options));
         }
 
         // Higher-ranked shapes answer by call-back (ADR 0001, section 3)
         if (isCircle(shape) || isArc(shape) || isPolygon(shape) || isMultiline(shape)) {
-            return adoptEach(this, (shape as unknown as IntersectHook).intersect(this));
+            return adoptEach(this, (shape as unknown as IntersectHook).intersect(this, options));
         }
         // A Vector is not a shape (P3.16)
         if (kindOf(shape) === 'vector') throw Errors.UNSUPPORTED_SHAPE_TYPE;
@@ -273,10 +286,12 @@ export class Ray extends Shape {
      */
     svg(box: BoxLike, attrs: SVGAttributes = {}): string {
         const line = new Line(this.pt, this.norm);
-        let ip = intersectLine2Box(line, box);
-        ip = ip.filter(pt => this.contains(pt));
-        if (ip.length === 0 || ip.length === 2) return '';
-        const segment = new Segment(this.pt, ip[0]);
+        const ip = line.sortPoints(intersectLine2Box(line, box).filter(pt => this.contains(pt)));
+        if (ip.length === 0) return '';
+        // A ray that starts outside the box is drawn from the point where it enters the box
+        const {x, y} = this.pt;
+        const inside = x >= box.xmin && x <= box.xmax && y >= box.ymin && y <= box.ymax;
+        const segment = new Segment(inside ? this.pt : ip[0], ip[ip.length - 1]);
         return segment.svg(attrs);
     }
 }

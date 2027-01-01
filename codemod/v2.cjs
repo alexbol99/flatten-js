@@ -46,7 +46,8 @@ const MAIN_EXPORTS = new Set(
     NOT_VERTEX START_VERTEX END_VERTEX AnyShape DistanceResult PointLike Shape ShapeJSON AffineMatrix2D
     AffineMatrix3x3 SVGAttributes Orientation Inclusion Overlap LinkedList LinkedListElement CircularLinkedList
     DE9IM DE9IMElement DE9IMMatrix PlanarSetShape PlanarSetKeyedEntry EdgeShape PolygonEdge MultilineEdgeShape
-    MultilineEdge NumericPair LoopOfShapes MultiLoopOfShapes WKTResult`.split(/\s+/)
+    MultilineEdge NumericPair LoopOfShapes MultiLoopOfShapes WKTResult ToleranceOptions IntersectionPoint
+    Intersections VectorJSON BoxLike`.split(/\s+/)
 );
 
 const GUIDE = 'see "Box and Rect" in MIGRATION.md';
