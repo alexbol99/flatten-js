@@ -25,8 +25,7 @@ const FACTORIES = [
     'box',
     'matrix',
     'multiline',
-    'polygon',
-    'inversion'
+    'polygon'
 ];
 
 describe('#Entries', function () {
@@ -59,6 +58,9 @@ describe('#Entries', function () {
                 ])
             ).to.be.instanceof(Main.Polygon);
         });
+        it('has no Inversion, which moved to @flatten-js/inversion', function () {
+            for (const entry of [Main, Compat, Flatten]) expect(entry).to.not.have.any.keys('Inversion', 'inversion');
+        });
         it('default Flatten object holds the 1.x members, sharing classes with the main entry', function () {
             for (const name of [
                 'Point',
@@ -75,7 +77,6 @@ describe('#Entries', function () {
                 'Polygon',
                 'Matrix',
                 'PlanarSet',
-                'Inversion',
                 'Distance',
                 'Errors',
                 'Utils',

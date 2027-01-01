@@ -530,23 +530,6 @@ export interface Intersections<E1 extends MultilineEdge = MultilineEdge, E2 exte
 // @public (undocumented)
 function intPointsPoolCount(int_points: IntersectionPoint<MultilineEdge>[], cur_int_point_num: number, cur_face: Face | undefined, options?: ToleranceOptions): number;
 
-// @public
-export class Inversion {
-    constructor(inversion_circle: Circle);
-    circle: Circle;
-    inverse(shape: Point, options?: ToleranceOptions): Point;
-    // (undocumented)
-    inverse(shape: Line | Circle, options?: ToleranceOptions): Line | Circle;
-    // (undocumented)
-    static inverseCircle(inversion_circle: Circle, circle: Circle, options?: ToleranceOptions): Line | Circle;
-    // (undocumented)
-    static inverseLine(inversion_circle: Circle, line: Line, options?: ToleranceOptions): Line | Circle;
-    // (undocumented)
-    static inversePoint(inversion_circle: Circle, point: Point, options?: ToleranceOptions): Point;
-    // (undocumented)
-    get inversion_circle(): Circle;
-}
-
 // @public (undocumented)
 export function isArc(s: unknown): s is Arc;
 
@@ -704,7 +687,6 @@ export class Matrix {
     // (undocumented)
     d: number;
     equalTo(matrix: Matrix, options?: ToleranceOptions): boolean;
-    fromMatrix3x3(matrix3x3: AffineMatrix3x3): this;
     multiply(other_matrix: Matrix): this;
     rotate(angle: number, centerX?: number, centerY?: number): this;
     scale(sx: number, sy: number): this;

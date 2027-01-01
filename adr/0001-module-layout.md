@@ -67,15 +67,15 @@ lower** group, never a higher one.
 | 0 | Leaves | `utils` (tolerance, `EQ`...), `constants`, `errors`, `kind` (brand checks), `attributes` (SVG attribute helper), `Matrix`, `Box`, `Vector` (P3.16), `LinkedList`, `CircularLinkedList`, `DE9IM`, `PlanarSet` (with the min-max distance tree) |
 | 1 | Linear | `Shape`, `Point`, `Segment`, `Line`, `Ray`, their pair functions, and the shared helpers `uniquePoints`, `snapToSegmentEndpoints`, `isPointInSegmentBox`, `createLineFromRay`, `rayExitPoint`, `splitShapeByPoints` |
 | 2 | Curves | `Circle`, `Arc` and their pair functions |
-| 4 | Polygon | `Rect`, `Edge`, `Face`, `Polygon`, `Multiline`, `smart_intersections`, `boolean_op`, `relation`, `ray_shooting`, `Inversion`, `parseWKT` |
+| 4 | Polygon | `Rect`, `Edge`, `Face`, `Polygon`, `Multiline`, `smart_intersections`, `boolean_op`, `relation`, `ray_shooting`, `parseWKT` |
 
 _Amended in P3.16 (2026-12-20)._ `Vector` is a math class, not a shape: it no longer extends
 `Shape`, has no `translate()`, and its `transform()` applies only the linear part of the matrix. It
 imports only `Matrix`, `errors`, `kind` and `utils`, so it moved to group 0. The class modules are
-split by kind on disk: `src/math/` holds `Vector`, `Matrix`, `Box` and `Inversion`, `src/shapes/`
-holds `Shape` and every shape class (with `Edge` and `Face`); `src/classes/` is gone. The directory
-does not set the rank: `Inversion` sits in `src/math/` but builds circles and lines, so it stays in
-group 4 (it is planned to move to its own package after 2.0).
+split by kind on disk: `src/math/` holds `Vector`, `Matrix` and `Box`, `src/shapes/`
+holds `Shape` and every shape class (with `Edge` and `Face`); `src/classes/` is gone. `Inversion`
+builds circles and lines, so it stayed in group 4 until it left core for its own package, `@flatten-js/inversion`
+(2027-01-01).
 
 _Amended in P3.5 (2026-12-13)._ The accepted version had `Rect` alone in group 3. But
 `Rect.rotate()` and `Rect.transform()` return a `Polygon` (section 6), so `rect.js` imports

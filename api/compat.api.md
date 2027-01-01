@@ -558,7 +558,6 @@ const Flatten: {
     Multiline: typeof Multiline;
     Polygon: typeof Polygon;
     Distance: typeof Distance;
-    Inversion: typeof Inversion;
     CCW: boolean;
     CW: boolean;
     ORIENTATION: {
@@ -626,7 +625,6 @@ const Flatten: {
         (shapes: MultilineEdgeShape[]): Multiline;
     };
     polygon: (loops?: Box | Circle | Rect | Main.LoopOfShapes | Main.MultiLoopOfShapes | undefined) => Polygon;
-    inversion: (circle: Circle) => Inversion;
     parseWKT: typeof parseWKT;
     isWktString: typeof isWktString;
 };
@@ -671,8 +669,6 @@ namespace Flatten {
     type Face = Main.Face;
     // (undocumented)
     type Interval = Compat1x.Interval;
-    // (undocumented)
-    type Inversion = Main.Inversion;
     // (undocumented)
     type Line = Main.Line;
     // (undocumented)
@@ -803,26 +799,6 @@ export type Interval = Interval_2;
 
 // @public (undocumented)
 function intPointsPoolCount(int_points: IntersectionPoint<MultilineEdge>[], cur_int_point_num: number, cur_face: Face | undefined, options?: ToleranceOptions): number;
-
-// @public
-export class Inversion {
-    constructor(inversion_circle: Circle);
-    circle: Circle;
-    inverse(shape: Point, options?: ToleranceOptions): Point;
-    // (undocumented)
-    inverse(shape: Line | Circle, options?: ToleranceOptions): Line | Circle;
-    // (undocumented)
-    static inverseCircle(inversion_circle: Circle, circle: Circle, options?: ToleranceOptions): Line | Circle;
-    // (undocumented)
-    static inverseLine(inversion_circle: Circle, line: Line, options?: ToleranceOptions): Line | Circle;
-    // (undocumented)
-    static inversePoint(inversion_circle: Circle, point: Point, options?: ToleranceOptions): Point;
-    // (undocumented)
-    get inversion_circle(): Circle;
-}
-
-// @public
-export const inversion: (circle: Circle) => Inversion;
 
 // @public (undocumented)
 export function isArc(s: unknown): s is Arc;
@@ -1008,7 +984,6 @@ declare namespace Main {
         ray_shoot,
         Multiline,
         Polygon,
-        Inversion,
         Distance,
         BooleanOperations,
         Relations,
@@ -1083,7 +1058,6 @@ export class Matrix {
     // (undocumented)
     d: number;
     equalTo(matrix: Matrix, options?: ToleranceOptions): boolean;
-    fromMatrix3x3(matrix3x3: AffineMatrix3x3): this;
     multiply(other_matrix: Matrix): this;
     rotate(angle: number, centerX?: number, centerY?: number): this;
     scale(sx: number, sy: number): this;
@@ -1739,7 +1713,7 @@ export type WKTResult = Point | Point[] | Multiline<Segment> | Multiline<Segment
 // Warnings were encountered during analysis:
 //
 // src/compat/index.ts:159:1 - (ae-forgotten-export) The symbol "Main" needs to be exported by the entry point index.d.ts
-// src/compat/index.ts:175:14 - (ae-forgotten-export) The symbol "Box_2" needs to be exported by the entry point index.d.ts
+// src/compat/index.ts:170:14 - (ae-forgotten-export) The symbol "Box_2" needs to be exported by the entry point index.d.ts
 
 // (No @packageDocumentation comment for this package)
 
