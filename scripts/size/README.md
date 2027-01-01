@@ -1,7 +1,7 @@
 # Bundle size budgets
 
 `npm run size` measures what a bundler ships for typical imports of `dist/main.mjs` and
-`dist/compat.mjs` (bundled with rolldown, minified, brotli-compressed), using
+`dist/compat.mjs` (bundled with esbuild, minified, brotli-compressed), using
 [size-limit](https://github.com/ai/size-limit). Entries and their limits are in
 `.size-limit.json`. Since P3.7 the limits are enforced: CI fails when an entry grows past its
 limit. The limits sit about 3% above the P3.7 sizes; raise one only with a reason in the PR.
@@ -38,6 +38,12 @@ the full bundle by 0.2 to 0.25 kB.
 
 Reading a `Ray` and a `Multiline` from JSON, and drawing a ray that starts outside the box, raised every entry with
 `Ray` in it by about 0.05 kB, and `Polygon`, `BooleanOperations` and the full bundle by 0.1 to 0.15 kB.
+
+Until 2.0.0-alpha.5 the check bundled with rolldown, which drops unused classes that esbuild and webpack keep, so
+it missed that `{ isSegment }` cost 100 kB minified there. Since the ESM build has one file per source module, the
+check bundles with esbuild. esbuild's output is up to 0.9 kB larger than rolldown's, so the limits of `Polygon`,
+`BooleanOperations`, compat `Flatten` and the full bundle went up by 0.85 to 1 kB. The sizes below and in
+`baseline.json` were measured with rolldown.
 
 | Entry | P3.7 size | Limit | 1.7.1 |
 |---|---|---|---|

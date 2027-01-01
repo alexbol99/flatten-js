@@ -28,9 +28,12 @@ audit of a private floor-plan consumer (`test/consumers/floorplan.js`).
 | `@flatten-js/core` (`index.ts`, `dist/main.*`) | Named exports only: the classes, `Utils`, `Errors`, `Distance`, `BooleanOperations`, `Relations`, `SmartIntersections`, `ray_shoot`, `parseWKT`, `isWktString` and the constants. No default export, no lowercase factories. |
 | `@flatten-js/core/compat` (`src/compat/index.ts`, `dist/compat.*`) | Every named export of the main entry, the lowercase factories (`point()`, `segment()`... `inversion()`), and the default `Flatten` object with every 1.x member, including `Flatten.DP_TOL` (get and set) and the 1.x `Flatten.Box`. |
 
-- The compat entry re-exports the main entry's objects. The ESM and CJS builds put the shared
-  code in one chunk (`dist/shared-index.*`) that both entries import, so `compat.Point ===
-  main.Point` and shapes cross the entries (checked by `test/entries.js`).
+- The compat entry re-exports the main entry's objects. Both entries import the same
+  files, so `compat.Point === main.Point` and shapes cross the entries (checked by
+  `test/entries.js`). CJS puts the shared code in one chunk (`dist/shared-index.cjs`). ESM has
+  one file per source module (`dist/esm/**`, since 2.0.0-beta.0), because esbuild and webpack
+  keep every class of a single file: the computed `[KIND]` brand counts as a side effect. These
+  files are not public, the exports map doesn't expose them.
 - `dist/main.umd.js` is built from the compat entry: the script-tag global keeps its 1.x shape.
 - `package.json` has an exports map with `.`, `./compat` and `./package.json`, and
   `"sideEffects": false`. The `module-sync` condition and the format matrix stay in P4.1 and P4.4.
