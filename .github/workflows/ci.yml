@@ -88,6 +88,10 @@ jobs:
       - name: publint
         run: npx publint
 
+      # The public API is frozen (P4.6). After an intended change: npm run build && npm run api:report
+      - name: API report matches api/*.api.md
+        run: npm run api:report:check
+
       - name: require() and import load one copy
         run: npm run check:one-copy
 

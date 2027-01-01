@@ -57,6 +57,7 @@ export class Errors {
         return new Error('Cannot complete boolean operation');
     }
 
+    /** @internal */
     static get CANNOT_INVOKE_ABSTRACT_METHOD(): Error {
         return new Error('Abstract method cannot be invoked');
     }
