@@ -197,6 +197,28 @@ function isReference({key, parent}) {
 
 // ---------------------------------------------------------------------------------------------
 
+// Recast joins lines with the host line ending before parsing. On Windows each inserted
+// CR moves every subsequent offset by one. Map back to the original text before editing.
+function restoreOffsets(program, source) {
+    if (program.end <= source.length) return;
+    const offsets = new Uint32Array(program.end + 1);
+    let at = 0;
+    for (let i = 0; i < source.length; i++) {
+        if (/[\r\n\u2028\u2029]/.test(source[i])) offsets[at++] = i;
+        offsets[at++] = i;
+    }
+    if (at !== program.end) throw new Error('Unexpected parser offsets; the file is left as it was');
+    offsets[at] = source.length;
+
+    const seen = new WeakSet();
+    walk({node: program}, ({node}) => {
+        if (seen.has(node)) return false;
+        seen.add(node);
+        node.start = offsets[node.start];
+        node.end = offsets[node.end];
+    });
+}
+
 function parse(file, api, options) {
     // <T>value is a type assertion in .ts and a tag in .tsx, so the two need different parsers.
     // jscodeshift always passes a parser, "babel" unless the command line names another one.
@@ -213,7 +235,9 @@ function parse(file, api, options) {
     for (const parser of parsers) {
         try {
             const j = api.jscodeshift.withParser(parser);
-            return j(source).find(j.Program).get().node;
+            const program = j(source).find(j.Program).get().node;
+            restoreOffsets(program, source);
+            return program;
         } catch (e) {
             error = error || e;
         }
