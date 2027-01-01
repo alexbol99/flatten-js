@@ -2,7 +2,6 @@ dist/
 site/
 coverage/
 test/types/.second-copy/
-examples/
 node_modules/
 package-lock.json
 # Generated data: golden snapshots and fixtures, API surface, size and bench baselines

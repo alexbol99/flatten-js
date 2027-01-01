@@ -92,6 +92,7 @@ The script defines one global object, which has everything of the compat entry:
 ## Documentation
 
 - [Migration guide](https://github.com/alexbol99/flatten-js/blob/next/MIGRATION.md) from 1.x to 2.0
+- [Examples](https://github.com/alexbol99/flatten-js/blob/next/examples/README.md) for Node.js, a plain browser page, and React with Vite
 - [Release notes](https://github.com/alexbol99/flatten-js/releases)
 - [API reference of 1.x](https://alexbol99.github.io/flatten-js/index.html) and
   [Observable tutorials](https://observablehq.com/collection/@alexbol99/flatten-js-tutorials), also written for 1.x. Most
@@ -265,6 +266,7 @@ You don't need `@flatten-js/boolean-op` any more: boolean operations are part of
 
 Ask questions in [Discussions](https://github.com/alexbol99/flatten-js/discussions) and report bugs in
 [Issues](https://github.com/alexbol99/flatten-js/issues). Work on 2.0 happens in the `next` branch.
+[CONTRIBUTING.md](https://github.com/alexbol99/flatten-js/blob/next/CONTRIBUTING.md) explains how to set up the project and send a pull request.
 
 If the library is useful to you, you can [buy me a coffee](https://www.buymeacoffee.com/alexbol99).
 

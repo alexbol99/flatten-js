@@ -1,0 +1,7 @@
+{
+  "name": "flatten-js-example-node",
+  "private": true,
+  "dependencies": {
+    "@flatten-js/core": "next"
+  }
+}

@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <title>flatten-js: script tag</title>
+        <script src="https://unpkg.com/@flatten-js/core@next/dist/main.umd.js"></script>
+    </head>
+    <body>
+        <svg id="stage" width="400" height="250"></svg>
+        <script>
+            // The global object has the classes and the lowercase factories of 1.x, such as point() and circle()
+            const {BooleanOperations, Polygon, Rect, circle, point} = window['@flatten-js/core'];
+
+            const rect = new Polygon(new Rect(50, 50, 200, 150));
+            const disk = new Polygon(circle(point(250, 125), 60));
+            const difference = BooleanOperations.subtract(rect, disk);
+
+            document.getElementById('stage').innerHTML =
+                difference.svg({fill: 'lightcyan', stroke: 'steelblue'}) +
+                rect
+                    .intersect(disk)
+                    .map(p => p.svg({r: 4, fill: 'tomato'}))
+                    .join('');
+        </script>
+    </body>
+</html>
