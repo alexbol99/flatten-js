@@ -1,0 +1,142 @@
+.stage {
+    --a: #2563eb;
+    --b: #c2410c;
+    --result: #15803d;
+    max-width: 820px;
+    font:
+        14px/1.5 system-ui,
+        sans-serif;
+    color: #1f2937;
+}
+.stage p {
+    margin: 0 0 12px;
+}
+.stage p code {
+    font:
+        13px ui-monospace,
+        monospace;
+    background: #f6f7f9;
+    padding: 1px 4px;
+    border-radius: 3px;
+}
+.stage svg {
+    display: block;
+    width: 100%;
+    background: #fff;
+    border: 1px solid #d1d5db;
+    border-radius: 6px;
+}
+.stage .grid {
+    stroke: #eef0f3;
+}
+.stage .axis {
+    stroke: #c5cad3;
+}
+.stage .a {
+    stroke: var(--a);
+    stroke-width: 2;
+}
+.stage .b {
+    stroke: var(--b);
+    stroke-width: 2;
+}
+.stage .result {
+    stroke: var(--result);
+    stroke-width: 3;
+}
+.stage .faint {
+    stroke: #6b7280;
+    stroke-width: 1.5;
+    stroke-dasharray: 5 4;
+}
+.stage path,
+.stage rect,
+.stage circle {
+    fill-opacity: 0.12;
+}
+.stage path.faint,
+.stage rect.faint {
+    fill: none;
+}
+.stage .area.a {
+    fill: var(--a);
+}
+.stage .area.b {
+    fill: var(--b);
+}
+.stage .area.result {
+    fill: var(--result);
+    fill-opacity: 0.3;
+}
+.stage .marker {
+    stroke: #fff;
+    stroke-width: 1;
+    fill: #dc2626;
+    fill-opacity: 1;
+}
+.stage .head {
+    stroke: none;
+}
+.stage .head.a {
+    fill: var(--a);
+}
+.stage .head.b {
+    fill: var(--b);
+}
+.stage .head.result {
+    fill: var(--result);
+}
+.stage .handle {
+    fill: #fff;
+    fill-opacity: 0.6;
+    stroke: #111827;
+    stroke-width: 1.5;
+    cursor: grab;
+    touch-action: none;
+}
+.stage .handle:hover {
+    fill: #fde68a;
+}
+.stage .handle:active {
+    cursor: grabbing;
+}
+.stage .handle:focus-visible {
+    outline: none;
+    stroke: #7c3aed;
+    stroke-width: 4;
+}
+.stage text {
+    font-size: 12px;
+    fill: #1f2937;
+    paint-order: stroke;
+    stroke: #fff;
+    stroke-width: 3;
+}
+.stage dl {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 24px;
+    margin: 12px 0;
+}
+.stage dl div {
+    display: flex;
+    gap: 8px;
+}
+.stage dt {
+    color: #6b7280;
+}
+.stage dd {
+    margin: 0;
+    font-family: ui-monospace, monospace;
+    overflow-wrap: anywhere;
+}
+.stage pre {
+    margin: 0;
+    padding: 12px 14px;
+    overflow-x: auto;
+    background: #f6f7f9;
+    border-radius: 6px;
+    font:
+        13px/1.5 ui-monospace,
+        monospace;
+}

@@ -145,3 +145,33 @@ jobs:
 
       - name: Check size limits
         run: npx size-limit
+
+  storybook:
+    name: Storybook
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            storybook/package-lock.json
+
+      # The stories import the library's sources, which need the root dependencies
+      - name: Install dependencies
+        run: npm ci && npm ci --prefix storybook
+
+      - name: Type check
+        run: npm run typecheck --prefix storybook
+
+      - name: Run every story
+        run: npm test --prefix storybook
+
+      - name: Build
+        run: npm run build --prefix storybook

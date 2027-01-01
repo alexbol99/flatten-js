@@ -1,0 +1,9 @@
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "allowJs": false,
+    "types": ["vite/client", "node"],
+    "paths": {"@flatten-js/core": ["../index.ts"]}
+  },
+  "include": [".storybook/*.ts", "src/**/*.ts", "stories/**/*.ts"]
+}
