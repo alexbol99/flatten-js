@@ -43,7 +43,7 @@ function splitComponents(str: string): string[] {
 
 function unwrap(str: string): string {
     str = str.trim();
-    if (str === 'EMPTY') throw new Error('Empty geometry not supported');
+    if (str === 'EMPTY') throw Errors.EMPTY_GEOMETRY;
     if (!str.startsWith('(') || !str.endsWith(')')) {
         throw Errors.ILLEGAL_PARAMETERS;
     }
@@ -52,7 +52,7 @@ function unwrap(str: string): string {
 
 function parseSinglePoint(pointStr: string): Point {
     pointStr = pointStr.trim();
-    if (pointStr === 'EMPTY') throw new Error('Empty geometry not supported');
+    if (pointStr === 'EMPTY') throw Errors.EMPTY_GEOMETRY;
     return new Point(pointStr.split(/\s+/).map(Number) as [number, number]);
 }
 
@@ -139,7 +139,7 @@ export function parseWKT(str: string): WKTResult {
         const [, type, body] = geometry;
         if (body === 'EMPTY') {
             if (type === 'POLYGON') return new Polygon();
-            throw new Error('Empty geometry not supported');
+            throw Errors.EMPTY_GEOMETRY;
         }
         const content = unwrap(body);
         switch (type) {

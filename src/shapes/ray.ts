@@ -260,7 +260,7 @@ export class Ray extends Shape {
     /**
      * Return new ray transformed by affine transformation matrix
      * @param m - affine transformation matrix (a,b,c,d,tx,ty)
-     * @throws {ReferenceError} If the transformation collapses the ray to a point
+     * @throws {TypeError} <code>Errors.ILLEGAL_PARAMETERS</code> if the transformation collapses the ray to a point
      */
     transform(m: Matrix): this {
         // The normal is not a tangent vector: use the cofactor matrix to get the perpendicular

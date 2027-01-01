@@ -39,7 +39,7 @@ const FACTORIES = {
 
 /** Everything the main entry exports, types included. test/codemod/v2.js checks it against index.ts. */
 const MAIN_EXPORTS = new Set(
-    `Utils Errors isPoint isVector isSegment isLine isRay isCircle isArc isBox isRect isEdge isFace isMultiline
+    `Utils Errors isFlattenError isPoint isVector isSegment isLine isRay isCircle isArc isBox isRect isEdge isFace isMultiline
     isPolygon isPlanarSet isMatrix Matrix PlanarSet Point Vector Segment Line Circle Arc Box Rect Edge Face Ray
     ray_shoot Multiline Polygon Inversion Distance BooleanOperations Relations SmartIntersections parseWKT
     isWktString CCW CW ORIENTATION PIx2 INSIDE OUTSIDE BOUNDARY CONTAINS INTERLACE OVERLAP_SAME OVERLAP_OPPOSITE
@@ -47,7 +47,7 @@ const MAIN_EXPORTS = new Set(
     AffineMatrix3x3 SVGAttributes Orientation Inclusion Overlap LinkedList LinkedListElement CircularLinkedList
     DE9IM DE9IMElement DE9IMMatrix PlanarSetShape PlanarSetKeyedEntry EdgeShape PolygonEdge MultilineEdgeShape
     MultilineEdge NumericPair LoopOfShapes MultiLoopOfShapes WKTResult ToleranceOptions IntersectionPoint
-    Intersections VectorJSON BoxLike`.split(/\s+/)
+    Intersections VectorJSON BoxLike FlattenError FlattenErrorCode`.split(/\s+/)
 );
 
 const GUIDE = 'see "Box and Rect" in MIGRATION.md';

@@ -366,7 +366,7 @@ export class Line extends Shape {
     /**
      * Return new line transformed by affine transformation matrix
      * @param m - affine transformation matrix (a,b,c,d,tx,ty)
-     * @throws {ReferenceError} If the transformation collapses the line to a point
+     * @throws {TypeError} <code>Errors.ILLEGAL_PARAMETERS</code> if the transformation collapses the line to a point
      */
     transform(m: Matrix): this {
         // The normal is not a tangent vector: transforming it with the matrix itself is wrong

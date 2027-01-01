@@ -20,8 +20,9 @@ here only if code that worked around the bug has to change.
 4. If you pass a `Box` to a shape method, or call shape methods on it, use `Rect`: see [Box and Rect](#box-and-rect).
 5. If you call boolean operations, check that both polygons are wound the same way. 2.0 throws where 1.x returned
    a wrong result: see [Boolean operations and relations](#boolean-operations-and-relations).
-6. If you extend the classes, read [Your own subclasses](#your-own-subclasses).
-7. Run the type checker and your tests, then look up what fails in [Smaller changes](#smaller-changes),
+6. If you catch errors of the library by type or message, see [Errors](#errors).
+7. If you extend the classes, read [Your own subclasses](#your-own-subclasses).
+8. Run the type checker and your tests, then look up what fails in [Smaller changes](#smaller-changes),
    [TypeScript](#typescript) and [Hidden from the typings](#hidden-from-the-typings).
 
 Tests that compare text or whole objects can also fail because of [SVG output](#svg-output) and the new `box` of an
@@ -213,6 +214,33 @@ const b = new Polygon([[2, 2], [2, 6], [6, 6], [6, 2]]);       // wound the othe
 if (a.orientation() !== b.orientation()) b.reverse();
 BooleanOperations.unify(a, b).area();                          // 28
 ```
+
+## Errors
+
+Every error that the library throws now has a `code`, equal to the name of the member of `Errors`. Use it instead of
+comparing messages; the messages have not changed. `isFlattenError()` tells these errors from all others, also those
+of another 2.x copy.
+
+| 1.x | 2.0 |
+| --- | --- |
+| `Errors.ILLEGAL_PARAMETERS` is a `ReferenceError` | It is a `TypeError`. Code that checks `error instanceof ReferenceError` or `error.name` must change |
+| `error.message === 'Zero division'` | still works; `error.code === 'ZERO_DIVISION'` is better |
+| `parseWKT()` throws an error that is not in `Errors` for an empty geometry such as `POINT EMPTY` | throws `Errors.EMPTY_GEOMETRY`, with the same message |
+
+```js
+import {BooleanOperations, isFlattenError} from '@flatten-js/core';
+
+function unify(a, b) {
+    try {
+        return BooleanOperations.unify(a, b);
+    } catch (error) {
+        if (!isFlattenError(error) || error.code !== 'OPPOSITE_POLYGON_ORIENTATION') throw error;
+        return BooleanOperations.unify(a, b.clone().reverse());
+    }
+}
+```
+
+In TypeScript the types are `FlattenError` and `FlattenErrorCode`.
 
 ## SVG output
 
