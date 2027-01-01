@@ -1,4 +1,22 @@
-# API surface snapshots
+# Public API
+
+## API reports (2.0)
+
+`core.api.md` and `compat.api.md` list every public declaration of the two entries,
+`@flatten-js/core` and `@flatten-js/core/compat`. [API Extractor](https://api-extractor.com/) writes them
+from the published typings (`dist/types`), so members tagged `@internal` are not in them. CI fails when a report
+does not match the build, so each change of the public API shows up as a diff to review (P4.6 of the 2.0 plan).
+
+    npm run build
+    npm run api:report             # update both reports; commit them with the change
+    npm run api:report:check       # what CI runs: fail if a report is out of date
+
+- A removed or narrowed declaration is a breaking change, and needs a row in `MIGRATION.md` until 2.0.0 is out.
+- Do not edit the reports by hand. A change you did not expect in one means that the change reached the public API.
+- "ae-forgotten-export" notes mark types that a public signature uses but the entry does not export. They are
+  listed so that a change of their shape is visible too, for example in the functions behind `Distance.point2circle`.
+
+## Runtime surface snapshots (1.7.1)
 
 `surface-<version>.json` lists the public runtime API of a build: every export of the
 entry point, and for each class its base class, static members, prototype methods,
