@@ -228,6 +228,12 @@ describe('#Codemod v2', function () {
             );
             expect(reports).to.have.length(1);
         });
+        it('keeps edits aligned after mixed line endings on Windows', function () {
+            check(
+                "// header\r\nimport {point} from '@flatten-js/core';\n\nconst p = point(2, 3);\r\n",
+                "// header\r\nimport {Point} from '@flatten-js/core';\n\nconst p = new Point(2, 3);\r\n"
+            );
+        });
         it('keeps formatting, comments, tabs and line ends', function () {
             check(
                 `// header\r\nimport {\r\n\tpoint, // a point\r\n\tPolygon\r\n} from '@flatten-js/core';\r\n\r\nif (a) {\r\n\t/* one */ point( 1,\t// x\r\n\t\t2 );\r\n\tconst s = [...(b ?? [])]\r\n}\r\n`,
