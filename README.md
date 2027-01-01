@@ -92,6 +92,9 @@ The script defines one global object, which has everything of the compat entry:
 
 ## Documentation
 
+- [API reference](https://alexbol99.github.io/flatten-js/v2/) of 2.0, also as
+  [llms.txt](https://alexbol99.github.io/flatten-js/v2/llms.txt) for AI agents
+- [Storybook](https://alexbol99.github.io/flatten-js/storybook/): shapes and operations you can move and change
 - [Migration guide](https://github.com/alexbol99/flatten-js/blob/next/MIGRATION.md) from 1.x to 2.0
 - [Examples](https://github.com/alexbol99/flatten-js/blob/next/examples/README.md) for Node.js, a plain browser page, and React with Vite
 - [Release notes](https://github.com/alexbol99/flatten-js/releases)
