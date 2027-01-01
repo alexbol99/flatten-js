@@ -3,7 +3,8 @@
  *
  * Everything the 1.x main entry exported: every named export of the main entry, the lowercase
  * factories (point(), segment()...), and the default `Flatten` object. The UMD bundle is built
- * from this file, so the script-tag global keeps its 1.x shape.
+ * from this file, so the script-tag global keeps its 1.x shape. The one exception is Inversion,
+ * which moved to @flatten-js/inversion.
  *
  * The classes are the ones of the main entry, not copies: a shape built through this entry is an
  * instance of the class imported from `@flatten-js/core`, and the other way round.
@@ -50,7 +51,6 @@ import {Edge} from '../shapes/edge';
 import {Face} from '../shapes/face';
 import {Multiline} from '../shapes/multiline';
 import {Polygon} from '../shapes/polygon';
-import {Inversion} from '../math/inversion';
 import {Distance} from '../algorithms/distance';
 import {parseWKT, isWktString} from '../utils/parseWKT';
 import {Box as CompatBox, box as compatBox} from './box';
@@ -161,11 +161,6 @@ export const multiline: {
  */
 export const polygon: (...args: ConstructorParameters<typeof Polygon>) => Polygon = (...args: unknown[]): Polygon =>
     new (Polygon as ArgsConstructor<Polygon>)(...args);
-/**
- * Shortcut to create inversion operator
- * @param circle
- */
-export const inversion = (circle: Circle): Inversion => new Inversion(circle);
 
 // Keys in the 1.x order: first the members the 1.x registry declared (Planar_set and Ray_shooting
 // were always undefined there and stay so), then the ones added later.
@@ -192,7 +187,6 @@ const Flatten = /* @__PURE__ */ Object.defineProperty(
         Multiline,
         Polygon,
         Distance,
-        Inversion,
         CCW,
         CW,
         ORIENTATION,
@@ -222,7 +216,6 @@ const Flatten = /* @__PURE__ */ Object.defineProperty(
         Rect,
         multiline,
         polygon,
-        inversion,
         parseWKT,
         isWktString
     },
@@ -258,7 +251,6 @@ declare namespace Flatten {
     type Face = Main.Face;
     type Multiline<S extends Main.MultilineEdgeShape = Main.MultilineEdgeShape> = Main.Multiline<S>;
     type Polygon = Main.Polygon;
-    type Inversion = Main.Inversion;
     type Matrix = Main.Matrix;
     type PlanarSet = Main.PlanarSet;
     type Errors = Main.Errors;

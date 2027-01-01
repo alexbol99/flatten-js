@@ -1,7 +1,7 @@
 'use strict';
 
 // ADR 0001, section 2: the polygon group (Rect, Edge, Face, Polygon, Multiline, the boolean operations,
-// relations, ray shooting, Inversion, parseWKT) works when its modules are imported directly, without
+// relations, ray shooting, parseWKT) works when its modules are imported directly, without
 // index.ts (the Flatten registry is gone since P3.7).
 // This file must not import index.ts.
 
@@ -17,7 +17,6 @@ import {Edge} from '../../src/shapes/edge';
 import {Face} from '../../src/shapes/face';
 import {Polygon} from '../../src/shapes/polygon';
 import {Multiline} from '../../src/shapes/multiline';
-import {Inversion} from '../../src/math/inversion';
 import {Distance} from '../../src/algorithms/distance';
 import {ray_shoot} from '../../src/algorithms/ray_shooting';
 import * as BooleanOperations from '../../src/algorithms/boolean_op';
@@ -108,10 +107,7 @@ describe('#Polygon group without the registry', function () {
             2
         );
     });
-    it('Inversion and parseWKT', function () {
-        const inv = new Inversion(new Circle(new Point(0, 0), 2));
-        expect(inv.inverse(new Point(4, 0)).equalTo(new Point(1, 0))).to.be.true;
-        expect(new Inversion(new Circle(new Point(0, 0), 1))).to.be.instanceof(Inversion);
+    it('parseWKT', function () {
         expect(isWktString('POLYGON((0 0,1 0,1 1,0 0))')).to.be.true;
         expect(parseWKT('POLYGON((0 0,4 0,4 4,0 4,0 0))').area()).to.equal(16);
     });

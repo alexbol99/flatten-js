@@ -33,15 +33,14 @@ const FACTORIES = {
     box: 'Box',
     matrix: 'Matrix',
     multiline: 'Multiline',
-    polygon: 'Polygon',
-    inversion: 'Inversion'
+    polygon: 'Polygon'
 };
 
 /** Everything the main entry exports, types included. test/codemod/v2.js checks it against index.ts. */
 const MAIN_EXPORTS = new Set(
     `Utils Errors isFlattenError isPoint isVector isSegment isLine isRay isCircle isArc isBox isRect isEdge isFace isMultiline
     isPolygon isPlanarSet isMatrix Matrix PlanarSet Point Vector Segment Line Circle Arc Box Rect Edge Face Ray
-    ray_shoot Multiline Polygon Inversion Distance BooleanOperations Relations SmartIntersections parseWKT
+    ray_shoot Multiline Polygon Distance BooleanOperations Relations SmartIntersections parseWKT
     isWktString CCW CW ORIENTATION PIx2 INSIDE OUTSIDE BOUNDARY CONTAINS INTERLACE OVERLAP_SAME OVERLAP_OPPOSITE
     NOT_VERTEX START_VERTEX END_VERTEX AnyShape DistanceResult PointLike Shape ShapeJSON AffineMatrix2D
     AffineMatrix3x3 SVGAttributes Orientation Inclusion Overlap LinkedList LinkedListElement CircularLinkedList
@@ -49,6 +48,9 @@ const MAIN_EXPORTS = new Set(
     MultilineEdge NumericPair LoopOfShapes MultiLoopOfShapes WKTResult ToleranceOptions IntersectionPoint
     Intersections VectorJSON BoxLike FlattenError FlattenErrorCode`.split(/\s+/)
 );
+
+/** In neither entry of 2.0: reported and left as they are, because no import path in core would work */
+const MOVED = new Set(['Inversion', 'inversion']);
 
 const GUIDE = 'see "Box and Rect" in MIGRATION.md';
 
@@ -451,6 +453,12 @@ module.exports = function transform(file, api, options = {}) {
     const boxNote = node =>
         report(node, `Box is only a bounding box in 2.0; use Rect where the code needs a shape, ${GUIDE}`);
 
+    const movedNote = node =>
+        report(
+            node,
+            'Inversion is no longer in this package, use @flatten-js/inversion; see "Inversion" in MIGRATION.md'
+        );
+
     /** Calls to turn into `new`: {call, name, className}, name is the identifier to replace */
     const calls = [];
 
@@ -461,7 +469,8 @@ module.exports = function transform(file, api, options = {}) {
             const {parent, key, node} = place;
             if (parent.node.type === 'TSQualifiedName') {
                 const name = parent.node.right.name;
-                if (!MAIN_EXPORTS.has(name))
+                if (MOVED.has(name)) movedNote(node);
+                else if (!MAIN_EXPORTS.has(name))
                     pin(object, node, `${object.local}.${name} is not in the main entry of 2.0`);
                 continue;
             }
@@ -478,6 +487,10 @@ module.exports = function transform(file, api, options = {}) {
                 continue;
             }
             const name = parent.node.property.name;
+            if (MOVED.has(name)) {
+                movedNote(node);
+                continue;
+            }
             const isFactory = Object.hasOwn(FACTORIES, name);
             if (name === 'DP_TOL' && !isWritten(parent)) {
                 edits.replaceNode(parent.node.property, name, 'Utils.getTolerance()');
@@ -564,6 +577,10 @@ module.exports = function transform(file, api, options = {}) {
         for (const entry of [...group.entries]) {
             const {imported, local, specifier, exported} = entry;
             const was1x = (entry.literal || object.literal).value === MAIN;
+            if (MOVED.has(imported)) {
+                movedNote(specifier);
+                continue;
+            }
             const uses = usesOf(local, group.scope, declaration || specifier);
             const toCompat = reason => {
                 if (object) pin(object, specifier, reason);
@@ -731,7 +748,10 @@ module.exports = function transform(file, api, options = {}) {
         if (handledLiterals.has(literal) || literal.value === COMPAT) continue;
         const {node} = parent;
         if (node.type === 'ExportNamedDeclaration') {
-            const isMain = ({type, local}) => type !== 'ExportSpecifier' || MAIN_EXPORTS.has(nameOf(local));
+            const isMoved = ({type, local}) => type === 'ExportSpecifier' && MOVED.has(nameOf(local));
+            const isMain = specifier =>
+                specifier.type !== 'ExportSpecifier' || isMoved(specifier) || MAIN_EXPORTS.has(nameOf(specifier.local));
+            node.specifiers.filter(isMoved).forEach(movedNote);
             const moved = node.specifiers.filter(specifier => !isMain(specifier));
             if (!moved.length) continue;
             const names = moved.map(({local}) => nameOf(local)).join(', ');

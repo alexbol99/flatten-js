@@ -135,6 +135,6 @@
     "vitest": "^4.1.12"
   },
   "dependencies": {
-    "@flatten-js/interval-tree": "^2.1.1"
+    "@flatten-js/interval-tree": "^2.1.2"
   }
 }

@@ -49,7 +49,6 @@ export {Ray} from './src/shapes/ray';
 export {ray_shoot} from './src/algorithms/ray_shooting';
 export {Multiline} from './src/shapes/multiline';
 export {Polygon} from './src/shapes/polygon';
-export {Inversion} from './src/math/inversion';
 export {Distance} from './src/algorithms/distance';
 export {BooleanOperations};
 export {Relations};
