@@ -439,4 +439,16 @@ describe('#Flatten.Arc', function() {
             expect(shortest_segment).to.deep.equal({ps: {x: 2, y: 0.5}, pe: {x: 1, y: 0.5}});
         });
     });
+    it('Box and breakToFunctional() of an arc with an end angle of 2*PI', function () {
+        // lower half of the circle
+        for (const [start, end, ccw] of [[2 * Math.PI, Math.PI, false], [Math.PI, 2 * Math.PI, true]]) {
+            const {box} = new Arc(point(1, 2), 2, start, end, ccw);
+            expect(box.xmin).to.be.closeTo(-1, 1e-9);
+            expect(box.xmax).to.be.closeTo(3, 1e-9);
+            expect(box.ymin).to.be.closeTo(0, 1e-9);
+            expect(box.ymax).to.be.closeTo(2, 1e-9);
+        }
+        const fromZero = new Arc(point(), 1, 0, Math.PI, false).breakToFunctional();
+        expect(new Arc(point(), 1, 2 * Math.PI, Math.PI, false).breakToFunctional()).to.deep.equal(fromZero);
+    });
 });

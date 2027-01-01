@@ -1181,4 +1181,14 @@ describe('#Algorithms.Boolean Operations', function () {
             });
         }
     });
+    it('Can subtract a circle that passes through a vertex of the polygon', function () {
+        for (const [vertices, r, area] of [
+            [[[6, 5], [1, 1], [2, 1], [3, 2]], 2, 0.915519],
+            [[[7, 4], [1, 5], [1, 1], [4, 1]], 4, 2.947266]
+        ]) {
+            const polygon = new Polygon(vertices.map(([x, y]) => point(x, y)));
+            const disk = new Polygon([circle(point(1, 2), r).toArc(true)]);
+            expect(subtract(polygon, disk).area()).to.be.closeTo(area, 1e-6);
+        }
+    });
 });
