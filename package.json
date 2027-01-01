@@ -76,7 +76,7 @@
     "minami": "^1.2.3",
     "mocha": "^11.7.2",
     "nyc": "^15.1.0",
-    "rollup": "^3.25.1"
+    "rollup": "^3.30.0"
   },
   "dependencies": {
     "@flatten-js/interval-tree": "^2.0.0"
