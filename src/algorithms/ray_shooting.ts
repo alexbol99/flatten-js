@@ -46,24 +46,24 @@ export function ray_shoot(polygon: Polygon, point: Point, options?: ToleranceOpt
         return Constants.OUTSIDE;
     }
 
-    // 2.5 Check if boundary
-    for (const edge of resp_edges) {
-        if (edge.shape.contains(point, options)) {
-            return Constants.BOUNDARY;
-        }
-    }
-
-    // 3. Count the edges that cross the ray, with no tolerance: the point is not on the boundary here,
-    // so it lies clearly on one side of every edge. Each vertex is either above the ray or not, and both
-    // edges that share it get the same answer. So a ray that passes through a vertex, runs along an edge
-    // or grazes an arc never counts a crossing twice or loses one, however close the contact is.
+    // 3. Check if boundary, and count the edges that cross the ray with no tolerance. The count matters only if
+    // the point is not on the boundary, so it lies clearly on one side of every edge. Each vertex is either above
+    // the ray or not, and both edges that share it get the same answer. So a ray that passes through a vertex,
+    // runs along an edge or grazes an arc never counts a crossing twice or loses one, however close the contact is.
     let inside = false;
     for (const edge of resp_edges) {
+        if (edge.shape.contains(point, options)) return Constants.BOUNDARY;
+
         // The start is taken from the previous edge: the two may differ by a rounding error
         const start = (edge.prev ?? edge).end;
+        const end = edge.end;
+        // A point equal to a vertex is on the boundary too. equalTo() compares x and y separately, so such a point
+        // may be up to 1.41 tolerances away from the edges, and contains() misses it (issue #368)
+        if (start.equalTo(point, options) || end.equalTo(point, options)) return Constants.BOUNDARY;
+
         if (isSegment(edge.shape)) {
-            if (segmentCrossesRay(start, edge.end, point)) inside = !inside;
-        } else if (arcCrossesRay(edge.shape, start.y, edge.end.y, point)) {
+            if (segmentCrossesRay(start, end, point)) inside = !inside;
+        } else if (arcCrossesRay(edge.shape, start.y, end.y, point)) {
             inside = !inside;
         }
     }
