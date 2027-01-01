@@ -329,4 +329,55 @@ describe('#Algorithms.Ray_Shooting', function() {
             }
         });
     });
+    describe('#Issue 368: point equalTo() a vertex within tolerance box corners', function () {
+        const square = () => new Polygon([point(0, 0), point(10, 0), point(10, 10), point(0, 10)]);
+        it('returns BOUNDARY for a point within DP_TOL on each axis but farther than DP_TOL by distance', function () {
+            const poly = square();
+            expect(ray_shoot(poly, point(-8e-7, -8e-7))).to.equal(Flatten.BOUNDARY);
+            expect(ray_shoot(poly, point(10 + 8e-7, -8e-7))).to.equal(Flatten.BOUNDARY);
+            expect(ray_shoot(poly, point(10 + 8e-7, 10 + 8e-7))).to.equal(Flatten.BOUNDARY);
+            expect(ray_shoot(poly, point(-8e-7, 10 + 8e-7))).to.equal(Flatten.BOUNDARY);
+        });
+        it('returns OUTSIDE once either coordinate exceeds DP_TOL from the vertex', function () {
+            const poly = square();
+            expect(ray_shoot(poly, point(-1.5e-6, -8e-7))).to.equal(Flatten.OUTSIDE);
+            expect(ray_shoot(poly, point(-8e-7, -1.5e-6))).to.equal(Flatten.OUTSIDE);
+        });
+        it('relates and contains a segment starting or ending almost at a polygon vertex', function () {
+            const poly = square();
+            const segIn = new Flatten.Segment(point(-8e-7, -8e-7), point(5, 5));
+            const relIn = Flatten.Relations.relate(segIn, poly);
+            expect(relIn.I2I.length).to.equal(1);
+            expect(relIn.I2E.length).to.equal(0);
+            expect(poly.contains(segIn)).to.equal(true);
+
+            const segRev = new Flatten.Segment(point(5, 5), point(-8e-7, -8e-7));
+            expect(poly.contains(segRev)).to.equal(true);
+
+            const segDiag = new Flatten.Segment(point(-8e-7, -8e-7), point(10 + 8e-7, 10 + 8e-7));
+            const relDiag = Flatten.Relations.relate(segDiag, poly);
+            expect(relDiag.I2I.length).to.equal(1);
+            expect(relDiag.I2E.length).to.equal(0);
+            expect(poly.contains(segDiag)).to.equal(true);
+
+            const segEdge = new Flatten.Segment(point(-8e-7, -8e-7), point(10 + 8e-7, -8e-7));
+            const relEdge = Flatten.Relations.relate(segEdge, poly);
+            expect(relEdge.I2I.length).to.equal(0);
+            expect(relEdge.I2E.length).to.equal(0);
+
+            const segOut = new Flatten.Segment(point(-8e-7, -8e-7), point(-5, -5));
+            expect(new Flatten.Edge(segOut).setInclusion(poly)).to.equal(Flatten.OUTSIDE);
+        });
+        it('returns BOUNDARY for a point equalTo() an arc edge endpoint', function () {
+            const poly = new Polygon([
+                new Flatten.Arc(point(0, 0), 10, 0, Math.PI, true),
+                new Flatten.Segment(point(-10, 0), point(10, 0))
+            ]);
+            const edge = [...poly.edges][0];
+            const near = point(edge.start.x + 8e-7, edge.start.y - 8e-7);
+            expect(near.equalTo(edge.start)).to.equal(true);
+            expect(near.distanceTo(edge.start)[0]).to.be.greaterThan(Flatten.DP_TOL);
+            expect(ray_shoot(poly, near)).to.equal(Flatten.BOUNDARY);
+        });
+    });
 });
