@@ -35,8 +35,12 @@ export function ray_shoot(polygon, point) {
     }
 
     // 2.5 Check if boundary
+    // Also treat points equalTo() a vertex as boundary: Point.equalTo() checks x and y
+    // separately, whereas edge.shape.contains() uses Euclidean distance, so points in the
+    // corners of the tolerance box around a vertex would otherwise miss splitting and be
+    // classified as outside (issue #368).
     for (let edge of resp_edges) {
-        if (edge.shape.contains(point)) {
+        if (edge.shape.contains(point) || edge.start.equalTo(point) || edge.end.equalTo(point)) {
             return Constants.BOUNDARY;
         }
     }
