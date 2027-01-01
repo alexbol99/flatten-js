@@ -435,7 +435,7 @@ function relateLine2Polygon(line, polygon) {
 
     multiline.split(ip_sorted);
 
-    [...multiline].forEach(edge => edge.setInclusion(polygon));
+    [...multiline].forEach(edge => edge.setInclusion(polygon, true));
 
     denim.I2I = [...multiline].filter(edge => edge.bv === INSIDE).map(edge => edge.shape);
     denim.I2B = [...multiline].slice(1).map( (edge) => edge.bv === BOUNDARY ? edge.shape : edge.shape.start );
@@ -454,7 +454,7 @@ function relateShape2Polygon(shape, polygon) {
     let multiline = new Multiline([shape]);
     multiline.split(ip_sorted);
 
-    [...multiline].forEach(edge => edge.setInclusion(polygon));
+    [...multiline].forEach(edge => edge.setInclusion(polygon, true));
 
     denim.I2I = [...multiline].filter(edge => edge.bv === INSIDE).map(edge => edge.shape);
     denim.I2B = [...multiline].slice(1).map( (edge) => edge.bv === BOUNDARY ? edge.shape : edge.shape.start );
@@ -465,7 +465,7 @@ function relateShape2Polygon(shape, polygon) {
     denim.B2B = [];
     denim.B2E = [];
     for (let pt of [shape.start, shape.end]) {
-        switch (ray_shoot(polygon, pt)) {
+        switch (ray_shoot(polygon, pt, true)) {
             case INSIDE:
                 denim.B2I.push(pt);
                 break;
