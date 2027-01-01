@@ -456,8 +456,8 @@ export class Arc extends Shape {
         let startAngle = vector(center, start).slope;
         let endAngle = vector(center, end).slope;
         if (Flatten.Utils.EQ(startAngle, endAngle)) {
+            // Full circle. Its direction matters: a round hole of a polygon is a clockwise circle
             endAngle += 2 * Math.PI;
-            counterClockwise = true;
         }
         let r = vector(center, start).length;
 
