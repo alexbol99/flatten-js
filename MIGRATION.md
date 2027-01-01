@@ -1,10 +1,12 @@
 # Migrating from flatten-js 1.x to 2.0
 
 This guide lists what changed from 1.7.1 and what to do about it. The examples are run as tests
-(`test/migration/`).
+(`test/migration/`). Plain bug fixes are in the [release notes](https://github.com/alexbol99/flatten-js/releases), and
+here only if code that worked around the bug has to change.
 
 2.0 needs Node.js 20 or newer. The `<script>` bundle (`dist/main.umd.js`) is still published and keeps the
-1.x global object, with the behavior changes below.
+1.x global object, with the behavior changes below. In `const {Point, Box} = window['@flatten-js/core']`, `Box` is now the
+2.0 bounding box: see [Box and Rect](#box-and-rect).
 
 ## Upgrade steps
 
@@ -231,7 +233,7 @@ Utils.EQ(1, 1.001, {tolerance: 0.01});                              // true
 - The tolerance must be a positive number, otherwise the call throws `Errors.ILLEGAL_PARAMETERS`.
 - `rect.contains(point)` compares exactly by default; with the option it accepts points outside the
   rectangle by up to the tolerance.
-- Constructors, `transform()` and getters do not take it. For example, `arc.sweep` still uses the library
+- Constructors, `transform()`, getters and the methods of `Box` do not take it. For example, `arc.sweep` still uses the library
   tolerance to decide that an arc is a full circle.
 
 In TypeScript the type of the argument is `ToleranceOptions`.
