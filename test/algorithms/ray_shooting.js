@@ -357,4 +357,88 @@ describe('#Algorithms.Ray_Shooting', function () {
             }
         });
     });
+    describe('point equal to a vertex, but farther than the tolerance from the edges (issue #368)', function () {
+        // Less than the tolerance by x and by y, 1.13 tolerances by distance
+        const D = 8e-7;
+        const signs = [
+            [-1, -1],
+            [-1, 1],
+            [1, -1],
+            [1, 1]
+        ];
+        const square = () => new Polygon([point(0, 0), point(10, 0), point(10, 10), point(0, 10)]);
+        // Two arcs of radius 5 and no segments, with vertices on a line that is turned by the angle
+        const lens = angle => {
+            const half = Math.atan2(3, 4);
+            const center = side => point(0, side * 3).rotate(angle, point(0, 0));
+            return new Polygon([
+                arc(center(-1), 5, half + angle, Math.PI - half + angle, true),
+                arc(center(1), 5, Math.PI + half + angle, 2 * Math.PI - half + angle, true)
+            ]);
+        };
+        const near = (vertex, [sx, sy], d = D) => point(vertex.x + sx * d, vertex.y + sy * d);
+
+        it('is on the boundary of a polygon with segments', function () {
+            for (const polygon of [square(), square().reverse()]) {
+                for (const vertex of polygon.vertices) {
+                    for (const sign of signs) {
+                        expect(ray_shoot(polygon, near(vertex, sign))).to.equal(Flatten.BOUNDARY);
+                    }
+                }
+            }
+        });
+        it('is on the boundary of a polygon with arcs only', function () {
+            let missedByEdges = 0;
+            for (let angle = 0; angle < 2 * Math.PI; angle += 0.1) {
+                const polygon = lens(angle);
+                for (const vertex of polygon.vertices) {
+                    for (const sign of signs) {
+                        const pt = near(vertex, sign);
+                        if (![...polygon.edges].some(edge => edge.shape.contains(pt))) missedByEdges++;
+                        expect(ray_shoot(polygon, pt), `angle ${angle}`).to.equal(Flatten.BOUNDARY);
+                    }
+                }
+            }
+            expect(missedByEdges).to.be.greaterThan(0);
+        });
+        it('is outside when x or y differs by more than the tolerance', function () {
+            expect(ray_shoot(square(), point(-1.5e-6, -D))).to.equal(Flatten.OUTSIDE);
+            expect(ray_shoot(square(), point(-D, -1.5e-6))).to.equal(Flatten.OUTSIDE);
+        });
+        it('takes the tolerance of the call', function () {
+            for (const polygon of [square(), lens(0.7)]) {
+                for (const vertex of polygon.vertices) {
+                    for (const sign of signs) {
+                        const pt = near(vertex, sign, 0.008);
+                        expect(ray_shoot(polygon, pt, {tolerance: 0.01})).to.equal(Flatten.BOUNDARY);
+                    }
+                }
+            }
+            expect(ray_shoot(square(), point(-0.008, -0.008))).to.equal(Flatten.OUTSIDE);
+            expect(ray_shoot(square(), point(-D, -D), {tolerance: 1e-7})).to.equal(Flatten.OUTSIDE);
+        });
+        it('a segment from it to the inside is inside the polygon', function () {
+            for (const [polygon, center] of [
+                [square(), point(5, 5)],
+                [lens(0.7), point(0, 0)]
+            ]) {
+                for (const vertex of polygon.vertices) {
+                    for (const sign of signs) {
+                        const pt = near(vertex, sign);
+                        for (const seg of [segment(pt, center), segment(center, pt)]) {
+                            expect(polygon.contains(seg)).to.equal(true);
+                            const {I2I, I2E} = Flatten.Relations.relate(seg, polygon);
+                            expect(I2I.length).to.equal(1);
+                            expect(I2E.length).to.equal(0);
+                        }
+                    }
+                }
+            }
+        });
+        it('a segment from it to the outside is not inside the polygon', function () {
+            const seg = segment(point(-D, -D), point(-5, -5));
+            expect(square().contains(seg)).to.equal(false);
+            expect(Flatten.Relations.relate(seg, square()).I2I.length).to.equal(0);
+        });
+    });
 });
