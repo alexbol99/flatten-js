@@ -14,7 +14,7 @@ import * as Relations from './src/algorithms/relation';
 import * as SmartIntersections from './src/data_structures/smart_intersections';
 
 export {Utils};
-export {Errors} from './src/utils/errors';
+export {Errors, isFlattenError} from './src/utils/errors';
 // Type checks that work for a shape of any loaded copy of the library, unlike instanceof
 export {
     isPoint,
@@ -86,6 +86,7 @@ export type {
     IntersectionPoint,
     Intersections
 } from './src/types';
+export type {FlattenError, FlattenErrorCode} from './src/utils/errors';
 export type {Shape, ShapeJSON} from './src/shapes/shape';
 export type {AffineMatrix2D, AffineMatrix3x3} from './src/math/matrix';
 export type {VectorJSON} from './src/math/vector';

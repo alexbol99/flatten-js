@@ -486,20 +486,21 @@ function equal(shape1: AnyShape, shape2: AnyShape, options?: ToleranceOptions): 
 
 // @public
 export class Errors {
-    static get BOX_IS_NOT_A_SHAPE(): Error;
+    static get BOX_IS_NOT_A_SHAPE(): FlattenError;
     // (undocumented)
-    static get CANNOT_COMPLETE_BOOLEAN_OPERATION(): Error;
-    static get DIFFERENT_FACE_ORIENTATION(): Error;
-    static get ILLEGAL_PARAMETERS(): ReferenceError;
-    static get INFINITE_LOOP(): Error;
+    static get CANNOT_COMPLETE_BOOLEAN_OPERATION(): FlattenError;
+    static get DIFFERENT_FACE_ORIENTATION(): FlattenError;
+    static get EMPTY_GEOMETRY(): FlattenError;
+    static get ILLEGAL_PARAMETERS(): TypeError & FlattenError;
+    static get INFINITE_LOOP(): FlattenError;
     // (undocumented)
-    static get OPERATION_IS_NOT_SUPPORTED(): Error;
-    static get OPPOSITE_POLYGON_ORIENTATION(): Error;
-    static get SHAPE_FROM_1X(): Error;
-    static get UNRESOLVED_BOUNDARY_CONFLICT(): Error;
+    static get OPERATION_IS_NOT_SUPPORTED(): FlattenError;
+    static get OPPOSITE_POLYGON_ORIENTATION(): FlattenError;
+    static get SHAPE_FROM_1X(): FlattenError;
+    static get UNRESOLVED_BOUNDARY_CONFLICT(): FlattenError;
     // (undocumented)
-    static get UNSUPPORTED_SHAPE_TYPE(): Error;
-    static get ZERO_DIVISION(): Error;
+    static get UNSUPPORTED_SHAPE_TYPE(): FlattenError;
+    static get ZERO_DIVISION(): FlattenError;
 }
 
 // Warning: (ae-forgotten-export) The symbol "PolygonEdge_2" needs to be exported by the entry point index.d.ts
@@ -724,6 +725,15 @@ namespace Flatten {
 export default Flatten;
 
 // @public
+export interface FlattenError extends Error {
+    // (undocumented)
+    readonly code: FlattenErrorCode;
+}
+
+// @public
+export type FlattenErrorCode = 'ILLEGAL_PARAMETERS' | 'ZERO_DIVISION' | 'UNRESOLVED_BOUNDARY_CONFLICT' | 'INFINITE_LOOP' | 'OPPOSITE_POLYGON_ORIENTATION' | 'DIFFERENT_FACE_ORIENTATION' | 'CANNOT_COMPLETE_BOOLEAN_OPERATION' | 'CANNOT_INVOKE_ABSTRACT_METHOD' | 'OPERATION_IS_NOT_SUPPORTED' | 'UNSUPPORTED_SHAPE_TYPE' | 'BOX_IS_NOT_A_SHAPE' | 'SHAPE_FROM_1X' | 'EMPTY_GEOMETRY';
+
+// @public
 function GE(x: number, y: number, options?: ToleranceOptions): boolean;
 
 // @public (undocumented)
@@ -830,6 +840,9 @@ export function isEdge<T>(s: T): s is Narrowed<T, Edge<MultilineEdgeShape>, Edge
 
 // @public (undocumented)
 export function isFace(s: unknown): s is Face;
+
+// @public
+export function isFlattenError(error: unknown): error is FlattenError;
 
 // @public (undocumented)
 export function isLine(s: unknown): s is Line;
@@ -963,6 +976,7 @@ declare namespace Main {
     export {
         Utils,
         Errors,
+        isFlattenError,
         isPoint,
         isVector,
         isSegment,
@@ -1021,6 +1035,8 @@ declare namespace Main {
         ToleranceOptions,
         IntersectionPoint,
         Intersections,
+        FlattenError,
+        FlattenErrorCode,
         Shape,
         ShapeJSON,
         AffineMatrix2D,

@@ -2,7 +2,7 @@
 
 - Status: Accepted (2026-12-22). Section 1 implements a decision Alex already made (2026-12-05);
   Alex decided lists A and B of section 3 on 2026-12-22 (see "Decision on lists A and B").
-  The `Errors` question in section 4 is still open.
+  The `Errors` question in section 4 was decided on 2027-01-01.
 - Date: 2026-12-13
 - Milestone: P3.7 (2.0 working plan, phase 3)
 - Deciders: Alex Bol
@@ -120,8 +120,10 @@ It also showed public signatures that name types which were not exported, so the
 
 ### 4. Also open
 
-- Whether the main entry should keep `Errors` as a class of static factories or switch to the
-  `FlattenError` with a typed `code` (errors/utils review, awaiting Alex).
+- `Errors`: decided by Alex (2027-01-01). The static factories stay, and every error gets a typed `code` equal to the
+  name of its factory. `ILLEGAL_PARAMETERS` becomes a `TypeError`. `FlattenError` is exported as a type only: one class
+  cannot cover a `TypeError` and plain errors, and `instanceof` fails across two copies. `isFlattenError()` is the
+  check, by a `Symbol.for` brand like `isPoint()`.
 - `Flatten.Box` typings: resolved in P3.14. The type `Flatten.Box` and the value are the 1.x Box;
   the named `Box` export of both entries is the 2.0 Box. Confirmed by Alex (2026-12-22): a 1.x
   named `Box` on the compat entry would break code that mixes the two entries.
