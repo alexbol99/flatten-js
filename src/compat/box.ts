@@ -4,7 +4,7 @@ import {Point} from '../shapes/point';
 import {Matrix} from '../math/matrix';
 import {Errors} from '../utils/errors';
 import {KIND, kindOf} from '../utils/kind';
-import type {AnyShape, DistanceResult, PointLike} from '../types';
+import type {AnyShape, DistanceResult, PointLike, ToleranceOptions} from '../types';
 import type {Segment} from '../shapes/segment';
 
 /**
@@ -66,20 +66,20 @@ export class Box extends BoundingBox {
         return Rect.prototype.toSegments.call(this);
     }
 
-    contains(shape: AnyShape | BoundingBox | PointLike): boolean {
+    contains(shape: AnyShape | BoundingBox | PointLike, options?: ToleranceOptions): boolean {
         // A plain {x, y}, which the 2.0 Box accepts and Rect does not
         if (kindOf(shape) === undefined && typeof (shape as PointLike | null)?.x === 'number') {
-            return super.contains(shape as PointLike);
+            return Rect.prototype.contains.call(this, new Point(shape as PointLike), options);
         }
-        return Rect.prototype.contains.call(this, shape as AnyShape | BoundingBox);
+        return Rect.prototype.contains.call(this, shape as AnyShape | BoundingBox, options);
     }
 
-    distanceFrom(shape: AnyShape): DistanceResult {
-        return Rect.prototype.distanceFrom.call(this, shape);
+    distanceFrom(shape: AnyShape, options?: ToleranceOptions): DistanceResult {
+        return Rect.prototype.distanceFrom.call(this, shape, options);
     }
 
-    distanceTo(shape: AnyShape): DistanceResult {
-        return Rect.prototype.distanceTo.call(this, shape);
+    distanceTo(shape: AnyShape, options?: ToleranceOptions): DistanceResult {
+        return Rect.prototype.distanceTo.call(this, shape, options);
     }
 
     translate(...args: [PointLike] | [number, number]): this {

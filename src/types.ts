@@ -23,6 +23,18 @@ export type AnyShape = Point | Line | Ray | Circle | Rect | Segment | Arc | Poly
  */
 export type DistanceResult = [dist: number, shortestSegment: Segment];
 
+/**
+ * Last argument of the methods and functions that compare numbers. Without it they compare with the
+ * library tolerance, see <code>Utils.setTolerance()</code>.
+ */
+export interface ToleranceOptions {
+    /**
+     * Tolerance of this call only, a positive number. Every comparison made by the call uses it, as if
+     * it were set with <code>Utils.setTolerance()</code> for the duration of the call.
+     */
+    tolerance?: number;
+}
+
 /** Anything with numeric x and y: a Point, a Vector, or a plain object */
 export interface PointLike {
     x: number;
@@ -35,7 +47,7 @@ export interface PointLike {
  * @internal
  */
 export interface DistanceFromHook {
-    distanceFrom(shape: AnyShape): DistanceResult;
+    distanceFrom(shape: AnyShape, options?: ToleranceOptions): DistanceResult;
 }
 
 /**
@@ -44,7 +56,7 @@ export interface DistanceFromHook {
  * @internal
  */
 export interface IntersectHook {
-    intersect(shape: AnyShape): Point[];
+    intersect(shape: AnyShape, options?: ToleranceOptions): Point[];
 }
 
 /**

@@ -10,14 +10,16 @@ import type {Arc} from '../shapes/arc';
 import type {Point} from '../shapes/point';
 import type {Polygon} from '../shapes/polygon';
 import type {Inclusion} from '../utils/constants';
+import type {ToleranceOptions} from '../types';
 
 /**
  * Implements ray shooting algorithm. Returns relation between point and polygon: inside, outside or boundary
  * @param polygon - polygon to test
  * @param point - point to test
+ * @param options - comparison options, see {@link ToleranceOptions}
  * @returns INSIDE, OUTSIDE or BOUNDARY
  */
-export function ray_shoot(polygon: Polygon, point: Point): Inclusion {
+export function ray_shoot(polygon: Polygon, point: Point, options?: ToleranceOptions): Inclusion {
     // 1. Quick reject
     // if (polygon.box.not_intersect(point.box)) {
     //     return OUTSIDE;
@@ -26,11 +28,12 @@ export function ray_shoot(polygon: Polygon, point: Point): Inclusion {
     const ray = new Ray(point);
 
     // 2. Locate relevant edges of the polygon
+    const margin = Utils.searchMargin(options);
     const searchBox = new Box(
-        ray.box.xmin - Utils.getTolerance(),
-        ray.box.ymin - Utils.getTolerance(),
-        ray.box.xmax + Utils.getTolerance(),
-        ray.box.ymax + Utils.getTolerance()
+        ray.box.xmin - margin,
+        ray.box.ymin - margin,
+        ray.box.xmax + margin,
+        ray.box.ymax + margin
     );
 
     if (polygon.box.not_intersect(searchBox)) {
@@ -45,7 +48,7 @@ export function ray_shoot(polygon: Polygon, point: Point): Inclusion {
 
     // 2.5 Check if boundary
     for (const edge of resp_edges) {
-        if (edge.shape.contains(point)) {
+        if (edge.shape.contains(point, options)) {
             return Constants.BOUNDARY;
         }
     }

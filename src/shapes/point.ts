@@ -16,7 +16,7 @@ import {Vector} from '../math/vector';
 import type {SVGAttributes} from '../utils/attributes';
 import type {Line} from './line';
 import type {PlanarSet} from '../data_structures/planar_set';
-import type {AnyShape, DistanceResult, DistanceFromHook, PointLike} from '../types';
+import type {AnyShape, DistanceResult, DistanceFromHook, PointLike, ToleranceOptions} from '../types';
 
 /**
  *
@@ -114,9 +114,10 @@ export class Point extends Shape {
     /**
      * Returns true if points are equal up to [getTolerance()]{@link DP_TOL} tolerance
      * @param pt Query point
+     * @param options - comparison options, see {@link ToleranceOptions}
      */
-    equalTo(pt: PointLike): boolean {
-        return EQ(this.x, pt.x) && EQ(this.y, pt.y);
+    equalTo(pt: PointLike, options?: ToleranceOptions): boolean {
+        return EQ(this.x, pt.x, options) && EQ(this.y, pt.y, options);
     }
 
     /**
@@ -124,10 +125,11 @@ export class Point extends Shape {
      * By definition point1 < point2 if {point1.y < point2.y || point1.y == point2.y && point1.x < point2.x <br/>
      * Numeric values compared with [getTolerance()]{@link DP_TOL} tolerance
      * @param pt Query point
+     * @param options - comparison options, see {@link ToleranceOptions}
      */
-    lessThan(pt: PointLike): boolean {
-        if (LT(this.y, pt.y)) return true;
-        if (EQ(this.y, pt.y) && LT(this.x, pt.x)) return true;
+    lessThan(pt: PointLike, options?: ToleranceOptions): boolean {
+        if (LT(this.y, pt.y, options)) return true;
+        if (EQ(this.y, pt.y, options) && LT(this.x, pt.x, options)) return true;
         return false;
     }
 
@@ -143,14 +145,15 @@ export class Point extends Shape {
     /**
      * Returns projection point on given line
      * @param line Line this point be projected on
+     * @param options - comparison options, see {@link ToleranceOptions}
      */
-    projectionOn(line: Line): this {
-        if (this.equalTo(line.pt))
+    projectionOn(line: Line, options?: ToleranceOptions): this {
+        if (this.equalTo(line.pt, options))
             // this point equal to line anchor point
             return this.clone();
 
         const vec = new Vector(this, line.pt);
-        if (EQ_0(vec.cross(line.norm)))
+        if (EQ_0(vec.cross(line.norm), options))
             // vector to point from anchor point collinear to normal vector
             return this.create(line.pt.x, line.pt.y);
 
@@ -163,19 +166,21 @@ export class Point extends Shape {
      * Returns true if point belongs to the "left" semi-plane, which means, point belongs to the same semi plane where line normal vector points to
      * Return false if point belongs to the "right" semi-plane or to the line itself
      * @param line Query line
+     * @param options - comparison options, see {@link ToleranceOptions}
      */
-    leftTo(line: Line): boolean {
+    leftTo(line: Line, options?: ToleranceOptions): boolean {
         const vec = new Vector(line.pt, this);
-        const onLeftSemiPlane = GT(vec.dot(line.norm), 0);
+        const onLeftSemiPlane = GT(vec.dot(line.norm), 0, options);
         return onLeftSemiPlane;
     }
 
     /**
      * Calculate distance and shortest segment from point to shape and return as array [distance, shortest segment]
      * @param shape Shape of the one of supported types Point, Line, Circle, Segment, Arc, Rect, Polygon or Planar Set
+     * @param options - comparison options, see {@link ToleranceOptions}
      * @returns [distance, shortest segment between point and shape (started at point, ended at shape)]
      */
-    distanceTo(shape: AnyShape | PlanarSet): DistanceResult {
+    distanceTo(shape: AnyShape | PlanarSet, options?: ToleranceOptions): DistanceResult {
         // kindOf() does not narrow its argument: each case casts to the class of its brand
         switch (kindOf(shape)) {
             case 'box':
@@ -187,18 +192,18 @@ export class Point extends Shape {
                 return adoptDistance(this, [Math.sqrt(dx * dx + dy * dy), new Segment(this, pt)]);
             }
             case 'line':
-                return adoptDistance(this, point2line(this, shape as Line));
+                return adoptDistance(this, point2line(this, shape as Line, options));
             case 'segment':
-                return adoptDistance(this, point2segment(this, shape as Segment));
+                return adoptDistance(this, point2segment(this, shape as Segment, options));
             case 'planarset':
-                return adoptDistance(this, shape2planarSet(this, shape as PlanarSet));
+                return adoptDistance(this, shape2planarSet(this, shape as PlanarSet, undefined, options));
             // Higher-ranked shapes answer by call-back (ADR 0001, section 3)
             case 'circle':
             case 'arc':
             case 'rect':
             case 'polygon':
             case 'multiline':
-                return adoptDistance(this, (shape as unknown as DistanceFromHook).distanceFrom(this));
+                return adoptDistance(this, (shape as unknown as DistanceFromHook).distanceFrom(this, options));
         }
         rejectNonShape(shape);
         // Other shapes are not supported: undefined, as in 1.x
@@ -208,16 +213,17 @@ export class Point extends Shape {
     /**
      * Returns true if point is on a shape, false otherwise
      * @param shape
+     * @param options - comparison options, see {@link ToleranceOptions}
      */
-    on(shape: AnyShape | Point): boolean {
+    on(shape: AnyShape | Point, options?: ToleranceOptions): boolean {
         // Brand read inline, not through the shared (megamorphic) isPoint(), see ADR 0001 section 4
         if (shape != null && (shape as Point)[KIND] === 'point') {
-            return this.equalTo(shape as Point);
+            return this.equalTo(shape as Point, options);
         }
 
-        const other = shape as {contains?: (pt: Point) => boolean};
+        const other = shape as {contains?: (pt: Point, options?: ToleranceOptions) => boolean};
         if (other.contains && other.contains instanceof Function) {
-            return other.contains(this);
+            return other.contains(this, options);
         }
 
         throw Errors.UNSUPPORTED_SHAPE_TYPE;

@@ -5,10 +5,10 @@
 import IntervalTree from '@flatten-js/interval-tree';
 import type {Node} from '@flatten-js/interval-tree';
 import {KIND, isEdge} from '../utils/kind';
-import {LE, LT} from '../utils/utils';
+import {LE, LT, getTolerance} from '../utils/utils';
 import {Box} from '../math/box';
 import type {Point} from '../shapes/point';
-import type {AnyShape, DistanceResult} from '../types';
+import type {AnyShape, DistanceResult, ToleranceOptions} from '../types';
 
 /**
  * What a planar set stores: any object with a bounding box (shapes, and the edges and faces of a
@@ -123,12 +123,15 @@ export class PlanarSet<T extends PlanarSetShape = PlanarSetShape> extends Set<T>
     /**
      * Point location test. Returns array of shapes which contains given point
      * @param point - query point
+     * @param options - comparison options, see {@link ToleranceOptions}
      */
-    hit(point: Point): T[] {
-        const box = new Box(point.x - 1, point.y - 1, point.x + 1, point.y + 1);
+    hit(point: Point, options?: ToleranceOptions): T[] {
+        // Wide enough to reach every shape within the tolerance
+        const margin = Math.max(1, getTolerance(options));
+        const box = new Box(point.x - margin, point.y - margin, point.x + margin, point.y + margin);
         const resp = this.index.search(box);
         // The set holds any PlanarSetShape; Point.on() is typed with the library shapes
-        return resp.filter(shape => point.on(shape as unknown as AnyShape));
+        return resp.filter(shape => point.on(shape as unknown as AnyShape, options));
     }
 
     /**
@@ -137,16 +140,18 @@ export class PlanarSet<T extends PlanarSetShape = PlanarSetShape> extends Set<T>
      * @param shape - query shape
      * @param min_dist_and_segment - result to return if no shape of the set is closer
      * @param [min_stop] - stop distance
+     * @param options - comparison options, see {@link ToleranceOptions}
      * @returns [distance, shortest segment from the shape to the set]
      * @internal Call-back hook of ADR 0001, section 3; hidden from the public typings (ADR 0002, list A)
      */
     distanceFrom(
         shape: PlanarSetShape,
         min_dist_and_segment: DistanceResult,
-        min_stop = Number.POSITIVE_INFINITY
+        min_stop = Number.POSITIVE_INFINITY,
+        options?: ToleranceOptions
     ): DistanceResult {
-        const tree = minmax_tree(shape, this, min_stop);
-        [min_dist_and_segment] = minmax_tree_calc_distance(shape, tree.root, min_dist_and_segment);
+        const tree = minmax_tree(shape, this, min_stop, options);
+        [min_dist_and_segment] = minmax_tree_calc_distance(shape, tree.root, min_dist_and_segment, options);
         return min_dist_and_segment;
     }
 
@@ -161,17 +166,21 @@ export class PlanarSet<T extends PlanarSetShape = PlanarSetShape> extends Set<T>
 
 /** A shape whose <code>distanceTo()</code> is called with another shape of the set */
 interface DistanceToAny {
-    distanceTo(other: PlanarSetShape): DistanceResult;
+    distanceTo(other: PlanarSetShape, options?: ToleranceOptions): DistanceResult;
 }
 
 // Same as Distance.distanceToArray(), without a default segment for an empty array: the result
 // is only used when its distance is smaller than the current one, so the default is never read.
 // Keeps Segment (group 1) out of this module (ADR 0001, section 2).
-function minDistanceToArray(shape: PlanarSetShape, shapes: PlanarSetShape[]): DistanceResult {
+function minDistanceToArray(
+    shape: PlanarSetShape,
+    shapes: PlanarSetShape[],
+    options?: ToleranceOptions
+): DistanceResult {
     let min_dist_and_segment = [Number.POSITIVE_INFINITY, undefined] as unknown as DistanceResult;
     for (const other of shapes) {
-        const [dist, shortest_segment] = (shape as DistanceToAny).distanceTo(other);
-        if (LT(dist, min_dist_and_segment[0])) {
+        const [dist, shortest_segment] = (shape as DistanceToAny).distanceTo(other, options);
+        if (LT(dist, min_dist_and_segment[0], options)) {
             min_dist_and_segment = [dist, shortest_segment];
         }
     }
@@ -209,7 +218,8 @@ export function minmax_tree_process_level(
     shape: PlanarSetShape,
     level: SetNode[],
     min_stop: number,
-    tree: MinMaxTree
+    tree: MinMaxTree,
+    options?: ToleranceOptions
 ): number {
     // Calculate minmax distance to each shape in current level
     // Insert result into the interval tree for further processing
@@ -230,7 +240,7 @@ export function minmax_tree_process_level(
             }
         }
 
-        if (LT(maxdist, min_stop)) {
+        if (LT(maxdist, min_stop, options)) {
             min_stop = maxdist; // this will be the new distance estimation
         }
     }
@@ -248,10 +258,10 @@ export function minmax_tree_process_level(
     const new_level = [...new_level_left, ...new_level_right].filter(node => {
         // Node subtree quick reject, node.max is a subtree box
         const [mindist] = box2box_minmax(shape.box, node.max!);
-        return LE(mindist, min_stop);
+        return LE(mindist, min_stop, options);
     });
 
-    min_stop = minmax_tree_process_level(shape, new_level, min_stop, tree);
+    min_stop = minmax_tree_process_level(shape, new_level, min_stop, tree, options);
     return min_stop;
 }
 
@@ -261,38 +271,50 @@ export function minmax_tree_process_level(
  * @param shape
  * @param set
  * @param min_stop
+ * @param options - comparison options, see {@link ToleranceOptions}
  */
-export function minmax_tree(shape: PlanarSetShape, set: PlanarSet, min_stop: number): MinMaxTree {
+export function minmax_tree(
+    shape: PlanarSetShape,
+    set: PlanarSet,
+    min_stop: number,
+    options?: ToleranceOptions
+): MinMaxTree {
     const tree: MinMaxTree = new IntervalTree();
     const level = [set.index.root as SetNode];
     const squared_min_stop = min_stop < Number.POSITIVE_INFINITY ? min_stop * min_stop : Number.POSITIVE_INFINITY;
-    minmax_tree_process_level(shape, level, squared_min_stop, tree);
+    minmax_tree_process_level(shape, level, squared_min_stop, tree, options);
     return tree;
 }
 
 export function minmax_tree_calc_distance(
     shape: PlanarSetShape,
     node: MinMaxNode | null,
-    min_dist_and_segment: DistanceResult
+    min_dist_and_segment: DistanceResult,
+    options?: ToleranceOptions
 ): [DistanceResult, boolean] {
     let min_dist_and_segment_new: DistanceResult, stop: boolean;
     if (node != null && !node.isNil()) {
-        [min_dist_and_segment_new, stop] = minmax_tree_calc_distance(shape, node.left, min_dist_and_segment);
+        [min_dist_and_segment_new, stop] = minmax_tree_calc_distance(shape, node.left, min_dist_and_segment, options);
 
         if (stop) {
             return [min_dist_and_segment_new, stop];
         }
 
-        if (LT(min_dist_and_segment_new[0], Math.sqrt(node.item.key!.low as number))) {
+        if (LT(min_dist_and_segment_new[0], Math.sqrt(node.item.key!.low as number), options)) {
             return [min_dist_and_segment_new, true]; // stop condition
         }
 
-        const [dist, shortest_segment] = minDistanceToArray(shape, node.item.values);
-        if (LT(dist, min_dist_and_segment_new[0])) {
+        const [dist, shortest_segment] = minDistanceToArray(shape, node.item.values, options);
+        if (LT(dist, min_dist_and_segment_new[0], options)) {
             min_dist_and_segment_new = [dist, shortest_segment];
         }
 
-        [min_dist_and_segment_new, stop] = minmax_tree_calc_distance(shape, node.right, min_dist_and_segment_new);
+        [min_dist_and_segment_new, stop] = minmax_tree_calc_distance(
+            shape,
+            node.right,
+            min_dist_and_segment_new,
+            options
+        );
 
         return [min_dist_and_segment_new, stop];
     }
