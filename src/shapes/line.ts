@@ -35,7 +35,7 @@ import {Ray} from './ray';
 import {Segment} from './segment';
 import {Vector} from '../math/vector';
 import type {SVGAttributes} from '../utils/attributes';
-import type {AnyShape, DistanceResult, DistanceFromHook, IntersectHook, PointLike} from '../types';
+import type {AnyShape, DistanceResult, DistanceFromHook, IntersectHook, PointLike, ToleranceOptions} from '../types';
 
 /**
  * Class representing a line
@@ -70,6 +70,11 @@ export class Line extends Shape {
     constructor(norm: Vector, pt: Point);
     constructor(pt1: Point, pt2: Point);
     constructor(line: Line);
+    /**
+     * Used by the algorithms to pass on the options of their own call
+     * @internal
+     */
+    constructor(pt1: Point, pt2: Point | Vector, options: ToleranceOptions | undefined);
     // Constructor arguments are parsed at runtime, as in 1.x; the overloads above are the typed forms
     constructor(...args: unknown[]) {
         super();
@@ -90,19 +95,21 @@ export class Line extends Shape {
             return;
         }
 
-        if (args.length === 2) {
+        // Two arguments, or three with the internal options, which may be undefined
+        if (args.length === 2 || (args.length === 3 && isOptions(args[2]))) {
+            const options = args[2] as ToleranceOptions | undefined;
             // Typed as the union of what each test below accepts; the brand reads decide which one it is
             const a1 = args[0] as Point | Vector | null | undefined;
             const a2 = args[1] as Point | Vector | null | undefined;
 
             if (a1 != null && a1[KIND] === 'point' && a2 != null && a2[KIND] === 'point') {
                 this.pt = a1;
-                this.norm = Line.points2norm(a1, a2);
+                this.norm = Line.points2norm(a1, a2, options);
                 return;
             }
 
             if (a1 != null && a1[KIND] === 'point' && a2 != null && a2[KIND] === 'vector') {
-                if (EQ_0(a2.x) && EQ_0(a2.y)) {
+                if (EQ_0(a2.x, options) && EQ_0(a2.y, options)) {
                     throw Errors.ILLEGAL_PARAMETERS;
                 }
                 this.pt = a1.clone();
@@ -112,7 +119,7 @@ export class Line extends Shape {
             }
 
             if (a1 != null && a1[KIND] === 'vector' && a2 != null && a2[KIND] === 'point') {
-                if (EQ_0(a1.x) && EQ_0(a1.y)) {
+                if (EQ_0(a1.x, options) && EQ_0(a1.y, options)) {
                     throw Errors.ILLEGAL_PARAMETERS;
                 }
                 this.pt = a2.clone();
@@ -207,30 +214,33 @@ export class Line extends Shape {
     /**
      * Return true if parallel or incident to other line
      * @param other_line - line to check
+     * @param options - comparison options, see {@link ToleranceOptions}
      */
-    parallelTo(other_line: Line): boolean {
-        return EQ_0(this.norm.cross(other_line.norm));
+    parallelTo(other_line: Line, options?: ToleranceOptions): boolean {
+        return EQ_0(this.norm.cross(other_line.norm), options);
     }
 
     /**
      * Returns true if incident to other line
      * @param other_line - line to check
+     * @param options - comparison options, see {@link ToleranceOptions}
      */
-    incidentTo(other_line: Line): boolean {
-        return this.parallelTo(other_line) && this.pt.on(other_line);
+    incidentTo(other_line: Line, options?: ToleranceOptions): boolean {
+        return this.parallelTo(other_line, options) && this.pt.on(other_line, options);
     }
 
     /**
      * Returns true if point belongs to line
      * @param pt Query point
+     * @param options - comparison options, see {@link ToleranceOptions}
      */
-    contains(pt: Point): boolean {
-        if (this.pt.equalTo(pt)) {
+    contains(pt: Point, options?: ToleranceOptions): boolean {
+        if (this.pt.equalTo(pt, options)) {
             return true;
         }
         /* Line contains point if vector to point is orthogonal to the line normal vector */
         const vec = new Vector(this.pt, pt);
-        return EQ_0(this.norm.dot(vec));
+        return EQ_0(this.norm.dot(vec), options);
     }
 
     /**
@@ -247,18 +257,19 @@ export class Line extends Shape {
     /**
      * Returns array of intersection points
      * @param shape - shape to intersect with
+     * @param options - comparison options, see {@link ToleranceOptions}
      */
-    intersect(shape: AnyShape): Point[] {
+    intersect(shape: AnyShape, options?: ToleranceOptions): Point[] {
         if (isPoint(shape)) {
-            return adoptEach(this, this.contains(shape) ? [shape] : []);
+            return adoptEach(this, this.contains(shape, options) ? [shape] : []);
         }
 
         if (isLine(shape)) {
-            return adoptEach(this, intersectLine2Line(this, shape));
+            return adoptEach(this, intersectLine2Line(this, shape, options));
         }
 
         if (isRay(shape)) {
-            return adoptEach(this, intersectRay2Line(shape, this));
+            return adoptEach(this, intersectRay2Line(shape, this, options));
         }
 
         if (isBox(shape)) {
@@ -266,16 +277,16 @@ export class Line extends Shape {
         }
 
         if (isRect(shape)) {
-            return adoptEach(this, intersectLine2Box(this, shape));
+            return adoptEach(this, intersectLine2Box(this, shape, options));
         }
 
         if (isSegment(shape)) {
-            return adoptEach(this, intersectSegment2Line(shape, this));
+            return adoptEach(this, intersectSegment2Line(shape, this, options));
         }
 
         // Higher-ranked shapes answer by call-back (ADR 0001, section 3)
         if (isCircle(shape) || isArc(shape) || isPolygon(shape) || isMultiline(shape)) {
-            return adoptEach(this, (shape as unknown as IntersectHook).intersect(this));
+            return adoptEach(this, (shape as unknown as IntersectHook).intersect(this, options));
         }
         // A Vector is not a shape (P3.16)
         if (kindOf(shape) === 'vector') throw Errors.UNSUPPORTED_SHAPE_TYPE;
@@ -287,18 +298,19 @@ export class Line extends Shape {
     /**
      * Calculate distance and shortest segment from line to shape and returns array [distance, shortest_segment]
      * @param shape Shape of the one of the types Point, Circle, Segment, Arc, Rect, Polygon
+     * @param options - comparison options, see {@link ToleranceOptions}
      */
-    distanceTo(shape: AnyShape): DistanceResult {
+    distanceTo(shape: AnyShape, options?: ToleranceOptions): DistanceResult {
         // kindOf() does not narrow its argument: each case casts to the class of its brand
         switch (kindOf(shape)) {
             case 'box':
                 throw Errors.BOX_IS_NOT_A_SHAPE;
             case 'point': {
-                const [distance, shortest_segment] = point2line(shape as Point, this);
+                const [distance, shortest_segment] = point2line(shape as Point, this, options);
                 return adoptDistance(this, [distance, shortest_segment.reverse()]);
             }
             case 'segment': {
-                const [distance, shortest_segment] = segment2line(shape as Segment, this);
+                const [distance, shortest_segment] = segment2line(shape as Segment, this, options);
                 return adoptDistance(this, [distance, shortest_segment.reverse()]);
             }
             // Higher-ranked shapes answer by call-back (ADR 0001, section 3)
@@ -306,7 +318,7 @@ export class Line extends Shape {
             case 'arc':
             case 'rect':
             case 'polygon':
-                return adoptDistance(this, (shape as unknown as DistanceFromHook).distanceFrom(this));
+                return adoptDistance(this, (shape as unknown as DistanceFromHook).distanceFrom(this, options));
         }
         rejectNonShape(shape);
         // Other shapes (line, ray, multiline, planar set) are not supported: undefined, as in 1.x
@@ -321,8 +333,9 @@ export class Line extends Shape {
      * [ray, segment, ..., segment, ray], so the result may be passed to the Multiline constructor.<br/>
      * Assumed (but not checked) that all points lay on the line
      * @param pt - point or points to split at
+     * @param options - comparison options, see {@link ToleranceOptions}
      */
-    split(pt: Point | Point[]): Array<Ray | Segment | this> {
+    split(pt: Point | Point[], options?: ToleranceOptions): Array<Ray | Segment | this> {
         if (isPoint(pt)) {
             // Issue #267: the leading ray must have the opposite normal, otherwise both rays coincide
             return adoptEach(this, [new Ray(pt, this.norm.invert()), new Ray(pt, this.norm)]);
@@ -332,7 +345,7 @@ export class Line extends Shape {
             return adoptEach(this, [this.clone()]);
         }
         // For a line the pieces are segments between two nulls, which are replaced by rays below
-        const pieces = splitShapeByPoints(this, pt) as Array<Segment | Ray | null>;
+        const pieces = splitShapeByPoints(this, pt, options) as Array<Segment | Ray | null>;
         // [null, null] when all points coincide: both rays start at the first point
         const first = pieces.length > 2 ? (pieces[1] as Segment).start : this.sortPoints(pt)[0];
         const last = pieces.length > 2 ? (pieces[pieces.length - 2] as Segment).end : first;
@@ -406,14 +419,19 @@ export class Line extends Shape {
     }
 
     /** @internal */
-    static points2norm(pt1: Point, pt2: Point): Vector {
-        if (pt1.equalTo(pt2)) {
+    static points2norm(pt1: Point, pt2: Point, options?: ToleranceOptions): Vector {
+        if (pt1.equalTo(pt2, options)) {
             throw Errors.ILLEGAL_PARAMETERS;
         }
         const vec = new Vector(pt1, pt2);
         const unit = vec.normalize();
         return unit.rotate90CCW();
     }
+}
+
+/** Third constructor argument: options of the calling algorithm. Anything else is still an illegal argument */
+function isOptions(arg: unknown): boolean {
+    return arg === undefined || (typeof arg === 'object' && arg !== null && 'tolerance' in arg);
 }
 
 /** Constructor of a Line subclass, as create() calls it */

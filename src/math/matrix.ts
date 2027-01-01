@@ -1,7 +1,7 @@
 import {EQ} from '../utils/utils';
 import {Errors} from '../utils/errors';
 import {KIND} from '../utils/kind';
-import type {PointLike} from '../types';
+import type {PointLike, ToleranceOptions} from '../types';
 
 /** 3x3 affine transformation matrix, as rows; the last row is always [0, 0, 1] */
 export type AffineMatrix3x3 = [[number, number, number], [number, number, number], [0, 0, 1]];
@@ -261,15 +261,16 @@ export class Matrix {
     /**
      * Returns true if two matrix are equal parameter by parameter
      * @param matrix - other matrix
+     * @param options - comparison options, see {@link ToleranceOptions}
      * @returns true if equal, false otherwise
      */
-    equalTo(matrix: Matrix): boolean {
-        if (!EQ(this.tx, matrix.tx)) return false;
-        if (!EQ(this.ty, matrix.ty)) return false;
-        if (!EQ(this.a, matrix.a)) return false;
-        if (!EQ(this.b, matrix.b)) return false;
-        if (!EQ(this.c, matrix.c)) return false;
-        if (!EQ(this.d, matrix.d)) return false;
+    equalTo(matrix: Matrix, options?: ToleranceOptions): boolean {
+        if (!EQ(this.tx, matrix.tx, options)) return false;
+        if (!EQ(this.ty, matrix.ty, options)) return false;
+        if (!EQ(this.a, matrix.a, options)) return false;
+        if (!EQ(this.b, matrix.b, options)) return false;
+        if (!EQ(this.c, matrix.c, options)) return false;
+        if (!EQ(this.d, matrix.d, options)) return false;
         return true;
     }
 }

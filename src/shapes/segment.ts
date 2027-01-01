@@ -35,7 +35,7 @@ import {Point} from './point';
 import {Vector} from '../math/vector';
 import type {SVGAttributes} from '../utils/attributes';
 import type {PlanarSet} from '../data_structures/planar_set';
-import type {AnyShape, DistanceResult, DistanceFromHook, IntersectHook} from '../types';
+import type {AnyShape, DistanceResult, DistanceFromHook, IntersectHook, ToleranceOptions} from '../types';
 
 /**
  * Class representing a segment
@@ -186,38 +186,41 @@ export class Segment extends Shape {
     /**
      * Returns true if equals to query segment, false otherwise
      * @param seg - query segment
+     * @param options - comparison options, see {@link ToleranceOptions}
      */
-    equalTo(seg: Segment): boolean {
-        return this.ps.equalTo(seg.ps) && this.pe.equalTo(seg.pe);
+    equalTo(seg: Segment, options?: ToleranceOptions): boolean {
+        return this.ps.equalTo(seg.ps, options) && this.pe.equalTo(seg.pe, options);
     }
 
     /**
      * Returns true if segment contains point
      * @param pt Query point
+     * @param options - comparison options, see {@link ToleranceOptions}
      */
-    contains(pt: Point): boolean {
-        return EQ_0(point2segment(pt, this)[0]);
+    contains(pt: Point, options?: ToleranceOptions): boolean {
+        return EQ_0(point2segment(pt, this, options)[0], options);
     }
 
     /**
      * Returns array of intersection points between segment and other shape
      * @param shape - Shape of the one of supported types <br/>
+     * @param options - comparison options, see {@link ToleranceOptions}
      */
-    intersect(shape: AnyShape): Point[] {
+    intersect(shape: AnyShape, options?: ToleranceOptions): Point[] {
         if (isPoint(shape)) {
-            return adoptEach(this, this.contains(shape) ? [shape] : []);
+            return adoptEach(this, this.contains(shape, options) ? [shape] : []);
         }
 
         if (isLine(shape)) {
-            return adoptEach(this, intersectSegment2Line(this, shape));
+            return adoptEach(this, intersectSegment2Line(this, shape, options));
         }
 
         if (isRay(shape)) {
-            return adoptEach(this, intersectRay2Segment(shape, this));
+            return adoptEach(this, intersectRay2Segment(shape, this, options));
         }
 
         if (isSegment(shape)) {
-            return adoptEach(this, intersectSegment2Segment(this, shape));
+            return adoptEach(this, intersectSegment2Segment(this, shape, options));
         }
 
         if (isBox(shape)) {
@@ -225,12 +228,12 @@ export class Segment extends Shape {
         }
 
         if (isRect(shape)) {
-            return adoptEach(this, intersectSegment2Box(this, shape));
+            return adoptEach(this, intersectSegment2Box(this, shape, options));
         }
 
         // Higher-ranked shapes answer by call-back (ADR 0001, section 3)
         if (isCircle(shape) || isArc(shape) || isPolygon(shape) || isMultiline(shape)) {
-            return adoptEach(this, (shape as unknown as IntersectHook).intersect(this));
+            return adoptEach(this, (shape as unknown as IntersectHook).intersect(this, options));
         }
         // A Vector is not a shape (P3.16)
         if (kindOf(shape) === 'vector') throw Errors.UNSUPPORTED_SHAPE_TYPE;
@@ -242,30 +245,31 @@ export class Segment extends Shape {
     /**
      * Calculate distance and shortest segment from segment to shape and return as array [distance, shortest segment]
      * @param shape Shape of the one of supported types Point, Line, Circle, Segment, Arc, Rect, Polygon or Planar Set
+     * @param options - comparison options, see {@link ToleranceOptions}
      * @returns [distance, shortest segment between segment and shape (started at segment, ended at shape)]
      */
-    distanceTo(shape: AnyShape | PlanarSet): DistanceResult {
+    distanceTo(shape: AnyShape | PlanarSet, options?: ToleranceOptions): DistanceResult {
         // kindOf() does not narrow its argument: each case casts to the class of its brand
         switch (kindOf(shape)) {
             case 'box':
                 throw Errors.BOX_IS_NOT_A_SHAPE;
             case 'point': {
-                const [dist, shortest_segment] = point2segment(shape as Point, this);
+                const [dist, shortest_segment] = point2segment(shape as Point, this, options);
                 return adoptDistance(this, [dist, shortest_segment.reverse()]);
             }
             case 'line':
-                return adoptDistance(this, segment2line(this, shape as Line));
+                return adoptDistance(this, segment2line(this, shape as Line, options));
             case 'segment':
-                return adoptDistance(this, segment2segment(this, shape as Segment));
+                return adoptDistance(this, segment2segment(this, shape as Segment, options));
             case 'planarset':
-                return adoptDistance(this, shape2planarSet(this, shape as PlanarSet));
+                return adoptDistance(this, shape2planarSet(this, shape as PlanarSet, undefined, options));
             // Higher-ranked shapes answer by call-back (ADR 0001, section 3)
             case 'circle':
             case 'arc':
             case 'rect':
             case 'polygon':
             case 'multiline':
-                return adoptDistance(this, (shape as unknown as DistanceFromHook).distanceFrom(this));
+                return adoptDistance(this, (shape as unknown as DistanceFromHook).distanceFrom(this, options));
         }
         rejectNonShape(shape);
         // Other shapes are not supported: undefined, as in 1.x
@@ -300,11 +304,12 @@ export class Segment extends Shape {
      * if point is inside segment. Returns clone of this segment if query point is incident
      * to start or end point of the segment. Returns empty array if point does not belong to segment
      * @param pt Query point
+     * @param options - comparison options, see {@link ToleranceOptions}
      */
-    split(pt: Point): [this | null, this | null] {
-        if (this.start.equalTo(pt)) return [null, this.clone()];
+    split(pt: Point, options?: ToleranceOptions): [this | null, this | null] {
+        if (this.start.equalTo(pt, options)) return [null, this.clone()];
 
-        if (this.end.equalTo(pt)) return [this.clone(), null];
+        if (this.end.equalTo(pt, options)) return [this.clone(), null];
 
         return [this.create(this.start, pt), this.create(pt, this.end)];
     }
@@ -353,20 +358,22 @@ export class Segment extends Shape {
 
     /**
      * Returns true if segment start is equal to segment end up to DP_TOL
+     * @param options - comparison options, see {@link ToleranceOptions}
      */
-    isZeroLength(): boolean {
-        return this.ps.equalTo(this.pe);
+    isZeroLength(options?: ToleranceOptions): boolean {
+        return this.ps.equalTo(this.pe, options);
     }
 
     /**
      * Sort given array of points from segment start to end, assuming all points lay on the segment
      * @param pts - array of points
+     * @param options - comparison options, see {@link ToleranceOptions}
      * @returns new array sorted
      */
-    sortPoints(pts: Point[]): Point[] {
+    sortPoints(pts: Point[], options?: ToleranceOptions): Point[] {
         // All points of a zero-length segment coincide, and no line passes through it
-        if (this.isZeroLength()) return pts.slice();
-        const line = new Line(this.start, this.end);
+        if (this.isZeroLength(options)) return pts.slice();
+        const line = new Line(this.start, this.end, options);
         return line.sortPoints(pts);
     }
 

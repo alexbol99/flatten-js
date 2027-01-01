@@ -175,8 +175,8 @@
     "rotate(pi/6)": {"pc":{"x":0,"y":0,"name":"point"},"r":3,"startAngle":0.5235987755982987,"endAngle":6.8067840827778845,"counterClockwise":true,"name":"arc"},
     "rotate(pi/3,center 2,3)": {"pc":{"x":3.598076211353316,"y":-0.23205080756887764,"name":"point"},"r":3,"startAngle":1.0471975511965979,"endAngle":7.330382858376184,"counterClockwise":true,"name":"arc"},
     "scale(2,2)": {"pc":{"x":0,"y":0,"name":"point"},"r":6,"startAngle":0,"endAngle":6.283185307179586,"counterClockwise":true,"name":"arc"},
-    "scale(2,0.5)": {"pc":{"x":0,"y":0,"name":"point"},"r":6,"startAngle":0,"endAngle":6.283185307179586,"counterClockwise":true,"name":"arc"},
-    "mirror(x)": {"pc":{"x":0,"y":0,"name":"point"},"r":3,"startAngle":3.141592653589793,"endAngle":9.42477796076938,"counterClockwise":true,"name":"arc"}
+    "scale(2,0.5)": {"$error":"Operation is not supported","type":"Error"},
+    "mirror(x)": {"pc":{"x":0,"y":0,"name":"point"},"r":3,"startAngle":3.141592653589793,"endAngle":9.42477796076938,"counterClockwise":false,"name":"arc"}
    },
    "contains": {
     "2,0": false,
@@ -216,10 +216,10 @@
    "svg": "\n<circle cx=\"0\" cy=\"0\" r=\"3\"\n                fill=\"none\" stroke=\"black\"  />",
    "transform": {
     "translate(10,-5)": {"pc":{"x":10,"y":-5,"name":"point"},"r":3,"startAngle":0,"endAngle":6.283185307179586,"counterClockwise":false,"name":"arc"},
-    "rotate(pi/6)": {"pc":{"x":0,"y":0,"name":"point"},"r":3,"startAngle":0.5235987755982987,"endAngle":6.8067840827778845,"counterClockwise":true,"name":"arc"},
-    "rotate(pi/3,center 2,3)": {"pc":{"x":3.598076211353316,"y":-0.23205080756887764,"name":"point"},"r":3,"startAngle":1.0471975511965979,"endAngle":7.330382858376184,"counterClockwise":true,"name":"arc"},
+    "rotate(pi/6)": {"pc":{"x":0,"y":0,"name":"point"},"r":3,"startAngle":0.5235987755982987,"endAngle":6.8067840827778845,"counterClockwise":false,"name":"arc"},
+    "rotate(pi/3,center 2,3)": {"pc":{"x":3.598076211353316,"y":-0.23205080756887764,"name":"point"},"r":3,"startAngle":1.0471975511965979,"endAngle":7.330382858376184,"counterClockwise":false,"name":"arc"},
     "scale(2,2)": {"pc":{"x":0,"y":0,"name":"point"},"r":6,"startAngle":0,"endAngle":6.283185307179586,"counterClockwise":false,"name":"arc"},
-    "scale(2,0.5)": {"pc":{"x":0,"y":0,"name":"point"},"r":6,"startAngle":0,"endAngle":6.283185307179586,"counterClockwise":false,"name":"arc"},
+    "scale(2,0.5)": {"$error":"Operation is not supported","type":"Error"},
     "mirror(x)": {"pc":{"x":0,"y":0,"name":"point"},"r":3,"startAngle":3.141592653589793,"endAngle":9.42477796076938,"counterClockwise":true,"name":"arc"}
    },
    "contains": {
@@ -259,8 +259,8 @@
     "translate(10,-5)": {"pc":{"x":10,"y":-5,"name":"point"},"r":3,"name":"circle"},
     "rotate(pi/6)": {"pc":{"x":0,"y":0,"name":"point"},"r":3,"name":"circle"},
     "rotate(pi/3,center 2,3)": {"pc":{"x":3.598076211353316,"y":-0.23205080756887764,"name":"point"},"r":3,"name":"circle"},
-    "scale(2,2)": {"pc":{"x":0,"y":0,"name":"point"},"r":3,"name":"circle"},
-    "scale(2,0.5)": {"pc":{"x":0,"y":0,"name":"point"},"r":3,"name":"circle"},
+    "scale(2,2)": {"pc":{"x":0,"y":0,"name":"point"},"r":6,"name":"circle"},
+    "scale(2,0.5)": {"$error":"Operation is not supported","type":"Error"},
     "mirror(x)": {"pc":{"x":0,"y":0,"name":"point"},"r":3,"name":"circle"}
    },
    "contains": {
@@ -293,8 +293,8 @@
     "translate(10,-5)": {"pc":{"x":15,"y":-5,"name":"point"},"r":2,"name":"circle"},
     "rotate(pi/6)": {"pc":{"x":4.330127018922194,"y":2.4999999999999996,"name":"point"},"r":2,"name":"circle"},
     "rotate(pi/3,center 2,3)": {"pc":{"x":6.098076211353316,"y":4.098076211353315,"name":"point"},"r":2,"name":"circle"},
-    "scale(2,2)": {"pc":{"x":10,"y":0,"name":"point"},"r":2,"name":"circle"},
-    "scale(2,0.5)": {"pc":{"x":10,"y":0,"name":"point"},"r":2,"name":"circle"},
+    "scale(2,2)": {"pc":{"x":10,"y":0,"name":"point"},"r":4,"name":"circle"},
+    "scale(2,0.5)": {"$error":"Operation is not supported","type":"Error"},
     "mirror(x)": {"pc":{"x":-5,"y":0,"name":"point"},"r":2,"name":"circle"}
    },
    "contains": {
@@ -888,7 +888,7 @@
     "rotate(pi/6)": {"type":"polygon","json":[[{"pc":{"x":0.7320508075688775,"y":2.732050807568877,"name":"point"},"r":2,"startAngle":3.6651914291880914,"endAngle":9.948376736367678,"counterClockwise":true,"name":"arc"}]]},
     "rotate(pi/3,center 2,3)": {"type":"polygon","json":[[{"pc":{"x":2.8660254037844393,"y":2.5,"name":"point"},"r":2.0000000000000004,"startAngle":4.1887902047863905,"endAngle":10.471975511965976,"counterClockwise":true,"name":"arc"}]]},
     "scale(2,2)": {"type":"polygon","json":[[{"pc":{"x":4,"y":4,"name":"point"},"r":4,"startAngle":3.141592653589793,"endAngle":9.42477796076938,"counterClockwise":true,"name":"arc"}]]},
-    "scale(2,0.5)": {"type":"polygon","json":[[{"pc":{"x":4,"y":1,"name":"point"},"r":4,"startAngle":3.141592653589793,"endAngle":9.42477796076938,"counterClockwise":true,"name":"arc"}]]},
+    "scale(2,0.5)": {"$error":"Operation is not supported","type":"Error"},
     "mirror(x)": {"type":"polygon","json":[[{"pc":{"x":-2,"y":2,"name":"point"},"r":2,"startAngle":2.220446049250313e-16,"endAngle":6.283185307179586,"counterClockwise":false,"name":"arc"}]]}
    },
    "contains": {

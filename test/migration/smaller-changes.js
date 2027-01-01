@@ -27,6 +27,15 @@ describe('#Migration: SVG output', function () {
         expect(old).to.contain('stroke="black"');
         expect(now).to.not.contain('stroke');
     });
+    it('point.svg() writes the radius once', function () {
+        const [old, now] = both(F => new F.Point(0, 0).svg({r: 5}).match(/ r="5"/g).length);
+        expect([old, now]).to.deep.equal([2, 1]);
+    });
+    it('ray.svg(box) draws a ray that starts outside the box', function () {
+        const [old, now] = both(F => new F.Ray(new F.Point(-5, 1), new F.Vector(0, 1)).svg(new F.Box(0, 0, 4, 4)));
+        expect(old).to.equal('');
+        expect(now).to.contain('x1="0" y1="1" x2="4" y2="1"');
+    });
     it('other output is the same', function () {
         const [old, now] = both(F => new F.Circle(new F.Point(1, 2), 3).svg({id: 'c', className: 'k', fill: 'red'}));
         expect(now).to.equal(old);
@@ -81,6 +90,31 @@ describe('#Migration: smaller changes', function () {
         expect(contains(F => new F.Line())).to.deep.equal([undefined, false]);
         expect(contains(F => new F.Circle(new F.Point(2, 0), 3))).to.deep.equal([false, true]);
         expect(contains(F => new F.Arc(new F.Point(0, 0), 5, 0, 1, true))).to.deep.equal([false, true]);
+    });
+    it('circle.transform() scales the radius, an uneven scale throws', function () {
+        const transform = (F, sx, sy) => new F.Circle(new F.Point(0, 0), 1).transform(new F.Matrix().scale(sx, sy));
+        expect(transform(Flatten1x, 2, 2).r).to.equal(1);
+        expect(transform(Flatten2, 2, 2).r).to.equal(2);
+        expect(transform(Flatten1x, 2, 3).r).to.equal(1);
+        expect(() => transform(Flatten2, 2, 3)).to.throw(Errors.OPERATION_IS_NOT_SUPPORTED.message);
+    });
+    it('arc.sortPoints() sorts from the start of the arc', function () {
+        const [old, now] = both(F => {
+            const arc = new F.Arc(new F.Point(0, 0), 1, 1, 0, false);
+            return arc.sortPoints([arc.end, arc.middle(), arc.start])[0].equalTo(arc.start);
+        });
+        expect([old, now]).to.deep.equal([false, true]);
+    });
+    it('a polygon that touches itself at a point is valid', function () {
+        const bowTie = [
+            [0, 0],
+            [2, 2],
+            [4, 0],
+            [4, 4],
+            [2, 2],
+            [0, 4]
+        ];
+        expect(both(F => new F.Polygon(bowTie).isValid())).to.deep.equal([false, true]);
     });
     it('normalize() of a very short vector', function () {
         expect(() => new Flatten1x.Vector(1e-8, 0).normalize()).to.throw('Zero division');

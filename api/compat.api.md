@@ -9,7 +9,7 @@ import type { IntervalLike } from '@flatten-js/interval-tree';
 import IntervalTree from '@flatten-js/interval-tree';
 
 // @public (undocumented)
-function addToIntPoints<E extends MultilineEdge>(edge: E, pt: Point, int_points: IntersectionPoint<E>[]): void;
+function addToIntPoints<E extends MultilineEdge>(edge: E, pt: Point, int_points: IntersectionPoint<E>[], options?: ToleranceOptions): void;
 
 // @public
 export interface AffineMatrix2D {
@@ -48,13 +48,13 @@ export class Arc extends Shape {
     get center(): Point;
     chordHeight(): number;
     clone(): this;
-    contains(pt: Point): boolean;
+    contains(pt: Point, options?: ToleranceOptions): boolean;
     counterClockwise: boolean;
     create(pc: Point, r: number, startAngle: number, endAngle: number, counterClockwise: boolean): this;
-    distanceTo(shape: AnyShape | PlanarSet): DistanceResult;
+    distanceTo(shape: AnyShape | PlanarSet, options?: ToleranceOptions): DistanceResult;
     get end(): Point;
     endAngle: number;
-    intersect(shape: AnyShape): Point[];
+    intersect(shape: AnyShape, options?: ToleranceOptions): Point[];
     get length(): number;
     middle(): Point;
     // (undocumented)
@@ -63,8 +63,8 @@ export class Arc extends Shape {
     pointAtLength(length: number): Point | null;
     r: number;
     reverse(): this;
-    sortPoints(pts: Point[]): Point[];
-    split(pt: Point): [this | null, this | null];
+    sortPoints(pts: Point[], options?: ToleranceOptions): Point[];
+    split(pt: Point, options?: ToleranceOptions): [this | null, this | null];
     get start(): Point;
     startAngle: number;
     svg(attrs?: SVGAttributes): string;
@@ -83,13 +83,13 @@ export const arc: {
 };
 
 // @public
-function arc2arc(arc1: Arc, arc2: Arc): DistanceResult;
+function arc2arc(arc1: Arc, arc2: Arc, options?: ToleranceOptions): DistanceResult;
 
 // @public
-function arc2circle(arc: Arc, circle2: Circle): DistanceResult;
+function arc2circle(arc: Arc, circle2: Circle, options?: ToleranceOptions): DistanceResult;
 
 // @public
-function arc2line(arc: Arc, line: Line): DistanceResult;
+function arc2line(arc: Arc, line: Line, options?: ToleranceOptions): DistanceResult;
 
 declare namespace BooleanOperations {
     export {
@@ -157,9 +157,9 @@ class Box_2 extends Box {
     // (undocumented)
     clone(): this;
     // (undocumented)
-    contains(shape: AnyShape | Box | PointLike): boolean;
+    contains(shape: AnyShape | Box | PointLike, options?: ToleranceOptions): boolean;
     // (undocumented)
-    distanceTo(shape: AnyShape): DistanceResult;
+    distanceTo(shape: AnyShape, options?: ToleranceOptions): DistanceResult;
     // (undocumented)
     extend(extension: number): this;
     // (undocumented)
@@ -195,10 +195,10 @@ export interface BoxLike {
 }
 
 // @public (undocumented)
-function calculateInclusionFlags(int_points: IntersectionPoint<MultilineEdge>[], polygon: Polygon): void;
+function calculateInclusionFlags(int_points: IntersectionPoint<MultilineEdge>[], polygon: Polygon, options?: ToleranceOptions): void;
 
 // @public
-function calculateIntersections(polygon1: Polygon, polygon2: Polygon): [Point[], Point[]];
+function calculateIntersections(polygon1: Polygon, polygon2: Polygon, options?: ToleranceOptions): [Point[], Point[]];
 
 // @public
 export const CCW = true;
@@ -210,10 +210,10 @@ export class Circle extends Shape {
     get box(): Box;
     get center(): Point;
     clone(): this;
-    contains(shape: AnyShape): boolean;
+    contains(shape: AnyShape, options?: ToleranceOptions): boolean;
     create(pc: Point, r: number): this;
-    distanceTo(shape: AnyShape | PlanarSet): DistanceResult;
-    intersect(shape: AnyShape): Point[];
+    distanceTo(shape: AnyShape | PlanarSet, options?: ToleranceOptions): DistanceResult;
+    intersect(shape: AnyShape, options?: ToleranceOptions): Point[];
     // (undocumented)
     get name(): 'circle';
     pc: Point;
@@ -231,10 +231,10 @@ export const circle: {
 };
 
 // @public
-function circle2circle(circle1: Circle, circle2: Circle): DistanceResult;
+function circle2circle(circle1: Circle, circle2: Circle, options?: ToleranceOptions): DistanceResult;
 
 // @public
-function circle2line(circle: Circle, line: Line): DistanceResult;
+function circle2line(circle: Circle, line: Line, options?: ToleranceOptions): DistanceResult;
 
 // Warning: (ae-forgotten-export) The symbol "AnyLinkedListElement" needs to be exported by the entry point index.d.ts
 //
@@ -272,16 +272,16 @@ declare namespace Compat1x {
 export type ConstructorEdgeShape = Point | Segment | Arc;
 
 // @public
-function contain(shape1: AnyShape, shape2: AnyShape): boolean;
+function contain(shape1: AnyShape, shape2: AnyShape, options?: ToleranceOptions): boolean;
 
 // @public (undocumented)
 export const CONTAINS = 3;
 
 // @public
-function cover(shape1: AnyShape, shape2: AnyShape): boolean;
+function cover(shape1: AnyShape, shape2: AnyShape, options?: ToleranceOptions): boolean;
 
 // @public
-function covered(shape1: AnyShape, shape2: AnyShape): boolean;
+function covered(shape1: AnyShape, shape2: AnyShape, options?: ToleranceOptions): boolean;
 
 declare namespace curves {
     export {
@@ -358,7 +358,7 @@ DE9IMElement
 ];
 
 // @public
-function disjoint(shape1: AnyShape, shape2: AnyShape): boolean;
+function disjoint(shape1: AnyShape, shape2: AnyShape, options?: ToleranceOptions): boolean;
 
 // @public
 export class Distance {
@@ -415,20 +415,20 @@ export class Distance {
 }
 
 // @public (undocumented)
-function distance(shape1: AnyShape, shape2: AnyShape): DistanceResult;
+function distance(shape1: AnyShape, shape2: AnyShape, options?: ToleranceOptions): DistanceResult;
 
 // @public
 export type DistanceResult = [dist: number, shortestSegment: Segment];
 
 // @public (undocumented)
-function distanceToArray(shape1: AnyShape, shapes: Iterable<AnyShape>): DistanceResult;
+function distanceToArray(shape1: AnyShape, shapes: Iterable<AnyShape>, options?: ToleranceOptions): DistanceResult;
 
 // @public
 export class Edge<S extends MultilineEdgeShape = EdgeShape> {
     constructor(shape: S);
     readonly arc_length: number;
     get box(): Box;
-    contains(pt: Point): boolean;
+    contains(pt: Point, options?: ToleranceOptions): boolean;
     get end(): S['end'];
     face: Face | undefined;
     // (undocumented)
@@ -476,13 +476,13 @@ export type EdgeShape = Segment | Arc;
 export const END_VERTEX = 2;
 
 // @public
-function EQ(x: number, y: number): boolean;
+function EQ(x: number, y: number, options?: ToleranceOptions): boolean;
 
 // @public
-function EQ_0(x: number): boolean;
+function EQ_0(x: number, options?: ToleranceOptions): boolean;
 
 // @public
-function equal(shape1: AnyShape, shape2: AnyShape): boolean;
+function equal(shape1: AnyShape, shape2: AnyShape, options?: ToleranceOptions): boolean;
 
 // @public
 export class Errors {
@@ -512,12 +512,12 @@ export class Face extends CircularLinkedList<PolygonEdge_2> {
     area(): number;
     get box(): Box;
     get edges(): PolygonEdge_2[];
-    findEdgeByPoint(pt: Point): PolygonEdge_2 | undefined;
+    findEdgeByPoint(pt: Point, options?: ToleranceOptions): PolygonEdge_2 | undefined;
     first: PolygonEdge_2;
     insert(newEdge: Edge, edgeBefore?: Edge | null): this;
-    isSimple(edges: PlanarSet<PolygonEdge_2>): boolean;
+    isSimple(edges: PlanarSet<PolygonEdge_2>, options?: ToleranceOptions): boolean;
     last: PolygonEdge_2;
-    orientation(): Orientation;
+    orientation(options?: ToleranceOptions): Orientation;
     get perimeter(): number;
     pointAtLength(length: number): Point | null;
     remove(edge: PolygonEdge_2): this;
@@ -535,7 +535,7 @@ export class Face extends CircularLinkedList<PolygonEdge_2> {
 type FaceArgs = [loop: LoopOfShapes | Face | Circle | Box | Rect] | [first: Edge, last: Edge];
 
 // @public (undocumented)
-function filterDuplicatedIntersections<E1 extends MultilineEdge, E2 extends MultilineEdge>(intersections: Intersections<E1, E2>): void;
+function filterDuplicatedIntersections<E1 extends MultilineEdge, E2 extends MultilineEdge>(intersections: Intersections<E1, E2>, options?: ToleranceOptions): void;
 
 // @public (undocumented)
 const Flatten: {
@@ -608,7 +608,7 @@ const Flatten: {
         (pt1: Point, pt2: Point): Line;
         (line: Line): Line;
     };
-    ray: (pt?: Point | undefined, norm?: Vector | undefined) => Ray;
+    ray: (ray: Ray) => Ray;
     circle: {
         (pc?: Point, r?: number): Circle;
         (circle: Circle): Circle;
@@ -724,16 +724,16 @@ namespace Flatten {
 export default Flatten;
 
 // @public
-function GE(x: number, y: number): boolean;
+function GE(x: number, y: number, options?: ToleranceOptions): boolean;
 
 // @public (undocumented)
 function getSortedArray<E extends MultilineEdge>(int_points: IntersectionPoint<E>[]): IntersectionPoint<E>[];
 
 // @public
-function getTolerance(): number;
+function getTolerance(options?: ToleranceOptions): number;
 
 // @public
-function GT(x: number, y: number): boolean;
+function GT(x: number, y: number, options?: ToleranceOptions): boolean;
 
 // @public
 export type Inclusion = typeof INSIDE | typeof OUTSIDE | typeof BOUNDARY;
@@ -742,7 +742,7 @@ export type Inclusion = typeof INSIDE | typeof OUTSIDE | typeof BOUNDARY;
 function initializeInclusionFlags(int_points: IntersectionPoint<MultilineEdge>[]): void;
 
 // @public
-function innerClip(polygon1: Polygon, polygon2: Polygon): [EdgeShape[], EdgeShape[]];
+function innerClip(polygon1: Polygon, polygon2: Polygon, options?: ToleranceOptions): [EdgeShape[], EdgeShape[]];
 
 // @public (undocumented)
 function insertBetweenIntPoints(int_point1: IntersectionPoint<PolygonEdge_2>, int_point2: IntersectionPoint<PolygonEdge_2>, new_edges: PolygonEdge_2[]): void;
@@ -751,16 +751,16 @@ function insertBetweenIntPoints(int_point1: IntersectionPoint<PolygonEdge_2>, in
 export const INSIDE = 1;
 
 // @public
-function inside(shape1: AnyShape, shape2: AnyShape): boolean;
+function inside(shape1: AnyShape, shape2: AnyShape, options?: ToleranceOptions): boolean;
 
 // @public (undocumented)
 export const INTERLACE = 4;
 
 // @public
-function intersect(polygon1: Polygon, polygon2: Polygon): Polygon;
+function intersect(polygon1: Polygon, polygon2: Polygon, options?: ToleranceOptions): Polygon;
 
 // @public
-function intersect_2(shape1: AnyShape, shape2: AnyShape): boolean;
+function intersect_2(shape1: AnyShape, shape2: AnyShape, options?: ToleranceOptions): boolean;
 
 // @public
 export interface IntersectionPoint<E extends MultilineEdge = MultilineEdge> {
@@ -792,21 +792,21 @@ export interface Intersections<E1 extends MultilineEdge = MultilineEdge, E2 exte
 export type Interval = Interval_2;
 
 // @public (undocumented)
-function intPointsPoolCount(int_points: IntersectionPoint<MultilineEdge>[], cur_int_point_num: number, cur_face: Face | undefined): number;
+function intPointsPoolCount(int_points: IntersectionPoint<MultilineEdge>[], cur_int_point_num: number, cur_face: Face | undefined, options?: ToleranceOptions): number;
 
 // @public
 export class Inversion {
     constructor(inversion_circle: Circle);
     circle: Circle;
-    inverse(shape: Point): Point;
+    inverse(shape: Point, options?: ToleranceOptions): Point;
     // (undocumented)
-    inverse(shape: Line | Circle): Line | Circle;
+    inverse(shape: Line | Circle, options?: ToleranceOptions): Line | Circle;
     // (undocumented)
-    static inverseCircle(inversion_circle: Circle, circle: Circle): Line | Circle;
+    static inverseCircle(inversion_circle: Circle, circle: Circle, options?: ToleranceOptions): Line | Circle;
     // (undocumented)
-    static inverseLine(inversion_circle: Circle, line: Line): Line | Circle;
+    static inverseLine(inversion_circle: Circle, line: Line, options?: ToleranceOptions): Line | Circle;
     // (undocumented)
-    static inversePoint(inversion_circle: Circle, point: Point): Point;
+    static inversePoint(inversion_circle: Circle, point: Point, options?: ToleranceOptions): Point;
     // (undocumented)
     get inversion_circle(): Circle;
 }
@@ -868,7 +868,7 @@ export function isWktString(str: string): boolean;
 type Kept<T, AnyC, C> = T extends AnyC ? T : C extends T ? C : never;
 
 // @public
-function LE(x: number, y: number): boolean;
+function LE(x: number, y: number, options?: ToleranceOptions): boolean;
 
 declare namespace lin {
     export {
@@ -894,24 +894,24 @@ export class Line extends Shape {
     constructor(line: Line);
     get box(): Box;
     clone(): this;
-    contains(pt: Point): boolean;
+    contains(pt: Point, options?: ToleranceOptions): boolean;
     coord(pt: PointLike): number;
     create(pt: Point, norm: Vector): this;
-    distanceTo(shape: AnyShape): DistanceResult;
+    distanceTo(shape: AnyShape, options?: ToleranceOptions): DistanceResult;
     get end(): undefined;
-    incidentTo(other_line: Line): boolean;
-    intersect(shape: AnyShape): Point[];
+    incidentTo(other_line: Line, options?: ToleranceOptions): boolean;
+    intersect(shape: AnyShape, options?: ToleranceOptions): Point[];
     get length(): number;
     get middle(): undefined;
     // (undocumented)
     get name(): 'line';
     norm: Vector;
-    parallelTo(other_line: Line): boolean;
+    parallelTo(other_line: Line, options?: ToleranceOptions): boolean;
     pt: Point;
     rotate(angle: number, center?: PointLike): this;
     get slope(): number;
     sortPoints(pts: Point[]): Point[];
-    split(pt: Point | Point[]): Array<Ray | Segment | this>;
+    split(pt: Point | Point[], options?: ToleranceOptions): Array<Ray | Segment | this>;
     get standard(): [A: number, B: number, C: number];
     // (undocumented)
     get start(): undefined;
@@ -957,7 +957,7 @@ export interface LinkedListElement<T> {
 export type LoopOfShapes = Array<Point | NumericPair | Segment | Arc | ShapeJSON>;
 
 // @public
-function LT(x: number, y: number): boolean;
+function LT(x: number, y: number, options?: ToleranceOptions): boolean;
 
 declare namespace Main {
     export {
@@ -1018,6 +1018,7 @@ declare namespace Main {
         AnyShape,
         DistanceResult,
         PointLike,
+        ToleranceOptions,
         IntersectionPoint,
         Intersections,
         Shape,
@@ -1065,7 +1066,7 @@ export class Matrix {
     create(a: number, b: number, c: number, d: number, tx: number, ty: number): this;
     // (undocumented)
     d: number;
-    equalTo(matrix: Matrix): boolean;
+    equalTo(matrix: Matrix, options?: ToleranceOptions): boolean;
     fromMatrix3x3(matrix3x3: AffineMatrix3x3): this;
     multiply(other_matrix: Matrix): this;
     rotate(angle: number, centerX?: number, centerY?: number): this;
@@ -1093,26 +1094,27 @@ export class Multiline<S extends MultilineEdgeShape = MultilineEdgeShape> extend
     constructor(shapes?: []);
     constructor(shapes: (S & EdgeShape)[]);
     constructor(shapes: MultilineEdgeShape extends S ? MultilineEdgeShape[] : never);
-    addVertex(pt: Point, edge: Edge<S>): Edge<S> | undefined;
+    constructor(shapes: MultilineEdgeShape extends S ? ShapeJSON[] : never);
+    addVertex(pt: Point, edge: Edge<S>, options?: ToleranceOptions): Edge<S> | undefined;
     adopt<T>(shape: T): T;
     get box(): Box;
-    clip(polygon: Polygon): this[];
+    clip(polygon: Polygon, options?: ToleranceOptions): this[];
     clone(): this;
-    contains(shape: AnyShape): boolean;
+    contains(shape: AnyShape, options?: ToleranceOptions): boolean;
     create(shapes: MultilineEdgeShape[]): this;
-    distanceTo(shape: AnyShape): DistanceResult;
+    distanceTo(shape: AnyShape, options?: ToleranceOptions): DistanceResult;
     dpath(box?: Box | Rect): string;
     get edges(): Edge<S>[];
-    findEdgeByPoint(pt: Point): Edge<S> | undefined;
-    intersect(shape: AnyShape): Point[];
+    findEdgeByPoint(pt: Point, options?: ToleranceOptions): Edge<S> | undefined;
+    intersect(shape: AnyShape, options?: ToleranceOptions): Point[];
     isInfinite: boolean;
     get length(): number;
     get name(): 'multiline';
     pointAtLength(length: number): Point | null;
     rotate(angle?: number, center?: PointLike): this;
-    split(ip: Point): [this | null, this | null] | [];
+    split(ip: Point, options?: ToleranceOptions): [this | null, this | null] | [];
     // (undocumented)
-    split(ip: Point[]): this;
+    split(ip: Point[], options?: ToleranceOptions): this;
     svg(attrs?: SVGAttributes): string;
     // (undocumented)
     svg(box: Box | Rect, attrs?: SVGAttributes): string;
@@ -1132,7 +1134,7 @@ export const multiline: {
 };
 
 // @public
-function multiline2multiline(multiline1: EdgeIterable, multiline2: EdgeIterable): DistanceResult;
+function multiline2multiline(multiline1: EdgeIterable, multiline2: EdgeIterable, options?: ToleranceOptions): DistanceResult;
 
 // @public
 export type MultilineEdge = Edge<MultilineEdgeShape>;
@@ -1168,7 +1170,7 @@ export const ORIENTATION: {
 export type Orientation = (typeof ORIENTATION)[keyof typeof ORIENTATION];
 
 // @public
-function outerClip(polygon1: Polygon, polygon2: Polygon): EdgeShape[];
+function outerClip(polygon1: Polygon, polygon2: Polygon, options?: ToleranceOptions): EdgeShape[];
 
 // @public (undocumented)
 export const OUTSIDE = 0;
@@ -1194,7 +1196,7 @@ export class PlanarSet<T extends PlanarSetShape = PlanarSetShape> extends Set<T>
     add(entry: T | PlanarSetKeyedEntry<T>): this;
     clear(): void;
     delete(entry: T | PlanarSetKeyedEntry<T>): boolean;
-    hit(point: Point): T[];
+    hit(point: Point, options?: ToleranceOptions): T[];
     readonly index: IntervalTree<T, Box>;
     search(box: Box): T[];
     svg(): string;
@@ -1229,14 +1231,14 @@ export class Point extends Shape {
     get box(): Box;
     clone(): this;
     create(x: number, y: number): this;
-    distanceTo(shape: AnyShape | PlanarSet): DistanceResult;
-    equalTo(pt: PointLike): boolean;
-    leftTo(line: Line): boolean;
-    lessThan(pt: PointLike): boolean;
+    distanceTo(shape: AnyShape | PlanarSet, options?: ToleranceOptions): DistanceResult;
+    equalTo(pt: PointLike, options?: ToleranceOptions): boolean;
+    leftTo(line: Line, options?: ToleranceOptions): boolean;
+    lessThan(pt: PointLike, options?: ToleranceOptions): boolean;
     // (undocumented)
     get name(): 'point';
-    on(shape: AnyShape | Point): boolean;
-    projectionOn(line: Line): this;
+    on(shape: AnyShape | Point, options?: ToleranceOptions): boolean;
+    projectionOn(line: Line, options?: ToleranceOptions): this;
     svg(attrs?: SVGAttributes): string;
     transform(m: Matrix): this;
     // (undocumented)
@@ -1253,25 +1255,25 @@ export const point: {
 };
 
 // @public
-function point2arc(pt: Point, arc: Arc): DistanceResult;
+function point2arc(pt: Point, arc: Arc, options?: ToleranceOptions): DistanceResult;
 
 // @public
-function point2circle(pt: Point, circle: Circle): DistanceResult;
+function point2circle(pt: Point, circle: Circle, options?: ToleranceOptions): DistanceResult;
 
 // @public
-function point2edge(pt: Point, edge: Edge): DistanceResult;
+function point2edge(pt: Point, edge: Edge, options?: ToleranceOptions): DistanceResult;
 
 // @public
-function point2line(pt: Point, line: Line): DistanceResult;
+function point2line(pt: Point, line: Line, options?: ToleranceOptions): DistanceResult;
 
 // @public
-function point2point(pt1: Point, pt2: Point): DistanceResult;
+function point2point(pt1: Point, pt2: Point, options?: ToleranceOptions): DistanceResult;
 
 // @public
-function point2polygon(point: Point, polygon: Polygon): DistanceResult;
+function point2polygon(point: Point, polygon: Polygon, options?: ToleranceOptions): DistanceResult;
 
 // @public
-function point2segment(pt: Point, segment: Segment): DistanceResult;
+function point2segment(pt: Point, segment: Segment, options?: ToleranceOptions): DistanceResult;
 
 // @public
 export interface PointLike {
@@ -1294,32 +1296,32 @@ declare namespace poly {
 export class Polygon {
     constructor(loops?: LoopOfShapes | MultiLoopOfShapes | Circle | Box | Rect);
     addFace(...args: FaceArgs): Face;
-    addVertex(pt: Point, edge: PolygonEdge_2): PolygonEdge_2;
+    addVertex(pt: Point, edge: PolygonEdge_2, options?: ToleranceOptions): PolygonEdge_2;
     adopt<T>(shape: T): T;
     area(): number;
     get box(): Box;
     clone(): this;
-    contains(shape: AnyShape): boolean;
+    contains(shape: AnyShape, options?: ToleranceOptions): boolean;
     create(): this;
-    cut(multiline: Multiline): this;
-    cutWithLine(line: Line): this;
+    cut(multiline: Multiline, options?: ToleranceOptions): this;
+    cutWithLine(line: Line, options?: ToleranceOptions): this;
     deleteFace(face: Face): boolean;
-    distanceTo(shape: AnyShape): DistanceResult;
+    distanceTo(shape: AnyShape, options?: ToleranceOptions): DistanceResult;
     dpath(): string;
     edges: PlanarSet<PolygonEdge_2>;
     faces: PlanarSet<Face>;
-    findEdgeByPoint(pt: Point): PolygonEdge_2 | undefined;
-    intersect(shape: AnyShape): Point[];
+    findEdgeByPoint(pt: Point, options?: ToleranceOptions): PolygonEdge_2 | undefined;
+    intersect(shape: AnyShape, options?: ToleranceOptions): Point[];
     isEmpty(): boolean;
-    isMultiPolygon(): boolean;
-    isOuter(face: Face): boolean;
-    isValid(): boolean;
+    isMultiPolygon(options?: ToleranceOptions): boolean;
+    isOuter(face: Face, options?: ToleranceOptions): boolean;
+    isValid(options?: ToleranceOptions): boolean;
     get name(): 'polygon';
-    orientation(): Orientation;
+    orientation(options?: ToleranceOptions): Orientation;
     reverse(): this;
     rotate(angle?: number, center?: PointLike): this;
     scale(sx: number, sy: number): this;
-    splitToIslands(): this[];
+    splitToIslands(options?: ToleranceOptions): this[];
     svg(attrs?: SVGAttributes): string;
     toArray(): this[];
     toJSON(): ShapeJSON[][];
@@ -1332,7 +1334,7 @@ export class Polygon {
 export const polygon: (...args: ConstructorParameters<typeof Polygon>) => Polygon;
 
 // @public
-function polygon2polygon(polygon1: Polygon, polygon2: Polygon): DistanceResult;
+function polygon2polygon(polygon1: Polygon, polygon2: Polygon, options?: ToleranceOptions): DistanceResult;
 
 // @public @deprecated
 export type PolygonEdge = Edge<EdgeShape>;
@@ -1350,13 +1352,14 @@ interface PolygonEdge_2 extends Edge<EdgeShape> {
 // @public
 export class Ray extends Shape {
     constructor(pt?: Point, norm?: Vector);
+    constructor(ray: Ray);
     get box(): Box;
     clone(): this;
-    contains(pt: Point): boolean;
+    contains(pt: Point, options?: ToleranceOptions): boolean;
     coord(pt: PointLike): number;
     create(pt: Point, norm: Vector): this;
     get end(): undefined;
-    intersect(shape: AnyShape): Point[];
+    intersect(shape: AnyShape, options?: ToleranceOptions): Point[];
     get length(): number;
     // (undocumented)
     get name(): 'ray';
@@ -1364,7 +1367,7 @@ export class Ray extends Shape {
     pt: Point;
     rotate(angle: number, center?: PointLike): this;
     get slope(): number;
-    split(pt: Point): [] | [this] | [Segment, this];
+    split(pt: Point, options?: ToleranceOptions): [] | [this] | [Segment, this];
     get start(): Point;
     svg(box: BoxLike, attrs?: SVGAttributes): string;
     transform(m: Matrix): this;
@@ -1374,7 +1377,7 @@ export class Ray extends Shape {
 export const ray: (...args: ConstructorParameters<typeof Ray>) => Ray;
 
 // @public
-export function ray_shoot(polygon: Polygon, point: Point): Inclusion;
+export function ray_shoot(polygon: Polygon, point: Point, options?: ToleranceOptions): Inclusion;
 
 // Warning: (ae-forgotten-export) The symbol "Rect_base" needs to be exported by the entry point index.d.ts
 //
@@ -1397,11 +1400,11 @@ export class Rect extends Rect_base {
     get box(): Box;
     get center(): Point;
     clone(): this;
-    contains(shape: AnyShape | Box): boolean;
+    contains(shape: AnyShape | Box, options?: ToleranceOptions): boolean;
     create(x: number, y: number, width: number, height: number): this;
-    distanceTo(shape: AnyShape | PlanarSet): DistanceResult;
+    distanceTo(shape: AnyShape | PlanarSet, options?: ToleranceOptions): DistanceResult;
     height: number;
-    intersect(shape: AnyShape): Point[];
+    intersect(shape: AnyShape, options?: ToleranceOptions): Point[];
     // (undocumented)
     get name(): 'rect';
     rotate(angle?: number, center?: PointLike | undefined): Polygon;
@@ -1426,7 +1429,7 @@ export class Rect extends Rect_base {
 const Rect_base: typeof ShapeWithoutRotate;
 
 // @public
-function relate(shape1: AnyShape, shape2: AnyShape): DE9IM;
+function relate(shape1: AnyShape, shape2: AnyShape, options?: ToleranceOptions): DE9IM;
 
 declare namespace Relations {
     export {
@@ -1454,13 +1457,13 @@ export class Segment extends Shape {
     constructor(seg: Segment);
     get box(): Box;
     clone(): this;
-    contains(pt: Point): boolean;
+    contains(pt: Point, options?: ToleranceOptions): boolean;
     create(start: Point, end: Point): this;
-    distanceTo(shape: AnyShape | PlanarSet): DistanceResult;
+    distanceTo(shape: AnyShape | PlanarSet, options?: ToleranceOptions): DistanceResult;
     get end(): Point;
-    equalTo(seg: Segment): boolean;
-    intersect(shape: AnyShape): Point[];
-    isZeroLength(): boolean;
+    equalTo(seg: Segment, options?: ToleranceOptions): boolean;
+    intersect(shape: AnyShape, options?: ToleranceOptions): Point[];
+    isZeroLength(options?: ToleranceOptions): boolean;
     get length(): number;
     middle(): Point;
     // (undocumented)
@@ -1470,8 +1473,8 @@ export class Segment extends Shape {
     ps: Point;
     reverse(): this;
     get slope(): number;
-    sortPoints(pts: Point[]): Point[];
-    split(pt: Point): [this | null, this | null];
+    sortPoints(pts: Point[], options?: ToleranceOptions): Point[];
+    split(pt: Point, options?: ToleranceOptions): [this | null, this | null];
     get start(): Point;
     svg(attrs?: SVGAttributes): string;
     tangentInEnd(): Vector;
@@ -1489,25 +1492,25 @@ export const segment: {
 };
 
 // @public
-function segment2arc(seg: Segment, arc: Arc): DistanceResult;
+function segment2arc(seg: Segment, arc: Arc, options?: ToleranceOptions): DistanceResult;
 
 // @public
-function segment2circle(seg: Segment, circle: Circle): DistanceResult;
+function segment2circle(seg: Segment, circle: Circle, options?: ToleranceOptions): DistanceResult;
 
 // @public
-function segment2line(seg: Segment, line: Line): DistanceResult;
+function segment2line(seg: Segment, line: Line, options?: ToleranceOptions): DistanceResult;
 
 // @public
-function segment2segment(seg1: Segment, seg2: Segment): DistanceResult;
+function segment2segment(seg1: Segment, seg2: Segment, options?: ToleranceOptions): DistanceResult;
 
 // @public
-function setEdgeInclusion(edge: Edge<MultilineEdgeShape>, polygon: Polygon): Inclusion;
+function setEdgeInclusion(edge: Edge<MultilineEdgeShape>, polygon: Polygon, options?: ToleranceOptions): Inclusion;
 
 // @public
-function setEdgeOverlap(edge1: Edge<MultilineEdgeShape>, edge2: Edge<MultilineEdgeShape>): void;
+function setEdgeOverlap(edge1: Edge<MultilineEdgeShape>, edge2: Edge<MultilineEdgeShape>, options?: ToleranceOptions): void;
 
 // @public (undocumented)
-function setOverlappingFlags(intersections: Intersections<PolygonEdge_2>): void;
+function setOverlappingFlags(intersections: Intersections<PolygonEdge_2>, options?: ToleranceOptions): void;
 
 // @public
 function setTolerance(tolerance: number): void;
@@ -1535,13 +1538,13 @@ export abstract class Shape {
 // Warning: (ae-forgotten-export) The symbol "EdgeIterable" needs to be exported by the entry point index.d.ts
 //
 // @public
-function shape2multiline(shape: AnyShape, multiline: EdgeIterable): DistanceResult;
+function shape2multiline(shape: AnyShape, multiline: EdgeIterable, options?: ToleranceOptions): DistanceResult;
 
 // @public
-function shape2planarSet(shape: AnyShape, set: PlanarSet, min_stop?: number): DistanceResult;
+function shape2planarSet(shape: AnyShape, set: PlanarSet, min_stop?: number, options?: ToleranceOptions): DistanceResult;
 
 // @public
-function shape2polygon(shape: Segment | Line | Circle | Arc, polygon: Polygon): DistanceResult;
+function shape2polygon(shape: Segment | Line | Circle | Arc, polygon: Polygon, options?: ToleranceOptions): DistanceResult;
 
 // @public
 export interface ShapeJSON {
@@ -1592,22 +1595,22 @@ declare namespace SmartIntersections {
 export { SmartIntersections }
 
 // @public (undocumented)
-function sort(dist_and_segment: DistanceResult[]): void;
+function sort(dist_and_segment: DistanceResult[], options?: ToleranceOptions): void;
 
 // @public (undocumented)
 function sortIntersections<E1 extends MultilineEdge, E2 extends MultilineEdge>(intersections: Intersections<E1, E2>): void;
 
 // @public (undocumented)
-function splitByIntersections(polygon: Polygon, int_points: IntersectionPoint<PolygonEdge_2>[] | undefined): void;
+function splitByIntersections(polygon: Polygon, int_points: IntersectionPoint<PolygonEdge_2>[] | undefined, options?: ToleranceOptions): void;
 
 // @public (undocumented)
-function splitByIntersections(polygon: Multiline, int_points: IntersectionPoint[] | undefined): void;
+function splitByIntersections(polygon: Multiline, int_points: IntersectionPoint[] | undefined, options?: ToleranceOptions): void;
 
 // @public (undocumented)
 export const START_VERTEX = 1;
 
 // @public
-function subtract(polygon1: Polygon, polygon2: Polygon): Polygon;
+function subtract(polygon1: Polygon, polygon2: Polygon, options?: ToleranceOptions): Polygon;
 
 // @public
 export interface SVGAttributes {
@@ -1632,10 +1635,15 @@ export interface SVGAttributes {
 }
 
 // @public
-function touch(shape1: AnyShape, shape2: AnyShape): boolean;
+export interface ToleranceOptions {
+    tolerance?: number;
+}
 
 // @public
-function unify(polygon1: Polygon, polygon2: Polygon): Polygon;
+function touch(shape1: AnyShape, shape2: AnyShape, options?: ToleranceOptions): boolean;
+
+// @public
+function unify(polygon1: Polygon, polygon2: Polygon, options?: ToleranceOptions): Polygon;
 
 declare namespace Utils {
     export {
@@ -1667,9 +1675,9 @@ export class Vector {
     create(x: number, y: number): this;
     cross(v: PointLike): number;
     dot(v: PointLike): number;
-    equalTo(v: Vector): boolean;
+    equalTo(v: Vector, options?: ToleranceOptions): boolean;
     invert(): this;
-    isZeroLength(): boolean;
+    isZeroLength(options?: ToleranceOptions): boolean;
     get length(): number;
     multiply(scalar: number): this;
     // (undocumented)

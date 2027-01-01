@@ -24,6 +24,10 @@ This guide lists what changed from 1.7.1 and what to do about it. The examples a
 Tests that compare text or whole objects can also fail because of [SVG output](#svg-output) and the new `box` of an
 empty polygon.
 
+A few changes give another result without an error, so check them even if your tests pass: `circle.transform()` now
+scales the radius, `arc.sortPoints()` sorts along the arc, and `circle.contains()` counts touching from inside. They are
+in [Smaller changes](#smaller-changes).
+
 ## Default import and factories: `@flatten-js/core/compat`
 
 The main entry has named exports only. The default `Flatten` object and the lowercase factories
@@ -161,6 +165,8 @@ The orientation of a polygon is the direction its outer faces are wound: `polygo
 | `Relations` and `polygon.contains(otherPolygon)` can be wrong for polygons with opposite orientation: two equal squares are not `equal` | the answer does not depend on orientation |
 | `Relations.relate(line, circle)` (also with a rect or a polygon) holds the cut polygon itself in `E2I` (`I2E` with the arguments swapped), so `de9im.toString()` shows `*` there | holds `[polygon]` (`[]` if empty), an array like every other cell; `toString()` shows `T` or `F` there. The predicates (`intersect`, `touch`, `inside`...) are unchanged |
 | A boolean operation or `polygon.cut()` that loses track of an edge fails with a `TypeError` | throws `Errors.CANNOT_COMPLETE_BOOLEAN_OPERATION`, the error it throws for other failures |
+| `polygon.cut(multiline)` with a multiline that crosses or touches itself (a closed one too) can run forever or return wrong parts | throws `Errors.OPERATION_IS_NOT_SUPPORTED`, also when the crossing is outside the polygon |
+| `polygon.isValid()` and `face.isSimple()` return `false` for a face that touches itself at a point, and `polygon.cut()` drops the whole island then | return `true`, and `cut()` keeps the island. Edges that cross or overlap are still not valid |
 
 ```js
 import {BooleanOperations, Polygon} from '@flatten-js/core';
@@ -180,6 +186,8 @@ BooleanOperations.unify(a, b).area();                          // 28
 | Attribute values are written as they are, so a `"` or `<` in a value breaks the markup | `&`, `<`, `>` and `"` are escaped. Do not escape values yourself, or they are escaped twice |
 | `{viewBox: ...}` is written as `view-box` | SVG's own camelCase attributes, such as `viewBox` and `preserveAspectRatio`, keep their names. Other names are still converted: `strokeWidth` becomes `stroke-width` |
 | `{stroke: null}` writes `stroke="black"` | leaves `stroke` out |
+| `point.svg({r: 5})` writes the `r` attribute twice | writes it once |
+| `ray.svg(box)` returns an empty string when the ray starts outside the box or on its side | draws the part of the ray inside the box |
 
 ## Matrix from a 3x3 array or a DOMMatrix
 
@@ -198,6 +206,35 @@ import {Matrix} from '@flatten-js/core';
 new Matrix([[1, 0, 10], [0, 1, 20], [0, 0, 1]]);        // Matrix {a: 1, b: 0, c: 0, d: 1, tx: 10, ty: 20}
 new Matrix({a: 1, b: 0, c: 0, d: 1, e: 10, f: 20});     // the same
 ```
+
+## Per-call tolerance
+
+New in 2.0, nothing to migrate: every method and function that compares numbers takes an optional last
+argument `{tolerance}`. It applies to that call only, so code that needs another tolerance no longer has
+to change the global one with `Utils.setTolerance()` and restore it afterwards.
+
+```js
+import {BooleanOperations, Point, Relations, Segment, Utils} from '@flatten-js/core';
+
+const segment = new Segment(new Point(0, 0), new Point(10, 0));
+segment.contains(new Point(5, 0.001));                              // false, the default tolerance is 1e-6
+segment.contains(new Point(5, 0.001), {tolerance: 0.01});           // true
+
+BooleanOperations.unify(polygon1, polygon2, {tolerance: 1e-4});
+Relations.relate(polygon1, polygon2, {tolerance: 1e-4});
+Utils.EQ(1, 1.001, {tolerance: 0.01});                              // true
+```
+
+- It covers `equalTo`, `contains`, `intersect`, `distanceTo`, the other methods that compare (`on`,
+  `split`, `cut`, `isValid`...), `Relations`, `BooleanOperations`, `ray_shoot` and the comparisons of `Utils`.
+- Without the option, or with `{}`, a call uses the library tolerance, as before.
+- The tolerance must be a positive number, otherwise the call throws `Errors.ILLEGAL_PARAMETERS`.
+- `rect.contains(point)` compares exactly by default; with the option it accepts points outside the
+  rectangle by up to the tolerance.
+- Constructors, `transform()` and getters do not take it. For example, `arc.sweep` still uses the library
+  tolerance to decide that an arc is a full circle.
+
+In TypeScript the type of the argument is `ToleranceOptions`.
 
 ## Two copies of the library
 
@@ -236,9 +273,15 @@ uses the checks above, because 1.x does not export them.
 | `ray.split(ray.start)` returns `[ray]`, the ray itself | returns `[copy]`, a new ray equal to it, like every other split result |
 | `circle.center` returns the circle's own `pc` point, so changing it moves the circle | returns a copy, like `arc.center`; use `circle.pc` to reach the point itself |
 | `arc.distanceTo(line)` and `line.distanceTo(arc)` throw a TypeError when the circle point nearest to the line is outside the arc, and return the shortest segment reversed when it is on the arc | return the distance to the nearest arc end in the first case, and the segment from the receiver to the argument in both, like every other `distanceTo` |
+| `circle.transform(matrix)` keeps the radius, whatever the scale of the matrix is | scales the radius too, like `arc.transform()` |
+| `arc.transform(matrix)` keeps the direction of the arc when the matrix swaps x and y, so the result is the other part of the circle | reverses the direction, as for the other reflections |
+| `transform(matrix)` and `scale(sx, sy)` with an uneven scale or a skew return a circle or an arc, although the result is an ellipse; so do polygons and multilines that contain arcs. Only `circle.scale()` throws | all throw `Errors.OPERATION_IS_NOT_SUPPORTED`. Shapes made of segments scale in any way, as before |
+| `new Multiline(json)` throws for the JSON that `multiline.toJSON()` writes; `new Ray(json)` and `new Ray(ray)` return the default ray | build the same multiline or ray, as `Polygon`, `Segment`, `Arc` and `Line` do |
 | `parseWKT()` of several `LINESTRING` records on separate lines returns the edges of all the lines | returns one `Multiline` per record (`Multiline[]`), as the 1.x typings said |
+| `arc.sortPoints(points)` sorts by the angle from 0 to 2π, whatever the start and the direction of the arc are | sorts from the start of the arc to its end, as documented. Remove your own correction of the order if you have one, such as `reverse()` for clockwise arcs |
 | `circle.contains(shape)` returns `undefined` for a rect, a polygon or a multiline | supports them (true when every corner or edge is inside the circle or on it); returns `false` for a line or a ray, throws `Errors.BOX_IS_NOT_A_SHAPE` for a `Box` and `Errors.UNSUPPORTED_SHAPE_TYPE` for anything else |
 | `circle.contains(arc)` and `circle.contains(otherCircle)` return `false` when the arc or circle touches the circle from inside, or lies on it | return `true`: touching from inside counts as contained, as it already did for points, segments and polygons with straight edges |
+| `transform()`, `translate()`, `rotate()` and `scale()` of a clockwise arc that is a full circle can return a counterclockwise one, so a polygon with a round hole gets a wrong `area()` after it moves; a mirrored counterclockwise full circle can stay counterclockwise. `Arc.arcSE()` with equal start and end ignores the direction | keep the direction, or reverse it for a mirror, as for any other arc; `Arc.arcSE()` returns a full circle in the given direction |
 | `vector.normalize()` throws `Zero division` for any vector shorter than the tolerance (1e-6), and so do `angleTo()`, `projectionOn()`, `segment.tangentInStart()`, `arc.tangentInStart()`... | throws only for a vector of exactly zero length; a shorter vector is normalized. Check `vector.isZeroLength()` or `segment.isZeroLength()` first if you relied on the error |
 | `distanceTo()` between a segment shorter than the tolerance and a circle or an arc, or between circles or arcs with a radius up to the tolerance, throws or returns `undefined`; so do relations of such a segment with a circle, a rect or a polygon | return a result: the tiny segment, circle or arc is measured as a point |
 | `shape.distanceTo(value)` returns `undefined` for a value that is not a shape, such as a plain `{x, y}` | throws `Errors.UNSUPPORTED_SHAPE_TYPE`. Wrap a plain `{x, y}` with `new Point(value)` |

@@ -10,7 +10,7 @@ import {isPoint} from '../utils/kind';
 import {reject1xShapes} from '../utils/legacy';
 import type {Point} from '../shapes/point';
 import type {Segment} from '../shapes/segment';
-import type {PointLike} from '../types';
+import type {PointLike, ToleranceOptions} from '../types';
 
 /** Result of <code>Vector.toJSON()</code> */
 export interface VectorJSON {
@@ -139,18 +139,20 @@ export class Vector {
 
     /**
      * Returns true if the vector is zero length
+     * @param options - comparison options, see {@link ToleranceOptions}
      */
-    isZeroLength(): boolean {
-        return EQ_0(this.length);
+    isZeroLength(options?: ToleranceOptions): boolean {
+        return EQ_0(this.length, options);
     }
 
     /**
      * Returns true if vectors are equal up to [DP_TOL]{@link http://localhost:63342/flatten-js/docs/global.html#DP_TOL}
      * tolerance
      * @param v
+     * @param options - comparison options, see {@link ToleranceOptions}
      */
-    equalTo(v: Vector): boolean {
-        return EQ(this.x, v.x) && EQ(this.y, v.y);
+    equalTo(v: Vector, options?: ToleranceOptions): boolean {
+        return EQ(this.x, v.x, options) && EQ(this.y, v.y, options);
     }
 
     /**
