@@ -287,6 +287,8 @@ in the `<script>` bundle. They move to a separate package, `@flatten-js/inversio
 | `import {Inversion} from '@flatten-js/core'` | `import {Inversion} from '@flatten-js/inversion'` |
 | `inversion(circle)`, `Flatten.inversion(circle)` | `new Inversion(circle)` |
 
+`@flatten-js/inversion` is not on npm yet. Until it is published, code that uses `Inversion` has to stay on 1.x.
+
 ## Per-call tolerance
 
 New in 2.0, nothing to migrate: every method and function that compares numbers takes an optional last
