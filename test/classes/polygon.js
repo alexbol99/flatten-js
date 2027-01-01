@@ -1303,4 +1303,21 @@ describe('#Flatten.Polygon', function() {
             expect(svg).to.not.equal("");
         });
     });
+    it('Keeps a round hole when it is moved, rotated or mirrored', function () {
+        const {subtract, unify} = Flatten.BooleanOperations;
+        const square = new Polygon([point(0, 0), point(10, 0), point(10, 10), point(0, 10)]);
+        const donut = subtract(square, new Polygon([arc(point(5, 5), 2, 0, 2 * Math.PI, true)]));
+        const area = 100 - 4 * Math.PI;
+        expect(donut.area()).to.be.closeTo(area, 1e-6);
+        for (const moved of [
+            donut.translate(Flatten.vector(1, 1)),
+            donut.rotate(1),
+            donut.transform(Flatten.matrix().scale(-1, 1))
+        ]) {
+            expect(moved.area()).to.be.closeTo(area, 1e-6);
+            const [outer, hole] = [...moved.faces].map(face => face.orientation());
+            expect(outer).to.equal(-hole);
+        }
+        expect(unify(donut, donut.translate(Flatten.vector(20, 0))).area()).to.be.closeTo(2 * area, 1e-6);
+    });
 });

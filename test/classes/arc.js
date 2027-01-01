@@ -451,4 +451,16 @@ describe('#Flatten.Arc', function() {
         const fromZero = new Arc(point(), 1, 0, Math.PI, false).breakToFunctional();
         expect(new Arc(point(), 1, 2 * Math.PI, Math.PI, false).breakToFunctional()).to.deep.equal(fromZero);
     });
+    it('Keeps direction of a full circle when it is moved, and reverses it when mirrored', function () {
+        for (const ccw of [true, false]) {
+            for (const start of [0, 1, Math.PI, 2 * Math.PI]) {
+                const full = arc(point(5, 5), 2, start, start + (ccw ? 2 : -2) * Math.PI, ccw);
+                for (const moved of [full.translate(1, 2), full.rotate(1, point(3, 0))]) {
+                    expect(moved.counterClockwise).to.equal(ccw);
+                    expect(moved.sweep).to.be.closeTo(2 * Math.PI, Flatten.DP_TOL);
+                }
+                expect(full.transform(matrix().scale(-1, 1)).counterClockwise).to.equal(!ccw);
+            }
+        }
+    });
 });
