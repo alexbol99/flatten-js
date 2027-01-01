@@ -19,7 +19,8 @@ It works in Node.js 20 or newer and in browsers. It computes geometry and leaves
 ![Two polygons with arcs, and the results of unify, subtract and intersect](https://raw.githubusercontent.com/alexbol99/flatten-js/next/.github/images/boolean-operations.svg)
 
 > [!NOTE]
-> This page describes **flatten-js 2.0**, which is a prerelease: install it with the `next` tag.
+> This page describes **flatten-js 2.0**, which is in beta: install it with the `next` tag.
+> Its API is frozen, so only bug fixes and documentation will change before the final release.
 > `npm install @flatten-js/core` without a tag still gives you 1.x, described in
 > [its own README](https://github.com/alexbol99/flatten-js/blob/master/README.md).
 > Coming from 1.x? Read the [migration guide](https://github.com/alexbol99/flatten-js/blob/next/MIGRATION.md), and please
