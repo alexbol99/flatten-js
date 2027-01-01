@@ -27,6 +27,7 @@ export type FlattenErrorCode =
  * {@link isFlattenError}.
  */
 export interface FlattenError extends Error {
+    /** What went wrong, see {@link FlattenErrorCode} */
     readonly code: FlattenErrorCode;
 }
 
@@ -39,17 +40,23 @@ function withCode<E extends Error>(error: E, code: FlattenErrorCode): E & Flatte
 }
 
 /**
- * Tells the errors thrown by the library from all others, for example in a <code>catch</code>:
- * <pre>
+ * Tells the errors thrown by the library from all others, for example in a <code>catch</code>
+ * @param error
+ * @returns true if the error was thrown by flatten-js (any 2.x copy of it)
+ *
+ * @example
+ * import {BooleanOperations, Polygon, isFlattenError} from '@flatten-js/core';
+ *
+ * const a = new Polygon([[0, 0], [10, 0], [10, 10], [0, 10]]);
+ * const b = new Polygon([[5, 5], [5, 15], [15, 15], [15, 5]]); // clockwise, unlike a
+ * let result;
  * try {
  *     result = BooleanOperations.unify(a, b);
  * } catch (error) {
  *     if (!isFlattenError(error) || error.code !== 'OPPOSITE_POLYGON_ORIENTATION') throw error;
  *     result = BooleanOperations.unify(a, b.clone().reverse());
  * }
- * </pre>
- * @param error
- * @returns true if the error was thrown by flatten-js (any 2.x copy of it)
+ * result.area(); // => 175
  */
 export function isFlattenError(error: unknown): error is FlattenError {
     return error != null && (error as {[ERROR_BRAND]?: boolean})[ERROR_BRAND] === true;
@@ -110,6 +117,10 @@ export class Errors {
         );
     }
 
+    /**
+     * Thrown by boolean operations and by <code>Polygon.cut()</code> when the boundary of the result cannot be
+     * closed, usually because an operand is not a valid polygon, see {@link Polygon#isValid}
+     */
     static get CANNOT_COMPLETE_BOOLEAN_OPERATION(): FlattenError {
         return withCode(new Error('Cannot complete boolean operation'), 'CANNOT_COMPLETE_BOOLEAN_OPERATION');
     }
@@ -119,10 +130,15 @@ export class Errors {
         return withCode(new Error('Abstract method cannot be invoked'), 'CANNOT_INVOKE_ABSTRACT_METHOD');
     }
 
+    /**
+     * Thrown for a call the library has no algorithm for, for example {@link Relations.relate} with a Point, or
+     * a transformation that would turn a circle into an ellipse
+     */
     static get OPERATION_IS_NOT_SUPPORTED(): FlattenError {
         return withCode(new Error('Operation is not supported'), 'OPERATION_IS_NOT_SUPPORTED');
     }
 
+    /** Thrown when an argument is not a shape of a type the method accepts, for example a Vector */
     static get UNSUPPORTED_SHAPE_TYPE(): FlattenError {
         return withCode(new Error('Unsupported shape type'), 'UNSUPPORTED_SHAPE_TYPE');
     }

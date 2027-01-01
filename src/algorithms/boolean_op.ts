@@ -1,8 +1,8 @@
 /**
- * Created by Alex Bol on 12/02/2018.
- */
-/**
- * @module BooleanOperations
+ * Boolean operations on polygons: <code>unify</code>, <code>subtract</code>, <code>intersect</code>, and the
+ * clipping of a boundary with <code>innerClip</code> and <code>outerClip</code>. The operands are not changed.
+ * Both must be valid polygons whose outer faces have the same orientation.
+ * @module
  */
 import {Polygon} from '../shapes/polygon';
 import {isArc, isSegment} from '../utils/kind';
@@ -54,13 +54,22 @@ export const BOOLEAN_SUBTRACT = 3;
 export type BooleanOperation = typeof BOOLEAN_UNION | typeof BOOLEAN_INTERSECT | typeof BOOLEAN_SUBTRACT;
 
 /**
- * Unify two polygons polygons and returns new polygon. <br/>
+ * Unify two polygons and returns new polygon. <br/>
  * Point belongs to the resulted polygon if it belongs to the first OR to the second polygon
  * @param polygon1 - first operand
  * @param polygon2 - second operand
  * @param options - comparison options, see {@link ToleranceOptions}
  * @throws {Error} {@link Errors.OPPOSITE_POLYGON_ORIENTATION} when outer faces of the operands are wound in opposite directions
  * @throws {Error} {@link Errors.DIFFERENT_FACE_ORIENTATION} when outer faces of one operand are wound in different directions
+ *
+ * @example
+ * import {BooleanOperations, Polygon} from '@flatten-js/core';
+ *
+ * const a = new Polygon([[0, 0], [10, 0], [10, 10], [0, 10]]);
+ * const b = new Polygon([[5, 5], [15, 5], [15, 15], [5, 15]]);
+ *
+ * const {unify} = BooleanOperations;
+ * unify(a, b).area(); // => 175
  */
 export function unify(polygon1: Polygon, polygon2: Polygon, options?: ToleranceOptions): Polygon {
     checkOperands(polygon1, polygon2, options);
@@ -76,6 +85,15 @@ export function unify(polygon1: Polygon, polygon2: Polygon, options?: ToleranceO
  * @param options - comparison options, see {@link ToleranceOptions}
  * @throws {Error} {@link Errors.OPPOSITE_POLYGON_ORIENTATION} when outer faces of the operands are wound in opposite directions
  * @throws {Error} {@link Errors.DIFFERENT_FACE_ORIENTATION} when outer faces of one operand are wound in different directions
+ *
+ * @example
+ * import {BooleanOperations, Polygon} from '@flatten-js/core';
+ *
+ * const a = new Polygon([[0, 0], [10, 0], [10, 10], [0, 10]]);
+ * const b = new Polygon([[5, 5], [15, 5], [15, 15], [5, 15]]);
+ *
+ * const {subtract} = BooleanOperations;
+ * subtract(a, b).area(); // => 75
  */
 export function subtract(polygon1: Polygon, polygon2: Polygon, options?: ToleranceOptions): Polygon {
     checkOperands(polygon1, polygon2, options);
@@ -93,6 +111,15 @@ export function subtract(polygon1: Polygon, polygon2: Polygon, options?: Toleran
  * @param options - comparison options, see {@link ToleranceOptions}
  * @throws {Error} {@link Errors.OPPOSITE_POLYGON_ORIENTATION} when outer faces of the operands are wound in opposite directions
  * @throws {Error} {@link Errors.DIFFERENT_FACE_ORIENTATION} when outer faces of one operand are wound in different directions
+ *
+ * @example
+ * import {BooleanOperations, Polygon} from '@flatten-js/core';
+ *
+ * const a = new Polygon([[0, 0], [10, 0], [10, 10], [0, 10]]);
+ * const b = new Polygon([[5, 5], [15, 5], [15, 15], [5, 15]]);
+ *
+ * const {intersect} = BooleanOperations;
+ * intersect(a, b).area(); // => 25
  */
 export function intersect(polygon1: Polygon, polygon2: Polygon, options?: ToleranceOptions): Polygon {
     checkOperands(polygon1, polygon2, options);
@@ -108,6 +135,17 @@ export function intersect(polygon1: Polygon, polygon2: Polygon, options?: Tolera
  * @param options - comparison options, see {@link ToleranceOptions}
  * @throws {Error} {@link Errors.OPPOSITE_POLYGON_ORIENTATION} when outer faces of the operands are wound in opposite directions
  * @throws {Error} {@link Errors.DIFFERENT_FACE_ORIENTATION} when outer faces of one operand are wound in different directions
+ *
+ * @example
+ * import {BooleanOperations, Polygon} from '@flatten-js/core';
+ *
+ * const a = new Polygon([[0, 0], [10, 0], [10, 10], [0, 10]]);
+ * const b = new Polygon([[5, 5], [15, 5], [15, 15], [5, 15]]);
+ *
+ * const {innerClip} = BooleanOperations;
+ * const [ofA, ofB] = innerClip(a, b);
+ * ofA.length; // => 2
+ * ofB.length; // => 2
  */
 export function innerClip(
     polygon1: Polygon,
@@ -135,6 +173,15 @@ export function innerClip(
  * @param options - comparison options, see {@link ToleranceOptions}
  * @throws {Error} {@link Errors.OPPOSITE_POLYGON_ORIENTATION} when outer faces of the operands are wound in opposite directions
  * @throws {Error} {@link Errors.DIFFERENT_FACE_ORIENTATION} when outer faces of one operand are wound in different directions
+ *
+ * @example
+ * import {BooleanOperations, Polygon} from '@flatten-js/core';
+ *
+ * const a = new Polygon([[0, 0], [10, 0], [10, 10], [0, 10]]);
+ * const b = new Polygon([[5, 5], [15, 5], [15, 15], [5, 15]]);
+ *
+ * const {outerClip} = BooleanOperations;
+ * outerClip(a, b).length; // => 4
  */
 export function outerClip(polygon1: Polygon, polygon2: Polygon, options?: ToleranceOptions): EdgeShape[] {
     checkOperands(polygon1, polygon2, options);

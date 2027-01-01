@@ -35,6 +35,15 @@ import type {AnyShape, IntersectHook, PointLike, ToleranceOptions} from '../type
 
 /**
  * Class representing a ray (a half-infinite line).
+ *
+ * @example
+ * import {Point, Ray, Segment, Vector} from '@flatten-js/core';
+ *
+ * // The normal (0, 1) points up, so the ray goes to the right
+ * const ray = new Ray(new Point(0, 0), new Vector(0, 1));
+ * ray.contains(new Point(100, 0)); // => true
+ * ray.contains(new Point(-1, 0)); // => false
+ * ray.intersect(new Segment(5, -5, 5, 5))[0].x; // => 5
  */
 export class Ray extends Shape {
     /**
@@ -275,6 +284,7 @@ export class Ray extends Shape {
         return this.create(this.pt.transform(m), norm.multiply(this.norm.length / norm.length));
     }
 
+    /** Name of the type, <code>"ray"</code> */
     get name(): 'ray' {
         return 'ray';
     }

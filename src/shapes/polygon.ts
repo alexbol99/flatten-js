@@ -61,8 +61,20 @@ export type MultiLoopOfShapes = Array<LoopOfShapes | NumericPair[][]>;
 
 /**
  * Class representing a polygon.<br/>
- * Polygon in FlattenJS is a multipolygon comprised from a set of [faces]{@link Face}. <br/>
- * Face, in turn, is a closed loop of [edges]{@link Edge}, where edge may be segment or circular arc<br/>
+ * Polygon in FlattenJS is a multipolygon comprised from a set of {@link Face | faces}. <br/>
+ * Face, in turn, is a closed loop of {@link Edge | edges}, where edge may be segment or circular arc<br/>
+ *
+ * @example
+ * import {Circle, Point, Polygon} from '@flatten-js/core';
+ *
+ * const polygon = new Polygon([[0, 0], [10, 0], [10, 10], [0, 10]]);
+ * polygon.area(); // => 100
+ * polygon.contains(new Point(5, 5)); // => true
+ *
+ * // A hole is a face with the opposite orientation
+ * polygon.addFace(new Circle(new Point(5, 5), 1)).reverse();
+ * polygon.faces.size; // => 2
+ * polygon.contains(new Point(5, 5)); // => false
  */
 export class Polygon {
     /**
@@ -89,7 +101,7 @@ export class Polygon {
      * - array of numeric pairs which represent points <br/>
      * - box or circle object <br/>
      * Alternatively, it is possible to use polygon.addFace method
-     * @param args - array of shapes or array of arrays
+     * @param loops - array of shapes or array of arrays
      */
     constructor(loops?: LoopOfShapes | MultiLoopOfShapes | Circle | Box | Rect);
     // Constructor arguments are parsed at runtime, as in 1.x; the overload above is the typed form
@@ -436,6 +448,14 @@ export class Polygon {
      * @throws {Error} OPERATION_IS_NOT_SUPPORTED if the multiline crosses or touches itself
      * @param multiline
      * @param options - comparison options, see {@link ToleranceOptions}
+     *
+     * @example
+     * import {Line, Multiline, Point, Polygon} from '@flatten-js/core';
+     *
+     * const square = new Polygon([[0, 0], [10, 0], [10, 10], [0, 10]]);
+     * const line = new Line(new Point(4, 0), new Point(4, 10));
+     * const parts = square.cut(new Multiline([line])).splitToIslands();
+     * parts.map(part => part.area()).sort(); // => [40, 60]
      */
     cut(multiline: Multiline, options?: ToleranceOptions): this {
         if (crossesItself(multiline, options)) throw Errors.OPERATION_IS_NOT_SUPPORTED;

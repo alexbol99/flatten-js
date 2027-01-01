@@ -38,26 +38,29 @@ export type LoopOfShapes = Array<Point | NumericPair | Segment | Arc | ShapeJSON
 export type FaceArgs = [loop: LoopOfShapes | Face | Circle | Box | Rect] | [first: Edge, last: Edge];
 
 /**
- * Class representing a face (closed loop) in a [polygon]{@link Polygon} object.
- * Face is a circular bidirectionally linked list of [edges]{@link Edge}.
+ * Class representing a face (closed loop) in a {@link Polygon | polygon} object.
+ * Face is a circular bidirectionally linked list of {@link Edge | edges}.
  * Face object cannot be instantiated with a constructor.
- * Instead, use [polygon.addFace()]{@link Polygon#addFace} method.
+ * Instead, use {@link Polygon#addFace | polygon.addFace()} method.
  * <br/>
  * Note, that face only set entry point to the linked list of edges but does not contain edges by itself.
  * Container of edges is a property of the polygon object. <br/>
  *
  * @example
- * // Face implements "next" iterator which enables to iterate edges in for loop:
- * for (let edge of face) {
- *      console.log(edge.shape.length)     // do something
- * }
+ * import {Polygon} from '@flatten-js/core';
  *
- * // Instead, it is possible to iterate edges as linked list, starting from face.first:
- * let edge = face.first;
- * do {
- *   console.log(edge.shape.length);   // do something
- *   edge = edge.next;
- * } while (edge != face.first)
+ * const polygon = new Polygon([[0, 0], [10, 0], [10, 5], [0, 5]]);
+ * const [face] = polygon.faces;
+ * face.perimeter; // => 30
+ *
+ * // A face is iterable
+ * let length = 0;
+ * for (const edge of face) length += edge.shape.length;
+ * length; // => 30
+ *
+ * // Its edges are also linked to each other, starting from face.first
+ * face.first.next.shape.length; // => 5
+ * face.last.next === face.first; // => true
  */
 export class Face extends CircularLinkedList<PolygonEdge> {
     /**
@@ -88,9 +91,9 @@ export class Face extends CircularLinkedList<PolygonEdge> {
     declare _orientation: Orientation | undefined;
 
     /**
-     * Face is not built with its constructor, but with [polygon.addFace()]{@link Polygon#addFace}
+     * Face is not built with its constructor, but with {@link Polygon#addFace | polygon.addFace()}
      * @param polygon - polygon whose edges container gets the edges of the face
-     * @param args - loop of the face, see {@link FaceArgs}
+     * @param args - loop of the face, as {@link Polygon#addFace} takes it
      */
     constructor(polygon: Polygon, ...args: FaceArgs) {
         super(); // construct empty list of edges
@@ -545,6 +548,7 @@ export class Face extends CircularLinkedList<PolygonEdge> {
         return new Polygon(this.shapes);
     }
 
+    /** Returns the JSON of the shapes of the face, for <code>JSON.stringify()</code> */
     toJSON(): ShapeJSON[] {
         return this.edges.map(edge => edge.toJSON());
     }

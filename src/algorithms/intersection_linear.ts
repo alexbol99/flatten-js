@@ -11,9 +11,13 @@ import type {ToleranceOptions} from '../types';
  * The box pair functions take it, so a bounding box (a drawing area) works as well as a rectangle shape.
  */
 export interface BoxLike {
+    /** Minimal x coordinate */
     xmin: number;
+    /** Minimal y coordinate */
     ymin: number;
+    /** Maximal x coordinate */
     xmax: number;
+    /** Maximal y coordinate */
     ymax: number;
 }
 

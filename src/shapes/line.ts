@@ -39,6 +39,14 @@ import type {AnyShape, DistanceResult, DistanceFromHook, IntersectHook, PointLik
 
 /**
  * Class representing a line
+ *
+ * @example
+ * import {Line, Point, Vector} from '@flatten-js/core';
+ *
+ * const horizontal = new Line(new Point(0, 2), new Vector(0, 1)); // point and normal
+ * const diagonal = new Line(new Point(0, 0), new Point(1, 1)); // two points
+ * diagonal.intersect(horizontal)[0].x; // => 2
+ * horizontal.parallelTo(diagonal); // => false
  */
 export class Line extends Shape {
     /**
@@ -148,10 +156,8 @@ export class Line extends Shape {
         return this.create(this.pt, this.norm);
     }
 
-    /* The following methods need for implementation of Edge interface
-    /**
-     * Line has no start point
-     */
+    // The following members let a line be the shape of an edge
+    /** Line has no start point */
     get start(): undefined {
         return undefined;
     }
@@ -200,7 +206,6 @@ export class Line extends Shape {
 
     /**
      * Get coefficients [A,B,C] of a standard line equation in the form Ax + By = C
-     * @code [A, B, C] = line.standard
      * @returns array of coefficients
      */
     get standard(): [A: number, B: number, C: number] {
@@ -399,6 +404,7 @@ export class Line extends Shape {
         });
     }
 
+    /** Name of the type, <code>"line"</code> */
     get name(): 'line' {
         return 'line';
     }

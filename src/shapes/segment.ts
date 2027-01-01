@@ -39,6 +39,19 @@ import type {AnyShape, DistanceResult, DistanceFromHook, IntersectHook, Toleranc
 
 /**
  * Class representing a segment
+ *
+ * @example
+ * import {Point, Segment} from '@flatten-js/core';
+ *
+ * const segment = new Segment(0, 0, 10, 10);
+ * const [point] = segment.intersect(new Segment(0, 10, 10, 0));
+ * point.x; // => 5
+ * segment.contains(new Point(2, 2)); // => true
+ * segment.middle().y; // => 5
+ *
+ * const [distance, shortest] = segment.distanceTo(new Point(10, 13));
+ * distance; // => 3
+ * shortest.start.y; // => 10
  */
 export class Segment extends Shape {
     /**
@@ -357,7 +370,7 @@ export class Segment extends Shape {
     }
 
     /**
-     * Returns true if segment start is equal to segment end up to DP_TOL
+     * Returns true if segment start is equal to segment end up to the tolerance
      * @param options - comparison options, see {@link ToleranceOptions}
      */
     isZeroLength(options?: ToleranceOptions): boolean {
@@ -377,6 +390,7 @@ export class Segment extends Shape {
         return line.sortPoints(pts);
     }
 
+    /** Name of the type, <code>"segment"</code> */
     get name(): 'segment' {
         return 'segment';
     }

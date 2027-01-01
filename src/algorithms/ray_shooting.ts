@@ -1,6 +1,3 @@
-/**
- * @module RayShoot
- */
 import {Box} from '../math/box';
 import {Ray} from '../shapes/ray';
 import {isSegment} from '../utils/kind';
@@ -18,6 +15,12 @@ import type {ToleranceOptions} from '../types';
  * @param point - point to test
  * @param options - comparison options, see {@link ToleranceOptions}
  * @returns INSIDE, OUTSIDE or BOUNDARY
+ *
+ * @example
+ * import {INSIDE, Point, Polygon, ray_shoot} from '@flatten-js/core';
+ *
+ * const polygon = new Polygon([[0, 0], [10, 0], [10, 10], [0, 10]]);
+ * ray_shoot(polygon, new Point(5, 5)) === INSIDE; // => true
  */
 export function ray_shoot(polygon: Polygon, point: Point, options?: ToleranceOptions): Inclusion {
     // 1. Quick reject

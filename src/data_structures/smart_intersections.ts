@@ -1,6 +1,9 @@
-/*
-    Smart intersections describe intersection points that refers to the edges they intersect
-    This function are supposed for internal usage by morphing and relation methods between
+/**
+ * The steps of the boolean operations that work on intersection points: collect them, sort them, split the edges
+ * at them and mark the edges that lie inside or on the boundary of the other polygon. They are the building blocks
+ * for a new algorithm of this kind; to combine polygons use {@link BooleanOperations}, and to cut one use
+ * {@link Polygon#cut}.
+ * @module
  */
 import {isLine, isMultiline, isRay} from '../utils/kind';
 import {ray_shoot} from '../algorithms/ray_shooting';
@@ -59,6 +62,13 @@ export function edgeAfter<E extends MultilineEdge>(int_point: IntersectionPoint<
     return int_point.edge_after;
 }
 
+/**
+ * Adds an intersection point that lies on an edge to an array of points
+ * @param edge - edge the point lies on
+ * @param pt - intersection point
+ * @param int_points - array to add to
+ * @param options - comparison options, see {@link ToleranceOptions}
+ */
 export function addToIntPoints<E extends MultilineEdge>(
     edge: E,
     pt: Point,
@@ -122,6 +132,10 @@ export function addToIntPoints<E extends MultilineEdge>(
     });
 }
 
+/**
+ * Fills the two sorted arrays of the intersections, see {@link getSortedArray}
+ * @param intersections
+ */
 export function sortIntersections<E1 extends MultilineEdge, E2 extends MultilineEdge>(
     intersections: Intersections<E1, E2>
 ): void {
@@ -130,6 +144,10 @@ export function sortIntersections<E1 extends MultilineEdge, E2 extends Multiline
     intersections.int_points2_sorted = getSortedArray(intersections.int_points2);
 }
 
+/**
+ * Returns a copy of the array sorted by face, and by arc length within a face
+ * @param int_points
+ */
 export function getSortedArray<E extends MultilineEdge>(int_points: IntersectionPoint<E>[]): IntersectionPoint<E>[] {
     const faceMap = new Map<Face | undefined, number>();
     let id = 0;
@@ -168,6 +186,12 @@ function compareFn(ip1: IntersectionPoint<MultilineEdge>, ip2: IntersectionPoint
     return 0;
 }
 
+/**
+ * Removes the intersections found more than once: pairs of points with the same edges before and after them on
+ * both operands. Renumbers the points that are left; sort them again after that
+ * @param intersections
+ * @param options - comparison options, see {@link ToleranceOptions}
+ */
 export function filterDuplicatedIntersections<E1 extends MultilineEdge, E2 extends MultilineEdge>(
     intersections: Intersections<E1, E2>,
     options?: ToleranceOptions
@@ -251,6 +275,10 @@ export function filterDuplicatedIntersections<E1 extends MultilineEdge, E2 exten
     }
 }
 
+/**
+ * Clears the inclusion flags of the edges next to the points, and marks their ends at the points as BOUNDARY
+ * @param int_points
+ */
 export function initializeInclusionFlags(int_points: IntersectionPoint<MultilineEdge>[]): void {
     for (const int_point of int_points) {
         if (int_point.edge_before) {
@@ -336,6 +364,12 @@ export function setEdgeOverlap(
     if (edge2.overlap === undefined) edge2.overlap = flag;
 }
 
+/**
+ * Sets the inclusion flag of every edge next to the points: INSIDE, OUTSIDE or BOUNDARY of the polygon
+ * @param int_points
+ * @param polygon - polygon to test the edges against, usually the other operand
+ * @param options - comparison options, see {@link ToleranceOptions}
+ */
 export function calculateInclusionFlags(
     int_points: IntersectionPoint<MultilineEdge>[],
     polygon: Polygon,
@@ -347,6 +381,11 @@ export function calculateInclusionFlags(
     }
 }
 
+/**
+ * Finds the parts of the two boundaries that coincide and marks their edges OVERLAP_SAME or OVERLAP_OPPOSITE
+ * @param intersections
+ * @param options - comparison options, see {@link ToleranceOptions}
+ */
 export function setOverlappingFlags(intersections: Intersections<PolygonEdge>, options?: ToleranceOptions): void {
     // Keep the order along polygon1, but consider each pair of faces separately.
     // A contact with another face must not interrupt an overlapping boundary.
@@ -538,6 +577,13 @@ function markOverlappingChains(
     }
 }
 
+/**
+ * Returns how many points, starting from a given one in a sorted array, are the same point with the same edges
+ * @param int_points - sorted array of points
+ * @param cur_int_point_num - index of the point to start from
+ * @param cur_face - face of the point
+ * @param options - comparison options, see {@link ToleranceOptions}
+ */
 export function intPointsPoolCount(
     int_points: IntersectionPoint<MultilineEdge>[],
     cur_int_point_num: number,
@@ -573,11 +619,25 @@ export function intPointsPoolCount(
     return int_points_pool_num;
 }
 
+/**
+ * Splits the edges of a polygon or of a multiline at the intersection points, adding a vertex at each of them,
+ * and sets <code>edge_before</code> and <code>edge_after</code> of the points
+ * @param polygon - polygon or multiline to split, it is changed
+ * @param int_points - sorted intersection points on its edges
+ * @param options - comparison options, see {@link ToleranceOptions}
+ */
 export function splitByIntersections(
     polygon: Polygon,
     int_points: IntersectionPoint<PolygonEdge>[] | undefined,
     options?: ToleranceOptions
 ): void;
+/**
+ * Splits the edges of a polygon or of a multiline at the intersection points, adding a vertex at each of them,
+ * and sets <code>edge_before</code> and <code>edge_after</code> of the points
+ * @param polygon - polygon or multiline to split, it is changed
+ * @param int_points - sorted intersection points on its edges
+ * @param options - comparison options, see {@link ToleranceOptions}
+ */
 export function splitByIntersections(
     polygon: Multiline,
     int_points: IntersectionPoint[] | undefined,
@@ -634,6 +694,13 @@ export function splitByIntersections(
     }
 }
 
+/**
+ * Links a chain of edges between two intersection points: after the edge that ends at the first one and before
+ * the edge that starts at the second one
+ * @param int_point1
+ * @param int_point2
+ * @param new_edges - edges already linked to each other
+ */
 export function insertBetweenIntPoints(
     int_point1: IntersectionPoint<PolygonEdge>,
     int_point2: IntersectionPoint<PolygonEdge>,

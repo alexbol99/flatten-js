@@ -13,19 +13,24 @@ import type {AnyShape, DistanceResult, ToleranceOptions} from '../types';
 /**
  * What a planar set stores: any object with a bounding box (shapes, and the edges and faces of a
  * polygon). <code>svg()</code> is needed only by <code>PlanarSet.svg()</code>, and
- * <code>distanceTo()</code> only by the distance from a shape to the set. Its parameter is typed
- * <code>never</code> so that any shape's own <code>distanceTo()</code> fits (P3.14: with a
- * <code>PlanarSetShape</code> parameter, <code>PlanarSet&lt;Segment&gt;</code> did not type check).
+ * <code>distanceTo()</code> only by the distance from a shape to the set.
  */
+// The parameter of distanceTo() is typed never so that any shape's own distanceTo() fits (P3.14: with a
+// PlanarSetShape parameter, PlanarSet<Segment> did not type check)
 export interface PlanarSetShape {
+    /** Bounding box, the key in the spatial index */
     readonly box: Box;
+    /** Returns a string that draws the object as an SVG element */
     svg?(): string;
+    /** Distance to another object of the set */
     distanceTo?(other: never): DistanceResult;
 }
 
 /** An entry given with its own key: the shape is indexed under <code>key</code>, not its box */
 export interface PlanarSetKeyedEntry<T> {
+    /** Box to index the shape under */
     key: Box;
+    /** The shape itself */
     value: T;
 }
 
@@ -39,6 +44,16 @@ type SetNode = Node<PlanarSetShape, Box>;
  * Class representing a planar set - a generic container with ability to keep and retrieve shapes and
  * perform spatial queries. Planar set is an extension of Set container, so it supports
  * Set properties and methods
+ *
+ * @example
+ * import {Box, Circle, PlanarSet, Point, Segment} from '@flatten-js/core';
+ *
+ * const segment = new Segment(0, 0, 10, 0);
+ * const circle = new Circle(new Point(50, 50), 5);
+ * const set = new PlanarSet([segment, circle]);
+ *
+ * set.search(new Box(40, 40, 60, 60)).length; // => 1
+ * set.hit(new Point(5, 0))[0] === segment; // => true
  */
 export class PlanarSet<T extends PlanarSetShape = PlanarSetShape> extends Set<T> {
     /** Spatial index of the set: an interval tree of the shapes, keyed by their boxes */

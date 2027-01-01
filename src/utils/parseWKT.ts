@@ -118,6 +118,12 @@ function parseArrayOfLineStrings(str: string): Multiline<Segment>[] {
  * POLYGON EMPTY returns an empty Polygon; other EMPTY geometries are unsupported.
  * @throws {Error} Empty geometry not supported for non-polygon EMPTY geometries.
  * @param str
+ *
+ * @example
+ * import {parseWKT} from '@flatten-js/core';
+ *
+ * const polygon = parseWKT('POLYGON ((0 0, 10 0, 10 10, 0 10, 0 0))');
+ * polygon.area(); // => 100
  */
 export function parseWKT(str: string): WKTResult {
     // Only complete records on separate lines form a list; a geometry may itself span lines.

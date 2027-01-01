@@ -42,3 +42,6 @@ jspm_packages
 dist/
 # Second copy of the declarations for test/types/two-copies.test-d.ts
 test/types/.second-copy/
+
+# Docs site (npm run docs, npm run docs:site)
+site/

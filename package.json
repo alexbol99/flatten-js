@@ -45,7 +45,9 @@
   "scripts": {
     "pretest": "npm run build:types:twice",
     "test": "vitest run --coverage",
-    "generate-docs": "jsdoc -c ./.jsdoc.json --verbose",
+    "docs": "typedoc",
+    "docs:check": "typedoc --emit none",
+    "docs:site": "node scripts/docs/build-site.mjs",
     "create-patch": "npm version patch && git push --tags origin master",
     "publish-npm": "npm publish --access public",
     "build": "rollup -c && npm run build:types",
@@ -122,8 +124,6 @@
     "flatten-js-1x": "npm:@flatten-js/core@1.7.1",
     "globals": "^17.15.0",
     "jscodeshift": "^17.4.1",
-    "jsdoc": "^3.6.3",
-    "minami": "^1.2.3",
     "prettier": "^3.10.2",
     "publint": "^0.3.25",
     "rollup": "^4.70.1",
@@ -131,6 +131,8 @@
     "tinybench": "^6.2.5",
     "tslib": "^2.9.1",
     "tsx": "^4.23.15",
+    "typedoc": "^0.28.20",
+    "typedoc-plugin-markdown": "^4.14.2",
     "typescript": "~6.0.3",
     "typescript-eslint": "^8.75.0",
     "vitest": "^4.1.12"

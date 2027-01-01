@@ -24,11 +24,23 @@ import type {ArcLengthOwner, EdgeShape, MultilineEdge, MultilineEdgeShape} from 
 import type {AnyShape, DistanceResult, PointLike, ToleranceOptions} from '../types';
 
 /**
- * Class Multiline represent connected path of [edges]{@link Edge}, where each edge may be
- * [segment]{@link Segment}, [arc]{@link Arc}, [line]{@link Line} or [ray]{@link Ray}
+ * Class Multiline represent connected path of {@link Edge | edges}, where each edge may be
+ * {@link Segment | segment}, {@link Arc | arc}, {@link Line | line} or {@link Ray | ray}
  * @typeParam S - shape of the edges. <code>Multiline</code> is a multiline of any edges. A multiline built
  * from segments and arcs only is typed by them, for example <code>Multiline&lt;Segment&gt;</code>, and
  * <code>edge.start</code> and <code>edge.end</code> of its edges are always points
+ *
+ * @example
+ * import {Multiline, Point, Polygon, Segment} from '@flatten-js/core';
+ *
+ * const multiline = new Multiline([new Segment(0, 0, 10, 0), new Segment(10, 0, 10, 10)]);
+ * multiline.size; // => 2
+ *
+ * const [before, after] = multiline.split(new Point(5, 0));
+ * after.size; // => 2
+ *
+ * const parts = multiline.clip(new Polygon([[2, -5], [8, -5], [8, 5], [2, 5]]));
+ * parts[0].first.length; // => 6
  */
 export class Multiline<S extends MultilineEdgeShape = MultilineEdgeShape> extends LinkedList<Edge<S>> {
     /**
@@ -287,8 +299,8 @@ export class Multiline<S extends MultilineEdgeShape = MultilineEdgeShape> extend
     /**
      * Split multiline. The method has two forms, chosen by the type of the argument:<br/>
      * <ul>
-     * <li><b>split(pt: Point)</b> - works like [Segment.split]{@link Segment#split} and
-     * [Arc.split]{@link Arc#split}: returns array of two new multilines <code>[before, after]</code>,
+     * <li><b>split(pt: Point)</b> - works like {@link Segment#split | Segment.split} and
+     * {@link Arc#split | Arc.split}: returns array of two new multilines <code>[before, after]</code>,
      * this multiline is not changed. If the point is incident to the start of the multiline, returns
      * <code>[null, clone]</code>, if it is incident to the end, returns <code>[clone, null]</code>.
      * Returns empty array if the point does not belong to the multiline.
@@ -620,8 +632,8 @@ export class Multiline<S extends MultilineEdgeShape = MultilineEdgeShape> extend
 
     /**
      * Return string to be assigned to 'd' attribute of <path> element.<br/>
-     * A multiline may start or end with a [ray]{@link Ray} or consist of a single
-     * [line]{@link Line}. These infinite parts cannot be drawn as is, so they are clipped
+     * A multiline may start or end with a {@link Ray | ray} or consist of a single
+     * {@link Line | line}. These infinite parts cannot be drawn as is, so they are clipped
      * by the given box (usually the drawing area). If box is omitted, infinite parts are skipped:
      * a ray contributes only its origin vertex and a line produces an empty string.
      * @param [box] - drawing area used to clip infinite edges
@@ -668,11 +680,16 @@ export class Multiline<S extends MultilineEdgeShape = MultilineEdgeShape> extend
     /**
      * Return string to draw multiline in svg.<br/>
      * Infinite parts of the multiline (rays or line) are clipped by the given box,
-     * see {@link Multiline#dpath}. Calling svg(attrs) without a box is still supported.
-     * @param [box] - drawing area used to clip infinite edges
-     * @param [attrs] - an object with attributes for svg path element
+     * see {@link Multiline#dpath}. Without a box they are skipped.
+     * @param attrs - an object with attributes for svg path element
      */
     svg(attrs?: SVGAttributes): string;
+    /**
+     * Return string to draw multiline in svg, with its infinite parts (rays or line) clipped by the given box,
+     * see {@link Multiline#dpath}.
+     * @param box - drawing area used to clip infinite edges
+     * @param attrs - an object with attributes for svg path element
+     */
     svg(box: Box | Rect, attrs?: SVGAttributes): string;
     svg(...args: unknown[]): string {
         // Backward compatible signature: svg(attrs) or svg(box, attrs)

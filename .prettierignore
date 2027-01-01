@@ -1,5 +1,5 @@
 dist/
-docs/
+site/
 coverage/
 test/types/.second-copy/
 examples/

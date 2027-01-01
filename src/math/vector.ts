@@ -14,18 +14,29 @@ import type {PointLike, ToleranceOptions} from '../types';
 
 /** Result of <code>Vector.toJSON()</code> */
 export interface VectorJSON {
+    /** x-coordinate */
     x: number;
+    /** y-coordinate */
     y: number;
+    /** Name of the type */
     name: 'vector';
     [key: string]: unknown;
 }
 
 /**
- * Class representing a vector: a direction and a length, with no position (P3.16). <br/>
+ * Class representing a vector: a direction and a length, with no position. <br/>
  * Vector is a math class, not a shape: it has no <code>translate()</code>, no <code>box</code> and no
  * <code>svg()</code>, {@link Vector#transform} applies only the linear part of the matrix (translation
  * does not move a vector), and shape methods such as <code>distanceTo()</code> or <code>intersect()</code>
  * reject a Vector argument with <code>Errors.UNSUPPORTED_SHAPE_TYPE</code>.
+ *
+ * @example
+ * import {Point, Vector} from '@flatten-js/core';
+ *
+ * const v = new Vector(new Point(1, 1), new Point(4, 5));
+ * v.length; // => 5
+ * v.dot(new Vector(1, 0)); // => 3
+ * v.rotate90CCW().x; // => -4
  */
 export class Vector {
     /** x-coordinate of a vector (float number) */
@@ -146,8 +157,7 @@ export class Vector {
     }
 
     /**
-     * Returns true if vectors are equal up to [DP_TOL]{@link http://localhost:63342/flatten-js/docs/global.html#DP_TOL}
-     * tolerance
+     * Returns true if vectors are equal up to the tolerance, see {@link Utils.setTolerance}
      * @param v
      * @param options - comparison options, see {@link ToleranceOptions}
      */
@@ -199,7 +209,7 @@ export class Vector {
      * Returns new vector rotated by given angle around the origin,
      * positive angle defines rotation in counterclockwise direction,
      * negative - in clockwise direction. <br/>
-     * A vector has no position, so there is no center of rotation (since 2.0, P3.16).
+     * A vector has no position, so there is no center of rotation (since 2.0).
      * @param angle - Angle in radians
      */
     rotate(angle: number): this {
@@ -217,7 +227,7 @@ export class Vector {
 
     /**
      * Return new vector transformed by the linear part (a,b,c,d) of the affine transformation matrix m.
-     * Translation (tx,ty) is ignored: translating does not change a vector (since 2.0, P3.16;
+     * Translation (tx,ty) is ignored: translating does not change a vector (since 2.0;
      * in 1.x it was added to x and y).
      * @param m - affine transformation matrix (a,b,c,d,tx,ty)
      */
@@ -286,6 +296,7 @@ export class Vector {
         return this.create(d * n.x, d * n.y);
     }
 
+    /** Name of the type, <code>"vector"</code> */
     get name(): 'vector' {
         return 'vector';
     }

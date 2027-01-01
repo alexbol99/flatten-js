@@ -4,7 +4,10 @@
  */
 
 /**
- * @module Relation
+ * Spatial relations between two shapes, by the [DE-9IM model](https://en.wikipedia.org/wiki/DE-9IM):
+ * predicates such as <code>inside</code> and <code>touch</code>, and the full matrix from <code>relate</code>.
+ * They take a Line, Segment, Arc, Circle, Rect or Polygon, in any combination and order.
+ * @module
  */
 
 import DE9IM from '../data_structures/de9im';
@@ -67,6 +70,13 @@ export function intersect(shape1: AnyShape, shape2: AnyShape, options?: Toleranc
  * @param shape1
  * @param shape2
  * @param options - comparison options, see {@link ToleranceOptions}
+ *
+ * @example
+ * import {Polygon, Relations} from '@flatten-js/core';
+ *
+ * const left = new Polygon([[0, 0], [5, 0], [5, 5], [0, 5]]);
+ * const right = new Polygon([[5, 0], [10, 0], [10, 5], [5, 5]]);
+ * Relations.touch(left, right); // => true
  */
 export function touch(shape1: AnyShape, shape2: AnyShape, options?: ToleranceOptions): boolean {
     return relate(shape1, shape2, options).touch();
@@ -83,10 +93,18 @@ export function disjoint(shape1: AnyShape, shape2: AnyShape, options?: Tolerance
 }
 
 /**
- * Returns true shape1 lies in the interior of shape2
+ * Returns true if shape1 lies in the interior of shape2
  * @param shape1
  * @param shape2
  * @param options - comparison options, see {@link ToleranceOptions}
+ *
+ * @example
+ * import {Circle, Point, Relations} from '@flatten-js/core';
+ *
+ * const small = new Circle(new Point(0, 0), 1);
+ * const big = new Circle(new Point(0, 0), 5);
+ * Relations.inside(small, big); // => true
+ * Relations.contain(big, small); // => true
  */
 export function inside(shape1: AnyShape, shape2: AnyShape, options?: ToleranceOptions): boolean {
     return relate(shape1, shape2, options).inside();
@@ -103,7 +121,7 @@ export function covered(shape1: AnyShape, shape2: AnyShape, options?: ToleranceO
 }
 
 /**
- * Returns true shape1's interior contains shape2 <br/>
+ * Returns true if the interior of shape1 contains shape2 <br/>
  * Same as inside(shape2, shape1)
  * @param shape1
  * @param shape2
@@ -114,7 +132,7 @@ export function contain(shape1: AnyShape, shape2: AnyShape, options?: ToleranceO
 }
 
 /**
- * Returns true shape1's cover shape2, same as shape2 covered by shape1
+ * Returns true if shape1 covers shape2, same as shape2 covered by shape1
  * @param shape1
  * @param shape2
  * @param options - comparison options, see {@link ToleranceOptions}
@@ -135,6 +153,15 @@ export function cover(shape1: AnyShape, shape2: AnyShape, options?: ToleranceOpt
  * @param shape2
  * @param options - comparison options, see {@link ToleranceOptions}
  * @throws {Error} when the relation between given types of shapes is not supported
+ *
+ * @example
+ * import {Circle, Point, Relations, Segment} from '@flatten-js/core';
+ *
+ * const circle = new Circle(new Point(0, 0), 5);
+ * const segment = new Segment(0, 0, 10, 0);
+ * const de9im = Relations.relate(segment, circle);
+ * de9im.intersect(); // => true
+ * de9im.I2I[0].length; // => 5
  */
 export function relate(shape1: AnyShape, shape2: AnyShape, options?: ToleranceOptions): DE9IM {
     // Issue #241: the dispatcher used to fall through and return undefined for unsupported

@@ -101,17 +101,26 @@ function attrString(key: string, value: unknown): string {
 }
 
 /**
- * Attributes of an SVG element, as accepted by the <code>svg()</code> methods.
- * Same shape as <code>SVGAttributes</code> in the 1.x typings.
+ * Attributes of an SVG element, as accepted by the <code>svg()</code> methods. Any other attribute may be given
+ * too: a camelCase name is written in kebab-case, for example <code>strokeDasharray</code> as
+ * <code>stroke-dasharray</code>, and values are escaped.
  */
 export interface SVGAttributes {
+    /** Radius of the circle that draws a point, 3 by default */
     r?: number;
+    /** Stroke color, "black" by default; <code>null</code> leaves the attribute out */
     stroke?: string | number | null;
+    /** Stroke width */
     strokeWidth?: number;
+    /** Fill color */
     fill?: string | number;
+    /** Fill rule of a path */
     fillRule?: 'nonzero' | 'evenodd';
+    /** Fill opacity, from 0 to 1 */
     fillOpacity?: number;
+    /** id of the element */
     id?: string;
+    /** Written as the <code>class</code> attribute */
     className?: string;
     [attribute: string]: string | number | null | undefined;
 }

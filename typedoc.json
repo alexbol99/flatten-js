@@ -1,0 +1,19 @@
+{
+  "$schema": "https://typedoc.org/schema.json",
+  "name": "flatten-js",
+  "includeVersion": true,
+  "entryPoints": ["index.ts"],
+  "tsconfig": "tsconfig.json",
+  "readme": "README.md",
+  "out": "site",
+  "excludeInternal": true,
+  "excludePrivate": true,
+  "gitRevision": "next",
+  "navigationLinks": {
+    "GitHub": "https://github.com/alexbol99/flatten-js",
+    "npm": "https://www.npmjs.com/package/@flatten-js/core"
+  },
+  "validation": {"notExported": true, "invalidLink": true, "invalidPath": true, "notDocumented": true},
+  "intentionallyNotExported": ["AnyLinkedListElement", "EdgeIterable", "FaceArgs", "Narrowed"],
+  "treatWarningsAsErrors": true
+}

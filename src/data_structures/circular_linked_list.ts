@@ -6,6 +6,11 @@ import type {AnyLinkedListElement, LinkedListElement} from './linked_list';
  * LinkedListElement - object of any type that has properties next and prev.
  */
 class CircularLinkedList<T extends LinkedListElement<T> = AnyLinkedListElement> extends LinkedList<T> {
+    /**
+     * Creates a ring of the elements already linked from <code>first</code> to <code>last</code>; an empty one without arguments
+     * @param first - first element
+     * @param last - last element, by default the first one
+     */
     constructor(first?: T, last?: T) {
         super(first, last);
         this.setCircularLinks();
@@ -21,6 +26,7 @@ class CircularLinkedList<T extends LinkedListElement<T> = AnyLinkedListElement> 
         this.first!.prev = this.last;
     }
 
+    /** Iterates over the elements once around the ring, from the first to the last */
     [Symbol.iterator](): Iterator<T> {
         let element: T | undefined = undefined;
         return {
