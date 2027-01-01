@@ -11,6 +11,7 @@ export default tseslint.config(
             'coverage/**',
             '**/node_modules/**',
             'examples/**/dist/**',
+            'storybook/dist/**',
             'test/types/.second-copy/**'
         ]
     },

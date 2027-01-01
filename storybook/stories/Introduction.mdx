@@ -1,0 +1,21 @@
+import {Meta} from '@storybook/addon-docs/blocks';
+
+<Meta title="Introduction" />
+
+# flatten-js 2.0 stories
+
+Interactive pictures of [`@flatten-js/core`](https://github.com/alexbol99/flatten-js), a library for 2D geometry.
+
+- **Shapes**: one story for each class, with its constructor arguments as controls.
+- **Operations**: intersections, distance, DE-9IM relations, boolean operations, cutting, point location and search.
+- **Transforms**: translate, rotate and scale with a matrix.
+
+Drag the round handles to change a picture. They snap to steps of 5, so shapes can be made to touch exactly.
+A handle that has the keyboard focus also moves with the arrow keys, and with Shift by 1. The **Controls** panel
+changes the same values. The values and the code under the picture follow.
+
+Every shape is drawn by its own `svg()` method. The y axis points up, as in the math that the library uses, so
+counterclockwise looks counterclockwise. In plain SVG the y axis points down; the stories flip it with
+`transform="scale(1,-1)"` on the group that holds the shapes.
+
+When the library throws, the story shows the `code` of the error.

@@ -1,0 +1,21 @@
+{
+  "name": "@flatten-js/storybook",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Interactive stories for @flatten-js/core",
+  "type": "module",
+  "scripts": {
+    "dev": "storybook dev -p 6006",
+    "build": "storybook build -o dist",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "node scripts/check.mjs"
+  },
+  "devDependencies": {
+    "@storybook/addon-docs": "^11.1.2",
+    "@storybook/html-vite": "^11.1.2",
+    "@types/node": "^22.20.8",
+    "storybook": "^11.1.2",
+    "typescript": "~6.0.3",
+    "vite": "^8.4.6"
+  }
+}
