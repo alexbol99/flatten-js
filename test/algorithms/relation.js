@@ -543,4 +543,41 @@ describe('#Algorithms.Relation', function() {
             expect(() => intersect(s, new Flatten.Ray(point(0, 0)))).to.throw(Error, 'Operation is not supported');
         });
     });
+    describe('segment passing within the tolerance of a vertex, but not through it (issue #329)', function () {
+        const triangle = () => new Polygon([point(0, 0), point(10, 0), point(0, 10)]);
+        // passes 1.1e-6 below the vertex (0, 10): the vertex is 1.07e-6 away from the segment
+        const passing = () => segment(4, 10.9999989, -8, 7.9999989);
+        // ends just before the vertex (0, 0): the line through it crosses the line x = 0 1.24e-6 past its end
+        const end = [9.9e-7, -1.53e-6];
+        const ending = () => [segment(4, -3, ...end), segment(...end, 4, -3)];
+
+        it('intersection with an edge is a point on both segments', function () {
+            const edge = segment(10, 0, 0, 10);
+            const ip = passing().intersect(edge);
+            expect(ip.length).to.equal(1);
+            expect(passing().contains(ip[0])).to.equal(true);
+            expect(edge.contains(ip[0])).to.equal(true);
+        });
+        it('relate() and contains() return a result for a segment that passes the vertex', function () {
+            const de9im = relate(passing(), triangle());
+            expect(de9im.I2I.length).to.equal(0);
+            expect(de9im.I2E.length).to.be.greaterThan(0);
+            expect(triangle().contains(passing())).to.equal(false);
+        });
+        it('a segment that ends before the vertex does not meet the edge', function () {
+            const edge = segment(0, 10, 0, 0);
+            for (const seg of ending()) {
+                expect(seg.intersect(edge)).to.deep.equal([]);
+                expect(edge.intersect(seg)).to.deep.equal([]);
+                expect(disjoint(seg, triangle())).to.equal(true);
+                expect(triangle().contains(seg)).to.equal(false);
+            }
+        });
+        it('a segment that goes outside from a point equal to the vertex is outside', function () {
+            const square = new Polygon([point(0, 0), point(10, 0), point(10, 10), point(0, 10)]);
+            const de9im = relate(segment(-8e-7, -8e-7, -5, -5), square);
+            expect(de9im.I2I.length).to.equal(0);
+            expect(de9im.I2E.length).to.equal(1);
+        });
+    });
 });
