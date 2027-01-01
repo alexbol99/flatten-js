@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <title>flatten-js: ES module</title>
+        <script type="importmap">
+            {
+                "imports": {
+                    "@flatten-js/core": "https://unpkg.com/@flatten-js/core@next/dist/main.mjs"
+                }
+            }
+        </script>
+    </head>
+    <body>
+        <svg id="stage" width="400" height="250"></svg>
+        <script type="module">
+            import {BooleanOperations, Circle, Point, Polygon, Rect} from '@flatten-js/core';
+
+            const rect = new Polygon(new Rect(50, 50, 200, 150));
+            const circle = new Polygon(new Circle(new Point(250, 125), 60));
+            const difference = BooleanOperations.subtract(rect, circle);
+
+            document.getElementById('stage').innerHTML =
+                difference.svg({fill: 'lightcyan', stroke: 'steelblue'}) +
+                rect
+                    .intersect(circle)
+                    .map(point => point.svg({r: 4, fill: 'tomato'}))
+                    .join('');
+        </script>
+    </body>
+</html>

@@ -46,8 +46,6 @@
     "pretest": "npm run build:types:twice",
     "test": "vitest run --coverage",
     "generate-docs": "jsdoc -c ./.jsdoc.json --verbose",
-    "create-patch": "npm version patch && git push --tags origin master",
-    "publish-npm": "npm publish --access public",
     "build": "rollup -c && npm run build:types",
     "build:types": "tsc -p tsconfig.types.json",
     "build:types:twice": "npm run build:types && npm run build:types -- --outDir test/types/.second-copy",
@@ -70,7 +68,8 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "lint:package": "publint && attw --pack .",
-    "check:one-copy": "node scripts/one-copy/check.mjs"
+    "check:one-copy": "node scripts/one-copy/check.mjs",
+    "check:examples": "node scripts/examples/check.mjs"
   },
   "repository": {
     "type": "git",
